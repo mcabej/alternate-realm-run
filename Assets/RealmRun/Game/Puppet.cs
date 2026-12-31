@@ -21,7 +21,7 @@ namespace RealmRun
         public readonly Role Role; public bool Seen;
         readonly GameObject body; readonly Transform root; readonly SkinnedMeshRenderer skin; readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly Joint hips, spine, chest, neck, head; readonly Limb armL, armR, legL, legR; readonly List<Cloth> cloths = new List<Cloth>(); readonly Quaternion facing; readonly Vector3 thighs;
-        Vector3 lastHip, edgeL, edgeR, tipL, tipR; bool fresh = true; float size = 1; readonly Trail trailL = new Trail(), trailR = new Trail();
+        Vector3 lastHip, edgeL, edgeR, tipL, tipR; bool fresh = true; float size = 1, beat; bool still; readonly Trail trailL = new Trail(), trailR = new Trail();
 
         public Puppet(Role role, Material[] materials, Transform parent)
         {
@@ -63,6 +63,7 @@ namespace RealmRun
             // Legs. A lifted foot points its toes
             Vector3 face = V(f.Face).normalized; float ankle = legL.C.At.y * size; Leg(legL, V(f.FootLeft), face, up, ankle, (float)f.Floor); Leg(legR, V(f.FootRight), face, up, ankle, (float)f.Floor);
 
+            still = dt <= 0; beat = still ? 0 : (float)f.Beat; // while the game is paused, streaks stay in the air and blades stay as they are
             // Arms, then what they hold. With both hands on it, the weapon comes to where both can reach
             Vector3 back = full * -ahead, leftOf = full * -across, right = V(f.HandRight), left = V(f.HandLeft), aim = V(f.AimRight), aimLeft = V(f.AimLeft); float grip = (float)f.Grip, aimed = (float)f.Aimed;
             if (f.Right != Part.None) for (int i = 0; i < 6; i++)
@@ -107,10 +108,10 @@ namespace RealmRun
             }
             if (part == Part.None || aim == Vector3.zero) { trail.Clear(); return; }
             Vector3 grip = fist, now = aim.normalized, moved = Vector3.ProjectOnPlane(now - tip, now); tip = now; if (edge == Vector3.zero || fresh) edge = Vector3.up; // a moving blade leads with its edge
-            if (facing != Vector3.zero) edge = facing; else edge = moved.magnitude > 0.06f ? moved.normalized : Vector3.Slerp(edge, up, 0.12f); var hold = Vector3.ProjectOnPlane(edge, now); if (hold.sqrMagnitude < 0.01f) hold = Vector3.ProjectOnPlane(Vector3.right, now);
+            if (facing != Vector3.zero) edge = facing; else if (!still) edge = moved.magnitude > 0.06f ? moved.normalized : Vector3.Slerp(edge, up, 0.12f); var hold = Vector3.ProjectOnPlane(edge, now); if (hold.sqrMagnitude < 0.01f) hold = Vector3.ProjectOnPlane(Vector3.right, now);
             Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)(f.Tinted * 0.7);
             models.Add(part, Matrix4x4.TRS(grip, Quaternion.LookRotation(-now, hold), new Vector3(size, size, size * (float)f.Long)), wash, 1, (float)f.Heat, (float)f.Gone);
-            if (fresh) trail.Clear(); if (cuts) trail.Add(grip - home, grip + now * (models.LengthOf(part) * size * (float)f.Long) - home); trail.Draw(home, ShapeDrawer.ToColor(f.Trail), (float)f.Beat, models);
+            if (fresh) trail.Clear(); if (cuts && !still) trail.Add(grip - home, grip + now * (models.LengthOf(part) * size * (float)f.Long) - home); trail.Draw(home, ShapeDrawer.ToColor(f.Trail), beat, models);
         }
 
         // Cloth: three links to a strip, blown back by his own speed, kept off the legs. When he lies down it settles around him as it was made, or it would never come to rest
