@@ -16,6 +16,17 @@ Drag to steer, flick up to jump, flick down to slide, tap to hit and parry. On t
 
 To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` files. It works with the built-in pipeline or URP, and with either input setting. It needs the uGUI package.
 
+## Builds
+
+Every push to `master` builds the game on GitHub (`.github/workflows/deploy.yml`, using [GameCI](https://game.ci)). The web build goes up on GitHub Pages, and the Android `.apk` can be downloaded from the run's page under Artifacts. You can also start a run by hand from the Actions tab.
+
+It needs this set up once:
+
+1. In the repository's Settings > Pages, set Source to **GitHub Actions**.
+2. In Settings > Secrets and variables > Actions, add `UNITY_EMAIL` and `UNITY_PASSWORD` for a Unity account with a Personal license. If you sign in to Unity with Google, set a password first on the Unity account page under Security; the Google sign-in keeps working.
+
+The Android build is signed with Unity's debug key, so it installs from the file but cannot go on the Play Store yet.
+
 ## Where things are
 
 | Folder | What it is |
