@@ -11,6 +11,7 @@
 *.csproj
 !/Prototype/parity/Parity.csproj
 !/Tests/BossPace/BossPace.csproj
+!/Tests/Gates/Gates.csproj
 *.sln
 *.slnx
 *.user
@@ -31,3 +32,7 @@ sysinfo.txt
 # The boss fight test
 /Tests/BossPace/bin/
 /Tests/BossPace/obj/
+
+# The balance test
+/Tests/Gates/bin/
+/Tests/Gates/obj/

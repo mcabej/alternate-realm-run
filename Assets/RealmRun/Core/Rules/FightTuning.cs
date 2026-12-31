@@ -9,7 +9,7 @@ namespace RealmRun
     /// <summary>A Cut can be parried. The others are red: jump a Low one, slide under a High one, step off a Slam.</summary>
     public enum BlowKind { Cut, Low, High, Slam }
 
-    public enum ComboKind { Flurry, Launcher, Sweep, Shove }
+    public enum ComboKind { Flurry, Launcher, Sweep, Shove, Sunder, Drain }
 
     public struct FoeTuning
     {
@@ -35,7 +35,7 @@ namespace RealmRun
 
     public sealed class ComboTuning
     {
-        public string Name, Text;
+        public string Name, Text; public int Price; // Price: coins, in the forge
         public string Keys;         // l, r, u and d. l and r may be swapped
         public double Damage, Sharp; // off the beat and on it
     }
@@ -102,8 +102,10 @@ namespace RealmRun
         {
             new ComboTuning { Name = "Flurry", Keys = "lrl", Damage = 3, Sharp = 4, Text = "fast cuts" },
             new ComboTuning { Name = "Launcher", Keys = "ddu", Damage = 4, Sharp = 6, Text = "hits hardest" },
-            new ComboTuning { Name = "Sweep", Keys = "llr", Damage = 2, Sharp = 3, Text = "hits them all" },
-            new ComboTuning { Name = "Shove", Keys = "ud", Damage = 1, Sharp = 2, Text = "breaks the next one" },
+            new ComboTuning { Name = "Sweep", Price = 600, Keys = "llr", Damage = 2, Sharp = 3, Text = "hits them all" },
+            new ComboTuning { Name = "Shove", Price = 1000, Keys = "ud", Damage = 1, Sharp = 2, Text = "breaks the next one" },
+            new ComboTuning { Name = "Sunder", Price = 3000, Keys = "dlr", Damage = 2, Sharp = 3, Text = "his guard stays cracked" },
+            new ComboTuning { Name = "Drain", Price = 6000, Keys = "uud", Damage = 1, Sharp = 2, Text = "on the beat, a life back" },
         };
         public static ComboTuning Of(ComboKind k) => Combos[(int)k];
 
@@ -121,6 +123,8 @@ namespace RealmRun
             new[] { new[] { new[] { Goon, Blade, Goon }, new[] { Goon, Twin, Goon } }, new[] { new[] { Goon, Brute, Blade }, new[] { Blade, Twin, Goon } } },
             new[] { new[] { new[] { Blade, Twin, Goon }, new[] { Goon, Brute, Goon } }, new[] { new[] { Blade, Brute, Goon }, new[] { Twin, Brute, Goon } } },
             new[] { new[] { new[] { Blade, Twin, Goon }, new[] { Blade, Brute, Goon } }, new[] { new[] { Twin, Brute, Blade }, new[] { Blade, Brute, Twin } } },
+            new[] { new[] { new[] { Blade, Twin, Blade }, new[] { Blade, Brute, Twin } }, new[] { new[] { Twin, Brute, Twin }, new[] { Blade, Brute, Twin } } },
+            new[] { new[] { new[] { Twin, Brute, Blade }, new[] { Twin, Brute, Twin } }, new[] { new[] { Brute, Twin, Brute }, new[] { Twin, Brute, Brute } } },
         };
 
         /// <summary>Who steps in as others fall.</summary>
@@ -130,6 +134,8 @@ namespace RealmRun
             new[] { new[] { Goon, Blade }, new[] { Goon, Twin } },
             new[] { new[] { Goon, Twin }, new[] { Goon, Blade, Goon } },
             new[] { new[] { Goon, Blade }, new[] { Goon, Twin, Goon } },
+            new[] { new[] { Goon, Blade, Goon }, new[] { Blade, Goon, Twin } },
+            new[] { new[] { Blade, Goon, Twin }, new[] { Twin, Blade, Goon, Blade } },
         };
     }
 }

@@ -52,7 +52,7 @@ namespace RealmRun
         public double Time, Wait = 1.1, Done;    // Wait: seconds to the next attack. Done: seconds left once the last one falls
         public int Stage;                        // the king's, from 0
         public bool Far;                         // the king is away down the hall
-        internal int Turn, KingStep; internal double Push;
+        internal int Turn, KingStep; internal double Push; internal bool Drained; // Drained: a life has been won back with Drain
         public IEnumerable<Foe> Alive => Foes.Where(e => !e.Dead);
     }
 
@@ -70,8 +70,8 @@ namespace RealmRun
         Item MakeArena(double d, int section, double level)
         {
             var i = new Item { Kind = ItemKind.Arena, D = d, Boss = section == Sections - 1 };
-            if (section == 2) { i.Foes = new List<Foe> { new Foe(FoeKind.King, 0, 3.3, Gate.Tough, 1 + (Depth - 1) * 0.12) }; i.More = new List<FoeKind>(); return i; }
-            int tier = level < 1.3 ? 0 : level < 2.1 ? 1 : level < 2.9 ? 2 : 3;
+            if (section == 2) { i.Foes = new List<Foe> { new Foe(FoeKind.King, 0, 3.3, Gate.Tough, Gate.KingHp * (1 + (Depth - 1) * 0.12)) }; i.More = new List<FoeKind>(); return i; }
+            int tier = level < 1.3 ? 0 : level < 2.1 ? 1 : level < 2.9 ? 2 : level < 3.7 ? 3 : level < 4.7 ? 4 : 5;
             i.Foes = Choose(Groups[tier][section]).Select((k, n) => new Foe(k, (n - 1) * 1.95, n == 1 ? 3.3 : 2.9, Gate.Tough)).ToList();
             i.More = FightTuning.More[tier][section].ToList();
             return i;
@@ -130,7 +130,7 @@ namespace RealmRun
         void NextUp() => StepUp(Fight.Alive.OrderBy(e => Math.Abs(e.X - X) + e.Z).FirstOrDefault());
 
         // ---------- Tap: parry if a blow is about to land, otherwise strike ----------
-        public double ParryWindow => Gate.Window * Hand.Parry * (Has(Power.Steady) ? 1.4 : 1);
+        public double ParryWindow => Gate.Window * Hunter.Eye * Hand.Parry * (Has(Power.Steady) ? 1.4 : 1);
         double PerfectWindow => Math.Min(0.075, Gate.Window * 0.38);
 
         const double Never = 9;
@@ -178,7 +178,7 @@ namespace RealmRun
         }
 
         void Answer() { Blows++; Answered++; }
-        void Wear(Foe e, double n) { e.Guard -= n; if (e.Guard <= 0) BreakGuard(e); }
+        void Wear(Foe e, double n) { e.Guard -= n * Hunter.Might; if (e.Guard <= 0) BreakGuard(e); }
 
         void BreakGuard(Foe e)
         {
@@ -199,11 +199,11 @@ namespace RealmRun
         public void Flick(char way)
         {
             var c = Fight?.Combo; if (c == null || Mode != Mode.Fight) return;
-            if (c.Keys != "") { if (c.Time < 0.09) return; if (Math.Abs(c.Time - BeatTime) > Gate.Beat) c.Sharp = false; }
+            if (c.Keys != "") { if (c.Time < 0.09) return; if (Math.Abs(c.Time - BeatTime) > Gate.Beat * Hunter.Eye) c.Sharp = false; }
             bool onBeat = c.Sharp; c.Keys += way; c.Time = 0; c.Left = 1.15; c.Foe.Flinch = 0.14; SwingSide = way == 'r' ? 1 : -1; Lunge = new Lunge { Foe = c.Foe, Length = 0.3 }; Freeze = 0.04;
             Events.Add(new GameEvent { Kind = EventKind.Slash, X = c.Foe.X, Z = c.Foe.Z, Flag = onBeat, Way = way });
             bool any = false;
-            for (var k = ComboKind.Flurry; k <= ComboKind.Shove; k++) if (Fits(k, c.Keys)) { any = true; if (FightTuning.Of(k).Keys.Length == c.Keys.Length) { FinishCombo(k); return; } }
+            foreach (var k in Hunter.Moves) if (Fits(k, c.Keys)) { any = true; if (FightTuning.Of(k).Keys.Length == c.Keys.Length) { FinishCombo(k); return; } }
             if (!any) FinishCombo(null);
         }
 
@@ -211,7 +211,7 @@ namespace RealmRun
         {
             var f = Fight; var c = f.Combo; var e = c.Foe; bool sharp = kind != null && c.Sharp; double more = Has(Power.Heavy) ? 1.5 : 1, damage = 1;
             if (kind != null) { var t = FightTuning.Of(kind.Value); damage = sharp ? t.Sharp : t.Damage; Combos++; }
-            damage *= more; f.Combo = null; f.Wait = 0.75; Freeze = kind != null ? 0.13 : 0.05;
+            damage *= more * Hunter.Might; f.Combo = null; f.Wait = 0.75; Freeze = kind != null ? 0.13 : 0.05;
             Events.Add(new GameEvent { Kind = EventKind.Combo, Combo = kind, Flag = sharp, X = e.X, Z = e.Z });
             var others = f.Alive.Where(o => o != e).ToList();
             if (kind == ComboKind.Sweep) foreach (var o in others)
@@ -226,10 +226,11 @@ namespace RealmRun
             }
             else
             {
-                e.Guard = e.MaxGuard * (kind != null ? 1 : 0.6); if (!Big(e)) e.Heat = 0;
+                e.Guard = e.MaxGuard * (kind == null ? 0.6 : kind == ComboKind.Sunder ? sharp ? 0.35 : 0.55 : 1); if (!Big(e)) e.Heat = 0;
                 if (floor > 0 && e.Hp <= floor) { f.Stage++; f.KingStep = 0; Events.Add(new GameEvent { Kind = EventKind.Stage, Number = f.Stage }); }
                 if (Big(e)) ThrowBack(e);
             }
+            if (kind == ComboKind.Drain && sharp && !f.Drained && Lives < MaxLives) { f.Drained = true; Lives++; Say(EventKind.Life); }
             if (kind != ComboKind.Shove) return;
             var next = others.Where(o => !o.Dead).OrderBy(o => Math.Abs(o.X - e.X)).FirstOrDefault();
             if (next != null) { if (next.Kind == FoeKind.Goon) Kill(next); else BreakGuard(next); }
@@ -238,7 +239,7 @@ namespace RealmRun
         // ---------- Their side ----------
         void StartAttack(Foe e, double quick = 1, BlowPlan[] set = null) // set: these blows and nothing else
         {
-            var f = Fight; int extra = Math.Max(0, Depth - Gates.Length); double pace = Gate.Pace * (1 - Math.Min(0.2, extra * 0.05));
+            var f = Fight; double pace = Gate.Pace * (1 - Math.Min(0.2, Again * 0.05));
             double Vary() => 1 + (Rand() - 0.35) * Gate.Twist;
             KingMove plan = null; BlowPlan[] moves;
             if (set != null) moves = set;
@@ -247,7 +248,7 @@ namespace RealmRun
             bool far = plan != null && plan.Far, flurry = plan != null && plan.Flurry;
             var blows = new List<Blow>();
             for (int i = 0; i < moves.Length; i++) blows.Add(new Blow { Kind = moves[i].Kind, Foe = e, Far = far, After = moves[i].After * (far ? Math.Max(0.8, pace) : pace) * (i > 0 ? 1 : quick) * Vary() });
-            if (plan == null && set == null && Rand() < Gate.Joint) // sometimes a second one follows straight on
+            if (plan == null && set == null) for (double joint = Gate.Joint; joint > 0 || joint == Gate.Joint; joint--) if (Rand() < joint) // sometimes others follow straight on
             {
                 var mates = f.Alive.Where(o => o != e && o.Z < 5.8).ToList(); if (mates.Count == 0) Rand();
                 else { var mate = Choose(mates); blows.Add(new Blow { Kind = BlowKind.Cut, Foe = mate, After = Math.Max(0.5, 0.95 * pace * Vary()) }); }

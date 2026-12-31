@@ -90,24 +90,25 @@ namespace RealmRun
         {
             get
             {
-                var t = Gates[Save.gate]; int best = Save.paid[Save.gate];
-                return $"{t.Lives} lives{(t.NoHeal ? ", and no way to win them back" : "")}. {(best > 0 ? $"Best pay {best} of 500." : "Pays up to 500.")}{(Save.coins > 0 ? $" You have {Save.coins} coins." : "")}";
+                if (locked >= 0) return $"{Gates[locked].Title} is closed. Beat the king of {In(locked - 1)} to open it.";
+                var t = Gates[Save.gate]; int best = Save.paid[Save.gate], lives = t.Lives + Save.MakeHunter().ExtraLives;
+                return $"{t.Title}, for level {t.For} and up. {lives} lives{(t.NoHeal ? ", and kills give none back" : "")}. {(best > 0 ? $"Best pay {best} of {t.Worth}." : $"Pays up to {t.Worth}.")}";
             }
         }
         public string WeaponWords => Of((Weapon)Save.weapon).Text;
         public string FirstStrikeWords => Run.Fight != null ? "" : $"First strike {Math.Floor(Run.Charge / FullCharge * Run.Gate.First * 100 + 0.5)}%";
-        public int NextPayTimes => PayTimes[Math.Min(PayTimes.Length, Run.Depth + 1) - 1];
-        public string EndTitle => Run.Mode == Mode.Win ? "King down" : "You fell";
+        public double NextPayTimes => PayTimes[Math.Min(PayTimes.Length, Run.Depth + 1) - 1];
+        public string EndTitle => Run.Mode != Mode.Win ? "You fell" : Gain.Rank >= 0 ? RankName(Gain.Rank) : "King down";
         public string EndPay
         {
             get
             {
-                if (Run.Mode == Mode.Win) return $"{Run.BasePay} of 500 coins";
+                if (Run.Mode == Mode.Win) return $"{Run.BasePay} of {Run.Gate.Worth} coins";
                 var f = Run.Fight; return f != null && f.Boss ? $"King at {Math.Ceiling(f.Foes[0].Hp / f.Foes[0].MaxHp * 100)}%" : $"{Math.Min(100, Math.Floor(Run.D / Run.End * 100 + 0.5))}% of the way";
             }
         }
         public string EndWords => Run.Mode == Mode.Win
-            ? $"{(Run.Pot != Run.BasePay ? $"That makes {Run.Pot} so far. " : "")}Take the coins now, or run gate {Gates[Math.Min(Gates.Length - 1, Run.Tier + 1)].Name} for {NextPayTimes}× pay. Fall there and you lose all of it."
+            ? $"{(Run.Pot != Run.BasePay ? $"That makes {Run.Pot} so far. " : "")}{(Gain.Opened >= 0 ? $"{Gates[Gain.Opened].Title} is open. " : "")}Take the coins now, or run {In(Math.Min(Gates.Length - 1, Run.Tier + 1))} for {NextPayTimes}× pay. Fall there and you lose the coins."
             : why[(int)Run.Why] + (Run.Pot > 0 ? $" You lost {Run.Pot} coins." : "");
 
         static readonly string[] why = // in the order of HurtBy

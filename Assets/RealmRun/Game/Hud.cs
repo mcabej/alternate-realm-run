@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace RealmRun
 {
-    /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. It only reads the session.</summary>
+    /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Growing.cs has the hunter and the forge. It only reads the session.</summary>
     public sealed partial class Hud
     {
         const float Points = 390; // the play area is always this many points wide
@@ -15,9 +15,9 @@ namespace RealmRun
         readonly Image shade, flash, through;
         // While you play
         readonly RectTransform lives, runBars, bossBars, chain, choices, combos, stopper, strike; readonly Text firstStrike, count, chainWord, kingStage; readonly Forged face, far, hold, charge, kingFace, kingHp, kingGuard; readonly Bubble hint, call, ready;
-        readonly List<Forged> hearts = new List<Forged>(); readonly List<Mark> marks = new List<Mark>(); readonly Card[] cards = new Card[4]; readonly Side[] sides = new Side[2]; int shownLives = -1, shownMax = -1, shownChain = -1, shownStage = -1; double shownCharge = -1; string shownKeys; bool shownFight; Page lastPage; Item shownGate; bool? shownSide; float lost, grew, was = 1, beat, blaze;
+        readonly List<Forged> hearts = new List<Forged>(); readonly List<Mark> marks = new List<Mark>(); readonly Card[] cards = new Card[FightTuning.Combos.Length]; readonly Side[] sides = new Side[2]; int shownLives = -1, shownMax = -1, shownChain = -1, shownStage = -1; double shownCharge = -1; string shownKeys; bool shownFight; Page lastPage; Item shownGate; bool? shownSide; float lost, grew, was = 1, beat, blaze;
         // The other pages
-        readonly Text gateWords, weaponWords, atStake, endTitle, endPay, endWords; readonly Pick[] gatePicks, weaponPicks; readonly Text[] scores = new Text[4]; readonly Text again, back; readonly Forged endPart;
+        readonly Text menuTitle, menuPoints, menuXp, goal, gateWords, weaponWords, toForge, atStake, endTitle, endPay, endGain, endWords; readonly Pick[] gatePicks, weaponPicks; readonly Text[] scores = new Text[4]; readonly Text again, back; readonly Forged menuPlate, menuBar, endPart, endBar;
 
         sealed class Card { public Forged Paper; public CanvasGroup Group; public Arrow[] Arrows; public Image[] Lit; }
         sealed class Side { public Text Name, Words; public Forged Paper; }
@@ -45,30 +45,32 @@ namespace RealmRun
             kingHp = Ui.Track("Health", bossBars, Ui.Red, 3).Row(26, 19, 0, 66); kingGuard = Ui.Track("Guard", bossBars, Ui.Gold).Row(48, 11, 0, 72);
             chain = Ui.Group("Chain", play).Put(0, 84, 130, 80); count = Ui.Title("Count", chain, 60, Ui.White).Put(4, 0, 130, 64); count.GetComponent<Etch>().Lean = 0.16f; chainWord = Ui.Title("Word", chain, 22, Ui.White, TextAnchor.LowerLeft, "chain"); chainWord.GetComponent<Etch>().Lean = 0.16f; hold = Ui.Track("Time left", chain, Ui.Blade).Put(0, 66, 118, 12);
             choices = Ui.Group("Choices", stage); choices.anchorMin = new Vector2(0, 0.76f); choices.anchorMax = new Vector2(1, 0.76f); choices.pivot = new Vector2(0.5f, 1); choices.offsetMin = new Vector2(12, -112); choices.offsetMax = new Vector2(-12, 0); Ui.Columns(choices, 10); for (int i = 0; i < 2; i++) sides[i] = MakeSide(Ui.Hex(i == 0 ? 0x5a8cff : 0xa066ff)); // like the two veils they belong to
-            combos = Ui.Group("Combos", stage); Ui.Columns(combos, 6); for (int i = 0; i < 4; i++) cards[i] = MakeCard(FightTuning.Combos[i]);
+            combos = Ui.Group("Combos", stage); Ui.Columns(combos, 6); for (int i = 0; i < cards.Length; i++) cards[i] = MakeCard(FightTuning.Combos[i]);
             hint = new Bubble("Hint", stage, 0.83f, 16, 11, true); call = new Bubble("Call", stage, 0.2f, 0, 0, false); ready = new Bubble("Ready", stage, 0.42f, 0, 0, false);
 
             // ---------- Menu ----------
             crown = Ui.Group("Name", stage); crownGroup = crown.gameObject.AddComponent<CanvasGroup>(); var logo = Ui.Picture("Name", crown, Ui.White, Resources.Load<Sprite>("Icons/Logo")); logo.preserveAspect = true; logo.Row(0, 158, 10, 10);
-            menu = MakePanel("Menu", 10); menuGroup = menu.GetComponent<CanvasGroup>();
-            var row = Ui.Group("Gates", menu); Ui.Columns(row, 7); Ui.Tall(row, 58); gatePicks = new Pick[Tuning.Gates.Length]; for (int i = 0; i < gatePicks.Length; i++) { int gate = i; gatePicks[i] = Ui.Choice("Gate " + Tuning.Gates[i].Name, row, Tuning.Gates[i].Name, 36, GateRoom.ColorOf(i), null, () => session.PickGate(gate)); }
+            menu = MakePanel("Menu", 8); menuGroup = menu.GetComponent<CanvasGroup>();
+            menuPlate = Ui.Plate("Hunter", menu, Ui.Stone); menuPlate.Light = Ui.Gold; Ui.Tall(menuPlate, 78); Ui.Pressable(menuPlate, session.ShowHunter); menuTitle = Ui.Words("Rank", menuPlate.transform, 17, Ui.Ink, true).Row(9, 22, 14, 14); menuPoints = Ui.Words("Points", menuPlate.transform, 15, Ui.Gold, true, TextAnchor.UpperRight).Row(10, 20, 14, 14);
+            menuBar = Ui.Track("XP bar", menuPlate.transform, Ui.Gold).Row(37, 10, 15, 146); menuXp = Ui.Words("XP", menuPlate.transform, 14, Ui.Soft, false, TextAnchor.UpperRight).Row(33, 18, 0, 14); goal = Ui.Words("Goal", menuPlate.transform, 14, Ui.Ink).Row(52, 18, 14, 8);
+            var row = Ui.Group("Gates", menu); Ui.Columns(row, 7); Ui.Tall(row, 52); gatePicks = new Pick[Tuning.Gates.Length]; for (int i = 0; i < gatePicks.Length; i++) { int gate = i; gatePicks[i] = Ui.Choice("Gate " + Tuning.Gates[i].Name, row, Tuning.Gates[i].Name, 32, GateRoom.ColorOf(i), null, () => session.PickGate(gate)); }
             gateWords = Ui.Words("Gate words", menu, 15, Ui.Ink); Ui.Tall(gateWords, 38);
-            row = Ui.Group("Weapons", menu); Ui.Columns(row, 7); Ui.Tall(row, 100); weaponPicks = new Pick[Tuning.WeaponCount]; for (int i = 0; i < weaponPicks.Length; i++) { var weapon = (Weapon)i; weaponPicks[i] = Ui.Choice(weapon.ToString(), row, Tuning.Of(weapon).Name, 15, Ui.Blade, Resources.Load<Sprite>("Icons/" + weapon), () => session.PickWeapon(weapon)); lit.Add(weaponPicks[i].Face); }
+            row = Ui.Group("Weapons", menu); Ui.Columns(row, 7); Ui.Tall(row, 90); weaponPicks = new Pick[Tuning.WeaponCount]; for (int i = 0; i < weaponPicks.Length; i++) { var weapon = (Weapon)i; weaponPicks[i] = Ui.Choice(weapon.ToString(), row, Tuning.Of(weapon).Name, 15, Ui.Blade, Resources.Load<Sprite>("Icons/" + weapon), () => session.PickWeapon(weapon)); lit.Add(weaponPicks[i].Face); }
             weaponWords = Ui.Words("Weapon words", menu, 15, Ui.Ink); Ui.Tall(weaponWords, 38); // two lines, so nothing jumps when you try another
-            row = Ui.Group("Start row", menu); Ui.Tall(row, 66); lit.Add(Ui.Press("Start", row, "Run", true, 36, 66, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(0, 0, 103)); Ui.Press("Credits", row, "Credits", false, 15, 66, ShowCredits).Fill(258);
+            row = Ui.Group("Start row", menu); Ui.Tall(row, 66); lit.Add(Ui.Press("Start", row, "Run", true, 36, 66, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(0, 0, 206)); toForge = Ui.Press("To forge", row, "", false, 15, 66, session.ShowForge).Fill(155, 0, 85).GetComponentInChildren<Text>(); Ui.Press("Credits", row, "Credits", false, 14, 66, ShowCredits).Fill(276);
 
             // ---------- Paused ----------
             pause = MakePanel("Paused", 12); Ui.Title("Title", pause, 50, Ui.White, text: "Paused"); atStake = Ui.Words("At stake", pause, 16, Ui.Soft); lit.Add(Ui.Press("Carry on", pause, "Carry on", true, 28, 62, () => { session.Resume(); ShowPage(); }).GetComponent<Forged>()); Ui.Press("Leave", pause, "Leave the run", false, 16, 48, session.ShowMenu);
 
             // ---------- The end ----------
             end = MakePanel("End", 12);
-            endTitle = Ui.Title("Title", end, 64, Ui.White); endPay = Ui.Words("Pay", end, 22, Ui.Ink, true); var part = Ui.Group("Part", end); Ui.Tall(part, 16); endPart = Ui.Track("Bar", part, Ui.Ink).Fill();
+            endTitle = Ui.Title("Title", end, 64, Ui.White); endPay = Ui.Words("Pay", end, 22, Ui.Ink, true); var part = Ui.Group("Part", end); Ui.Tall(part, 16); endPart = Ui.Track("Bar", part, Ui.Ink).Fill(); endGain = Ui.Words("Gain", end, 17, Ui.Gold, true); endBar = MakeBar(end);
             string[] scoreNames = { "Enemies cut on the run", "Blows parried or dodged", "Combos landed", "Hits taken" }; var table = Ui.Group("Scores", end); Ui.Stack(table, 0, 0, 0, 0);
             for (int i = 0; i < 4; i++) { var line = Ui.Group(scoreNames[i], table); Ui.Tall(line, 32); Ui.Block("Rule", line, Ui.Line).Row(0, 1); Ui.Words("Name", line, 16, Ui.Soft, false, TextAnchor.MiddleLeft, scoreNames[i]).Fill(); scores[i] = Ui.Words("Value", line, 17, Ui.Ink, true, TextAnchor.MiddleRight).Fill(); }
             endWords = Ui.Words("Words", end, 16, Ui.Ink);
             again = Ui.Press("Again", end, "", true, 28, 62, () => { if (session.Run.Mode == Mode.Win) session.GoDeeper(); else session.StartRun(); }).GetComponentInChildren<Text>(); lit.Add(again.GetComponentInParent<Forged>());
-            back = Ui.Press("Back", end, "", false, 16, 48, () => { if (session.Run.Mode == Mode.Win) session.Bank(); else session.ShowMenu(); }).GetComponentInChildren<Text>();
-            MakeCredits(); through = Ui.Block("Through the gate", stage, Ui.Clear).Fill();
+            back = Ui.Press("Back", end, "", false, 16, 48, () => { if (session.Run.Mode == Mode.Win) session.Bank(); else { session.ShowMenu(); if (session.Save.Points > 0) session.ShowHunter(); } }).GetComponentInChildren<Text>();
+            MakeHunter(); MakeForge(); MakeCredits(); through = Ui.Block("Through the gate", stage, Ui.Clear).Fill();
         }
 
         static void MakeEventSystem(Transform parent)
@@ -128,7 +130,7 @@ namespace RealmRun
         /// <summary>Escape, or the back button on Android.</summary>
         public void Back()
         {
-            if (room.Going > 0) return; if (credits.gameObject.activeSelf) HideCredits(); else if (session.Paused) { session.Resume(); ShowPage(); } else session.Pause();
+            if (room.Going > 0) return; if (credits.gameObject.activeSelf) HideCredits(); else if (session.Paused) { session.Resume(); ShowPage(); } else if (session.Page == Page.Hunter || session.Page == Page.Forge) session.ShowMenu(); else session.Pause();
         }
 
         static void On(Component c, bool on) { if (c.gameObject.activeSelf != on) c.gameObject.SetActive(on); }
@@ -137,18 +139,21 @@ namespace RealmRun
         public void ShowPage()
         {
             bool named = credits.gameObject.activeSelf, waiting = session.Paused && session.CountDown == 0;
-            On(menu, session.Page == Page.Menu && !named); On(crown, session.Page == Page.Menu && !named); On(pause, waiting); On(end, session.Page == Page.End); shownLives = shownChain = shownStage = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
+            On(menu, session.Page == Page.Menu && !named); On(crown, session.Page == Page.Menu && !named); On(pause, waiting); On(end, session.Page == Page.End); On(hunter, session.Page == Page.Hunter); On(forge, session.Page == Page.Forge); shownLives = shownChain = shownStage = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
+            for (int i = 0; i < cards.Length; i++) On(cards[i].Group, session.Save.carried.Contains(i)); // only what he carries
+            if (session.Page == Page.Hunter) ShowHunter(); if (session.Page == Page.Forge) ShowForge();
             if (session.Page == Page.Menu)
             {
-                gateWords.text = session.GateWords; weaponWords.text = session.WeaponWords; for (int i = 0; i < gatePicks.Length; i++) gatePicks[i].Mark(i == session.Save.gate); for (int i = 0; i < weaponPicks.Length; i++) weaponPicks[i].Mark(i == session.Save.weapon);
+                var save = session.Save; menuTitle.text = session.HunterTitle; menuPoints.text = save.Points > 0 ? $"{save.Points} to spend" : ""; menuPlate.Bright = save.Points > 0 ? 1 : 0; menuXp.text = session.XpWords; menuBar.Part = (float)session.LevelPart; goal.text = session.NextGoal; toForge.text = $"Forge\n{save.coins} coins";
+                gateWords.text = session.GateWords; weaponWords.text = session.WeaponWords; for (int i = 0; i < gatePicks.Length; i++) gatePicks[i].Mark(i == save.gate, !save.Open(i), save.Beaten(i)); for (int i = 0; i < weaponPicks.Length; i++) weaponPicks[i].Mark(i == save.weapon, !save.weapons.Contains(i));
             }
             if (session.Page == Page.Playing) { PlaceMarks(); if (lastPage != Page.Playing) blaze = 1; } lastPage = session.Page;
             if (waiting) { int pot = session.Run.Pot; atStake.text = pot > 0 ? $"Leave now and you lose the {pot} coins you have at stake." : $"Gate {session.Run.Gate.Name}. A run you leave pays nothing."; }
             if (session.Page == Page.End)
             {
-                var r = session.Run; bool won = r.Mode == Mode.Win; endTitle.text = session.EndTitle; endPay.text = session.EndPay; endPay.color = won ? Ui.Gold : Ui.Ink; endWords.text = session.EndWords; endPart.Light = won ? Ui.Gold : Ui.Red; endPart.Part = won ? r.BasePay / 500f : (float)(r.D / r.End);
+                var r = session.Run; bool won = r.Mode == Mode.Win; endTitle.text = session.EndTitle; endPay.text = session.EndPay; endPay.color = won ? Ui.Gold : Ui.Ink; endWords.text = session.EndWords; endPart.Light = won ? Ui.Gold : Ui.Red; endPart.Part = won ? r.BasePay / (float)r.Gate.Worth : (float)(r.D / r.End); endGain.text = session.GainWords; endBar.Part = (float)session.LevelPart;
                 scores[0].text = $"{r.Cuts} of {r.Total}"; scores[1].text = $"{r.Answered} of {r.Blows}"; scores[2].text = r.Combos.ToString(); scores[3].text = r.Hits.ToString();
-                again.text = won ? $"Go deeper for {session.NextPayTimes}×" : "Run again"; back.text = won ? $"Bank {r.Pot} coins" : "Change gate or weapon";
+                again.text = won ? $"Go deeper for {session.NextPayTimes}×" : "Run again"; back.text = won ? $"Bank {r.Pot} coins" : session.Save.Points > 0 ? "Spend your points" : "Back to the menu";
             }
         }
 

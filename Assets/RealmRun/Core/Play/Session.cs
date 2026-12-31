@@ -6,7 +6,7 @@ using static RealmRun.Tuning;
 
 namespace RealmRun
 {
-    public enum Page { Menu, Playing, End }
+    public enum Page { Menu, Playing, End, Hunter, Forge }
 
     /// <summary>
     /// Everything between the player and the rules: which screen is up, the slow motion, the hints and the words. Tell it about
@@ -34,16 +34,17 @@ namespace RealmRun
             Run = run; told.Clear(); Hint = null; callTime = slow = 0; stroke = null; finger = null; Paused = false; Look.Clear(); Page = Page.Playing; PageChanged?.Invoke();
         }
 
-        public void StartRun() => Begin(new Run(Save.gate, (Weapon)Save.weapon, newSeed()));
+        public void StartRun() => Begin(new Run(Save.gate, (Weapon)Save.weapon, newSeed(), Save.MakeHunter()));
 
         public void ShowMenu()
         {
-            Run = null; Paused = false; Demo = new Run(0, (Weapon)Save.weapon, 7); Demo.Pits.Clear(); Demo.Decks.Clear(); Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
+            Run = null; Paused = false; locked = -1; Demo = new Run(0, (Weapon)Save.weapon, 7); Demo.Pits.Clear(); Demo.Decks.Clear(); Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
             Look.Clear(); Page = Page.Menu; PageChanged?.Invoke();
         }
 
-        public void PickGate(int gate) { Save.gate = gate; Saved?.Invoke(); PageChanged?.Invoke(); }
-        public void PickWeapon(Weapon weapon) { Save.weapon = (int)weapon; Saved?.Invoke(); double time = Demo.Time; ShowMenu(); Demo.Time = time; } // he keeps walking, with the new one in his hand
+        public void PickGate(int gate) { locked = Save.Open(gate) ? -1 : gate; if (locked < 0) { Save.gate = gate; Saved?.Invoke(); } PageChanged?.Invoke(); }
+        public void PickWeapon(Weapon weapon) { if (!Save.weapons.Contains((int)weapon)) { ShowForge(); return; } Save.weapon = (int)weapon; Saved?.Invoke(); PageChanged?.Invoke(); }
+        int locked = -1; // a gate you tapped that is not open yet
 
         /// <summary>After a win: run a harder gate with the pot at stake.</summary>
         public void GoDeeper() { Run.GoDeeper(); Begin(Run); }
@@ -52,7 +53,7 @@ namespace RealmRun
 
         void ShowEnd()
         {
-            if (Run.Mode == Mode.Win) { Save.paid[Run.Tier] = Math.Max(Save.paid[Run.Tier], Run.BasePay); Saved?.Invoke(); }
+            Learn();
             Page = Page.End; PageChanged?.Invoke();
         }
 
