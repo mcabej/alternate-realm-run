@@ -86,6 +86,10 @@ Shader "RealmRun/Light"
                 {
                     float n = noise(p * 3 + tint.rg * 9) * 0.5; body = saturate(1 - r - n * 0.4); body = body * body * (3 - 2 * body) * g; solid = body;
                 }
+                else if (_Kind > 12.5) // Streak: what a blade leaves behind. Across it from hilt to point, and up it from old to new
+                {
+                    float w = p.x * 0.5 + 0.5, n = p.y * 0.5 + 0.5; float thread = 0.7 + 0.3 * noise(float2(w * 24, n * 2)); body = pow(w, 1.5) * pow(n, 1.2) * thread * edge(1 - w, 0.03) * 0.95 * g; core = smoothstep(0.80, 0.95, w) * edge(1 - w, 0.03) * n * n * g; solid = body * 0.45;
+                }
                 else if (_Kind > 11.5) // Sky: mist at eye level, night above it
                 {
                     float3 to = normalize(i.world - _WorldSpaceCameraPos); float up = to.y; float2 q = to.xz / max(0.2, to.y + 0.35); float mist = cloud(q * 2.2 + T * 0.01); float3 night = lerp(float3(0.10, 0.10, 0.22), float3(0.24, 0.17, 0.42), smoothstep(0.35, 0.75, mist));
