@@ -1,11 +1,13 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Text.Json;
 using RealmRun;
 
-/// <summary>Plays a recording from record.js through the C# game and stops at the first frame that differs.</summary>
+/// <summary>
+/// Plays a recording from record.js through the C# game and stops at the first frame that differs. It holds the rules and the words
+/// against each other. The drawing has moved on from the prototype, so it runs here but is not compared.
+/// </summary>
 static class Replay
 {
     static uint seed = 1;
@@ -37,13 +39,12 @@ static class Replay
                 case "K": game.Key(a[1][0]); break;
                 case "H": game.HoldLeft = a[1] == "1"; game.HoldRight = a[2] == "1"; break;
                 case "F":
-                    game.Frame(N(a[1])); frame++; var s = game.Run ?? game.Demo; var look = game.Look;
-                    var mine = new double[] { (int)s.Mode, s.D, s.X, s.Y, s.TargetX, s.Speed, s.UpSpeed, s.Charge, s.ChainLeft, s.Freeze, s.Safe, s.Lives, s.Chain, s.Cuts, s.Hits, s.Blows, s.Answered, s.Combos, s.Pot, look.Pen.Boxes.Count, look.Pen.Discs.Count }
-                        .Concat(Sum(look.Pen.Boxes)).Concat(Sum(look.Pen.Discs)).Concat(Camera(look.Shot)).Append(game.RedFlash * 0.35).ToArray();
-                    if (mine.Length != a.Length - 2) { Console.WriteLine($"{file}: {mine.Length} values against {a.Length - 2}"); return false; }
+                    game.Frame(N(a[1])); frame++; var s = game.Run ?? game.Demo;
+                    var mine = new double[] { (int)s.Mode, s.D, s.X, s.Y, s.TargetX, s.Speed, s.UpSpeed, s.Charge, s.ChainLeft, s.Freeze, s.Safe, s.Lives, s.Chain, s.Cuts, s.Hits, s.Blows, s.Answered, s.Combos, s.Pot, game.RedFlash * 0.35 };
+                    int last = mine.Length - 1; // the prototype's shapes and camera sit between the pot and the flash
                     for (int i = 0; i < mine.Length; i++)
                     {
-                        double want = N(a[i + 2]), off = Math.Abs(mine[i] - want) / Math.Max(1, Math.Abs(want)); worst = Math.Max(worst, off);
+                        double want = N(i < last ? a[i + 2] : a[a.Length - 1]), off = Math.Abs(mine[i] - want) / Math.Max(1, Math.Abs(want)); worst = Math.Max(worst, off);
                         if (off > 1e-6) { Console.WriteLine($"{file}: frame {frame} (at {s.D:0.0} m, {s.Mode}), value {i} is {mine[i]}, the prototype has {want}"); return false; }
                     }
                     break;
@@ -58,17 +59,4 @@ static class Replay
         }
         Console.WriteLine($"{Path.GetFileName(file)}: {frame} frames match, largest difference {worst:0.0e0}"); return true;
     }
-
-    // Must weigh things the same way record.js does
-    static double[] Sum(System.Collections.Generic.List<Shape> shapes)
-    {
-        var s = new double[4];
-        for (int n = 0; n < shapes.Count; n++)
-        {
-            var m = shapes[n].Place; double w = 1 + n % 97 * 0.01;
-            s[0] += w * (m.M00 + 2 * m.M01 + 3 * m.M02) + w * 1.5 * (m.M10 + 2 * m.M11 + 3 * m.M12) + w * 1.7 * (m.M20 + 2 * m.M21 + 3 * m.M22); s[1] += w * m.M03; s[2] += w * (m.M13 + 0.5 * m.M23); s[3] += (double)shapes[n].Color * (1 + n % 7);
-        }
-        return s;
-    }
-    static double[] Camera(Shot c) => new[] { c.Right.X, c.Right.Y, c.Right.Z, c.Up.X, c.Up.Y, c.Up.Z, c.Position.X, c.Position.Y, c.Position.Z, c.Fov };
 }

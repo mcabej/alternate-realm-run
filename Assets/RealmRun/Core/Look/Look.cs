@@ -12,8 +12,8 @@ namespace RealmRun
 
     /// <summary>
     /// Turns a Run into models, figures and a camera. Nothing in the rules knows about it. This file is the hall, the camera and the
-    /// flying bits. The bodies are in the files beside it. The prototype's grey boxes are still laid out, but only as stand-ins: they
-    /// keep every measure honest, and Prototype/parity holds them against the web version.
+    /// flying bits. The bodies are in the files beside it. The hall's grey boxes from the prototype are still laid out, but only as
+    /// unseen stand-ins. Prototype/parity compares the rules and the words, not the drawing.
     /// </summary>
     public sealed partial class Look
     {
@@ -29,12 +29,12 @@ namespace RealmRun
 
         sealed class Bit { public double X, Y, D, W, H, L, Vx, Vy, Vd, R, Vr, T, Low; public int Color; public Part Part; }
         List<Bit> bits = new List<Bit>();
-        double phase, swing, hook, shake, lift, wide, near, orbit, guard, punch, tilt, dipped, aside, away, look, tick;
-        Vec hookAt; bool sparkOn, sparkBig; double sparkX, sparkTime;
+        double phase, hook, shake, lift, wide, near, orbit, punch, tilt, dipped, aside, away, look, tick, beat; // beat: seconds in this frame. tick: the same, but nothing while a blow lands and everyone holds still
+        Vec hookAt, sparkAt; bool sparkOn, sparkBig; double sparkAge;
 
         public void Clear()
         {
-            bits.Clear(); fallen.Clear(); swing = hook = shake = lift = near = orbit = punch = guard = tilt = aside = away = look = 0; sparkOn = false; me = null; stances.Clear();
+            bits.Clear(); fallen.Clear(); hook = shake = lift = near = orbit = punch = tilt = aside = away = look = 0; sparkOn = false; me = null; stances.Clear();
         }
 
         // The rules let his middle reach HalfWidth. The walls stand further out, so all of him fits. Anything that reaches HalfWidth is drawn up to the wall
@@ -62,6 +62,9 @@ namespace RealmRun
         void Shard(Run s, double x, double y, double d, double w, double h, double l, int color, double up) =>
             bits.Add(new Bit { X = x, Y = y, D = d, W = w, H = h, L = l, Color = color, Vx = Off(5) + (x - s.X) * 1.5, Vy = up + random() * 2, Vd = s.Speed * 0.7 + random() * 5, Vr = Off(14), T = 0.8 });
 
+        void Slice(char way) { if (me != null) { me.Cut = 0; me.Fresh = true; me.Way = way; me.Parry = -1; } } // way: l, r, u or d
+        bool cutLeft;
+
         void Shake(double by) => shake = Math.Max(shake, by);
 
         public void Seen(Run s, GameEvent e)
@@ -72,7 +75,7 @@ namespace RealmRun
                     Shard(s, e.X, e.Y + 1.25, e.Z, 0.62, 0.8, 0.36, Palette.Man, 5); Shard(s, e.X, e.Y + 0.45, e.Z, 0.5, 0.75, 0.3, Palette.ManDark, 2);
                     Fell(e.X, e.Z, (e.X - s.X) * 1.6 + (e.X < s.X ? -1.2 : 1.2), 4.5, s.Speed * 0.75, 0.75);
                     if (e.Item == ItemKind.Shield) Shard(s, e.X, e.Y + 0.9, e.Z, 1.2, 1.3, 0.12, Palette.Plate, 4);
-                    swing = 0.18; if (s.Weapon == Weapon.Hook) { hook = 0.12; hookAt = new Vec(e.X, e.Y + 1, e.Z); }
+                    Slice((cutLeft = !cutLeft) ? 'l' : 'r'); if (s.Weapon == Weapon.Hook) { hook = 0.12; hookAt = new Vec(e.X, e.Y + 1, e.Z); }
                     break;
                 case EventKind.Jump: if (me != null) { me.Push = 0.12; me.Land = 0; Dust(s.X, Math.Max(0, s.Y - 0.1), s.D, 7, 3, s.Speed * 0.4); } break;
                 case EventKind.Kick: if (me != null) Dust(Math.Sign(s.X) * Room * 0.97, s.Y + 0.4, s.D, 7, 3, s.Speed * 0.5); break;
@@ -85,29 +88,21 @@ namespace RealmRun
                     if (e.Number > 5) { shake = 0.2; punch = 0.2; }
                     break;
                 case EventKind.Hurt: shake = 0.35; break;
-                case EventKind.Hit: swing = 0.18; Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3); if (e.Flag) punch = Math.Max(punch, 0.06); break;
-                case EventKind.Slash: swing = 0.18; punch = 0.1; Chips(s, e.Flag ? 9 : 5, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Man, 5); break;
-                case EventKind.Parry:
-                    sparkOn = true; sparkX = Lerp(s.X, e.X, 0.5); sparkTime = 0.22; sparkBig = e.Flag; punch = e.Flag ? 0.2 : 0.12; Shake(e.Flag ? 0.16 : 0.08); swing = 0; guard = 0.24;
-                    Chips(s, e.Flag ? 16 : 8, sparkX, 1.1, Palette.White, 6, 0.1);
-                    break;
+                case EventKind.Hit: Slice(s.SwingSide > 0 ? 'r' : 'l'); Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3); if (e.Flag) punch = Math.Max(punch, 0.06); break;
+                case EventKind.Slash: Slice(e.Way); punch = 0.1; Chips(s, e.Flag ? 9 : 5, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Man, 5); break;
+                case EventKind.Parry: clean = e.Flag; if (me != null) { me.Parry = 0; me.Cut = -1; me.Clean = e.Flag; } break; // Ring makes the sparks, once the blades have met
                 case EventKind.Stage:
                     shake = 0.4; punch = 0.15; var q = s.Fight.Front;
                     if (q != null) { Dust(q.X, 0, s.D + q.Z, 30, 5, -3, 0.2); Chips(s, 18, q.X, q.Z, Palette.Red, 9, 0.2); }
                     break;
                 case EventKind.Swing:
-                    if (e.Blow == BlowKind.Slam) Shake(0.2);
+                    if (e.Blow == BlowKind.Slam) { Shake(0.2); if (!e.Flag && s.Fight?.Front != null) Dust(s.Fight.Front.X, 0, s.D + 0.7, 10, 3, 0, 0.16); }
                     if (e.Flag) { Shake(0.32); var f = s.Fight; Dust(f == null ? 0 : f.Attack != null ? f.Attack.Aim : f.Front != null ? f.Front.X : 0, 0, s.D + 1.6, 18, 4, 0, 0.2); }
                     break;
                 case EventKind.Break: punch = 0.2; Chips(s, 16, e.X, e.Z, Palette.Gold, 7); break;
                 case EventKind.Combo: if (e.Combo != null) { Shake(0.18); Chips(s, 10, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Man, 7, 0.22); } break;
                 case EventKind.Kill:
-                    double z = Of(e.Foe).Size; bool big = e.Foe == FoeKind.King; Fell(e.X, s.D + e.Z, (e.X - s.X) * 1.2, big ? 3 : 4, big ? 1.5 : 5, big ? 1.8 : 0.95);
-                    for (int i = 0; i < (big ? 12 : 1); i++) for (int part = 0; part < 2; part++)
-                    {
-                        double y = part == 0 ? 1.25 : 0.45, w = part == 0 ? 0.62 : 0.5, h = part == 0 ? 0.7 : 0.75;
-                        bits.Add(new Bit { X = e.X, Y = y * z, D = s.D + e.Z, W = w * z, H = h * z, L = 0.4 * z, Color = part == 0 ? Palette.Man : Palette.ManDark, Vx = (e.X - s.X) * 1.5 + Off(big ? 9 : 4), Vy = 4 + random() * 3, Vd = 5 + random() * 4, Vr = Off(12), T = big ? 1.6 : 0.9 });
-                    }
+                    bool big = e.Foe == FoeKind.King; Chips(s, big ? 16 : 5, e.X, e.Z, Palette.Man, big ? 8 : 5, big ? 0.22 : 0.14); if (big) Shake(0.3);
                     break;
             }
         }
@@ -208,14 +203,14 @@ namespace RealmRun
 
         void Thing(Run s, Item i)
         {
-            double sway = Math.Sin(s.Time * 9 + i.D), w, x;
+            double w, x;
             switch (i.Kind)
             {
                 case ItemKind.Arena: Pen.Home(); Pen.Box(Palette.Line, 0, 0.012, -(i.D + 1.6), Room * 2, 0.02, 8); Circle(s, i.D, i.Boss); foreach (var e in i.Foes) DrawFoe(s, null, e, i.D); break;
-                case ItemKind.Enemy: Pen.At(i.X, i.Y, i.D); Guard(s, i); ShadeUnder(0.95); Man(Palette.Man, Palette.ManDark, sway * 0.25, -1.1); break;
-                case ItemKind.Climber: Pen.At(ToWall(i.X) - Math.Sign(i.X) * 0.05, i.Y + 0.1, i.D, 0, 0, Math.Sign(i.X) * 1.45); Crawler(s, i); Man(Palette.Man, Palette.ManDark, sway * 0.4, -1.1); break;
+                case ItemKind.Enemy: Pen.At(i.X, i.Y, i.D); ShadeUnder(0.95); Guard(s, i); break;
+                case ItemKind.Climber: Pen.At(ToWall(i.X) - Math.Sign(i.X) * 0.05, i.Y + 0.1, i.D, 0, 0, Math.Sign(i.X) * 1.45); Crawler(s, i); break;
                 case ItemKind.Shield:
-                    Pen.At(i.X, i.Y, i.D); Warden(i); ShadeUnder(1.3); Man(Palette.Man, Palette.ManDark, 0);
+                    Pen.At(i.X, i.Y, i.D); Warden(i); ShadeUnder(1.3);
                     Pen.Box(Palette.Red, 0, 0.92, 0.42, 1.44, 1.42, 0.08); Pen.Box(Palette.Plate, 0, 0.92, 0.47, 1.18, 1.16, 0.08); break;
                 case ItemKind.Lancer:
                     if (i.Charge > 0)
@@ -223,8 +218,7 @@ namespace RealmRun
                         Pen.Home(); double from = Math.Max(s.D - 1, 0), len = i.D - from;
                         if (len > 0) { int color = i.Charge == 1 && s.Time * 12 % 2 < 1 ? Palette.Pale : Palette.Red; Pen.Box(color, i.Aim, 0.03, -(from + len / 2), 1.3, 0.03, len); Flat(Part.Strip, i.Aim, 0.05, from + len / 2, 1.5, len, color, 0.8); }
                     }
-                    Pen.At(i.X, i.Y, i.D); Lancer(s, i); Man(Palette.Man, Palette.ManDark, i.Charge == 2 ? Math.Sin(s.Time * 26) : 0, -1.5);
-                    Pen.Box(Palette.ManDark, 0.41, 1.05, 1, 0.09, 0.09, 2.6); Pen.Box(Palette.Red, 0.41, 1.05, 2.4, 0.2, 0.2, 0.5); break;
+                    Pen.At(i.X, i.Y, i.D); Lancer(s, i); break;
                 case ItemKind.Low: Pen.Home(); Sides(i.From, i.To, out w, out x); Row(Part.Barrier, x, w, 0, -i.D); Pen.Box(Palette.Block, x, 0.3, -i.D, w, 0.6, 0.4); Pen.Box(Palette.Red, x, 0.68, -i.D, w, 0.18, 0.44); break;
                 case ItemKind.High:
                     Pen.Home(); Sides(i.From, i.To, out w, out x); Row(Part.Beam, x, w, 0, -i.D); if (Math.Abs(i.From) < Room - 0.1) Pen.Put(Part.Post, i.From, 0, -i.D); if (Math.Abs(i.To) < Room - 0.1) Pen.Put(Part.Post, i.To, 0, -i.D);
@@ -248,23 +242,18 @@ namespace RealmRun
         void Circle(Run s, double d, bool boss) => Flat(Part.Sigil, 0, 0.03, d + 1.9, boss ? 8 : 6.4, boss ? 8 : 6.4, 0x8a5cff, boss ? 1 : 0.7);
 
         // ---------- One frame ----------
-        public void Draw(Run s, double dt)
+        /// <summary>pace: how fast the game is going, so the bodies slow down along with the rules.</summary>
+        public void Draw(Run s, double dt, double pace = 1)
         {
-            Pen.Clear(); Pen.Plain = true; used = 0; Cast.Clear(); double live = s.Freeze > 0 ? 0 : dt; // the bodies hold still for the moment a blow lands
-            swing = Math.Max(0, swing - live); hook = Math.Max(0, hook - dt); punch = Math.Max(0, punch - dt); guard = Math.Max(0, guard - live); shake = Math.Max(0, shake - dt); tick = live;
+            Pen.Clear(); Pen.Plain = true; used = 0; Cast.Clear(); beat = dt * pace; double live = tick = s.Freeze > 0 ? 0 : beat; // the bodies hold still for the moment a blow lands
+            hook = Math.Max(0, hook - dt); punch = Math.Max(0, punch - dt); shake = Math.Max(0, shake - dt);
             Hall(s);
             for (int n = s.First; n < s.Items.Count; n++) { var i = s.Items[n]; if (i.D - s.D > ViewDistance) break; if (!i.Done && i.D + i.Len > s.D - Behind) Thing(s, i); }
             if (s.Fight != null)
             {
                 Pen.Home(); Circle(s, s.D, s.Fight.Foes.Exists(q => q.Kind == FoeKind.King)); Pen.Box(Palette.Line, 0, 0.012, -(s.D + 1.6), Room * 2, 0.02, 8); foreach (var e in s.Fight.Foes) DrawFoe(s, s.Fight, e, s.D);
-                if (sparkOn)
-                {
-                    Pen.Home(); double r = (sparkBig ? 2.3 : 1.4) * (1.25 - sparkTime * 4); int color = sparkBig ? Palette.Gold : Palette.White; Pen.Put(Part.Burst, sparkX, 1.3, -(s.D + 0.95), r * 1.5, r * 1.5, 1, 0, 0, sparkX, sparkBig ? 0xffd24a : 0xbfe8ff, Clamp(1 - sparkTime / 0.22, 0, 1));
-                    Pen.Box(color, sparkX, 1.3, -(s.D + 1), r, 0.07, 0.07, 0, 0, 0.4); Pen.Box(color, sparkX, 1.3, -(s.D + 1), r, 0.07, 0.07, 0, 0, -0.9); Pen.Box(color, sparkX, 1.3, -(s.D + 1), r, 0.07, 0.07, 0, 0, 1.6);
-                    if ((sparkTime -= dt) <= 0) sparkOn = false;
-                }
             }
-            DrawHero(s, live); DrawFallen(live);
+            DrawTheFallen(); DrawSpark(dt); DrawHero(s, live); DrawCrumbling(live);
             bits.RemoveAll(b => (b.T -= live) <= 0);
             foreach (var b in bits)
             {

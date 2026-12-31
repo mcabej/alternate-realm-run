@@ -76,7 +76,7 @@ namespace RealmRun
                 else if (wait > 0 && (wait -= dt) <= 0) ShowEnd();
             }
             else { Demo.Time += dt; Demo.D = 20 + Demo.Time * 3 % 260; Demo.First = 0; }
-            red = Math.Max(0, red - dt); RedFlash = red / 0.35; Look.Draw(Run ?? Demo, dt);
+            red = Math.Max(0, red - dt); RedFlash = red / 0.35; Look.Draw(Run ?? Demo, dt, Playing ? pace : 1);
         }
         double red;
 
