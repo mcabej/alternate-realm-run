@@ -14,7 +14,7 @@ namespace RealmRun
             public readonly Moves Moves = new Moves();
             public Blow Blow; public int Hand = 1;                   // the blow his arms are busy with, and which side it comes from: 1 his right, -1 his left
             public double Winding, Face, Step, Shove, Jolt, JoltSide;  // seconds he takes to wind up. Step: towards you. Shove: away from you. Jolt: shaken by a hit
-            public double Clash = -1, Reel, Struck, After, Down = -1, Drift; public bool Rang, Clean, Guarded; // Clash: seconds since you parried him. Down: seconds since he fell
+            public double Clash = -1, Reel, Struck, After, Down = -1, Drift; public bool Rang, Clean, Guarded; public double Caught; // Caught: seconds left of him holding your blade off. Clash: seconds since you parried him. Down: seconds since he fell
             public Pose Kneels; public double Recoil, Flinch, Tall = 0.8;                  // Recoil, Flinch: last frame's, to see when a new one starts
             public Fighter(double x, double d) : base(x, d) { }
         }
@@ -58,13 +58,14 @@ namespace RealmRun
 
         const double Snap = 0.03; // seconds for two blades to meet once you parry
         static double HoldFor(bool clean) => clean ? 0.15 : 0.085; // and how long they stay locked
-        Vec clashAt; int clashHand = 1; bool clean;
+        Vec clashAt; int clashHand = 1; bool clean, returned; Foe blocker; // returned: you sent his wave back, so no blades met. blocker: who has just knocked your cut aside
 
         void DrawFoe(Run s, Fight f, Foe e, double d) // no fight yet if he is still waiting down the hall
         {
             double k = Of(e.Kind).Size, lead = s.Gate.Lead, dt = tick, D = d + e.Z; bool king = e.Kind == FoeKind.King, brute = e.Kind == FoeKind.Brute;
             if (!stances.TryGetValue(e, out var o)) { stances[e] = o = new Fighter(e.X, D); o.Moves.Now = StandingOf(e, false); }
             var m = o.Moves; bool parried = e.Recoil > o.Recoil + 1e-6, struck = !parried && e.Flinch > o.Flinch + 1e-6; o.Recoil = e.Recoil; o.Flinch = e.Flinch;
+            bool sent = parried && returned; if (sent) parried = false; if (blocker == e) { blocker = null; o.Caught = Snap + HoldFor(false); o.Rang = false; }
             if (parried) { o.Clash = 0; o.Rang = false; o.Clean = clean; o.Reel = o.After = o.Struck = 0; m.Start(Act.Clash); }
             if (e.Dead && o.Clash < 0) { if (o.Down == -1) Fall(e, o, D); return; }
 
@@ -77,12 +78,13 @@ namespace RealmRun
 
             // What his arms are doing
             var blow = NextOf(a, e, out double left, out int nth); double go = blow != null && left < lead ? Math.Pow(1 - Math.Max(0, left) / lead, 2.2) : 0;
-            if (struck) { o.Struck = 0.2; o.Guarded = !isOpen && !broken && e.MaxGuard > 0; o.Jolt = o.Guarded ? 0.45 : 1; o.JoltSide = s.SwingSide; }
+            if (struck) { o.Struck = 0.2; o.Guarded = !isOpen && !broken && e.MaxGuard > 0 && !s.CanPress(e); o.Jolt = o.Guarded ? 0.45 : 1; o.JoltSide = s.SwingSide; }
             if (o.Clash >= 0) { o.Clash += o.Clash < HoldFor(o.Clean) ? beat : dt; if (o.Clash > HoldFor(o.Clean) + 0.01) { o.Clash = -1; if (e.Dead) { Fall(e, o, D); return; } o.Jolt = 1; o.JoltSide = o.Hand; o.Reel = blow != null ? 0 : broken ? 0.26 : 0.4; } }
+            if (sent) { o.Clean = clean; o.Jolt = 1; o.JoltSide = -o.Hand; o.Reel = blow != null ? 0 : 0.4; }
             o.Reel = Math.Max(0, o.Reel - dt); o.Struck = Math.Max(0, o.Struck - dt);
             if (m.Act == Act.Strike && (blow != o.Blow || go == 0)) { if (m.At > 1.2) { o.After = o.Blow.Kind == BlowKind.Slam ? 0.34 : 0.2; m.Act = Act.Follow; } }
             o.After = blow != null && left < lead ? 0 : Math.Max(0, o.After - dt);
-            var act = o.Clash >= 0 ? Act.Clash : o.Reel > 0 ? Act.Stagger : broken ? Act.Broken : go > 0 ? Act.Strike : o.After > 0 ? Act.Follow : blow != null ? Act.Wind : o.Struck > 0 ? o.Guarded ? Act.Block : Act.Hurt : isOpen ? Act.Open : f == null || !front ? Act.Wait : Act.Guard;
+            var act = o.Clash >= 0 ? Act.Clash : o.Caught > 0 ? Act.Block : o.Reel > 0 || e.Thrown > 0 ? Act.Stagger : broken ? Act.Broken : go > 0 ? Act.Strike : o.After > 0 ? Act.Follow : blow != null ? Act.Wind : o.Struck > 0 ? o.Guarded ? Act.Block : Act.Hurt : isOpen ? Act.Open : f == null || !front ? Act.Wait : Act.Guard;
             if (act != m.Act || blow != o.Blow && (act == Act.Wind || act == Act.Strike))
             {
                 if (blow != null && blow != o.Blow) o.Hand = nth % 2 == 0 || blow.Kind != BlowKind.Cut ? 1 : -1;
@@ -97,7 +99,7 @@ namespace RealmRun
                 case Act.Clash: var swing = SwingOf(e.Kind, BlowKind.Cut, o.Hand); var locked = Pose.Mix(swing[1], swing[2], 0.55); locked.Aimed = 1; if (e.Kind == FoeKind.Twin && o.Hand < 0) { locked = locked.Flip(); } m.Become(locked, Snap, beat); break;
                 case Act.Stagger: m.Become(Thrown(e.Kind, o), 0.1, dt); break;
                 case Act.Broken: m.Become(brokenPose, 0.24, dt); break;
-                case Act.Block: m.Become(For(e.Kind, blockOne, blockPair, blockTwo), 0.04, dt); break;
+                case Act.Block: m.Become(For(e.Kind, blockOne, blockPair, blockTwo), o.Caught > 0 ? Snap : 0.04, o.Caught > 0 ? beat : dt); break;
                 case Act.Hurt: m.Become(hurt, 0.05, dt); break;
                 case Act.Open: m.Become(openPose, 0.3, dt); break;
                 default: m.Become(StandingOf(e, act == Act.Guard), act == Act.Guard ? 0.26 : 0.4, dt); break;
@@ -119,6 +121,7 @@ namespace RealmRun
             var who = Enter(e, roles[(int)e.Kind], Pen.Base, k); Planted(who, o); who.Floor = e.Y > 0.05 ? 0 : e.Y; who.Heat = red ? 0.35 + 0.65 * Math.Max(warnWind, warnGo) : 0;
             who.Tint = broken ? Palette.Gold : isOpen ? 0xe0b84a : 0xc4c9d6; who.Tinted = broken ? 0.55 : isOpen ? 0.35 : idle ? 0.55 : 0;
             var aim = new Vec();
+            if (o.Caught > 0) { clashAt = who.Body.Apply(0, 1.38, 0.5); who.Beat = beat; if (!o.Rang && m.Since >= Snap - 0.002) { o.Rang = true; Ring(true, 0); } o.Caught -= beat; } // your cut stops on his blade
             if (act == Act.Clash) // where the blades meet: in front of you, on the side it came from
             {
                 double ux = gapX / apart, ud = gapD / apart, wide = o.Hand * (0.3 + (k - 1) * 0.35); clashAt = new Vec(hx + ux * 0.66 - ud * wide, s.Y + 1.5 + (k - 1) * 0.85, -(hd + ud * 0.66 + ux * wide)); clashHand = o.Hand; aim = clashAt;
@@ -199,7 +202,7 @@ namespace RealmRun
             double t = a.Left;
             for (int j = a.Index; j < a.Blows.Count; j++)
             {
-                var w = a.Blows[j]; if (j > a.Index) t += w.After;
+                var w = a.Blows[j]; if (j > a.Index) t += w.After; if (j == a.Index && a.Parried) continue; // you have sent that one back
                 if (w.Kind == BlowKind.Slam) { if (t < 1.25) { double g = Clamp(1 - t / 1.25, 0, 1); Flat(Part.Strip, a.Aim, 0.05, d + 0.9, 2.1, 3.4, Palette.Pale, 0.7); Flat(Part.Strip, a.Aim, 0.065, d + 0.9, 2.1 * g, 3.4 * g, Palette.Red); Pen.Box(Palette.Pale, a.Aim, 0.05, -(d + 0.9), 2.1, 0.03, 3.4); Pen.Box(Palette.Red, a.Aim, 0.065, -(d + 0.9), 2.1 * g, 0.03, 3.4 * g); } }
                 else if (t < WaveTime) { double z = Lerp(0.75, AwayAt - 1, t / WaveTime); Pen.Put(Part.Wave, 0, HeightOf(w.Kind), -(d + z), Room * 2, 1.0, 1, 0, 0, 0, w.Kind == BlowKind.Cut ? 0xe6f4ff : 0xff2a1c, 1); if (w.Kind == BlowKind.Low) Flat(Part.Wave, 0, 0.04, d + z, Room * 2, 1.2, 0xff5a4a, 0.5); Pen.Box(w.Kind == BlowKind.Cut ? Palette.White : Palette.Red, 0, HeightOf(w.Kind), -(d + z), Room * 2, 0.34, 0.24); if (w.Kind == BlowKind.Low) Pen.Box(Palette.Pale, 0, 0.02, -(d + z), Room * 2, 0.02, 0.7); }
             }
