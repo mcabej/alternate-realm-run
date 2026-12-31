@@ -29,6 +29,10 @@ To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` file
 | `Prototype` | The web version, kept to compare against |
 | `docs/GAME-DIRECTION.md` | What was decided, tried and rejected |
 
+## Checking the boss fights
+
+`dotnet run -c Release` in `Tests/BossPace` has made-up players fight the brute and the king, and prints how often they win and how long the quiet spells are. Run it after changing `Bosses.cs` or the enemy moves. It needs .NET 8.
+
 ## Checking it against the prototype
 
-`Prototype/parity/check.sh` plays the web version with made-up fingers and keys, then replays the same touches through the C# code. Every frame has to match: positions, lives, words, camera and every shape. The crowd on the run now fights back, which the prototype's never did, so the check turns that off (`Tuning.Lively`) and compares everything else. It needs Node and .NET 8. Once the Unity game moves on from the prototype on purpose, delete `Prototype`.
+`Prototype/parity/check.sh` plays the web version with made-up fingers and keys, then replays the same touches through the C# code. Every frame has to match: positions, lives, words, camera and every shape. The crowd on the run now fights back, which the prototype's never did, so the check turns that off (`Tuning.Lively`) and compares everything else. It also stops at the first brute or king, because those fights have moved on from the prototype on purpose. It needs Node and .NET 8. Once the Unity game moves on from the prototype on purpose, delete `Prototype`.

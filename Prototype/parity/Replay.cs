@@ -39,6 +39,8 @@ static class Replay
                 case "H": game.HoldLeft = a[1] == "1"; game.HoldRight = a[2] == "1"; break;
                 case "F":
                     game.Frame(N(a[1])); frame++; var s = game.Run ?? game.Demo; var look = game.Look;
+                    // The brute and the king no longer fight the way they did in the prototype, so nothing can match from there on
+                    if (s.Fight != null && s.Fight.Foes.Any(e => e.Kind == FoeKind.Brute || e.Kind == FoeKind.King)) { Console.WriteLine($"{Path.GetFileName(file)}: {frame} frames match up to the first {(s.Fight.Boss ? "king" : "brute")}, largest difference {worst:0.0e0}"); return true; }
                     var mine = new double[] { (int)s.Mode, s.D, s.X, s.Y, s.TargetX, s.Speed, s.UpSpeed, s.Charge, s.ChainLeft, s.Freeze, s.Safe, s.Lives, s.Chain, s.Cuts, s.Hits, s.Blows, s.Answered, s.Combos, s.Pot, look.Pen.Boxes.Count, look.Pen.Discs.Count }
                         .Concat(Sum(look.Pen.Boxes)).Concat(Sum(look.Pen.Discs)).Concat(Camera(look.Shot)).Append(game.RedFlash * 0.35).ToArray();
                     if (mine.Length != a.Length - 2) { Console.WriteLine($"{file}: {mine.Length} values against {a.Length - 2}"); return false; }

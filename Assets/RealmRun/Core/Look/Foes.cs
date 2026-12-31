@@ -95,7 +95,7 @@ namespace RealmRun
         }
 
         // Red blows show where they will pass, pale first and then red
-        static double HeightOf(BlowKind k) => k == BlowKind.Low ? 0.28 : 1.62;
+        static double HeightOf(BlowKind k) => k == BlowKind.Low ? 0.28 : k == BlowKind.Cut ? 1.05 : 1.62;
 
         void DrawWaves(Attack a, double d)
         {
@@ -104,7 +104,7 @@ namespace RealmRun
             {
                 var w = a.Blows[j]; if (j > a.Index) t += w.After;
                 if (w.Kind == BlowKind.Slam) { if (t < 1.25) { double g = Clamp(1 - t / 1.25, 0, 1); Flat(Part.Strip, a.Aim, 0.05, d + 0.9, 2.1, 3.4, Palette.Pale, 0.7); Flat(Part.Strip, a.Aim, 0.065, d + 0.9, 2.1 * g, 3.4 * g, Palette.Red); Pen.Box(Palette.Pale, a.Aim, 0.05, -(d + 0.9), 2.1, 0.03, 3.4); Pen.Box(Palette.Red, a.Aim, 0.065, -(d + 0.9), 2.1 * g, 0.03, 3.4 * g); } }
-                else if (t < WaveTime) { double z = Lerp(0.75, AwayAt - 1, t / WaveTime); Pen.Put(Part.Wave, 0, HeightOf(w.Kind), -(d + z), Room * 2, 1.0, 1, 0, 0, 0, 0xff2a1c, 1); if (w.Kind == BlowKind.Low) Flat(Part.Wave, 0, 0.04, d + z, Room * 2, 1.2, 0xff5a4a, 0.5); Pen.Box(Palette.Red, 0, HeightOf(w.Kind), -(d + z), Room * 2, 0.34, 0.24); if (w.Kind == BlowKind.Low) Pen.Box(Palette.Pale, 0, 0.02, -(d + z), Room * 2, 0.02, 0.7); }
+                else if (t < WaveTime) { double z = Lerp(0.75, AwayAt - 1, t / WaveTime); Pen.Put(Part.Wave, 0, HeightOf(w.Kind), -(d + z), Room * 2, 1.0, 1, 0, 0, 0, w.Kind == BlowKind.Cut ? 0xe6f4ff : 0xff2a1c, 1); if (w.Kind == BlowKind.Low) Flat(Part.Wave, 0, 0.04, d + z, Room * 2, 1.2, 0xff5a4a, 0.5); Pen.Box(w.Kind == BlowKind.Cut ? Palette.White : Palette.Red, 0, HeightOf(w.Kind), -(d + z), Room * 2, 0.34, 0.24); if (w.Kind == BlowKind.Low) Pen.Box(Palette.Pale, 0, 0.02, -(d + z), Room * 2, 0.02, 0.7); }
             }
         }
 

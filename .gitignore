@@ -10,6 +10,7 @@
 /[Rr]ecordings/
 *.csproj
 !/Prototype/parity/Parity.csproj
+!/Tests/BossPace/BossPace.csproj
 *.sln
 *.slnx
 *.user
@@ -26,3 +27,7 @@ sysinfo.txt
 /Prototype/parity/out/
 /Prototype/parity/bin/
 /Prototype/parity/obj/
+
+# The boss fight test
+/Tests/BossPace/bin/
+/Tests/BossPace/obj/

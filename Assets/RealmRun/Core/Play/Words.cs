@@ -58,6 +58,8 @@ namespace RealmRun
             new Lesson("duel", s => s.Run.Incoming != null && !s.Run.Incoming.Bounced && s.Run.Incoming.Due < 0.8, "He strikes back. Tap as his blade lands to parry"),
             new Lesson("hit", s => s.Run.Fight != null && s.Run.Fight.Time > 0.3 && s.Run.Fight.Attack == null && s.Combo == null, "Tap to hit the one in front. The pale ones are waiting."),
             new Lesson("open", s => s.Run.Fight != null && s.Combo == null && s.Run.Fight.Attack == null && s.Run.Fight.Foes.Exists(e => !e.Dead && e.Open > 0.4), "He’s open. Hit him now!"),
+            new Lesson("press", s => s.Run.Fight != null && s.Combo == null && s.Run.CanPress(s.Run.Fight.Front) && s.Run.Fight.Attack.Left > 0.75, "He’s winding up. Get a hit in, then get ready"),
+            new Lesson("wave", s => s.Due(BlowKind.Cut, 0.6) && s.Run.Fight.Attack.Now.Far, "A white wave can be parried. Send it back!", true),
             new Lesson("side", s => s.Due(BlowKind.Cut, 0.6) && s.Run.Fight.Attack.Foe != s.Run.Fight.Front, "One cuts in from the side. Tap as it lands", true),
             new Lesson("parry", s => s.Due(BlowKind.Cut, 0.5), "Tap as the blow lands to parry", true),
             new Lesson("by-low", s => s.Due(BlowKind.Low, 0.75), "Red can’t be parried. Flick up!", true),

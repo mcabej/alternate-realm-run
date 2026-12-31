@@ -6,7 +6,7 @@ namespace RealmRun
         Jump, Slide, Kick, Wall, Land, Cut, Drop, Aim, Power, Life, Hurt, Lose, Win,
         // The fights
         Fight, Front, Join, Wind, Hit, Parry, Dodge, Swing, Early, Late, Break, Slash, Combo, Missed, Flurry, Stage, Kill, Go,
-        // The duels on the run. Parry, Early and Late happen there too
+        // The duels on the run. Parry, Early and Late happen there too, and the brute and the king Clash
         Clash
     }
 
@@ -28,6 +28,7 @@ namespace RealmRun
         public HurtBy Why;      // Hurt
         public ComboKind? Combo; // Combo: nothing if it was dropped
         public Power Power;
-        public bool Far, IsFlurry; // Wind
+        public bool Far, IsFlurry; // Wind. Far on a Parry: his wave goes back at him
+        public bool Pressed;    // Hit: he was winding up
     }
 }

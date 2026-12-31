@@ -86,11 +86,12 @@ namespace RealmRun
                     if (e.Number > 5) { shake = 0.2; punch = 0.2; }
                     break;
                 case EventKind.Hurt: shake = 0.35; break;
-                case EventKind.Hit: swing = 0.18; Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3); if (e.Flag) punch = Math.Max(punch, 0.06); break;
+                case EventKind.Hit: swing = 0.18; Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3); if (e.Flag) punch = Math.Max(punch, 0.06); if (e.Pressed) Chips(s, 4, e.X, e.Z, Palette.White, 4); break;
                 case EventKind.Slash: swing = 0.18; punch = 0.1; Chips(s, e.Flag ? 9 : 5, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Man, 5); break;
                 case EventKind.Parry:
                     sparkOn = true; sparkX = Lerp(s.X, e.X, 0.5); sparkTime = 0.22; sparkBig = e.Flag; punch = e.Flag ? 0.2 : 0.12; Shake(e.Flag ? 0.16 : 0.08); swing = 0; guard = 0.24;
                     Chips(s, e.Flag ? 16 : 8, sparkX, 1.1, Palette.White, 6, 0.1);
+                    if (e.Far) for (int i = -3; i < 4; i++) bits.Add(new Bit { X = s.X + i * 0.5, Y = 1.2, D = s.D + 1, W = 0.45, H = 0.3, L = 0.24, Color = Palette.White, Part = Part.Gem, Vx = (e.X - s.X - i * 0.5) * 3, Vy = 3, Vd = 26, T = 0.3 }); // his wave flies back at him
                     break;
                 case EventKind.Clash:
                     sparkOn = sparkBig = true; sparkX = Lerp(s.X, e.X, 0.5); sparkTime = 0.22; punch = 0.16; Shake(0.18); swing = 0; guard = 0.2; Chips(s, 14, sparkX, 1.1, Palette.White, 7, 0.12); Dust(e.X, e.Y, s.D + e.Z, 8, 3, s.Speed * 0.7);
