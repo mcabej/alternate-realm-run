@@ -201,7 +201,7 @@ namespace RealmRun
             var c = Fight?.Combo; if (c == null || Mode != Mode.Fight) return;
             if (c.Keys != "") { if (c.Time < 0.09) return; if (Math.Abs(c.Time - BeatTime) > Gate.Beat) c.Sharp = false; }
             bool onBeat = c.Sharp; c.Keys += way; c.Time = 0; c.Left = 1.15; c.Foe.Flinch = 0.14; SwingSide = way == 'r' ? 1 : -1; Lunge = new Lunge { Foe = c.Foe, Length = 0.3 }; Freeze = 0.04;
-            Events.Add(new GameEvent { Kind = EventKind.Slash, X = c.Foe.X, Z = c.Foe.Z, Flag = onBeat });
+            Events.Add(new GameEvent { Kind = EventKind.Slash, X = c.Foe.X, Z = c.Foe.Z, Flag = onBeat, Way = way });
             bool any = false;
             for (var k = ComboKind.Flurry; k <= ComboKind.Shove; k++) if (Fits(k, c.Keys)) { any = true; if (FightTuning.Of(k).Keys.Length == c.Keys.Length) { FinishCombo(k); return; } }
             if (!any) FinishCombo(null);

@@ -16,7 +16,7 @@ namespace RealmRun
 
         sealed class Pile { public Mesh Mesh; public Material Material; public Matrix4x4 Fix = Matrix4x4.identity; public bool Turns, Light; public readonly List<Matrix4x4> Places = new List<Matrix4x4>(); public readonly List<Vector4> Tints = new List<Vector4>(), Overs = new List<Vector4>(), Mores = new List<Vector4>(); }
 
-        readonly Camera camera; readonly Material sky; readonly Mesh card; readonly Dictionary<Part, Pile> piles = new Dictionary<Part, Pile>(); readonly List<UnityEngine.Object> made = new List<UnityEngine.Object>();
+        readonly Camera camera; readonly Material sky, streak; readonly Dictionary<Part, float> lengths = new Dictionary<Part, float>(); readonly MaterialPropertyBlock paint = new MaterialPropertyBlock(); readonly Mesh card; readonly Dictionary<Part, Pile> piles = new Dictionary<Part, Pile>(); readonly List<UnityEngine.Object> made = new List<UnityEngine.Object>();
         readonly Matrix4x4[] places = new Matrix4x4[Batch]; readonly Vector4[] tints = new Vector4[Batch], overs = new Vector4[Batch], mores = new Vector4[Batch]; readonly List<MaterialPropertyBlock> blocks = new List<MaterialPropertyBlock>(); int used;
 
         public ModelDrawer(Camera camera)
@@ -34,6 +34,8 @@ namespace RealmRun
                 piles[part] = new Pile { Mesh = card, Material = m, Light = true, Turns = part == Part.Puff };
             }
             sky = Make("Light", null); sky.SetFloat("_Kind", 12); sky.renderQueue = 1000; this.card = card;
+            streak = Make("Light", null); streak.SetFloat("_Kind", 13); streak.renderQueue = 3005;
+            foreach (var pair in piles) if (pair.Key <= Part.Chain && pair.Value.Mesh != null) { var b = pair.Value.Mesh.bounds; float far = 0; for (int i = 0; i < 8; i++) far = Mathf.Max(far, -pair.Value.Fix.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))).z); lengths[pair.Key] = far; } // held things point down their own -Z
             var spark = Make("Figure", null); spark.SetFloat("_Alpha", 1); spark.SetFloat("_Rim", 0); piles[Part.Gem] = new Pile { Mesh = MakeGem(), Material = spark }; // no picture, so all of it glows
         }
 
@@ -48,6 +50,11 @@ namespace RealmRun
         static void Dusk(Material m) { m.SetColor("_Shade", new Color(0.60f, 0.64f, 0.84f)); m.SetFloat("_Fire", 1); }
 
         public void Dispose() { foreach (var m in made) UnityEngine.Object.Destroy(m); }
+
+        /// <summary>From the fist to the point of a weapon.</summary>
+        public float LengthOf(Part part) => lengths.TryGetValue(part, out var n) ? n : 1;
+        internal void Keep(Mesh m) => made.Add(m);
+        internal void Streak(Mesh mesh, Color color) { paint.SetVector(tint, color); paint.SetVector(more, new Vector4(1, 1, 1)); Graphics.RenderMesh(new RenderParams(streak) { camera = camera, matProps = paint, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, worldBounds = new Bounds(camera.transform.position, Vector3.one * 400) }, mesh, 0, Matrix4x4.identity); }
 
         /// <summary>Something held in a hand, already in Unity's space.</summary>
         public void Add(Part part, Matrix4x4 place, Color wash, float glow, float heat, float gone)

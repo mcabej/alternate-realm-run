@@ -22,7 +22,7 @@ To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` file
 | --- | --- |
 | `Assets/RealmRun/Core/Rules` | The game itself, with no Unity in it. Start with `Tuning.cs` and `FightTuning.cs` for speeds, damage and enemy moves |
 | `Assets/RealmRun/Core/Play` | Touch steering, hints, words and which screen is up |
-| `Assets/RealmRun/Core/Look` | Poses, footwork, camera, and which model goes where. The grey shapes are still laid out here, unseen, so the check below keeps working |
+| `Assets/RealmRun/Core/Look` | Poses, footwork, camera, and which model goes where. `Poses.cs` holds every way to hold and swing a weapon. The hall's grey shapes are still laid out here, unseen |
 | `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` moves the characters, `ModelDrawer.cs` draws the rest. `Hud.cs` and `Credits.cs` are the screens, `Ui.cs` and `Forged.cs` the pieces they are made of, and `GateRoom.cs` is the gate behind the menu |
 | `Assets/RealmRun/Resources` | The models, their textures, the shaders, the fonts and the credits. The pictures in `Icons` are taken from the models: after changing one, choose Realm Run > Take the pictures again |
 | `Art` | The same models as Blender files, and the title as a drawing |
@@ -35,4 +35,4 @@ To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` file
 
 ## Checking it against the prototype
 
-`Prototype/parity/check.sh` plays the web version with made-up fingers and keys, then replays the same touches through the C# code. Every frame has to match: positions, lives, words, camera and every shape. The crowd on the run now fights back, which the prototype's never did, so the check turns that off (`Tuning.Lively`) and compares everything else. It also stops at the first brute or king, because those fights have moved on from the prototype on purpose. It needs Node and .NET 8. Once the Unity game moves on from the prototype on purpose, delete `Prototype`.
+`Prototype/parity/check.sh` plays the web version with made-up fingers and keys, then replays the same touches through the C# code. Every frame has to match: positions, lives, fights and words. The crowd on the run now fights back, which the prototype's never did, so the check turns that off (`Tuning.Lively`). The drawing has moved on from the prototype too, so it runs but is not compared. It stops at the first brute or king, because those fights have moved on as well. It needs Node and .NET 8. Once the Unity game moves on from the prototype on purpose, delete `Prototype`.

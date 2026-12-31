@@ -43,6 +43,11 @@ namespace RealmRun
         };
 
         public Vec Apply(double x, double y, double z) => new Vec(M00 * x + M01 * y + M02 * z + M03, M10 * x + M11 * y + M12 * z + M13, M20 * x + M21 * y + M22 * z + M23);
+        /// <summary>The opposite of Apply, for a place that is the same size all ways.</summary>
+        public Vec Undo(Vec v)
+        {
+            v -= new Vec(M03, M13, M23); double k = 1 / (M00 * M00 + M10 * M10 + M20 * M20); return new Vec((M00 * v.X + M10 * v.Y + M20 * v.Z) * k, (M01 * v.X + M11 * v.Y + M21 * v.Z) * k, (M02 * v.X + M12 * v.Y + M22 * v.Z) * k);
+        }
     }
 
     public struct Shape { public Mat Place; public int Color; public bool Plain; } // Plain: only a stand-in, a model is drawn there instead
@@ -80,6 +85,7 @@ namespace RealmRun
         public const int Mist = 0x6b78a4, // what the hall fades into
             Sky = 0xd5d8db, Floor = 0xc3c7cb, Line = 0xb3b8bd, Deck = 0xe2e4e7, DeckSide = 0x9ba1a8, Wall = 0xaeb3b9, Seam = 0x9fa5ac, Abyss = 0x2c2f34,
             Man = 0x666c75, ManDark = 0x4d535b, Hero = 0x17191d, Limb = 0x3f454d, Blade = 0xffffff, Plate = 0x8d939b, Red = 0xd3291f, Pale = 0xdb9f9b, Gold = 0xf2b705, Dim = 0x7d6a2a,
+            Steel = 0x9fd8ff, Fire = 0xff3a22, // what a blade leaves in the air
             Open = 0xb09a55, Dust = 0xf1f2f4, White = 0xffffff, Shade = 0xa6abb1, Boss = 0x3c4148, BossDark = 0x2b2f35, Block = 0x858b93, Far = 0xa3a8af, FarDark = 0x8f959d;
     }
 }

@@ -27,6 +27,7 @@ namespace RealmRun
         public BlowKind Blow;   // Dodge, Swing
         public HurtBy Why;      // Hurt
         public ComboKind? Combo; // Combo: nothing if it was dropped
+        public char Way;        // Slash: l, r, u or d
         public Power Power;
         public bool Far, IsFlurry; // Wind. Far on a Parry: his wave goes back at him
         public bool Pressed;    // Hit: he was winding up
