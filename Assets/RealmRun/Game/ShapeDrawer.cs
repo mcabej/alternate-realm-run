@@ -31,9 +31,10 @@ namespace RealmRun
 
         void Draw(Mesh mesh, List<Shape> shapes)
         {
-            for (int start = 0; start < shapes.Count; start += Batch)
+            for (int next = 0; next < shapes.Count;)
             {
-                int n = Math.Min(Batch, shapes.Count - start); for (int i = 0; i < n; i++) { var s = shapes[start + i]; places[i] = Flip(s.Place); colors[i] = ToVector(s.Color); }
+                int n = 0; for (; next < shapes.Count && n < Batch; next++) { var s = shapes[next]; if (s.Plain) continue; places[n] = Flip(s.Place); colors[n++] = ToVector(s.Color); } // the plain ones only stand in for models
+                if (n == 0) break;
                 if (used == blocks.Count) blocks.Add(new MaterialPropertyBlock());
                 var block = blocks[used++]; block.SetVectorArray(shapeColor, colors);
                 var how = new RenderParams(material) { camera = camera, matProps = block, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, worldBounds = new Bounds(camera.transform.position, Vector3.one * 400) };
@@ -44,7 +45,7 @@ namespace RealmRun
         public static Color ToColor(int hex) => new Color((hex >> 16 & 255) / 255f, (hex >> 8 & 255) / 255f, (hex & 255) / 255f);
         static Vector4 ToVector(int hex) { var c = ToColor(hex); return new Vector4(c.r, c.g, c.b, 1); }
         static Vector3 Flip(Vec v) => new Vector3((float)v.X, (float)v.Y, -(float)v.Z);
-        static Matrix4x4 Flip(Mat m)
+        public static Matrix4x4 Flip(Mat m)
         {
             Matrix4x4 r = default;
             r.m00 = (float)m.M00; r.m01 = (float)m.M01; r.m02 = -(float)m.M02; r.m03 = (float)m.M03;
