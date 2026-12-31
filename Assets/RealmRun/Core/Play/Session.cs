@@ -25,25 +25,25 @@ namespace RealmRun
 
         public Session(SaveData save, Look look, Func<uint> newSeed) { Save = save; Look = look; this.newSeed = newSeed; save.Repair(); ShowMenu(); }
 
-        bool Playing => Run != null && Run.Active;
+        bool Playing => Run != null && Run.Active && !Paused;
         public Combo Combo => Run?.Fight?.Combo;
 
         // ---------- Screens ----------
         void Begin(Run run)
         {
-            Run = run; told.Clear(); Hint = null; callTime = slow = 0; stroke = null; finger = null; Look.Clear(); Page = Page.Playing; PageChanged?.Invoke();
+            Run = run; told.Clear(); Hint = null; callTime = slow = 0; stroke = null; finger = null; Paused = false; Look.Clear(); Page = Page.Playing; PageChanged?.Invoke();
         }
 
         public void StartRun() => Begin(new Run(Save.gate, (Weapon)Save.weapon, newSeed()));
 
         public void ShowMenu()
         {
-            Run = null; Demo = new Run(0, (Weapon)Save.weapon, 7); Demo.Pits.Clear(); Demo.Decks.Clear(); Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
+            Run = null; Paused = false; Demo = new Run(0, (Weapon)Save.weapon, 7); Demo.Pits.Clear(); Demo.Decks.Clear(); Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
             Look.Clear(); Page = Page.Menu; PageChanged?.Invoke();
         }
 
-        public void PickGate(int gate) { Save.gate = gate; Saved?.Invoke(); ShowMenu(); }
-        public void PickWeapon(Weapon weapon) { Save.weapon = (int)weapon; Saved?.Invoke(); ShowMenu(); }
+        public void PickGate(int gate) { Save.gate = gate; Saved?.Invoke(); PageChanged?.Invoke(); }
+        public void PickWeapon(Weapon weapon) { Save.weapon = (int)weapon; Saved?.Invoke(); double time = Demo.Time; ShowMenu(); Demo.Time = time; } // he keeps walking, with the new one in his hand
 
         /// <summary>After a win: run a harder gate with the pot at stake.</summary>
         public void GoDeeper() { Run.GoDeeper(); Begin(Run); }
@@ -56,9 +56,20 @@ namespace RealmRun
             Page = Page.End; PageChanged?.Invoke();
         }
 
+        // ---------- Pausing ----------
+        const double Count = 0.5; // seconds for each number
+        public bool Paused { get; private set; }
+        /// <summary>3, 2, 1 before a paused run carries on, so your thumb is ready. 0 while it stays paused.</summary>
+        public int CountDown => (int)Math.Ceiling(resuming / Count);
+        double resuming;
+
+        public void Pause() { if (!Playing && resuming <= 0) return; Paused = true; resuming = 0; finger = null; stroke = null; HoldLeft = HoldRight = false; PageChanged?.Invoke(); }
+        public void Resume() { if (Paused) resuming = 3 * Count; }
+
         // ---------- One frame ----------
         public void Frame(double dt)
         {
+            if (Paused) { if (resuming <= 0 || (resuming -= dt) > 0) return; Paused = false; PageChanged?.Invoke(); }
             if (Run != null)
             {
                 if (Playing) { pace = Teach(dt) * (slow > 0 ? 0.25 : 1); slow -= dt; Tick(dt); if (Combo != null || NextGate() != null) Hint = null; }

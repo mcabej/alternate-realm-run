@@ -25,15 +25,16 @@ namespace RealmRun
         /// </summary>
         public void Press(int id, double x, double y, double ms)
         {
-            if (!Playing) return;
-            if (Run.Mode == Mode.Fight && Combo == null) Run.Tap();
+            if (!Playing && CountDown == 0) return;
+            if (Playing && Run.Mode == Mode.Fight && Combo == null) Run.Tap();
             if (finger != null && id != finger) return;
             finger = id; lastX = x; trail.Clear(); trail.Add(new Spot { Time = ms, X = x, Y = y }); rest = 0; stroke = null;
         }
 
         public void Drag(int id, double x, double y, double ms)
         {
-            if (id != finger || !Playing) return;
+            if (id != finger) return;
+            if (!Playing) { lastX = x; trail.Clear(); return; } // moving your thumb about while it counts down does nothing
             if (Combo != null) { DragCombo(x, y); lastX = x; trail.Clear(); rest = ms + 170; return; }
             double k = 360 / Width; Steer((x - lastX) / Width * SteerRange); lastX = x; var here = new Spot { Time = ms, X = x, Y = y };
             if (ms < rest) { trail.Clear(); trail.Add(here); return; }
