@@ -9,7 +9,7 @@ namespace RealmRun
         const string SaveKey = "realm-run-1";
         const float WidestShape = 0.62f; // wider screens, such as the editor's, get a portrait strip in the middle
 
-        Session session; Camera view; ShapeDrawer shapes; Fingers fingers; Hud hud; Rect area; int width, height; Rect safe;
+        Session session; Camera view; ShapeDrawer shapes; ModelDrawer models; Troupe troupe; Fingers fingers; Hud hud; Rect area; int width, height; Rect safe;
 
         void Awake()
         {
@@ -18,9 +18,9 @@ namespace RealmRun
 #endif
             UnityEngine.Screen.orientation = ScreenOrientation.Portrait; UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
-            var surround = MakeCamera("Surround", -2, 0xc9ccd0); surround.cullingMask = 0;
-            view = MakeCamera("View", -1, Palette.Sky); view.nearClipPlane = 0.1f; view.farClipPlane = 120;
-            shapes = new ShapeDrawer(view);
+            var surround = MakeCamera("Surround", -2, 0x10121d); surround.cullingMask = 0;
+            view = MakeCamera("View", -1, Palette.Mist); view.nearClipPlane = 0.1f; view.farClipPlane = 120;
+            shapes = new ShapeDrawer(view); models = new ModelDrawer(view); troupe = new Troupe(transform, models);
 
             session = new Session(Load(), new Look(), () => (uint)UnityEngine.Random.Range(1, int.MaxValue));
             session.Buzz += Haptics.Buzz; session.Saved += Store; session.PageChanged += () => { PlayerPrefs.Save(); hud.ShowPage(); };
@@ -45,14 +45,18 @@ namespace RealmRun
         {
             if (width != UnityEngine.Screen.width || height != UnityEngine.Screen.height || safe != UnityEngine.Screen.safeArea) FitScreen();
             fingers.Read(height);
-            session.Frame(Math.Min(0.05, Time.unscaledDeltaTime));
-            shapes.Aim(session.Look.Shot); shapes.Draw(session.Look.Pen);
+            Step(Math.Min(0.05, Time.unscaledDeltaTime));
             hud.Show();
+        }
+
+        void Step(double dt)
+        {
+            session.Frame(dt); var look = session.Look; shapes.Aim(look.Shot); shapes.Draw(look.Pen); troupe.Draw(look.Cast, (float)dt); models.Draw(look.Pen);
         }
 
         void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); }
         void OnApplicationFocus(bool focused) { if (!focused) fingers?.LetGo(); }
-        void OnDestroy() => shapes?.Dispose();
+        void OnDestroy() { shapes?.Dispose(); troupe?.Dispose(); models?.Dispose(); }
 
         static SaveData Load()
         {
