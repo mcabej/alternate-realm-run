@@ -23,7 +23,7 @@ Every push to `master` builds the game on GitHub (`.github/workflows/deploy.yml`
 It needs this set up once:
 
 1. In the repository's Settings > Pages, set Source to **GitHub Actions**.
-2. In Settings > Secrets and variables > Actions, add `UNITY_EMAIL` and `UNITY_PASSWORD` for your Unity account, and `UNITY_LICENSE` with the whole text of your license file. With a Personal license, sign in to Unity Hub on your computer and copy the file from `C:\ProgramData\Unity\Unity_lic.ulf` (Windows) or `/Library/Application Support/Unity/Unity_lic.ulf` (Mac).
+2. In Settings > Secrets and variables > Actions, add `UNITY_EMAIL` and `UNITY_PASSWORD` for a Unity account with a Personal license. If you sign in to Unity with Google, set a password first on the Unity account page under Security; the Google sign-in keeps working.
 
 The Android build is signed with Unity's debug key, so it installs from the file but cannot go on the Play Store yet.
 

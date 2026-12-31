@@ -1,6 +1,6 @@
 # Builds the game on every push to master: the web build goes up on GitHub Pages,
 # the Android build is kept as a download on the run's page.
-# Needs three repository secrets: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD (see README).
+# Needs two repository secrets, UNITY_EMAIL and UNITY_PASSWORD, for a Unity account with a Personal license.
 name: Build and deploy
 
 on:
@@ -33,7 +33,6 @@ jobs:
 
       - uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
@@ -59,6 +58,8 @@ jobs:
 
   android:
     name: Build for Android
+    # After the web build, so the two never hold Personal license seats at once.
+    needs: web
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -80,7 +81,6 @@ jobs:
 
       - uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
