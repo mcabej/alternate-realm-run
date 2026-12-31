@@ -72,6 +72,12 @@ His coat, armour, boots and gloves were made for this game.
 | Saw | [Metal wood viking shield](https://sketchfab.com/3d-models/b2cf775eb4ca43f985958b01ad20b383) | dwelfster | CC BY 4.0 |
 | Saw | [Castle Materials](https://sketchfab.com/3d-models/11610527aea94bd59323966be9ea600d) | bumstrum | CC BY 4.0 |
 
+## Movement
+
+| In the game | Clips | By | Licence |
+| --- | --- | --- | --- |
+| Everyone's movement | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) | Mesh2Motion, Quaternius | CC0 |
+
 ## Lettering
 
 | In the game | Font | By | Licence |

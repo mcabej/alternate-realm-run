@@ -1,126 +1,218 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 using UnityEngine.Rendering;
 
 namespace RealmRun
 {
     /// <summary>
-    /// One character. Bends its skeleton to a <see cref="Figure"/> every frame: the hips go where the figure's are, the feet and hands
-    /// reach for theirs, and cloth swings after. Every model in Resources/Models has the same bone names, so one of these fits all.
+    /// One character. Every frame it plays the clip its <see cref="Figure"/> asks for and then sees to what a clip cannot know: going from one
+    /// clip to the next without a jump, feet that stay where they stand, both hands on a hilt, blades that meet, and cloth. The order of
+    /// that, and why, is in docs/ANIMATION.md.
     /// </summary>
-    public sealed class Puppet
+    public sealed class Puppet : IDisposable
     {
         static readonly int tint = Shader.PropertyToID("_Tint"), over = Shader.PropertyToID("_Over"), more = Shader.PropertyToID("_More"), floorAt = Shader.PropertyToID("_Floor");
-        const float Hip = 0.8f; // where the figure's hips are
+        static readonly string[] joints = { "hips", "thighL", "shinL", "footL", "thighR", "shinR", "footR", "spine", "chest", "neck", "head", "clavL", "armL", "foreL", "handL", "clavR", "armR", "foreR", "handR" }; const int Hips = 0, Upper = 7; // from Upper on: what his arms take along
+        static Dictionary<string, AnimationClip> clips; // by name
 
-        struct Joint { public Transform Bone; public Vector3 At; public Quaternion Turn; } // At and Turn: at rest, at size 1
-        sealed class Limb { public Joint A, B, C; public Vector3 End, Pole; public float Up, Low; }
-        sealed class Cloth { public Joint[] Bones; public Vector3[] Rest, Now, Was; public float Step; public Vector3 Out; }
+        sealed class Limb { public Transform A, B, C; public float Up, Low; }
+        sealed class Leg { public Limb Limb; public Vector3 Ball, Heel, Was, Held, Off; public bool On, Down; public float Go, Late; } // Ball and Heel: from his ankle, in the foot's own space. Held: the spot he stands on. Off: how far from the clip his foot still is while it steps, Go: how much of that step is left, and Late: how long he has stood on a spot that is not quite right
+        sealed class Hand { public Limb Limb; public Vector3 Grip, Thumb, Knuckles, Tip; public Trail Trail = new Trail(); public Vector3 At, Aim; public float Hold; } // in the hand's own space: where the grip is, which way a blade leaves the fist, and which way its edge faces. At, Aim and Hold: where the game last wanted it, in his space, and how much of that is left
+        sealed class Cloth { public Transform[] Bones; public Quaternion[] Turn; public Vector3[] Rest, Now, Was; public float Step; public Vector3 Out; }
 
         public readonly Role Role; public bool Seen;
-        readonly GameObject body; readonly Transform root; readonly SkinnedMeshRenderer skin; readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
-        readonly Joint hips, spine, chest, neck, head; readonly Limb armL, armR, legL, legR; readonly List<Cloth> cloths = new List<Cloth>(); readonly Quaternion facing; readonly Vector3 thighs;
-        Vector3 lastHip, edgeL, edgeR, tipL, tipR; bool fresh = true; float size = 1, beat; bool still; readonly Trail trailL = new Trail(), trailR = new Trail();
+        readonly GameObject body; readonly Transform root, hips, spine, chest, neck, head; readonly SkinnedMeshRenderer skin; readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+        readonly Leg legL, legR; readonly Hand handL, handR; readonly List<Cloth> cloths = new List<Cloth>(); readonly Quaternion facing, hipsTurn, headTurn, chestTurn; readonly Vector3 hipsAt;
+        PlayableGraph graph; AnimationMixerPlayable mixer; readonly Dictionary<Clip, int> inputs = new Dictionary<Clip, int>(); int playing = -1;
+        readonly Transform[] bones; readonly Quaternion[] pose, arms; readonly Settle[] settles; readonly Quaternion[] last, before; Vector3 hipsPose, hipsLast, hipsBefore; Settle hipsSettle; float lastStep; Clip move, upper; int cue;
+        Vector3 lastHip; bool fresh = true, still; float size = 1, beat, aimed, gripped;
 
         public Puppet(Role role, Material[] materials, Transform parent)
         {
             Role = role; body = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Models/" + role), parent); body.name = role.ToString(); root = body.transform; root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             skin = body.GetComponentInChildren<SkinnedMeshRenderer>(); skin.sharedMaterials = materials; skin.shadowCastingMode = ShadowCastingMode.Off; skin.receiveShadows = false; skin.lightProbeUsage = LightProbeUsage.Off; skin.reflectionProbeUsage = ReflectionProbeUsage.Off; skin.quality = SkinQuality.Bone4; skin.updateWhenOffscreen = true;
-            var bones = new Dictionary<string, Transform>(); foreach (var t in body.GetComponentsInChildren<Transform>()) bones[t.name] = t;
-            Joint J(string n) => bones.TryGetValue(n, out var t) ? new Joint { Bone = t, At = t.position, Turn = t.rotation } : default;
-            hips = J("hips"); spine = J("spine"); chest = J("chest"); neck = J("neck"); head = J("head");
-            Vector3 left = J("thighL").At - J("thighR").At; left.y = 0; var forward = Vector3.Cross(Vector3.up, left.normalized); facing = Quaternion.LookRotation(forward, Vector3.up); thighs = (J("thighL").At + J("thighR").At) / 2;
-            Limb Make(string a, string b, string c, string end, Vector3 pole) { var l = new Limb { A = J(a), B = J(b), C = J(c), End = J(end).At, Pole = pole }; l.Up = Vector3.Distance(l.A.At, l.B.At); l.Low = Vector3.Distance(l.B.At, l.End); return l; }
-            armL = Make("armL", "foreL", "handL", "gripL", -forward); armR = Make("armR", "foreR", "handR", "gripR", -forward); legL = Make("thighL", "shinL", "footL", "footL", forward); legR = Make("thighR", "shinR", "footR", "footR", forward);
+            var named = new Dictionary<string, Transform>(); foreach (var t in body.GetComponentsInChildren<Transform>()) named[t.name] = t; Vector3 left = named["thighL"].position - named["thighR"].position; left.y = 0; var forward = Vector3.Cross(Vector3.up, left.normalized); facing = Quaternion.LookRotation(forward, Vector3.up);
+            hips = named["hips"]; spine = named["spine"]; chest = named["chest"]; neck = named["neck"]; head = named["head"]; hipsTurn = hips.rotation; chestTurn = chest.rotation; headTurn = head.rotation; hipsAt = hips.position;
+
+            Limb Bend(string a, string b, string c, Vector3 end) => new Limb { A = named[a], B = named[b], C = named[c], Up = Vector3.Distance(named[a].position, named[b].position), Low = Vector3.Distance(named[b].position, end) };
+            Leg Step(string s) { var foot = named["foot" + s]; float up = foot.position.y; var undo = Quaternion.Inverse(foot.rotation); return new Leg { Limb = Bend("thigh" + s, "shin" + s, "foot" + s, foot.position), Ball = undo * (forward * (up * 1.3f) + Vector3.down * up), Heel = undo * (forward * (up * -0.5f) + Vector3.down * up) }; }
+            Hand Fist(string s) { var h = named["hand" + s]; Vector3 grip = named["grip" + s].position - h.position, along = grip.normalized, thumb = Vector3.ProjectOnPlane(forward, along).normalized; var undo = Quaternion.Inverse(h.rotation); return new Hand { Limb = Bend("arm" + s, "fore" + s, "hand" + s, h.position), Grip = undo * grip, Thumb = undo * thumb, Knuckles = undo * along }; }
+            legL = Step("L"); legR = Step("R"); handL = Fist("L"); handR = Fist("R");
             foreach (var name in new[] { "F", "B", "L", "R", "FL", "FR", "SL", "SR", "BL", "BR" })
             {
-                if (!bones.ContainsKey("tail" + name + "0")) continue; var c = new Cloth { Bones = new[] { J($"tail{name}0"), J($"tail{name}1"), J($"tail{name}2") }, Now = new Vector3[4], Was = new Vector3[4] };
-                c.Rest = new[] { c.Bones[0].At, c.Bones[1].At, c.Bones[2].At, c.Bones[2].At * 2 - c.Bones[1].At }; c.Step = Vector3.Distance(c.Rest[0], c.Rest[1]); c.Out = c.Rest[1] - hips.At; c.Out.y = 0; c.Out.Normalize(); cloths.Add(c);
+                if (!named.ContainsKey("tail" + name + "0")) continue; var links = new[] { named[$"tail{name}0"], named[$"tail{name}1"], named[$"tail{name}2"] }; var c = new Cloth { Bones = links, Turn = Array.ConvertAll(links, b => b.rotation), Now = new Vector3[4], Was = new Vector3[4] };
+                c.Rest = new[] { links[0].position, links[1].position, links[2].position, links[2].position * 2 - links[1].position }; c.Step = Vector3.Distance(c.Rest[0], c.Rest[1]); c.Out = c.Rest[1] - hips.position; c.Out.y = 0; c.Out.Normalize(); cloths.Add(c);
             }
+
+            // The clips play on a Humanoid made from this very skeleton. The game says at what moment, so nothing here has a clock of its own
+            var animator = body.GetComponent<Animator>(); if (animator == null) animator = body.AddComponent<Animator>(); animator.avatar = Human.Of(role, body, named, facing); animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            graph = PlayableGraph.Create("Puppet"); graph.SetTimeUpdateMode(DirectorUpdateMode.Manual); mixer = AnimationMixerPlayable.Create(graph, 0); AnimationPlayableOutput.Create(graph, "Body", animator).SetSourcePlayable(mixer); graph.Play();
+            bones = Array.ConvertAll(joints, n => named[n]); pose = new Quaternion[bones.Length]; arms = new Quaternion[bones.Length]; last = new Quaternion[bones.Length]; before = new Quaternion[bones.Length]; settles = new Settle[bones.Length];
         }
 
+        public void Dispose() { if (graph.IsValid()) graph.Destroy(); }
         public void Show(bool on) { if (body.activeSelf != on) body.SetActive(on); if (!on) fresh = true; }
 
         static Vector3 V(Vec v) => new Vector3((float)v.X, (float)v.Y, -(float)v.Z);
-        static Quaternion From(Vector3 dir, Vector3 pole) => Quaternion.LookRotation(dir, pole);
 
+        // ---------- 1. The clip ----------
+        void Sample(Clip clip, double at, Quaternion[] into, out Vector3 middle)
+        {
+            if (!inputs.TryGetValue(clip, out int n))
+            {
+                if (clips == null || clips.Count == 0) { clips = new Dictionary<string, AnimationClip>(); foreach (var c in Resources.LoadAll<AnimationClip>("Moves")) clips[c.name] = c; }
+                var made = AnimationClipPlayable.Create(graph, clips[Clips.FileOf(clip)]); made.SetApplyFootIK(false); made.SetApplyPlayableIK(false); n = inputs[clip] = mixer.AddInput(made, 0);
+            }
+            if (playing != n) { if (playing >= 0) mixer.SetInputWeight(playing, 0); mixer.SetInputWeight(n, 1); playing = n; }
+            var p = mixer.GetInput(n); p.SetTime(at); p.SetTime(at); graph.Evaluate(0); for (int i = 0; i < bones.Length; i++) into[i] = bones[i].localRotation; middle = hips.localPosition;
+        }
+
+        // ---------- 2. From one clip to the next ----------
+        // The new clip takes over at once. What is left of the old one is how far off he still is and how fast that was changing, and it dies out along
+        // one smooth curve. Jerk-free, and it only ever costs one clip. This is David Bollo's inertialization, from Gears of War 4
+        struct Settle
+        {
+            public Vector3 Way; float a, b, c, half, speed, off, time, t;
+            public static Settle Begin(Vector3 way, float off, float earlier, float dt, float time)
+            {
+                float v = dt > 0 ? (off - earlier) / dt : 0; if (v * off > 0) v = 0; if (off != 0 && v != 0) time = Mathf.Min(time, -5 * off / v); if (time < 0.001f) return default;
+                float now = Mathf.Max(0, (-8 * v * time - 20 * off) / (time * time)), t2 = time * time, t3 = t2 * time;
+                return new Settle { Way = way, off = off, speed = v, half = now / 2, time = time, a = -(now * t2 + 6 * v * time + 12 * off) / (2 * t3 * t2), b = (3 * now * t2 + 16 * v * time + 30 * off) / (2 * t2 * t2), c = -(3 * now * t2 + 12 * v * time + 20 * off) / (2 * t3) };
+            }
+            public float Next(float dt) { t += dt; if (t >= time) return 0; return ((((a * t + b) * t + c) * t + half) * t + speed) * t + off; }
+        }
+
+        void Blend(Figure f, float dt)
+        {
+            bool turned = f.Move != move || f.Arms != upper || f.Cue != cue; move = f.Move; upper = f.Arms; cue = f.Cue;
+            if (fresh) { Array.Clear(settles, 0, settles.Length); hipsSettle = default; }
+            else if (turned)
+            {
+                for (int i = 0; i < bones.Length; i++)
+                {
+                    var undo = Quaternion.Inverse(pose[i]); Spin(last[i] * undo, out var axis, out float angle); var was = before[i] * undo; float earlier = 2 * Mathf.Atan2(Vector3.Dot(new Vector3(was.x, was.y, was.z), axis), was.w); earlier = Mathf.Repeat(earlier + Mathf.PI, 2 * Mathf.PI) - Mathf.PI; settles[i] = Settle.Begin(axis, angle, earlier, lastStep, (float)f.Ease);
+                }
+                Vector3 gap = hipsLast - hipsPose, way = gap.normalized; hipsSettle = Settle.Begin(way, gap.magnitude, Vector3.Dot(hipsBefore - hipsPose, way), lastStep, (float)f.Ease);
+            }
+            for (int i = 0; i < bones.Length; i++) { float left = settles[i].Next(dt); if (left != 0) pose[i] = Quaternion.AngleAxis(left * Mathf.Rad2Deg, settles[i].Way) * pose[i]; }
+            hipsPose += hipsSettle.Way * hipsSettle.Next(dt); if (dt <= 0 && !fresh) return;
+            if (fresh) { Array.Copy(pose, before, pose.Length); hipsBefore = hipsPose; } else { Array.Copy(last, before, last.Length); hipsBefore = hipsLast; }
+            Array.Copy(pose, last, pose.Length); hipsLast = hipsPose; lastStep = dt;
+        }
+        static void Spin(Quaternion q, out Vector3 axis, out float angle) { if (q.w < 0) q = new Quaternion(-q.x, -q.y, -q.z, -q.w); var v = new Vector3(q.x, q.y, q.z); float n = v.magnitude; angle = 2 * Mathf.Atan2(n, q.w); axis = n > 1e-6f ? v / n : Vector3.up; }
+
+        // ---------- All of it, in order ----------
         public void Pose(Figure f, float dt, ModelDrawer models)
         {
-            size = (float)f.Size; root.localScale = Vector3.one * size; var m = ShapeDrawer.Flip(f.Body);
-            Vector3 up = ((Vector3)m.GetColumn(1)).normalized, ahead = ((Vector3)m.GetColumn(2)).normalized * (f.Away ? 1 : -1), hip = m.MultiplyPoint3x4(new Vector3(0, Hip, 0));
-            var turn = Quaternion.LookRotation(ahead, up); var q = turn * Quaternion.Inverse(facing);
+            still = dt <= 0; beat = still ? 0 : (float)f.Beat; size = (float)f.Size; var m = ShapeDrawer.Flip(f.Body); Vector3 up = ((Vector3)m.GetColumn(1)).normalized, ahead = ((Vector3)m.GetColumn(2)).normalized * (f.Away ? 1 : -1), across = Vector3.Cross(up, ahead);
+            root.localScale = Vector3.one * size; root.SetPositionAndRotation(m.GetColumn(3), Quaternion.LookRotation(ahead, up)); float floor = (float)f.Floor;
 
-            // The trunk: hips where the figure's are, then a bow and a turn shared out over the back
-            hips.Bone.SetPositionAndRotation(hip + q * (hips.At - thighs) * size, q * hips.Turn); // his hip joints sit where the legs start
-            Vector3 across = turn * Vector3.right; float bow = (float)f.Bow * Mathf.Rad2Deg, twist = (float)f.Twist * Mathf.Rad2Deg * (f.Away ? -1 : 1), tip = -(float)f.Side * Mathf.Rad2Deg;
-            var half = Quaternion.AngleAxis(twist * 0.4f, up) * Quaternion.AngleAxis(tip * 0.5f, ahead) * Quaternion.AngleAxis(bow * 0.5f, across); var full = Quaternion.AngleAxis(twist, up) * Quaternion.AngleAxis(tip, ahead) * Quaternion.AngleAxis(bow, across);
-            spine.Bone.rotation = half * q * spine.Turn; chest.Bone.rotation = full * q * chest.Turn;
-            Vector3 level = new Vector3(ahead.x, 0, ahead.z); if (level.sqrMagnitude < 0.05f || up.y < 0.3f) level = ahead; // he keeps looking where he goes, however he leans
-            var gaze = Quaternion.LookRotation(Vector3.Slerp(level.normalized, ahead, 0.25f), Vector3.Slerp(up.y < 0.3f ? up : Vector3.up, up, 0.4f)) * Quaternion.AngleAxis((float)f.Nod * Mathf.Rad2Deg, Vector3.right) * Quaternion.Inverse(facing); var held = full * q;
-            if (neck.Bone != null) neck.Bone.rotation = Quaternion.Slerp(held, gaze, 0.45f) * neck.Turn; head.Bone.rotation = Quaternion.Slerp(held, gaze, 0.9f) * head.Turn;
-
-            // Legs. A lifted foot points its toes
-            Vector3 face = V(f.Face).normalized; float ankle = legL.C.At.y * size; Leg(legL, V(f.FootLeft), face, up, ankle, (float)f.Floor); Leg(legR, V(f.FootRight), face, up, ankle, (float)f.Floor);
-
-            still = dt <= 0; beat = still ? 0 : (float)f.Beat; // while the game is paused, streaks stay in the air and blades stay as they are
-            // Arms, then what they hold. With both hands on it, the weapon comes to where both can reach
-            Vector3 back = full * -ahead, leftOf = full * -across, right = V(f.HandRight), left = V(f.HandLeft), aim = V(f.AimRight), aimLeft = V(f.AimLeft); float grip = (float)f.Grip, aimed = (float)f.Aimed;
-            if (f.Right != Part.None) for (int i = 0; i < 6; i++)
+            Sample(f.Move, f.At, pose, out hipsPose);
+            if (f.Arms != Clip.None) // his legs do one thing and the rest of him another. The back goes by how it stands in the room, not by how the hips swing under it
             {
-                right = Within(armR, right); if (aimed > 0) aim = Vector3.Slerp(V(f.AimRight).normalized, (V(f.Through) - right).normalized, aimed); if (grip <= 0) continue;
-                Vector3 hilt = right - aim.normalized * (Apart * size); right += (Within(armL, hilt) - hilt) * grip;
+                Sample(f.Arms, f.ArmsAt, arms, out _); pose[Upper] = Quaternion.Inverse(pose[Hips]) * Quaternion.Slerp(pose[Hips] * pose[Upper], arms[Hips] * arms[Upper], 0.85f); for (int i = Upper + 1; i < pose.Length; i++) pose[i] = arms[i];
             }
-            if (grip > 0) { left = Vector3.Lerp(left, right - aim.normalized * (Apart * size), grip); if (grip > 0.5f) aimLeft = aim; }
-            Arm(armR, right, aim, (back - leftOf * 0.55f - up * 0.75f).normalized, up, f, f.Right, V(f.EdgeRight), ref tipR, ref edgeR, models, trailR, f.TrailRight, hip); Arm(armL, left, aimLeft, (back + leftOf * 0.55f - up * 0.75f).normalized, up, f, f.Left, V(f.EdgeLeft), ref tipL, ref edgeL, models, trailL, f.TrailLeft, hip);
+            Blend(f, beat); hips.localPosition = hipsPose; for (int i = 0; i < bones.Length; i++) bones[i].localRotation = pose[i];
 
-            Swing(q, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, up.y)); fresh = false; lastHip = hip;
-            Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)f.Tinted; block.SetVector(tint, Vector4.one); block.SetVector(over, wash); block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone)); block.SetFloat(floorAt, f.Floor < -9 || f.Gone > 0.5 ? -99 : (float)f.Floor); skin.SetPropertyBlock(block);
+            // What the moment adds: a jolt, a lean, and his eyes on where he is going
+            if (f.Sink != 0) hips.position -= Vector3.up * ((float)f.Sink * size);
+            if (f.Bow != 0 || f.Twist != 0 || f.Side != 0) { var half = Quaternion.AngleAxis((float)f.Twist * -28.6f, up) * Quaternion.AngleAxis((float)f.Side * -28.6f, ahead) * Quaternion.AngleAxis((float)f.Bow * 28.6f, across); spine.rotation = half * spine.rotation; chest.rotation = half * chest.rotation; }
+            if (f.Gaze > 0) { var level = Vector3.ProjectOnPlane(ahead, Vector3.up); if (level.sqrMagnitude > 0.05f) { var to = Quaternion.LookRotation(level, Vector3.up) * Quaternion.Inverse(facing) * headTurn; float g = (float)f.Gaze; neck.rotation = Quaternion.Slerp(Quaternion.identity, to * Quaternion.Inverse(head.rotation), g * 0.4f) * neck.rotation; head.rotation = Quaternion.Slerp(head.rotation, to, g * 0.7f); } }
+            if (f.Nod != 0) head.rotation = Quaternion.AngleAxis((float)f.Nod * 57.3f, across) * head.rotation;
+
+            Stand(legL, legR, f, floor); Stand(legR, legL, f, floor); Hands(f);
+            var turn = hips.rotation * Quaternion.Inverse(hipsTurn); var hip = hips.position;
+            Held(handR, f, f.Right, f.TrailRight, models, hip); Held(handL, f, f.Left == Part.None && f.Lefty ? Part.None : f.Left, f.TrailLeft, models, hip);
+            Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor); fresh = false; lastHip = hip;
+            Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)f.Tinted; block.SetVector(tint, Vector4.one); block.SetVector(over, wash); block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone)); block.SetFloat(floorAt, floor < -9 || f.Gone > 0.5 ? -99 : floor); skin.SetPropertyBlock(block);
         }
 
+        // Bends a limb of two bones so its end gets to a spot, and leaves the knee or elbow on the side it is already on
+        void Reach(Limb l, Vector3 to)
+        {
+            Vector3 from = l.A.position, joint = l.B.position, end = l.C.position, way = to - from; float a = l.Up * size, b = l.Low * size, n = Mathf.Clamp(way.magnitude, Mathf.Abs(a - b) + 0.01f, (a + b) * 0.998f); if (way == Vector3.zero) return; way.Normalize();
+            var pole = Vector3.ProjectOnPlane(joint - from, (end - from).normalized); pole = Quaternion.FromToRotation(end - from, way) * pole; pole = Vector3.ProjectOnPlane(pole, way); if (pole.sqrMagnitude < 1e-6f) pole = Vector3.ProjectOnPlane(root.forward, way); pole.Normalize();
+            float along = (n * n + a * a - b * b) / (2 * n), off = Mathf.Sqrt(Mathf.Max(0, a * a - along * along)); Vector3 bend = from + way * along + pole * off; var keep = l.C.rotation;
+            l.A.rotation = Quaternion.FromToRotation(joint - from, bend - from) * l.A.rotation; l.B.rotation = Quaternion.FromToRotation(l.C.position - l.B.position, from + way * n - l.B.position) * l.B.rotation; l.C.rotation = keep;
+        }
+
+        // ---------- 3. Feet ----------
+        // The ball of a foot that is down stays where it is while he turns, leans, is pushed or lifts his heel. When it has fallen too far behind he takes
+        // a step, one foot at a time
+        void Stand(Leg l, Leg other, Figure f, float floor)
+        {
+            bool runs = f.Move == Clip.Run; Vector3 ankle = l.Limb.C.position, ball = l.Limb.C.rotation * l.Ball * size, foot = ankle + ball; float limit = (runs ? 0.4f : 0.2f) * size, low = Mathf.Min(ball.y, (l.Limb.C.rotation * l.Heel).y * size); if (floor < -9) { l.On = false; l.Go = 0; l.Was = foot - root.position; return; }
+            if (!f.Planted && !runs) { l.On = false; l.Go = 0; }
+            else
+            {
+                var own = foot - root.position; float speed = beat > 0 ? Vector3.ProjectOnPlane(own - l.Was, Vector3.up).magnitude / beat : 0; if (beat > 0 || fresh) { l.Down = ankle.y + low < floor + (runs ? 0.03f : 0.05f) * size && (runs || speed < 1.6f * size); l.Was = own; } bool down = l.Down;
+                if (fresh) { l.On = down; l.Held = foot; l.Go = 0; }
+                float far = Vector3.ProjectOnPlane(l.Held - foot, Vector3.up).magnitude;
+                l.Late = l.On && !runs && far > 0.05f * size ? l.Late + beat : 0;
+                if (l.On && (!down || (far > limit || l.Late > 0.22f) && (other.Go < 0.3f || far > limit * 2.4f))) { l.On = false; l.Off = l.Held - foot; l.Off.y = 0; l.Go = l.Off.magnitude > 1.5f ? 0 : 1; l.Late = 0; }
+                if (l.On) { foot.x = l.Held.x; foot.z = l.Held.z; }
+                else if (l.Go > 0) { l.Go = Mathf.Max(0, l.Go - beat / 0.15f); float k = l.Go * l.Go * (3 - 2 * l.Go); foot += l.Off * k; if (down && !runs) foot.y += Mathf.Sin(l.Go * Mathf.PI) * Mathf.Min(0.13f * size, l.Off.magnitude * 0.45f); }
+                if (!l.On && (l.Go <= 0 || runs) && down) { l.On = true; l.Held = foot; }
+            }
+            var to = foot - ball; to.y = Mathf.Max(to.y, floor - low); if ((to - ankle).sqrMagnitude > 1e-6f) Reach(l.Limb, to);
+        }
+
+        // ---------- 4. Hands ----------
         const float Apart = 0.17f; // between his hands on a hilt
-        Vector3 Within(Limb l, Vector3 to) { var from = l.A.Bone.position; return from + Vector3.ClampMagnitude(to - from, (l.Up + l.Low) * size * 0.985f); }
+        Vector3 GripOf(Hand h) => h.Limb.C.position + h.Limb.C.rotation * h.Grip * size;
+        Vector3 BladeOf(Hand h) => h.Limb.C.rotation * h.Thumb;
 
-        // Bends a limb of two bones so its end gets to the spot, with the joint towards the pole. Gives back which way the lower half points
-        Vector3 Reach(Limb l, Vector3 to, Vector3 pole)
+        // Brings a fist to a spot with its blade pointing some way. weight: 0 leaves the clip as it is
+        void Put(Hand h, Vector3 to, Vector3 aim, float weight)
         {
-            Vector3 from = l.A.Bone.position, way = to - from; float a = l.Up * size, b = l.Low * size, n = Mathf.Clamp(way.magnitude, Mathf.Abs(a - b) + 0.01f, (a + b) * 0.998f); way.Normalize(); pole = Vector3.ProjectOnPlane(pole, way).normalized; if (pole == Vector3.zero) pole = Vector3.up;
-            float along = (n * n + a * a - b * b) / (2 * n), off = Mathf.Sqrt(Mathf.Max(0, a * a - along * along)); Vector3 joint = from + way * along + pole * off, end = from + way * n;
-            l.A.Bone.rotation = From(joint - from, pole) * Quaternion.Inverse(From(l.B.At - l.A.At, l.Pole)) * l.A.Turn; l.B.Bone.rotation = From(end - joint, pole) * Quaternion.Inverse(From(l.End - l.B.At, l.Pole)) * l.B.Turn; return (end - joint).normalized;
+            if (weight <= 0) return; var hand = h.Limb.C; var from = BladeOf(h); var turn = aim == Vector3.zero ? hand.rotation : Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(from, aim), weight) * hand.rotation; to = Vector3.Lerp(GripOf(h), to, weight);
+            Reach(h.Limb, to - turn * h.Grip * size); var fore = h.Limb.B; Vector3 along = (hand.position - fore.position).normalized; var twist = turn * Quaternion.Inverse(hand.rotation); float roll = 2 * Mathf.Atan2(Vector3.Dot(new Vector3(twist.x, twist.y, twist.z), along), twist.w) * Mathf.Rad2Deg; roll = Mathf.DeltaAngle(0, roll);
+            fore.rotation = Quaternion.AngleAxis(roll * 0.5f, along) * fore.rotation; hand.rotation = turn; // half of what the wrist turns, the forearm does
         }
 
-        void Leg(Limb l, Vector3 sole, Vector3 face, Vector3 up, float ankle, float floor)
+        void Hands(Figure f)
         {
-            Vector3 upright = Vector3.Dot(up, Vector3.up) > 0.4f ? Vector3.up : up; var shin = Reach(l, sole + upright * ankle, face); // on a wall, down is the wall
-            float lifted = floor < -9 ? 0.6f : Mathf.Clamp01((sole.y - floor) / 0.35f); Vector3 toes = Vector3.ProjectOnPlane(face, upright).normalized, loose = Vector3.ProjectOnPlane(face, shin).normalized; loose = (loose + shin * 0.35f).normalized;
-            var way = Vector3.Slerp(toes, loose, lifted * 0.8f); l.C.Bone.rotation = From(way, -shin) * Quaternion.Inverse(From(l.Pole, Vector3.up)) * l.C.Turn;
-        }
-
-        void Arm(Limb l, Vector3 hand, Vector3 aim, Vector3 pole, Vector3 up, Figure f, Part part, Vector3 facing, ref Vector3 tip, ref Vector3 edge, ModelDrawer models, Trail trail, bool cuts, Vector3 home)
-        {
-            Vector3 goal = hand, fist = hand;
-            for (int i = 0; i < 4; i++) // turning the wrist moves the fist a little, so look where it went and aim again
+            Keep(handR, f.HoldRight, f.HandRight, f.AimRight); Keep(handL, f.HoldLeft, f.HandLeft, f.AimLeft); aimed = f.Aimed > 0 ? Mathf.Min((float)f.Aimed, aimed + beat / 0.03f) : 0; gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.1f);
+            Hand main = f.Lefty || f.Other ? handL : handR, off = main == handR ? handL : handR;
+            if (f.Aimed > 0) // his blade has to cross this spot, with a hand's room at either end
             {
-                var fore = Reach(l, goal, pole); var side = aim == Vector3.zero ? Vector3.zero : Vector3.ProjectOnPlane(aim, fore); var follow = l.B.Bone.rotation * Quaternion.Inverse(l.B.Turn);
-                float turned = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.12f, 0.4f, side.magnitude)); // the thumb goes to the blade's side of the fist, unless the blade runs on from his arm
-                var set = turned > 0 ? Quaternion.Slerp(follow, From(fore, side) * Quaternion.Inverse(From(l.End - l.B.At, -l.Pole)), turned) : follow; l.B.Bone.rotation = Quaternion.Slerp(follow, set, 0.45f) * l.B.Turn; l.C.Bone.rotation = set * l.C.Turn;
-                fist = l.C.Bone.position + l.C.Bone.rotation * Quaternion.Inverse(l.C.Turn) * (l.End - l.C.At) * size; goal += hand - fist;
+                Vector3 spot = V(f.Through), grip = GripOf(main), way = (spot - grip).normalized; float far = Vector3.Distance(spot, grip), good = Mathf.Clamp(far, 0.45f * size, 0.85f * size); Vector3 shoulder = main.Limb.A.position, to = spot - way * good; to = shoulder + Vector3.ClampMagnitude(to - shoulder, (main.Limb.Up + main.Limb.Low) * size * 0.97f); Put(main, to, (spot - to).normalized, aimed);
             }
-            if (part == Part.None || aim == Vector3.zero) { trail.Clear(); return; }
-            Vector3 grip = fist, now = aim.normalized, moved = Vector3.ProjectOnPlane(now - tip, now); tip = now; if (edge == Vector3.zero || fresh) edge = Vector3.up; // a moving blade leads with its edge
-            if (facing != Vector3.zero) edge = facing; else if (!still) edge = moved.magnitude > 0.06f ? moved.normalized : Vector3.Slerp(edge, up, 0.12f); var hold = Vector3.ProjectOnPlane(edge, now); if (hold.sqrMagnitude < 0.01f) hold = Vector3.ProjectOnPlane(Vector3.right, now);
-            Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)(f.Tinted * 0.7);
-            models.Add(part, Matrix4x4.TRS(grip, Quaternion.LookRotation(-now, hold), new Vector3(size, size, size * (float)f.Long)), wash, 1, (float)f.Heat, (float)f.Gone);
-            if (fresh) trail.Clear(); if (cuts && !still) trail.Add(grip - home, grip + now * (models.LengthOf(part) * size * (float)f.Long) - home); trail.Draw(home, ShapeDrawer.ToColor(f.Trail), beat, models);
+            if (gripped > 0) // the hilt goes where both his arms can get to it, and the blade still crosses that spot
+            {
+                Vector3 aim = BladeOf(main), at = GripOf(main), was = at; bool meets = aimed > 0; Vector3 mainWrist = main.Limb.C.position - at, offWrist = -(Quaternion.FromToRotation(BladeOf(off), aim) * off.Limb.C.rotation * off.Grip) * size;
+                for (int i = 0; i < 6; i++) { at = Near(off, at - aim * (Apart * size) + offWrist) - offWrist + aim * (Apart * size); at = Near(main, at + mainWrist) - mainWrist; if (meets) aim = Vector3.Slerp(aim, (V(f.Through) - at).normalized, aimed); }
+                if (at != was) { Put(main, at, aim, gripped); aim = BladeOf(main); at = GripOf(main); } Put(off, at - aim * (Apart * size), aim, gripped);
+            }
+        }
+        Vector3 Near(Hand h, Vector3 wrist) { var shoulder = h.Limb.A.position; return shoulder + Vector3.ClampMagnitude(wrist - shoulder, (h.Limb.Up + h.Limb.Low) * size * 0.985f); }
+
+        // The game wants a hand somewhere, or lets go of it again. Either way it eases there
+        void Keep(Hand h, double hold, Vec at, Vec aim)
+        {
+            if (hold > 0) { h.At = root.InverseTransformPoint(V(at)); h.Aim = root.InverseTransformDirection(V(aim)); } h.Hold = fresh ? (float)hold : Mathf.MoveTowards(h.Hold, (float)hold, beat / 0.13f);
+            if (h.Hold > 0) Put(h, root.TransformPoint(h.At), root.TransformDirection(h.Aim).normalized, h.Hold * h.Hold * (3 - 2 * h.Hold));
         }
 
-        // Cloth: three links to a strip, blown back by his own speed, kept off the legs. When he lies down it settles around him as it was made, or it would never come to rest
-        void Swing(Quaternion q, Vector3 hip, float dt, float lying)
+        void Held(Hand h, Figure f, Part part, bool cuts, ModelDrawer models, Vector3 home)
+        {
+            if (h == handL && f.Lefty) part = f.Right; else if (h == handR && f.Lefty) part = Part.None; if (part == Part.None) { h.Trail.Clear(); return; }
+            Vector3 grip = GripOf(h), aim = BladeOf(h), edge = h.Limb.C.rotation * h.Knuckles; float far = size * (float)f.Long; Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)(f.Tinted * 0.7);
+            models.Add(part, Matrix4x4.TRS(grip, Quaternion.LookRotation(-aim, edge), new Vector3(size, size, far)), wash, 1, (float)f.Heat, (float)f.Gone);
+            if (fresh) h.Trail.Clear(); if (cuts && !still) h.Trail.Add(grip - home, grip + aim * (models.LengthOf(part) * far) - home); h.Trail.Draw(home, ShapeDrawer.ToColor(f.Trail), beat, models);
+        }
+
+        // ---------- 5. Cloth ----------
+        // Three links to a strip, blown back by his own speed, kept off the legs and off the floor. When he lies down it settles around him as it was made, or it would never come to rest
+        void Swing(Quaternion q, Vector3 hip, float dt, float lying, float floor)
         {
             if (cloths.Count == 0) return; Vector3 moved = fresh ? Vector3.zero : hip - lastHip; if (moved.magnitude > 3) moved = Vector3.zero; float h = Mathf.Clamp(dt, 0, 0.034f); Vector3 wind = dt > 0 ? Vector3.ClampMagnitude(-moved / dt, 30) * 0.75f : Vector3.zero;
             foreach (var c in cloths)
             {
-                Vector3 At(int i) => hips.Bone.position + q * (c.Rest[i] - hips.At) * size; Vector3 outward = q * c.Out; float step = c.Step * size;
+                Vector3 At(int i) => hip + q * (c.Rest[i] - hipsAt) * size; Vector3 outward = q * c.Out; float step = c.Step * size;
                 if (fresh) for (int i = 0; i < 4; i++) c.Now[i] = c.Was[i] = At(i);
                 else if (dt > 0) for (int i = 1; i < 4; i++)
                 {
@@ -128,21 +220,20 @@ namespace RealmRun
                     c.Was[i] = p; c.Now[i] = p + Vector3.ClampMagnitude((p - last) * 0.90f, 0.3f) + pull * (h * h);
                 }
                 c.Now[0] = At(0);
-                for (int turns = 0; turns < 2; turns++) for (int i = 1; i < 4; i++)
+                if (dt > 0 || fresh) for (int turns = 0; turns < 2; turns++) for (int i = 1; i < 4; i++)
                 {
-                    var p = c.Now[i]; p = Vector3.Lerp(p, c.Now[i - 1] + (At(i) - At(i - 1)), i == 1 ? 0.30f : 0.10f); p = Clear(p, outward, legL); p = Clear(p, outward, legR); p = Vector3.Lerp(p, At(i), lying);
+                    var p = c.Now[i]; p = Vector3.Lerp(p, c.Now[i - 1] + (At(i) - At(i - 1)), i == 1 ? 0.30f : 0.10f); p = Clear(p, outward, legL.Limb); p = Clear(p, outward, legR.Limb); p = Vector3.Lerp(p, At(i), lying); if (floor > -9) p.y = Mathf.Max(p.y, floor + 0.03f);
                     c.Now[i] = c.Now[i - 1] + (p - c.Now[i - 1]).normalized * step;
                 }
-                for (int i = 0; i < 3; i++) { Vector3 rest = q * (c.Rest[i + 1] - c.Rest[i]), now = c.Now[i + 1] - c.Now[i]; var b = c.Bones[i]; b.Bone.rotation = Quaternion.FromToRotation(rest, now) * q * b.Turn; if (i > 0) b.Bone.position = c.Now[i]; }
+                for (int i = 0; i < 3; i++) { Vector3 rest = q * (c.Rest[i + 1] - c.Rest[i]), now = c.Now[i + 1] - c.Now[i]; var b = c.Bones[i]; b.rotation = Quaternion.FromToRotation(rest, now) * q * c.Turn[i]; if (i > 0) b.position = c.Now[i]; }
             }
         }
 
         Vector3 Clear(Vector3 p, Vector3 outward, Limb leg)
         {
-            float room = 0.13f * size; Vector3 a = leg.A.Bone.position, k = leg.B.Bone.position, f = leg.C.Bone.position;
-            foreach (var (s, e) in new[] { (a, k), (k, f) }) { var d = e - s; var near = s + d * Mathf.Clamp01(Vector3.Dot(p - s, d) / d.sqrMagnitude); var gap = p - near; float along = Vector3.Dot(gap, outward); if (gap.magnitude < room || along < 0 && Vector3.ProjectOnPlane(gap, outward).magnitude < room) p += outward * (room - along); }
-            return p;
+            Vector3 a = leg.A.position, k = leg.B.position, f = leg.C.position; return Off(Off(p, outward, a, k), outward, k, f);
         }
+        Vector3 Off(Vector3 p, Vector3 outward, Vector3 s, Vector3 e) { float room = 0.13f * size; var d = e - s; var gap = p - (s + d * Mathf.Clamp01(Vector3.Dot(p - s, d) / d.sqrMagnitude)); float along = Vector3.Dot(gap, outward); return gap.magnitude < room || along < 0 && Vector3.ProjectOnPlane(gap, outward).magnitude < room ? p + outward * (room - along) : p; }
     }
 
     /// <summary>The streak a blade leaves in the air. It is kept from the body it belongs to, so it moves along with him.</summary>
@@ -204,6 +295,6 @@ namespace RealmRun
             gone.Clear(); foreach (var pair in on) if (!pair.Value.Seen) gone.Add(pair.Key); foreach (var who in gone) { Rest(on[who]); on.Remove(who); }
         }
 
-        public void Dispose() { UnityEngine.Object.Destroy(shadow); foreach (var set in dress.Values) UnityEngine.Object.Destroy(set[0]); }
+        public void Dispose() { foreach (var p in on.Values) p.Dispose(); foreach (var pile in resting.Values) foreach (var p in pile) p.Dispose(); UnityEngine.Object.Destroy(shadow); foreach (var set in dress.Values) UnityEngine.Object.Destroy(set[0]); }
     }
 }

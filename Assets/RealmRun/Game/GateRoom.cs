@@ -16,7 +16,7 @@ namespace RealmRun
 
         const double Gate = 10.5, Turned = 0.32; const float Through = 0.55f; // metres behind him, how far he is turned, and seconds to go in
         public readonly Pen Pen = new Pen(); public readonly List<Figure> Cast = new List<Figure>();
-        readonly Figure hero = new Figure { Role = Role.Hero, Away = true }; double time, raised = 1, flare = 1; float going = -1; int gate = -1, weapon = -1; Action then; readonly GameObject whirl; readonly Material water; static readonly int color = Shader.PropertyToID("_Color"), flares = Shader.PropertyToID("_Flare");
+        readonly Figure hero = new Figure { Role = Role.Hero, Away = true }; double time, step, raised = 1, flare = 1; float going = -1; int gate = -1, weapon = -1; Action then; readonly GameObject whirl; readonly Material water; static readonly int color = Shader.PropertyToID("_Color"), flares = Shader.PropertyToID("_Flare");
 
         public GateRoom(Transform parent)
         {
@@ -37,9 +37,9 @@ namespace RealmRun
 
         public void Draw(SaveData save, float dt)
         {
-            time += dt; if (going >= 0 && (going += dt) >= Through) { going = -1; var now = then; then = null; now(); return; }
+            time += dt; step = dt; if (going >= 0 && (going += dt) >= Through) { going = -1; var now = then; then = null; now(); return; }
             var to = ColorOf(save.gate); if (gate < 0) Light = to; if (gate != save.gate) { gate = save.gate; flare = 0; } if (weapon != save.weapon) { weapon = save.weapon; raised = 0; }
-            Light = Color.Lerp(Light, to, 1 - Mathf.Exp(-dt * 7)); flare = Math.Min(1, flare + dt / 0.7); raised = Math.Min(1, raised + dt / 0.55);
+            Light = Color.Lerp(Light, to, 1 - Mathf.Exp(-dt * 7)); flare = Math.Min(1, flare + dt / 0.7); raised = Math.Min(1, raised + dt / 0.9);
             Show(true); water.SetColor(color, Light); water.SetFloat(flares, (float)((1 - flare) * (1 - flare)) + Going * 0.8f); Pen.Clear(); Room(); Stand();
         }
 
@@ -73,16 +73,8 @@ namespace RealmRun
         // He faces you, side on to the gate. When you hand him something else he lifts it for a look, then lets it down
         void Stand()
         {
-            double breath = Math.Sin(time * 1.7), lift = Math.Sin(Math.Min(1, raised) * Math.PI); var body = Mat.Of(0, -0.01 + breath * 0.006, 0, 0, Math.PI + Turned, 0, 1, 1, 1);
-            Vec At(double x, double y, double z) => body.Apply(x, y, z); Vec Way(double x, double y, double z) => (body.Apply(x, y, z) - body.Apply(0, 0, 0)).Normal; double Mix(double a, double b) => a + (b - a) * lift;
-            var f = hero; f.Who = this; f.Body = body; f.Floor = 0; f.Bow = 0.02 - breath * 0.012; f.Twist = -0.12 - lift * 0.2; f.Face = Way(0, 0, -1); f.FootLeft = At(-0.20, 0.01, -0.10); f.FootRight = At(0.22, 0.01, 0.12);
-            f.Left = Part.None; f.AimLeft = default; f.HandLeft = At(-0.37, 0.84 + breath * 0.008, -0.04); double b = breath * 0.01;
-            switch ((Weapon)weapon)
-            {
-                case Weapon.Hammer: f.Right = Part.Hammer; f.HandRight = At(Mix(0.33, 0.44), Mix(1.10, 1.30) + b, Mix(-0.27, -0.40)); f.AimRight = Way(Mix(0.02, -0.1), Mix(0.70, 1), Mix(0.70, 0.1)); break; // over his shoulder
-                case Weapon.Hook: f.Right = Part.Hook; f.HandRight = At(Mix(0.46, 0.40), Mix(1.02, 1.36) + b, Mix(-0.26, -0.42)); f.AimRight = Way(Mix(0.45, 0.2), Mix(0.80, 0.9), Mix(-0.10, -0.5)); break;
-                default: f.Right = Part.Sword; f.HandRight = At(Mix(0.42, 0.40), Mix(0.98, 1.28) + b, Mix(-0.24, -0.40)); f.AimRight = Way(Mix(0.30, 0.05), Mix(0.85, 0.95), Mix(0.34, -0.2)); break;
-            }
+            var f = hero; f.Who = this; f.Body = Mat.Of(0, 0, 0, 0, Math.PI + Turned, 0, 1, 1, 1); f.Floor = 0; f.Planted = true; f.Gaze = 0.35; f.Beat = step; f.Right = (Weapon)weapon == Weapon.Hammer ? Part.Hammer : (Weapon)weapon == Weapon.Hook ? Part.Hook : Part.Sword;
+            if (raised < 1) { f.Move = Clip.Raise; f.At = 0.62 + raised * 0.85; f.Ease = 0.22; f.Cue = weapon; } else { f.Move = Clip.AtEase; f.At = time % Clips.LengthOf(Clip.AtEase); f.Ease = 0.5; f.Cue = weapon; }
             Cast.Clear(); Cast.Add(f);
         }
 

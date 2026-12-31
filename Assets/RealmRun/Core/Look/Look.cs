@@ -208,9 +208,9 @@ namespace RealmRun
             {
                 case ItemKind.Arena: Pen.Home(); Pen.Box(Palette.Line, 0, 0.012, -(i.D + 1.6), Room * 2, 0.02, 8); Circle(s, i.D, i.Boss); foreach (var e in i.Foes) DrawFoe(s, null, e, i.D); break;
                 case ItemKind.Enemy: Pen.At(i.X, i.Y, i.D); ShadeUnder(0.95); Guard(s, i); break;
-                case ItemKind.Climber: Pen.At(ToWall(i.X) - Math.Sign(i.X) * 0.05, i.Y + 0.1, i.D, 0, 0, Math.Sign(i.X) * 1.45); Crawler(s, i); break;
+                case ItemKind.Climber: Crawler(s, i); break;
                 case ItemKind.Shield:
-                    Pen.At(i.X, i.Y, i.D); Warden(i); ShadeUnder(1.3);
+                    Pen.At(i.X, i.Y, i.D); Warden(s, i); ShadeUnder(1.3);
                     Pen.Box(Palette.Red, 0, 0.92, 0.42, 1.44, 1.42, 0.08); Pen.Box(Palette.Plate, 0, 0.92, 0.47, 1.18, 1.16, 0.08); break;
                 case ItemKind.Lancer:
                     if (i.Charge > 0)
