@@ -136,7 +136,7 @@ namespace RealmRun
         public Troupe(Transform parent, ModelDrawer models)
         {
             this.parent = parent; this.models = models; shadow = new Material(Resources.Load<Shader>("Shadow")); shadow.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            foreach (Role r in Enum.GetValues(typeof(Role))) { resting[r] = new Stack<Puppet>(); for (int i = 0; i < (r == Role.Grunt ? 8 : r == Role.Hero || r == Role.King ? 1 : 2); i++) Rest(Make(r)); } // ready before the run, so nothing stutters
+            foreach (Role r in Enum.GetValues(typeof(Role))) { resting[r] = new Stack<Puppet>(); for (int i = 0; i < (r == Role.Grunt ? 8 : r == Role.Blade ? 4 : r == Role.Twin ? 3 : r == Role.Hero || r == Role.King ? 1 : 2); i++) Rest(Make(r)); } // ready before the run, so nothing stutters
         }
 
         Puppet Make(Role r)

@@ -19,6 +19,7 @@ namespace RealmRun
             switch (e.Kind)
             {
                 case EventKind.Parry: Say(e.Flag ? "Perfect parry" : "Parry", 0.5, e.Flag); break;
+                case EventKind.Clash: Say("Blocked", 0.6); break;
                 case EventKind.Early: Say("Too early", 0.6); break;
                 case EventKind.Late: Say("Too late"); break;
                 case EventKind.Break: if (!flurry) Say("Guard broken. Flick a combo", 1.1, true); break;
@@ -53,6 +54,8 @@ namespace RealmRun
             new Lesson("wall", s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)), "Too wide. Jump, then push into a side wall to run on it"),
             new Lesson("lancer", s => s.Run.Items.Exists(i => i.Kind == ItemKind.Lancer && i.Charge > 0 && !i.Done), "Get off the red line"),
             new Lesson("striker", s => s.Run.Items.Exists(i => i.Mood == Mood.Strike && i.Alert && !i.Done && i.D > s.Run.D && i.D - s.Run.D < s.Run.Speed && Math.Abs(i.X - s.Run.X) < 1.6), "Red swing: pass just beside him to cut him"),
+            new Lesson("clash", s => s.Run.Incoming != null && s.Run.Incoming.Bounced && s.Run.Incoming.Due < 0.8, "He blocked you. Tap as he strikes back"),
+            new Lesson("duel", s => s.Run.Incoming != null && !s.Run.Incoming.Bounced && s.Run.Incoming.Due < 0.8, "He strikes back. Tap as his blade lands to parry"),
             new Lesson("hit", s => s.Run.Fight != null && s.Run.Fight.Time > 0.3 && s.Run.Fight.Attack == null && s.Combo == null, "Tap to hit the one in front. The pale ones are waiting."),
             new Lesson("open", s => s.Run.Fight != null && s.Combo == null && s.Run.Fight.Attack == null && s.Run.Fight.Foes.Exists(e => !e.Dead && e.Open > 0.4), "He’s open. Hit him now!"),
             new Lesson("side", s => s.Due(BlowKind.Cut, 0.6) && s.Run.Fight.Attack.Foe != s.Run.Fight.Front, "One cuts in from the side. Tap as it lands", true),

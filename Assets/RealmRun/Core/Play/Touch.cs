@@ -4,7 +4,7 @@ using static RealmRun.Maths;
 
 namespace RealmRun
 {
-    /// <summary>Fingers and keys. Drag anywhere to steer, flick up or down to jump or slide, tap to hit and parry in a fight.</summary>
+    /// <summary>Fingers and keys. Drag anywhere to steer, flick up or down to jump or slide, tap to parry, and to hit in a fight.</summary>
     public sealed partial class Session
     {
         const double SteerRange = 11; // metres for a drag as wide as the screen
@@ -20,13 +20,13 @@ namespace RealmRun
         void Steer(double by) => Run.TargetX = Clamp(Run.TargetX + by, -4.5, 4.5);
 
         /// <summary>
-        /// A finger lands. Y goes down the screen and ms is a clock. In a fight every touch is a tap the moment it lands, so parries
+        /// A finger lands. Y goes down the screen and ms is a clock. On the run and in a fight every touch is a tap the moment it lands, so parries
         /// never wait for the finger to lift. A second finger can tap while the first steers.
         /// </summary>
         public void Press(int id, double x, double y, double ms)
         {
             if (!Playing) return;
-            if (Run.Mode == Mode.Fight && Combo == null) Run.Tap();
+            if (Combo == null) Run.Tap();
             if (finger != null && id != finger) return;
             finger = id; lastX = x; trail.Clear(); trail.Add(new Spot { Time = ms, X = x, Y = y }); rest = 0; stroke = null;
         }
@@ -63,7 +63,7 @@ namespace RealmRun
         {
             if (!Playing) return;
             if (Combo != null) { if (key != 'x') Run.Flick(key); }
-            else if (key == 'u' || key == 'x' && Run.Mode == Mode.Run) Run.Jump();
+            else if (key == 'u' || key == 'x' && Run.Mode == Mode.Run && !(Run.Incoming?.Due < 0.8)) Run.Jump(); // space jumps, unless somebody is about to strike
             else if (key == 'd') Run.Slide();
             else if (key == 'x') Run.Tap();
         }

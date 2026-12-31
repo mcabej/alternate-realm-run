@@ -5,7 +5,9 @@ namespace RealmRun
         // The run
         Jump, Slide, Kick, Wall, Land, Cut, Drop, Aim, Power, Life, Hurt, Lose, Win,
         // The fights
-        Fight, Front, Join, Wind, Hit, Parry, Dodge, Swing, Early, Late, Break, Slash, Combo, Missed, Flurry, Stage, Kill, Go
+        Fight, Front, Join, Wind, Hit, Parry, Dodge, Swing, Early, Late, Break, Slash, Combo, Missed, Flurry, Stage, Kill, Go,
+        // The duels on the run. Parry, Early and Late happen there too
+        Clash
     }
 
     public enum HurtBy { Pit, Low, High, Tall, Shield, Lancer, Saw, Striker, CutBlow, LowBlow, HighBlow, SlamBlow }

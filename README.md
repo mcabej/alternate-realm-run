@@ -12,7 +12,7 @@ This is the web prototype ("Grey run") rebuilt in Unity, now with real character
 2. Open `Assets/RealmRun/Game.unity`.
 3. Set the Game view to a portrait phone size, then press Play.
 
-Drag to steer, flick up to jump, flick down to slide, tap to hit and parry. Arrow keys and space work too.
+Drag to steer, flick up to jump, flick down to slide, tap to hit and parry. On the run, tap when someone marked with a ! is about to land his blow. Arrow keys work too, and space parries, or jumps when nobody is striking.
 
 To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` files. It works with the built-in pipeline or URP, and with either input setting. It needs the uGUI package.
 
