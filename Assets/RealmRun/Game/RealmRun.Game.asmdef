@@ -1,0 +1,18 @@
+{
+    "name": "RealmRun.Game",
+    "rootNamespace": "RealmRun",
+    "references": [
+        "RealmRun.Core",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true,
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "REALMRUN_INPUT_SYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static RealmRun.Maths;
+using static RealmRun.Tuning;
+
+namespace RealmRun
+{
+    public enum Page { Menu, Playing, End }
+
+    /// <summary>
+    /// Everything between the player and the rules: which screen is up, the slow motion, the hints and the words. Tell it about
+    /// fingers and keys, call Frame once a frame, then show its state. Touch.cs has the fingers and Words.cs the words.
+    /// </summary>
+    public sealed partial class Session
+    {
+        public readonly SaveData Save; public readonly Look Look;
+        public Run Run { get; private set; } // nothing while the menu is up
+        public Page Page { get; private set; }
+        public Run Demo { get; private set; } // the hall that rolls by behind the menu
+        public double RedFlash { get; private set; } // 1 just after a hit, fading to 0
+        public event Action Saved, PageChanged; public event Action<int> Buzz; // Buzz: milliseconds
+
+        readonly Func<uint> newSeed; double wait, slow, pace = 1;
+
+        public Session(SaveData save, Look look, Func<uint> newSeed) { Save = save; Look = look; this.newSeed = newSeed; save.Repair(); ShowMenu(); }
+
+        bool Playing => Run != null && Run.Active;
+        public Combo Combo => Run?.Fight?.Combo;
+
+        // ---------- Screens ----------
+        void Begin(Run run)
+        {
+            Run = run; told.Clear(); Hint = null; callTime = slow = 0; stroke = null; finger = null; Look.Clear(); Page = Page.Playing; PageChanged?.Invoke();
+        }
+
+        public void StartRun() => Begin(new Run(Save.gate, (Weapon)Save.weapon, newSeed()));
+
+        public void ShowMenu()
+        {
+            Run = null; Demo = new Run(0, (Weapon)Save.weapon, 7); Demo.Pits.Clear(); Demo.Decks.Clear(); Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
+            Look.Clear(); Page = Page.Menu; PageChanged?.Invoke();
+        }
+
+        public void PickGate(int gate) { Save.gate = gate; Saved?.Invoke(); ShowMenu(); }
+        public void PickWeapon(Weapon weapon) { Save.weapon = (int)weapon; Saved?.Invoke(); ShowMenu(); }
+
+        /// <summary>After a win: run a harder gate with the pot at stake.</summary>
+        public void GoDeeper() { Run.GoDeeper(); Begin(Run); }
+        /// <summary>After a win: keep the pot and go home.</summary>
+        public void Bank() { Save.coins += Run.Pot; Saved?.Invoke(); ShowMenu(); }
+
+        void ShowEnd()
+        {
+            if (Run.Mode == Mode.Win) { Save.paid[Run.Tier] = Math.Max(Save.paid[Run.Tier], Run.BasePay); Saved?.Invoke(); }
+            Page = Page.End; PageChanged?.Invoke();
+        }
+
+        // ---------- One frame ----------
+        public void Frame(double dt)
+        {
+            if (Run != null)
+            {
+                if (Playing) { pace = Teach(dt) * (slow > 0 ? 0.25 : 1); slow -= dt; Tick(dt); if (Combo != null || NextGate() != null) Hint = null; }
+                else if (wait > 0 && (wait -= dt) <= 0) ShowEnd();
+            }
+            else { Demo.Time += dt; Demo.D = 20 + Demo.Time * 3 % 260; Demo.First = 0; }
+            red = Math.Max(0, red - dt); RedFlash = red / 0.35; Look.Draw(Run ?? Demo, dt);
+        }
+        double red;
+
+        void Tick(double dt)
+        {
+            if (HoldLeft) Steer(-13 * dt); if (HoldRight) Steer(13 * dt);
+            int n = Math.Max(1, (int)Math.Ceiling(dt * 60 - 0.01)); for (int i = 0; i < n; i++) Run.Step(dt / n * pace);
+            callTime -= dt; bool flurry = Run.Events.Any(e => e.Kind == EventKind.Flurry);
+            foreach (var e in Run.Events)
+            {
+                Look.Seen(Run, e); Announce(e, flurry);
+                switch (e.Kind)
+                {
+                    case EventKind.Parry: Buzz?.Invoke(e.Flag ? 25 : 12); break;
+                    case EventKind.Break: Buzz?.Invoke(35); break;
+                    case EventKind.Cut: Buzz?.Invoke(8); break;
+                    case EventKind.Hurt: Buzz?.Invoke(60); red = 0.35; break;
+                    case EventKind.Kill: if (e.Foe == FoeKind.King) slow = 0.9; else if (Run.Fight != null && Run.Fight.Done != 0) slow = 0.4; break; // the last one falls in slow motion
+                    case EventKind.Lose: wait = 0.45; break;
+                    case EventKind.Win: wait = 1.2; break;
+                }
+            }
+            Run.Events.Clear();
+        }
+
+        /// <summary>The next pair of powers to choose between, once it is close enough to read.</summary>
+        public Item NextGate() => Run == null || Run.Fight != null ? null : Run.Items.Find(i => i.Kind == ItemKind.Gate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
+        public Power PowerOn(int side, Item gate) => Run.Items.Find(i => i.Kind == ItemKind.Gate && i.D == gate.D && i.Side == side).Power;
+    }
+}

@@ -1,0 +1,62 @@
+using System;
+using UnityEngine;
+
+namespace RealmRun
+{
+    /// <summary>Put this on one empty object in an empty scene and press Play. It makes its own camera, shapes and screens.</summary>
+    public sealed class GameRoot : MonoBehaviour
+    {
+        const string SaveKey = "realm-run-1";
+        const float WidestShape = 0.62f; // wider screens, such as the editor's, get a portrait strip in the middle
+
+        Session session; Camera view; ShapeDrawer shapes; Fingers fingers; Hud hud; Rect area; int width, height; Rect safe;
+
+        void Awake()
+        {
+            Application.targetFrameRate = Mathf.Clamp((int)Math.Round(UnityEngine.Screen.currentResolution.refreshRateRatio.value), 60, 120);
+            UnityEngine.Screen.orientation = ScreenOrientation.Portrait; UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
+            var surround = MakeCamera("Surround", -2, 0xc9ccd0); surround.cullingMask = 0;
+            view = MakeCamera("View", -1, Palette.Sky); view.nearClipPlane = 0.1f; view.farClipPlane = 120;
+            shapes = new ShapeDrawer(view);
+
+            session = new Session(Load(), new Look(), () => (uint)UnityEngine.Random.Range(1, int.MaxValue));
+            session.Buzz += Haptics.Buzz; session.Saved += Store; session.PageChanged += () => { PlayerPrefs.Save(); hud.ShowPage(); };
+            fingers = new Fingers(session); hud = new Hud(session, transform);
+            FitScreen(); hud.ShowPage();
+        }
+
+        Camera MakeCamera(string label, float depth, int background)
+        {
+            var c = new GameObject(label).AddComponent<Camera>(); c.transform.SetParent(transform, false); c.depth = depth; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = ShapeDrawer.ToColor(background);
+            c.allowHDR = false; c.useOcclusionCulling = false; return c;
+        }
+
+        void FitScreen()
+        {
+            width = UnityEngine.Screen.width; height = UnityEngine.Screen.height; safe = UnityEngine.Screen.safeArea;
+            float w = Mathf.Min(width, height * WidestShape); area = new Rect((width - w) / 2, 0, w, height);
+            view.rect = new Rect(area.x / width, 0, w / width, 1); session.Width = w; session.Look.Aspect = w / height; hud.Fit(area, safe);
+        }
+
+        void Update()
+        {
+            if (width != UnityEngine.Screen.width || height != UnityEngine.Screen.height || safe != UnityEngine.Screen.safeArea) FitScreen();
+            fingers.Read(height);
+            session.Frame(Math.Min(0.05, Time.unscaledDeltaTime));
+            shapes.Aim(session.Look.Shot); shapes.Draw(session.Look.Pen);
+            hud.Show();
+        }
+
+        void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); }
+        void OnApplicationFocus(bool focused) { if (!focused) fingers?.LetGo(); }
+        void OnDestroy() => shapes?.Dispose();
+
+        static SaveData Load()
+        {
+            try { return JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(SaveKey, "{}")) ?? new SaveData(); }
+            catch (ArgumentException) { return new SaveData(); }
+        }
+        void Store() => PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(session.Save)); // reaches the disk at the next page change or pause
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "name": "RealmRun.Core",
+    "rootNamespace": "RealmRun",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

@@ -1,0 +1,28 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+!/Prototype/parity/Parity.csproj
+*.sln
+*.slnx
+*.user
+.vs/
+.idea/
+.vscode/
+*.apk
+*.aab
+*.unitypackage
+sysinfo.txt
+
+# The comparison with the web prototype
+/Prototype/parity/node_modules/
+/Prototype/parity/out/
+/Prototype/parity/bin/
+/Prototype/parity/obj/
