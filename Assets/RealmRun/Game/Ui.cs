@@ -8,7 +8,7 @@ namespace RealmRun
     /// <summary>Short ways to make plain screens in code. Sizes are in points on a play area 390 points wide.</summary>
     static class Ui
     {
-        public static readonly Color Ink = Hex(0x1d2024), Soft = Hex(0x4a4f57), Paper = Hex(0xe9ebed), Line = Hex(0x9a9fa7), Red = Hex(0xd3291f), Gold = Hex(0xf2b705), White = Color.white, Clear = new Color(0, 0, 0, 0);
+        public static readonly Color Ink = Hex(0xeef2ff), Soft = Hex(0xaab4d0), Paper = Hex(0x141829), Glass = Hex(0x141829, 0.9f), Line = Hex(0x46527a), Deep = Hex(0x2f5fe0), Red = Hex(0xe8392c), Gold = Hex(0xf2b705), White = Color.white, Clear = new Color(0, 0, 0, 0);
         static Font font; static Font Font => font != null ? font : font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         public static Color Hex(int hex, float alpha = 1) { var c = ShapeDrawer.ToColor(hex); c.a = alpha; return c; }
 
@@ -24,6 +24,8 @@ namespace RealmRun
             var t = Group(name, parent).gameObject.AddComponent<Text>(); t.font = Font; t.fontSize = size; t.color = color; t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal; t.alignment = align; t.raycastTarget = false;
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.text = text; return t;
         }
+
+        public static Heart Heart(string name, Transform parent, Color color) { var h = Group(name, parent).gameObject.AddComponent<Heart>(); h.color = color; h.raycastTarget = false; return h; }
 
         public static Arrow Arrow(string name, Transform parent, Color color) { var a = Group(name, parent).gameObject.AddComponent<Arrow>(); a.color = color; a.raycastTarget = false; return a; }
 
@@ -48,7 +50,7 @@ namespace RealmRun
         /// <summary>A bar that fills from the left. Set its part from 0 to 1.</summary>
         public static Image Track(string name, Transform parent, Color color, float y, float h)
         {
-            var back = Block(name, parent, Hex(0x1d2024, 0.18f)).Row(y, h); return Block("Fill", back.transform, color).Fill();
+            var back = Block(name, parent, Hex(0x0a0c16, 0.6f)).Row(y, h); return Block("Fill", back.transform, color).Fill();
         }
         public static void SetPart(Image fill, double part) => fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01((float)part), 1);
 
@@ -74,7 +76,7 @@ namespace RealmRun
 
         public static Button Press(string name, Transform parent, string text, bool dark, int size, float height, UnityAction click)
         {
-            var face = Block(name, parent, dark ? Ink : Paper); face.raycastTarget = true; Tall(face, height); if (!dark) Border(face.transform, Line, 2);
+            var face = Block(name, parent, dark ? Deep : Paper); face.raycastTarget = true; Tall(face, height); if (!dark) Border(face.transform, Line, 2);
             Words("Text", face.transform, size, dark ? White : Ink, true, TextAnchor.MiddleCenter, text).Fill(6, 4, 6, 4);
             var b = face.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.navigation = new Navigation { mode = Navigation.Mode.None }; b.onClick.AddListener(click); return b;
         }

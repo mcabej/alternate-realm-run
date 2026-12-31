@@ -1,0 +1,5 @@
+{
+    "name": "RealmRun.Editor",
+    "references": ["RealmRun.Core", "RealmRun.Game"],
+    "includePlatforms": ["Editor"]
+}

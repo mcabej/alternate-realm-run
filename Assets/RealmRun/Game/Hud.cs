@@ -15,7 +15,7 @@ namespace RealmRun
         readonly CanvasGroup flash; readonly VerticalLayoutGroup menuStack, endStack;
         // While you play
         readonly RectTransform lives, runBars, bossBars, chain, choices, combos; readonly Text firstStrike, count; readonly Image far, hold, kingHp, kingGuard; readonly Bubble hint, call;
-        readonly List<Image[]> hearts = new List<Image[]>(); readonly Card[] cards = new Card[4]; readonly Choice[] sides = new Choice[2]; int shownLives = -1, shownMax = -1, shownChain = -1; double shownCharge = -1; string shownKeys; bool shownFight; Item shownGate; bool? shownSide;
+        readonly List<Heart> hearts = new List<Heart>(); readonly Card[] cards = new Card[4]; readonly Choice[] sides = new Choice[2]; int shownLives = -1, shownMax = -1, shownChain = -1; double shownCharge = -1; string shownKeys; bool shownFight; Item shownGate; bool? shownSide;
         // Menu and end
         readonly Text gateWords, weaponWords, endTitle, endPay, endWords; readonly Button[] gateButtons, weaponButtons; readonly Text[] scores = new Text[4]; readonly Text again, back;
 
@@ -40,7 +40,7 @@ namespace RealmRun
             chain = Ui.Group("Chain", play).Put(0, 50, 104, 50); count = Ui.Words("Count", chain, 38, Ui.Ink, true).Row(0, 38); hold = Ui.Track("Time left", chain, Ui.Ink, 44, 6);
             choices = Ui.Group("Choices", stage); choices.anchorMin = new Vector2(0, 0.76f); choices.anchorMax = new Vector2(1, 0.76f); choices.pivot = new Vector2(0.5f, 1); choices.offsetMin = new Vector2(12, -104); choices.offsetMax = new Vector2(-12, 0); Ui.Columns(choices, 10); for (int i = 0; i < 2; i++) sides[i] = MakeChoice();
             combos = Ui.Group("Combos", stage); Ui.Columns(combos, 6); for (int i = 0; i < 4; i++) cards[i] = MakeCard(FightTuning.Combos[i]);
-            hint = new Bubble("Hint", stage, 0.79f, 14, 9, Ui.Ink, Ui.White); call = new Bubble("Call", stage, 0.13f, 14, 6, Ui.Hex(0xe9ebed, 0.92f), Ui.Ink);
+            hint = new Bubble("Hint", stage, 0.79f, 14, 9, Ui.Glass, Ui.White); call = new Bubble("Call", stage, 0.13f, 14, 6, Ui.Glass, Ui.Ink);
 
             // ---------- Menu ----------
             menu = MakePanel("Menu", out menuStack);
@@ -78,19 +78,19 @@ namespace RealmRun
 
         Choice MakeChoice()
         {
-            var c = new Choice { Paper = Ui.Block("Choice", choices, Ui.Hex(0xe9ebed, 0.94f)) }; Ui.Stack(c.Paper, 12, 14, 12, 4); var half = c.Paper.gameObject.AddComponent<LayoutElement>(); half.preferredWidth = 0; half.flexibleWidth = 1; c.Name = Ui.Words("Name", c.Paper.transform, 19, Ui.Ink, true); c.Words = Ui.Words("Words", c.Paper.transform, 15, Ui.Ink); c.Edge = Ui.Border(c.Paper.transform, Ui.Line, 3); return c;
+            var c = new Choice { Paper = Ui.Block("Choice", choices, Ui.Glass) }; Ui.Stack(c.Paper, 12, 14, 12, 4); var half = c.Paper.gameObject.AddComponent<LayoutElement>(); half.preferredWidth = 0; half.flexibleWidth = 1; c.Name = Ui.Words("Name", c.Paper.transform, 19, Ui.Ink, true); c.Words = Ui.Words("Words", c.Paper.transform, 15, Ui.Ink); c.Edge = Ui.Border(c.Paper.transform, Ui.Line, 3); return c;
         }
 
         Card MakeCard(ComboTuning t)
         {
-            var paper = Ui.Block(t.Name, combos, Ui.Hex(0xe9ebed, 0.95f)); var c = new Card { Group = paper.gameObject.AddComponent<CanvasGroup>(), Arrows = new Arrow[t.Keys.Length], Lit = new Image[t.Keys.Length] };
+            var paper = Ui.Block(t.Name, combos, Ui.Glass); var c = new Card { Group = paper.gameObject.AddComponent<CanvasGroup>(), Arrows = new Arrow[t.Keys.Length], Lit = new Image[t.Keys.Length] };
             Ui.Words("Name", paper.transform, 15, Ui.Ink, true, TextAnchor.UpperCenter, t.Name).Row(8, 17, 2, 2);
             for (int i = 0; i < t.Keys.Length; i++)
             {
                 var lit = Ui.Block("Arrow", paper.transform, Ui.Clear); var r = lit.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 1); r.pivot = new Vector2(0.5f, 1); r.sizeDelta = new Vector2(24, 26); r.anchoredPosition = new Vector2((i - (t.Keys.Length - 1) / 2f) * 25, -30);
                 c.Lit[i] = lit; c.Arrows[i] = Ui.Arrow("Way", lit.transform, Ui.Ink).Fill();
             }
-            Ui.Words("Words", paper.transform, 13, Ui.Soft, false, TextAnchor.UpperCenter, t.Text).Row(61, 32, 3, 3); Ui.Border(paper.transform, Ui.Ink, 2); return c;
+            Ui.Words("Words", paper.transform, 13, Ui.Soft, false, TextAnchor.UpperCenter, t.Text).Row(61, 32, 3, 3); Ui.Border(paper.transform, Ui.Line, 2); return c;
         }
 
         // ---------- Sizes ----------
@@ -122,7 +122,7 @@ namespace RealmRun
 
         static void Mark(Button[] buttons, int picked)
         {
-            for (int i = 0; i < buttons.Length; i++) { buttons[i].targetGraphic.color = i == picked ? Ui.Ink : Ui.Paper; buttons[i].GetComponentInChildren<Text>().color = i == picked ? Ui.White : Ui.Ink; }
+            for (int i = 0; i < buttons.Length; i++) { buttons[i].targetGraphic.color = i == picked ? Ui.Deep : Ui.Paper; buttons[i].GetComponentInChildren<Text>().color = i == picked ? Ui.White : Ui.Ink; }
         }
 
         // ---------- Every frame ----------
@@ -147,8 +147,8 @@ namespace RealmRun
         void ShowLives(int left, int all)
         {
             shownLives = left; shownMax = all;
-            while (hearts.Count < all) { var edge = Ui.Block("Life", lives, Ui.Paper).Put(hearts.Count * 20 - 2, -2, 19, 19); hearts.Add(new[] { edge, Ui.Block("Fill", edge.transform, Ui.Ink).Fill(2, 2, 2, 2) }); }
-            for (int i = 0; i < hearts.Count; i++) { On(hearts[i][0], i < all); hearts[i][0].color = i < left ? Ui.Paper : Ui.Line; hearts[i][1].color = i < left ? Ui.Ink : Ui.Paper; }
+            while (hearts.Count < all) { var heart = Ui.Heart("Life", lives, Ui.Red).Put(hearts.Count * 23 - 1, -3, 22, 22); heart.gameObject.AddComponent<Outline>().effectColor = Ui.Paper; hearts.Add(heart); }
+            for (int i = 0; i < hearts.Count; i++) { On(hearts[i], i < all); hearts[i].color = i < left ? Ui.Red : Ui.Hex(0x2a3150); }
         }
 
         void ShowCombo(Combo c)
@@ -157,7 +157,7 @@ namespace RealmRun
             for (int n = 0; n < cards.Length; n++)
             {
                 string keys = FightTuning.Combos[n].Keys; bool fits = Run.Fits((ComboKind)n, c.Keys); if (fits && !keys.StartsWith(c.Keys, StringComparison.Ordinal)) keys = Run.SwapSides(keys); cards[n].Group.alpha = fits ? 1 : 0.25f;
-                for (int i = 0; i < keys.Length; i++) { cards[n].Arrows[i].Way = keys[i]; cards[n].Lit[i].color = fits && i < c.Keys.Length ? Ui.Gold : Ui.Clear; }
+                for (int i = 0; i < keys.Length; i++) { cards[n].Arrows[i].Way = keys[i]; bool lit = fits && i < c.Keys.Length; cards[n].Lit[i].color = lit ? Ui.Gold : Ui.Clear; cards[n].Arrows[i].color = lit ? Ui.Paper : Ui.Ink; }
             }
         }
 
@@ -167,7 +167,7 @@ namespace RealmRun
             for (int i = 0; i < 2; i++)
             {
                 var p = session.PowerOn(i == 0 ? -1 : 1, gate); bool here = right == (i == 1); sides[i].Name.text = Tuning.NameOf(p); sides[i].Words.text = Tuning.TextOf(p);
-                sides[i].Paper.color = here ? Ui.White : Ui.Hex(0xe9ebed, 0.94f); foreach (var e in sides[i].Edge) e.color = here ? Ui.Ink : Ui.Line;
+                sides[i].Paper.color = here ? Ui.Hex(0x24367a, 0.95f) : Ui.Glass; foreach (var e in sides[i].Edge) e.color = here ? Ui.Ink : Ui.Line;
             }
         }
     }
