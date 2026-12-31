@@ -9,7 +9,7 @@ namespace RealmRun
         const string SaveKey = "realm-run-1";
         const float WidestShape = 0.62f; // wider screens, such as the editor's, get a portrait strip in the middle
 
-        Session session; Camera view; ShapeDrawer shapes; ModelDrawer models; Troupe troupe; Fingers fingers; Hud hud; Rect area; int width, height; Rect safe;
+        Session session; Camera view; ShapeDrawer shapes; ModelDrawer models; Troupe troupe; GateRoom room; Fingers fingers; Hud hud; Rect area; int width, height; Rect safe;
 
         void Awake()
         {
@@ -24,7 +24,7 @@ namespace RealmRun
 
             session = new Session(Load(), new Look(), () => (uint)UnityEngine.Random.Range(1, int.MaxValue));
             session.Buzz += Haptics.Buzz; session.Saved += Store; session.PageChanged += () => { PlayerPrefs.Save(); hud.ShowPage(); };
-            fingers = new Fingers(session); hud = new Hud(session, transform);
+            room = new GateRoom(transform); hud = new Hud(session, room, transform); fingers = new Fingers(session, hud.Covers);
             FitScreen(); hud.ShowPage();
         }
 
@@ -44,19 +44,22 @@ namespace RealmRun
         void Update()
         {
             if (width != UnityEngine.Screen.width || height != UnityEngine.Screen.height || safe != UnityEngine.Screen.safeArea) FitScreen();
-            fingers.Read(height);
+            fingers.Read(height); if (fingers.Back) hud.Back();
             Step(Math.Min(0.05, Time.unscaledDeltaTime));
-            hud.Show();
+            hud.Show(Time.unscaledDeltaTime);
         }
 
         void Step(double dt)
         {
-            session.Frame(dt); var look = session.Look; shapes.Aim(look.Shot); shapes.Draw(look.Pen); troupe.Draw(look.Cast, (float)dt); models.Draw(look.Pen);
+            session.Frame(dt); if (session.Run == null) { room.Draw(session.Save, (float)dt); if (session.Run == null) { room.See(view); arrive = 1; troupe.Draw(room.Cast, (float)dt); models.Draw(room.Pen); return; } }
+            room.Show(false); if (session.Paused) dt = 0; var look = session.Look; shapes.Aim(look.Shot); arrive = Mathf.Max(0, arrive - (float)dt / Arrive); view.fieldOfView = Mathf.Lerp(view.fieldOfView, 100, arrive * arrive); shapes.Draw(look.Pen); troupe.Draw(look.Cast, (float)dt); models.Draw(look.Pen);
         }
 
+        const float Arrive = 0.8f; float arrive; // seconds until the view has settled after he comes through the gate
+
         void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); }
-        void OnApplicationFocus(bool focused) { if (!focused) fingers?.LetGo(); }
-        void OnDestroy() { shapes?.Dispose(); troupe?.Dispose(); models?.Dispose(); }
+        void OnApplicationFocus(bool focused) { if (focused) return; fingers?.LetGo(); if (!Application.isEditor) session?.Pause(); }
+        void OnDestroy() { shapes?.Dispose(); troupe?.Dispose(); room?.Dispose(); models?.Dispose(); }
 
         static SaveData Load()
         {

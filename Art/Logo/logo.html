@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8">
+<!-- The title on the menu. To draw it again: chrome --headless --allow-file-access-from-files --default-background-color=00000000 --window-size=1480,640 --screenshot=Logo.png logo.html, then put it in Assets/RealmRun/Resources/Icons -->
+<style>
+@font-face { font-family: Rocker; src: url(../../Assets/RealmRun/Resources/Fonts/NewRocker.ttf); }
+@font-face { font-family: Chakra; src: url(../../Assets/RealmRun/Resources/Fonts/ChakraPetch-Bold.ttf); }
+body { margin: 0; background: transparent; overflow: hidden } text { font-family: Rocker }
+</style>
+<svg width="1480" height="640" viewBox="0 0 1480 640" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".30" stop-color="#dfe8ff"/><stop offset=".50" stop-color="#a9b8e2"/><stop offset=".53" stop-color="#6573a6"/><stop offset=".72" stop-color="#9fb2e4"/><stop offset="1" stop-color="#e9f3ff"/>
+    </linearGradient>
+    <filter id="forge" x="-10%" y="-20%" width="120%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .22" numOctaves="3" seed="4" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 .05  0 0 0 -2.6 1.12" result="scratch"/>
+      <feComposite in="scratch" in2="SourceAlpha" operator="in" result="scratches"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="h"/>
+      <feSpecularLighting in="h" surfaceScale="9" specularConstant="1.15" specularExponent="24" lighting-color="#ffffff" result="s"><feDistantLight azimuth="235" elevation="42"/></feSpecularLighting>
+      <feComposite in="s" in2="SourceAlpha" operator="in" result="shine"/>
+      <feDiffuseLighting in="h" surfaceScale="8" diffuseConstant="1.42" lighting-color="#ffffff" result="df"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+      <feBlend in="SourceGraphic" in2="df" mode="multiply" result="lit"/><feComposite in="lit" in2="SourceAlpha" operator="in" result="face"/>
+      <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="fat"/><feFlood flood-color="#0a0d1d"/><feComposite in2="fat" operator="in" result="rim"/>
+      <feMorphology in="SourceAlpha" operator="dilate" radius="10" result="fatter"/><feGaussianBlur in="fatter" stdDeviation="2"/><feOffset dy="12" result="low"/><feFlood flood-color="#0a0d1d" flood-opacity=".9"/><feComposite in2="low" operator="in" result="drop"/>
+      <feGaussianBlur in="fatter" stdDeviation="22" result="far"/><feFlood flood-color="#0a0d1d" flood-opacity=".75"/><feComposite in2="far" operator="in" result="haze"/>
+      <feMerge><feMergeNode in="haze"/><feMergeNode in="drop"/><feMergeNode in="rim"/><feMergeNode in="face"/><feMergeNode in="scratches"/><feMergeNode in="shine"/></feMerge>
+    </filter>
+    <filter id="glow" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="16" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feMerge><feMergeNode in="a"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <!-- the cut runs from low on the left to high on the right -->
+    <clipPath id="over"><path d="M-50 -50 H1530 V278 L-50 470 Z"/></clipPath><clipPath id="under"><path d="M-50 470 L1530 278 V700 H-50 Z"/></clipPath>
+    <g id="words"><text x="44" y="478" font-size="318" textLength="1392" lengthAdjust="spacingAndGlyphs" fill="url(#steel)">Realm Run</text></g>
+  </defs>
+  <g clip-path="url(#under)"><use href="#words" filter="url(#forge)" transform="translate(9 9)"/></g>
+  <g clip-path="url(#over)"><use href="#words" filter="url(#forge)" transform="translate(-9 -7)"/></g>
+  <text x="56" y="160" font-size="148" fill="url(#steel)" filter="url(#forge)">Alternate</text>
+  <g filter="url(#glow)"><path d="M6 466 Q740 366 1476 280 Q750 384 6 466 Z" fill="#5fdcff"/></g><path d="M120 452 Q740 370 1400 290 Q750 380 120 452 Z" fill="#fff"/>
+</svg>

@@ -63,7 +63,7 @@ namespace RealmRun
         // ---------- What those screens say ----------
         public static string RankName(int gate) => gate < 0 ? "E-rank hunter" : gate > 4 ? Gates[gate].Title.Replace(" gate", " hunter") : Gates[gate].Name + "-rank hunter";
         public string HunterTitle => $"{RankName(Save.Rank)}, level {Save.Level}";
-        public string NextGoal => Save.Rank + 1 < Gates.Length ? $"Beat the king of {In(Save.Rank + 1)} to become {(Gates[Save.Rank + 1].Name is "A" or "S" ? "an" : "a")} {RankName(Save.Rank + 1)}." : "Every king has fallen. How deep can you go?";
+        public string NextGoal => Save.Rank + 1 < Gates.Length ? $"Next rank: beat the king of {In(Save.Rank + 1)}." : "Every king has fallen. How deep can you go?";
         public double LevelPart => Save.Level >= Growth.MostLevel ? 1 : (double)(Save.xp - Growth.XpFor(Save.Level)) / (Growth.XpFor(Save.Level + 1) - Growth.XpFor(Save.Level));
         public string XpWords => Save.Level >= Growth.MostLevel ? "Highest level" : $"{Growth.XpFor(Save.Level + 1) - Save.xp} XP to level {Save.Level + 1}";
         public string PointWords => Save.Points > 0 ? $"{Points(Save.Points)} to spend" : Save.Level < Growth.MostLevel ? "Each level gives you a point to spend." : "Every point is spent.";
