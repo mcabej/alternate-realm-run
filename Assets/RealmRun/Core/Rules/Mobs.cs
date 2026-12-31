@@ -18,7 +18,7 @@ namespace RealmRun
         {
             if (!Lively) return;
             i.X0 = i.X; i.Nerve = Roll(); double roll = Roll(); if (i.Kind != ItemKind.Enemy || i.Mood != Mood.None) return;
-            double strikers = mobLevel <= 0 || duelling ? 0 : Clamp(0.1 + (mobLevel - 1) * 0.09, 0.1, 0.28);
+            double strikers = mobLevel <= 0 || duelling ? 0 : Clamp(0.1 + (mobLevel - 1) * 0.09, 0.1, 0.4);
             i.Mood = roll < strikers && Math.Abs(i.D - lastStriker) > 7 ? Mood.Strike : roll > 0.68 && mobLevel > 0 ? Mood.Dodge : Mood.Rush;
             if (i.Mood == Mood.Rush && i.Y == 0 && mobLevel >= 1.5 && !duelling) { double real = Roll(), many = 0.05 + mobLevel * 0.035; if (real < many) i.Mood = real < many * 0.35 ? Mood.Block : Mood.Duel; } // a real fighter hiding in the crowd
             if (i.Mood == Mood.Strike) lastStriker = i.D;

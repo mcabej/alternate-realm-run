@@ -14,7 +14,8 @@ namespace RealmRun
     public sealed partial class Run
     {
         // The whole trip
-        public int Tier; public readonly Weapon Weapon; public int Depth = 1, Pot; public readonly List<Power> Powers = new List<Power>();
+        public int Tier; public readonly Weapon Weapon; public readonly Hunter Hunter; public int Depth = 1, Again, Pot; // Again: times you have gone past the last gate
+        public readonly List<Power> Powers = new List<Power>();
         uint seed;
         // This gate
         public Mode Mode; public double Time, End, Total; public int First; // First: items before this one are behind you
@@ -31,22 +32,21 @@ namespace RealmRun
         public GateTuning Gate => Gates[Tier];
         public WeaponTuning Hand => Of(Weapon);
         public bool Has(Power p) => Powers.Contains(p);
-        public int MaxLives => Gate.Lives - (Has(Power.Greed) ? 1 : 0);
+        public int MaxLives => Math.Max(1, Gate.Lives + Hunter.ExtraLives - (Has(Power.Greed) ? 1 : 0));
         public bool Active => Mode == Mode.Run || Mode == Mode.Fight;
         public double ChainTime => Gate.Hold * Hand.Hold;
         public bool Smashes => Hand.Smash || Has(Power.Smash);
         double Height => SlideLeft > 0 ? Low : Tall;
         double Reach => Hand.Reach + (Has(Power.Reach) ? 0.8 : 0);
 
-        public Run(int tier, Weapon weapon, uint seed) { Tier = tier; Weapon = weapon; this.seed = seed; Enter(9); }
+        public Run(int tier, Weapon weapon, uint seed, Hunter hunter = null) { Tier = tier; Weapon = weapon; Hunter = hunter ?? new Hunter(); this.seed = seed; Enter(99); }
 
         /// <summary>On to a harder gate with one life back. Fall there and the whole pot is lost.</summary>
-        public void GoDeeper() { Depth++; Tier = Math.Min(Gates.Length - 1, Tier + 1); Enter(Lives + 1); }
+        public void GoDeeper() { Depth++; if (Tier < Gates.Length - 1) Tier++; else Again++; Enter(Lives + 1); }
 
         void Enter(int lives)
         {
-            int extra = Math.Max(0, Depth - 1 - (Gates.Length - 1)); // past S it just keeps getting faster
-            Mode = Mode.Run; Time = D = X = Y = TargetX = UpSpeed = 0; Speed = Gate.Speed; TopSpeed = Gate.Speed * (1 + extra * 0.07);
+            Mode = Mode.Run; Time = D = X = Y = TargetX = UpSpeed = 0; Speed = Gate.Speed; TopSpeed = Gate.Speed * (1 + Again * 0.07); // past the last gate it just keeps getting faster
             SlideLeft = AirTime = WallTime = Safe = Slowed = Carry = Freeze = wantJump = 0; Grounded = true; airJumps = Wall = lastWall = ricochet = 0;
             Lives = Math.Min(lives, MaxLives); Chain = BestChain = Cuts = Hits = Blows = Answered = Combos = 0; ChainLeft = Charge = 0;
             tapLock = commit = wantParry = quiet = late = lateTap = calm = 0; lastFight = ""; SwingSide = 1; Lunge = null; Fight = null; mobSeed = seed; lastStriker = -99;
@@ -81,14 +81,17 @@ namespace RealmRun
             SlideLeft = 0.62; Say(EventKind.Slide);
         }
 
-        // ---------- Pay: up to 500 a gate, for cutting the crowd, answering blows and staying unhurt ----------
+        // ---------- Pay: up to what the gate is worth, for cutting the crowd, answering blows and staying unhurt ----------
         double Score => 40 * Math.Min(1, Cuts / (Total * 0.65)) + 35 * (Blows > 0 ? (double)Answered / Blows : 1) + 25 * Math.Max(0, 1 - Hits / 4.0);
 
         int WorkOutPay()
         {
-            double n = Score; BasePay = n >= 88 ? 500 : n >= 74 ? 400 : n >= 58 ? 300 : n >= 42 ? 200 : 100;
-            return BasePay * PayTimes[Math.Min(PayTimes.Length, Depth) - 1] * (Has(Power.Greed) ? 2 : 1);
+            double n = Score; BasePay = Gate.Worth / 5 * (n >= 88 ? 5 : n >= 74 ? 4 : n >= 58 ? 3 : n >= 42 ? 2 : 1);
+            return (int)(BasePay * PayTimes[Math.Min(PayTimes.Length, Depth) - 1] * (Has(Power.Greed) ? 2 : 1));
         }
+
+        /// <summary>What this gate has taught you. Falling still teaches you something, more the further you got.</summary>
+        public int Xp => (int)(Gate.Xp * (Mode == Mode.Win ? 0.6 + Score * 0.004 : 0.4 * Math.Min(1, D / End)));
 
         void Cut(Item i, bool free = false)
         {
@@ -103,7 +106,7 @@ namespace RealmRun
         bool Hurt(HurtBy why)
         {
             if (Safe > 0 || Carry != 0) return false;
-            Lives--; Hits++; Chain = 0; ChainLeft = 0; Safe = 1.1; Slowed = 1; Freeze = 0.09; Events.Add(new GameEvent { Kind = EventKind.Hurt, Why = why });
+            Lives--; Hits++; Chain = 0; ChainLeft = 0; Safe = Gate.Mercy; Slowed = 1; Freeze = 0.09; Events.Add(new GameEvent { Kind = EventKind.Hurt, Why = why });
             if (Lives <= 0) { Mode = Mode.Lose; Why = why; Say(EventKind.Lose); }
             return true;
         }

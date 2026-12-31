@@ -51,7 +51,7 @@ namespace RealmRun
 
         void Step(double dt)
         {
-            session.Frame(dt); if (session.Page == Page.Menu) { room.Draw(session.Save, (float)dt); if (session.Page == Page.Menu) { room.See(view); arrive = 1; troupe.Draw(room.Cast, (float)dt); models.Draw(room.Pen); return; } }
+            session.Frame(dt); if (session.Run == null) { room.Draw(session.Save, (float)dt); if (session.Run == null) { room.See(view); arrive = 1; troupe.Draw(room.Cast, (float)dt); models.Draw(room.Pen); return; } }
             room.Show(false); if (session.Paused) dt = 0; var look = session.Look; shapes.Aim(look.Shot); arrive = Mathf.Max(0, arrive - (float)dt / Arrive); view.fieldOfView = Mathf.Lerp(view.fieldOfView, 100, arrive * arrive); shapes.Draw(look.Pen); troupe.Draw(look.Cast, (float)dt); models.Draw(look.Pen);
         }
 

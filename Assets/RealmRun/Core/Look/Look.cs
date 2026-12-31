@@ -90,9 +90,12 @@ namespace RealmRun
                     if (e.Number > 5) { shake = 0.2; punch = 0.2; }
                     break;
                 case EventKind.Hurt: shake = 0.35; break;
-                case EventKind.Hit: Slice(s.SwingSide > 0 ? 'r' : 'l'); Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3); if (e.Flag) punch = Math.Max(punch, 0.06); break;
+                case EventKind.Hit: Slice(s.SwingSide > 0 ? 'r' : 'l'); Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3); if (e.Flag) punch = Math.Max(punch, 0.06); if (e.Pressed) Chips(s, 4, e.X, e.Z, Palette.White, 4); break;
                 case EventKind.Slash: Slice(e.Way); punch = 0.1; Chips(s, e.Flag ? 9 : 5, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Man, 5); break;
-                case EventKind.Parry: Meet(e.Flag, false); break; // Ring makes the sparks, once the blades have met
+                case EventKind.Parry: Meet(e.Flag, false); // Ring makes the sparks, once the blades have met
+                    if (e.Far) for (int i = -3; i < 4; i++) bits.Add(new Bit { X = s.X + i * 0.5, Y = 1.2, D = s.D + 1, W = 0.45, H = 0.3, L = 0.24, Color = Palette.White, Part = Part.Gem, Vx = (e.X - s.X - i * 0.5) * 3, Vy = 3, Vd = 26, T = 0.3 }); // his wave flies back at him
+                    break;
+                case EventKind.Clash when s.Fight != null: sparkOn = true; sparkAge = sparkAlong = 0; sparkBig = false; sparkAt = new Vec(Lerp(s.X, e.X, 0.5), 1.3, -(s.D + 0.9)); punch = Math.Max(punch, 0.08); Shake(0.1); Chips(s, 8, sparkAt.X, 0.9, Palette.White, 5, 0.1); break; // the brute or the king blocked
                 case EventKind.Clash: Meet(false, true); punch = 0.16; Shake(0.18); Dust(e.X, e.Y, s.D + e.Z, 8, 3, s.Speed * 0.7); break;
                 case EventKind.Stage:
                     shake = 0.4; punch = 0.15; var q = s.Fight.Front;

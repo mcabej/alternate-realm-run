@@ -92,7 +92,7 @@ namespace RealmRun
             m.Pitch = Ease(m.Pitch, sliding ? 0.95 : duck ? -0.75 : air ? s.UpSpeed > 0 ? -0.3 : 0.05 : m.Brake > 0.1 ? 0.35 : run ? -0.2 - Clamp((s.TopSpeed - s.Speed) * 0.02, 0, 0.2) : close ? -0.3 : -0.1, rate, dt);
             var facing = !fight ? null : s.Fight.Combo?.Foe ?? s.Fight.Attack?.Foe ?? (close ? m.Foe : s.Fight.Front); // in a fight he turns to whoever is coming at him
             m.Yaw = Ease(m.Yaw, facing != null ? Clamp(Math.Atan2(x - facing.X, Math.Max(0.5, s.D + facing.Z - d)), -0.9, 0.9) : -turned, 22, dt); m.Roll = Ease(m.Roll, Clamp(m.Vx * -0.034, -0.5, 0.5) + (sliding ? 0.2 : 0), 20, dt);
-            if (s.Safe > 0 && s.Time * 16 % 2 < 0.8 && s.Mode != Mode.Lose) return; // blinks after a hit
+            if (s.Safe > 0 && s.Time * 16 % 2 < 0.8 && s.Active) return; // blinks after a hit
 
             var v = m.Moves; var w = InHand(s); bool two = w.Two && fight; HeroArms(s, m, two, fight, sliding || duck, air || lifted, dt); var p = v.Now; Figure f;
             if (s.Mode == Mode.Lose) // flat on his back

@@ -16,13 +16,13 @@ namespace RealmRun
         public double Side;                  // which side he waits on. 0 for the one in front
         public double Rest;                  // seconds until his guard starts to come back
         public double Open; public bool OpenByDodge; // seconds he is still open, and whether a dodge or a parry did it
-        public double Recoil, Flinch;
-        public double Heat, Patience = 5;    // hits on a closed guard add heat. At this much he swings back
+        public double Recoil, Flinch, Thrown; // Thrown: seconds left of being thrown back by a combo
+        public double Heat, Patience = 5;    // hits on a closed guard add heat. At this much he swings back at once
         public bool Dead;
 
         public Foe(FoeKind kind, double x, double z, double tough = 1, double more = 1)
         {
-            var t = FightTuning.Of(kind); Kind = kind; X = HomeX = x; Z = z; Hp = MaxHp = t.Hp * more; Guard = MaxGuard = t.Guard * tough; Side = Math.Sign(x);
+            var t = FightTuning.Of(kind); Kind = kind; X = HomeX = x; Z = z; Hp = MaxHp = t.Hp * more; Guard = MaxGuard = t.Guard * tough; Side = Math.Sign(x); if (kind >= FoeKind.Brute) Patience = 3;
         }
     }
 
@@ -52,7 +52,7 @@ namespace RealmRun
         public double Time, Wait = 1.1, Done;    // Wait: seconds to the next attack. Done: seconds left once the last one falls
         public int Stage;                        // the king's, from 0
         public bool Far;                         // the king is away down the hall
-        internal int Turn, KingStep; internal double Push;
+        internal int Turn, KingStep; internal double Push; internal bool Drained; // Drained: a life has been won back with Drain
         public IEnumerable<Foe> Alive => Foes.Where(e => !e.Dead);
     }
 
@@ -70,8 +70,8 @@ namespace RealmRun
         Item MakeArena(double d, int section, double level)
         {
             var i = new Item { Kind = ItemKind.Arena, D = d, Boss = section == Sections - 1 };
-            if (section == 2) { i.Foes = new List<Foe> { new Foe(FoeKind.King, 0, 3.3, Gate.Tough, 1 + (Depth - 1) * 0.12) }; i.More = new List<FoeKind>(); return i; }
-            int tier = level < 1.3 ? 0 : level < 2.1 ? 1 : level < 2.9 ? 2 : 3;
+            if (section == 2) { i.Foes = new List<Foe> { new Foe(FoeKind.King, 0, 3.3, Gate.Tough, Gate.KingHp * (1 + (Depth - 1) * 0.12)) }; i.More = new List<FoeKind>(); return i; }
+            int tier = level < 1.3 ? 0 : level < 2.1 ? 1 : level < 2.9 ? 2 : level < 3.7 ? 3 : level < 4.7 ? 4 : 5;
             i.Foes = Choose(Groups[tier][section]).Select((k, n) => new Foe(k, (n - 1) * 1.95, n == 1 ? 3.3 : 2.9, Gate.Tough)).ToList();
             i.More = FightTuning.More[tier][section].ToList();
             return i;
@@ -81,7 +81,7 @@ namespace RealmRun
         {
             double share = Charge / FullCharge * Gate.First; stop.Done = true;
             Mode = Mode.Fight; D = stop.D; Y = 0; UpSpeed = 0; Wall = 0; Carry = 0; Grounded = true; SlideLeft = 0; TargetX = Clamp(TargetX, -3.1, 3.1); Safe = 0.4; tapLock = 0; Lunge = null; Charge = 0;
-            Fight = new Fight { Foes = stop.Foes, Boss = stop.Boss, More = new Queue<FoeKind>(stop.More), FirstStrike = share, Front = stop.Foes.Find(e => e.Side == 0) };
+            Fight = new Fight { Foes = stop.Foes, Boss = stop.Boss, Wait = stop.Foes.Exists(e => e.Side == 0 && Big(e)) ? 0.5 : 1.1, More = new Queue<FoeKind>(stop.More), FirstStrike = share, Front = stop.Foes.Find(e => e.Side == 0) };
             foreach (var e in stop.Foes) e.Guard = e.MaxGuard * (1 - share);
             Events.Add(new GameEvent { Kind = EventKind.Fight, Number = (int)Math.Floor(share * 100 + 0.5), Flag = stop.Boss });
         }
@@ -130,13 +130,13 @@ namespace RealmRun
         void NextUp() => StepUp(Fight.Alive.OrderBy(e => Math.Abs(e.X - X) + e.Z).FirstOrDefault());
 
         // ---------- Tap: parry if a blow is about to land, otherwise strike ----------
-        public double ParryWindow => Gate.Window * Hand.Parry * (Has(Power.Steady) ? 1.4 : 1);
+        public double ParryWindow => Gate.Window * Hunter.Eye * Hand.Parry * (Has(Power.Steady) ? 1.4 : 1);
         double PerfectWindow => Math.Min(0.075, Gate.Window * 0.38);
 
         const double Never = 9;
         double Coming() // seconds until a blow you could parry
         {
-            var a = Fight.Attack; return a != null && a.Now.Kind == BlowKind.Cut && !a.Parried && Math.Abs(X - a.Aim) < 1.15 ? a.Left : Never;
+            var a = Fight.Attack; return a != null && a.Now.Kind == BlowKind.Cut && !a.Parried && (a.Now.Far || Math.Abs(X - a.Aim) < 1.15) ? a.Left : Never;
         }
         bool InTime() => Coming() <= ParryWindow * (Fight.Attack != null && Fight.Attack.Early > 0 ? 0.45 : 1) && Fight.Attack != null && Fight.Attack.Early < 2;
 
@@ -147,18 +147,21 @@ namespace RealmRun
             double left = Coming();
             if (left < Never && InTime()) { if (commit > 0) wantParry = 0.2; else Parry(f.Attack, Math.Abs(left) < PerfectWindow); return; }
             if (late > 0) { late = 0; Say(EventKind.Late); return; }
+            bool press = CanPress(Target());
             if (left < Spoil) { f.Attack.Early++; Say(EventKind.Early); }
             if (tapLock > 0 || !Grounded) return;
             var e = Target(); if (e == null || e.Z > 5) return;
             var w = Hand; tapLock = w.Beat; commit = w.Commit; SlideLeft = 0; SwingSide = -SwingSide; Lunge = new Lunge { Foe = e, Length = w.Beat }; e.Flinch = 0.12;
-            Events.Add(new GameEvent { Kind = EventKind.Hit, X = e.X, Z = e.Z, Flag = e.Open > 0 }); Freeze = Math.Max(Freeze, e.Open > 0 ? 0.035 : 0.02);
+            Events.Add(new GameEvent { Kind = EventKind.Hit, X = e.X, Z = e.Z, Flag = e.Open > 0, Pressed = press && e.Open <= 0 }); Freeze = Math.Max(Freeze, e.Open > 0 ? 0.035 : 0.02);
             if (e.Kind == FoeKind.Goon)
             {
                 e.Hp -= 1; if (f.Attack != null && f.Attack.Foe == e) { f.Attack = null; f.Wait = 0.45; }
                 if (e.Hp <= 0) Kill(e);
                 return;
             }
-            e.Heat += w.Hit; e.Rest = 2; Wear(e, w.Hit * (e.Open > 0 ? e.OpenByDodge ? w.Dodged : w.Parried : w.Guarded) * (Has(Power.Smash) ? 1.5 : 1));
+            if (!Big(e) || e.Open <= 0) e.Heat += w.Hit;
+            e.Rest = 2; Wear(e, w.Hit * (e.Open > 0 ? e.OpenByDodge ? w.Dodged : w.Parried : press ? Pressed : w.Guarded) * (Has(Power.Smash) ? 1.5 : 1));
+            if (Big(e)) { if (!e.Dead && f.Combo == null && e.Open <= 0 && e.Heat >= e.Patience && (f.Attack == null || press && f.Attack.Index == 0)) Clash(e); return; }
             if (f.Attack != null || e.Dead || f.Combo != null || e.Open > 0) return;
             if (e.Heat >= e.Patience) { e.Patience = 3 + Math.Floor(Rand() * 3); StartAttack(e, 0.8); } // hammer on a closed guard and he swings back. Heavy hits provoke him sooner
         }
@@ -166,19 +169,20 @@ namespace RealmRun
         void Parry(Attack a, bool perfect)
         {
             var e = a.Foe; a.Parried = true; tapLock = commit = wantParry = 0; quiet = 0.16; Lunge = null; SwingSide = -SwingSide; e.Recoil = 0.34; e.Rest = 2.4; Freeze = perfect ? 0.13 : 0.07; AddChain();
-            Events.Add(new GameEvent { Kind = EventKind.Parry, X = e.X, Z = e.Z, Flag = perfect }); Answer();
+            Events.Add(new GameEvent { Kind = EventKind.Parry, X = e.X, Z = e.Z, Flag = perfect, Far = a.Now.Far }); Answer();
             if (a.Flurry > 0 && ++a.Caught >= a.Flurry) { Say(EventKind.Flurry); BreakGuard(e); return; }
+            if (a.Now.Far) { e.Guard = Math.Max(1, e.Guard - (perfect ? 5 : 3)); return; } // his own wave goes back at him. It cannot break him while he is out of reach
             if (perfect && a.Flurry == 0) a.Blows = a.Blows.Where((b, i) => i <= a.Index || b.Foe != e).ToList(); // a perfect one stops the rest of his attack
             if (e.Kind == FoeKind.Goon) { Kill(e); return; } // a parried goon is finished
             e.Open = perfect ? OpenPerfect : OpenGood; e.OpenByDodge = false; Wear(e, perfect ? 5 : 3);
         }
 
         void Answer() { Blows++; Answered++; }
-        void Wear(Foe e, double n) { e.Guard -= n; if (e.Guard <= 0) BreakGuard(e); }
+        void Wear(Foe e, double n) { e.Guard -= n * Hunter.Might; if (e.Guard <= 0) BreakGuard(e); }
 
         void BreakGuard(Foe e)
         {
-            var f = Fight; e.Guard = 0; StepUp(e); f.Attack = null; f.Far = false; f.Combo = new Combo { Foe = e }; SlideLeft = 0; Freeze = 0.12; Lunge = null;
+            var f = Fight; e.Guard = 0; StepUp(e); f.Attack = null; f.Far = false; f.Combo = new Combo { Foe = e, Left = Big(e) ? BigBrokenTime : BrokenTime }; SlideLeft = 0; Freeze = 0.12; Lunge = null;
             Events.Add(new GameEvent { Kind = EventKind.Break, X = e.X, Z = e.Z });
         }
 
@@ -195,11 +199,11 @@ namespace RealmRun
         public void Flick(char way)
         {
             var c = Fight?.Combo; if (c == null || Mode != Mode.Fight) return;
-            if (c.Keys != "") { if (c.Time < 0.09) return; if (Math.Abs(c.Time - BeatTime) > Gate.Beat) c.Sharp = false; }
+            if (c.Keys != "") { if (c.Time < 0.09) return; if (Math.Abs(c.Time - BeatTime) > Gate.Beat * Hunter.Eye) c.Sharp = false; }
             bool onBeat = c.Sharp; c.Keys += way; c.Time = 0; c.Left = 1.15; c.Foe.Flinch = 0.14; SwingSide = way == 'r' ? 1 : -1; Lunge = new Lunge { Foe = c.Foe, Length = 0.3 }; Freeze = 0.04;
             Events.Add(new GameEvent { Kind = EventKind.Slash, X = c.Foe.X, Z = c.Foe.Z, Flag = onBeat, Way = way });
             bool any = false;
-            for (var k = ComboKind.Flurry; k <= ComboKind.Shove; k++) if (Fits(k, c.Keys)) { any = true; if (FightTuning.Of(k).Keys.Length == c.Keys.Length) { FinishCombo(k); return; } }
+            foreach (var k in Hunter.Moves) if (Fits(k, c.Keys)) { any = true; if (FightTuning.Of(k).Keys.Length == c.Keys.Length) { FinishCombo(k); return; } }
             if (!any) FinishCombo(null);
         }
 
@@ -207,7 +211,7 @@ namespace RealmRun
         {
             var f = Fight; var c = f.Combo; var e = c.Foe; bool sharp = kind != null && c.Sharp; double more = Has(Power.Heavy) ? 1.5 : 1, damage = 1;
             if (kind != null) { var t = FightTuning.Of(kind.Value); damage = sharp ? t.Sharp : t.Damage; Combos++; }
-            damage *= more; f.Combo = null; f.Wait = 0.75; Freeze = kind != null ? 0.13 : 0.05;
+            damage *= more * Hunter.Might; f.Combo = null; f.Wait = 0.75; Freeze = kind != null ? 0.13 : 0.05;
             Events.Add(new GameEvent { Kind = EventKind.Combo, Combo = kind, Flag = sharp, X = e.X, Z = e.Z });
             var others = f.Alive.Where(o => o != e).ToList();
             if (kind == ComboKind.Sweep) foreach (var o in others)
@@ -222,26 +226,29 @@ namespace RealmRun
             }
             else
             {
-                e.Guard = e.MaxGuard * (kind != null ? 1 : 0.6); e.Heat = 0;
-                if (floor > 0 && e.Hp <= floor) { f.Stage++; f.KingStep = 0; f.Wait = 1; Events.Add(new GameEvent { Kind = EventKind.Stage, Number = f.Stage }); }
+                e.Guard = e.MaxGuard * (kind == null ? 0.6 : kind == ComboKind.Sunder ? sharp ? 0.35 : 0.55 : 1); if (!Big(e)) e.Heat = 0;
+                if (floor > 0 && e.Hp <= floor) { f.Stage++; f.KingStep = 0; Events.Add(new GameEvent { Kind = EventKind.Stage, Number = f.Stage }); }
+                if (Big(e)) ThrowBack(e);
             }
+            if (kind == ComboKind.Drain && sharp && !f.Drained && Lives < MaxLives) { f.Drained = true; Lives++; Say(EventKind.Life); }
             if (kind != ComboKind.Shove) return;
             var next = others.Where(o => !o.Dead).OrderBy(o => Math.Abs(o.X - e.X)).FirstOrDefault();
             if (next != null) { if (next.Kind == FoeKind.Goon) Kill(next); else BreakGuard(next); }
         }
 
         // ---------- Their side ----------
-        void StartAttack(Foe e, double quick = 1)
+        void StartAttack(Foe e, double quick = 1, BlowPlan[] set = null) // set: these blows and nothing else
         {
-            var f = Fight; int extra = Math.Max(0, Depth - Gates.Length); double pace = Gate.Pace * (1 - Math.Min(0.2, extra * 0.05));
+            var f = Fight; double pace = Gate.Pace * (1 - Math.Min(0.2, Again * 0.05));
             double Vary() => 1 + (Rand() - 0.35) * Gate.Twist;
             KingMove plan = null; BlowPlan[] moves;
-            if (e.Kind == FoeKind.King) { var list = FightTuning.King[f.Stage]; plan = list[f.KingStep++ % list.Length]; moves = plan.Blows; }
+            if (set != null) moves = set;
+            else if (e.Kind == FoeKind.King) { var list = FightTuning.King[f.Stage]; plan = list[f.KingStep++ % list.Length]; moves = plan.Blows; }
             else moves = e == f.Front ? Choose(Gate.Level < 1.5 && e.Kind == FoeKind.Blade ? EasyBlade : MovesOf(e.Kind)) : FromTheSide;
             bool far = plan != null && plan.Far, flurry = plan != null && plan.Flurry;
             var blows = new List<Blow>();
             for (int i = 0; i < moves.Length; i++) blows.Add(new Blow { Kind = moves[i].Kind, Foe = e, Far = far, After = moves[i].After * (far ? Math.Max(0.8, pace) : pace) * (i > 0 ? 1 : quick) * Vary() });
-            if (plan == null && Rand() < Gate.Joint) // sometimes a second one follows straight on
+            if (plan == null && set == null) for (double joint = Gate.Joint; joint > 0 || joint == Gate.Joint; joint--) if (Rand() < joint) // sometimes others follow straight on
             {
                 var mates = f.Alive.Where(o => o != e && o.Z < 5.8).ToList(); if (mates.Count == 0) Rand();
                 else { var mate = Choose(mates); blows.Add(new Blow { Kind = BlowKind.Cut, Foe = mate, After = Math.Max(0.5, 0.95 * pace * Vary()) }); }
@@ -249,12 +256,12 @@ namespace RealmRun
             for (int i = 0; i < blows.Count; i++) // never too quick to read. Two jumps in a row need time to land
             {
                 var b = blows[i]; double least = Gate.Lead + 0.04;
-                if (b.Far && i == 0) least = Math.Max(least, WaveTime + 0.6);
+                if (b.Far && i == 0) least = Math.Max(least, WaveTime + 0.45);
                 if (b.Far && b.Kind == BlowKind.Slam) least = Math.Max(least, LeapTime + 0.45);
                 if (i > 0 && b.Kind == BlowKind.Low && blows[i - 1].Kind == BlowKind.Low) least = Math.Max(least, 0.76);
                 b.After = Math.Max(least, b.After);
             }
-            f.Far = far; f.Attack = new Attack { Foe = e, Aim = X, Blows = blows, Flurry = flurry ? blows.Count : 0 }; e.Heat = 0;
+            f.Far = far; f.Attack = new Attack { Foe = e, Aim = X, Blows = blows, Flurry = flurry ? blows.Count : 0 }; if (!Big(e)) e.Heat = 0;
             Events.Add(new GameEvent { Kind = EventKind.Wind, Foe = e.Kind, Flag = e != f.Front, Far = far, IsFlurry = flurry });
         }
 
@@ -272,6 +279,7 @@ namespace RealmRun
                 e.X = Toward(e.X, Clamp(X, -1.6, 1.6), 3 * dt); e.Z = Toward(e.Z, AwayAt, 13 * dt);
                 e.Y = e.Z < AwayAt - 0.05 ? Math.Sin(Clamp((e.Z - 2) / (AwayAt - 2), 0, 1) * Math.PI) * 1.3 : 0; return;
             }
+            if (front && Big(e)) { PlaceBig(e, mine, dt); return; }
             if (mine) { x = front ? Clamp(X, -2.6, 2.6) : Clamp(X + e.Side * 1.15, -3, 3); z = front ? deep : deep - 0.15; fast = 6.5; }
             else if (e.Open > 0) { x = e.X; z = Math.Min(e.Z, 2.6); }
             else if (front) { x = Clamp(X * 0.8, -2, 2); z = a != null ? 3.5 : 2.8; fast = 3.4; }
@@ -284,7 +292,7 @@ namespace RealmRun
             var f = Fight; f.Time += dt;
             tapLock = Math.Max(0, tapLock - dt); commit = Math.Max(0, commit - dt); quiet = Math.Max(0, quiet - dt); late = Math.Max(0, late - dt); wantParry = Math.Max(0, wantParry - dt);
             if (Lunge != null && (Lunge.Time += dt) > Lunge.Length) Lunge = null;
-            foreach (var e in f.Foes) { e.Flinch = Math.Max(0, e.Flinch - dt); e.Open = Math.Max(0, e.Open - dt); e.Recoil = Math.Max(0, e.Recoil - dt); }
+            foreach (var e in f.Foes) { e.Flinch = Math.Max(0, e.Flinch - dt); e.Open = Math.Max(0, e.Open - dt); e.Recoil = Math.Max(0, e.Recoil - dt); e.Thrown = Math.Max(0, e.Thrown - dt); }
             if (f.Done != 0) { if ((f.Done -= dt) <= 0) EndFight(); return; }
             if (f.Combo != null) { StepCombo(f, dt); return; }
             foreach (var e in f.Foes) if (!e.Dead)
@@ -319,7 +327,7 @@ namespace RealmRun
             if (f.Attack != a) return;
             if (left < 0.03)
             {
-                bool inLine = Math.Abs(X - a.Aim) < (b.Kind == BlowKind.Slam ? 0.95 : 1.15);
+                bool inLine = b.Far && b.Kind == BlowKind.Cut || Math.Abs(X - a.Aim) < (b.Kind == BlowKind.Slam ? 0.95 : 1.15);
                 if (b.Kind == BlowKind.Cut ? a.Parried || !inLine : b.Kind == BlowKind.Low ? Y > 0.35 : b.Kind == BlowKind.High ? SlideLeft > 0 : !inLine) b.Beaten = true;
             }
             if (left > -LateBy) return;
@@ -338,6 +346,7 @@ namespace RealmRun
             Events.Add(new GameEvent { Kind = EventKind.Swing, Blow = b.Kind, Flag = leap });
             if (a.Index < a.Blows.Count) { a.Foe = a.Now.Foe; return; }
             f.Attack = null; f.Far = false; foreach (var e in f.Foes) e.Y = 0;
+            if (Big(f.Front)) { f.Wait = BigRest(b.Beaten); return; }
             f.Wait = Math.Max(Between(0.3, 0.8) * Gate.Rest, b.Beaten ? 0.5 * Gate.Rest + 0.3 : 0);
         }
     }
