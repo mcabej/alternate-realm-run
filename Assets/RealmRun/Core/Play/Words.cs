@@ -19,6 +19,7 @@ namespace RealmRun
             switch (e.Kind)
             {
                 case EventKind.Parry: Say(e.Flag ? "Perfect parry" : "Parry", 0.5, e.Flag); break;
+                case EventKind.Clash: Say("Blocked", 0.5); break;
                 case EventKind.Early: Say("Too early", 0.6); break;
                 case EventKind.Late: Say("Too late"); break;
                 case EventKind.Break: if (!flurry) Say("Guard broken. Flick a combo", 1.1, true); break;
@@ -52,8 +53,11 @@ namespace RealmRun
             new Lesson("pit", s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
             new Lesson("wall", s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)), "Too wide. Jump, then push into a side wall to run on it"),
             new Lesson("lancer", s => s.Run.Items.Exists(i => i.Kind == ItemKind.Lancer && i.Charge > 0 && !i.Done), "Get off the red line"),
+            new Lesson("striker", s => s.Run.Items.Exists(i => i.Mood == Mood.Strike && i.Alert && !i.Done && i.D > s.Run.D && i.D - s.Run.D < s.Run.Speed && Math.Abs(i.X - s.Run.X) < 1.6), "Red swing: pass just beside him to cut him"),
             new Lesson("hit", s => s.Run.Fight != null && s.Run.Fight.Time > 0.3 && s.Run.Fight.Attack == null && s.Combo == null, "Tap to hit the one in front. The pale ones are waiting."),
             new Lesson("open", s => s.Run.Fight != null && s.Combo == null && s.Run.Fight.Attack == null && s.Run.Fight.Foes.Exists(e => !e.Dead && e.Open > 0.4), "He’s open. Hit him now!"),
+            new Lesson("press", s => s.Run.Fight != null && s.Combo == null && s.Run.CanPress(s.Run.Fight.Front) && s.Run.Fight.Attack.Left > 0.75, "He’s winding up. Get a hit in, then get ready"),
+            new Lesson("wave", s => s.Due(BlowKind.Cut, 0.6) && s.Run.Fight.Attack.Now.Far, "A white wave can be parried. Send it back!", true),
             new Lesson("side", s => s.Due(BlowKind.Cut, 0.6) && s.Run.Fight.Attack.Foe != s.Run.Fight.Front, "One cuts in from the side. Tap as it lands", true),
             new Lesson("parry", s => s.Due(BlowKind.Cut, 0.5), "Tap as the blow lands to parry", true),
             new Lesson("by-low", s => s.Due(BlowKind.Low, 0.75), "Red can’t be parried. Flick up!", true),
@@ -84,30 +88,32 @@ namespace RealmRun
         {
             get
             {
-                var t = Gates[Save.gate]; int best = Save.paid[Save.gate];
-                return $"{t.Lives} lives{(t.NoHeal ? ", and no way to win them back" : "")}. {(best > 0 ? $"Best pay {best} of 500." : "Pays up to 500.")}{(Save.coins > 0 ? $" You have {Save.coins} coins." : "")}";
+                if (locked >= 0) return $"{Gates[locked].Title} is closed. Beat the king of {In(locked - 1)} to open it.";
+                var t = Gates[Save.gate]; int best = Save.paid[Save.gate], lives = t.Lives + Save.MakeHunter().ExtraLives;
+                return $"{t.Title}, for level {t.For} and up. {lives} lives{(t.NoHeal ? ", and kills give none back" : "")}. {(best > 0 ? $"Best pay {best} of {t.Worth}." : $"Pays up to {t.Worth}.")}";
             }
         }
         public string WeaponWords => Of((Weapon)Save.weapon).Text;
         public string FirstStrikeWords => Run.Fight != null ? "" : $"First strike {Math.Floor(Run.Charge / FullCharge * Run.Gate.First * 100 + 0.5)}%";
-        public int NextPayTimes => PayTimes[Math.Min(PayTimes.Length, Run.Depth + 1) - 1];
-        public string EndTitle => Run.Mode == Mode.Win ? "King down" : "You fell";
+        public double NextPayTimes => PayTimes[Math.Min(PayTimes.Length, Run.Depth + 1) - 1];
+        public string EndTitle => Run.Mode != Mode.Win ? "You fell" : Gain.Rank >= 0 ? RankName(Gain.Rank) : "King down";
         public string EndPay
         {
             get
             {
-                if (Run.Mode == Mode.Win) return $"{Run.BasePay} of 500 coins";
+                if (Run.Mode == Mode.Win) return $"{Run.BasePay} of {Run.Gate.Worth} coins";
                 var f = Run.Fight; return f != null && f.Boss ? $"King at {Math.Ceiling(f.Foes[0].Hp / f.Foes[0].MaxHp * 100)}%" : $"{Math.Min(100, Math.Floor(Run.D / Run.End * 100 + 0.5))}% of the way";
             }
         }
         public string EndWords => Run.Mode == Mode.Win
-            ? $"{(Run.Pot != Run.BasePay ? $"That makes {Run.Pot} so far. " : "")}Take the coins now, or run gate {Gates[Math.Min(Gates.Length - 1, Run.Tier + 1)].Name} for {NextPayTimes}× pay. Fall there and you lose all of it."
+            ? $"{(Run.Pot != Run.BasePay ? $"That makes {Run.Pot} so far. " : "")}{(Gain.Opened >= 0 ? $"{Gates[Gain.Opened].Title} is open. " : "")}Take the coins now, or run {In(Math.Min(Gates.Length - 1, Run.Tier + 1))} for {NextPayTimes}× pay. Fall there and you lose the coins."
             : why[(int)Run.Why] + (Run.Pot > 0 ? $" You lost {Run.Pot} coins." : "");
 
         static readonly string[] why = // in the order of HurtBy
         {
             "You fell down a pit.", "You hit a low bar. Flick up to jump it.", "You hit a high bar. Flick down to slide under it.", "You ran into a wall.", "You ran into a shield. Slide under it or jump on it.",
-            "A lancer ran you down. Get off the red line.", "You ran into a saw.", "You were cut. Tap just as the blow lands to parry it.", "A low red blow caught you. Flick up to jump it.",
+            "A lancer ran you down. Get off the red line.", "You ran into a saw.", "You ran straight into a red swing. Pass beside him and you cut him.",
+            "You were cut. Tap just as the blow lands to parry it.", "A low red blow caught you. Flick up to jump it.",
             "A high red blow caught you. Flick down to slide under it.", "A slam caught you. Drag off the red floor.",
         };
     }

@@ -5,15 +5,34 @@ using System.Linq;
 using System.Text.Json;
 using RealmRun;
 
-/// <summary>Plays a recording from record.js through the C# game and stops at the first frame that differs.</summary>
+/// <summary>
+/// Plays a recording from record.js through the C# game and stops at the first frame that differs. It holds the rules and the words
+/// against each other. The drawing has moved on from the prototype, so it runs here but is not compared.
+/// </summary>
 static class Replay
 {
     static uint seed = 1;
     static double Chance() { seed = unchecked(seed * 1664525u + 1013904223u); return seed / 4294967296.0; }
     static double N(string s) => double.Parse(s, CultureInfo.InvariantCulture);
 
+    // The gates as the prototype has them. The game has since made them harder and added two
+    static readonly GateTuning[] oldGates =
+    {
+        new GateTuning { Title = "Gate D", Worth = 500, Room = 1, Mercy = 1.1, KingHp = 1, Name = "D", Speed = 14, Level = 1, Hold = 3.6, Lives = 5, Pace = 1.15, Lead = 0.42, Window = 0.26, Beat = 0.17, Glint = true, First = 0.6, Tough = 1, Rest = 1.2, Twist = 0, Joint = 0 },
+        new GateTuning { Title = "Gate C", Worth = 500, Room = 1, Mercy = 1.1, KingHp = 1, Name = "C", Speed = 16, Level = 1.6, Hold = 3.2, Lives = 4, Pace = 1, Lead = 0.38, Window = 0.22, Beat = 0.15, Glint = true, First = 0.5, Tough = 1.1, Rest = 1, Twist = 0.1, Joint = 0.15 },
+        new GateTuning { Title = "Gate B", Worth = 500, Room = 1, Mercy = 1.1, KingHp = 1, Name = "B", Speed = 18, Level = 2.2, Hold = 2.8, Lives = 4, Pace = 0.9, Lead = 0.34, Window = 0.19, Beat = 0.13, Glint = true, First = 0.42, Tough = 1.25, Rest = 0.8, Twist = 0.2, Joint = 0.35 },
+        new GateTuning { Title = "Gate A", Worth = 500, Room = 1, Mercy = 1.1, KingHp = 1, Name = "A", Speed = 21, Level = 3, Hold = 2.5, Lives = 3, Pace = 0.77, Lead = 0.3, Window = 0.155, Beat = 0.12, Glint = false, First = 0.34, Tough = 1.45, Rest = 0.6, Twist = 0.35, Joint = 0.5 },
+        new GateTuning { Title = "Gate S", Worth = 500, Room = 1, Mercy = 1.1, KingHp = 1, Name = "S", Speed = 25, Level = 3, Hold = 2.2, Lives = 3, Pace = 0.64, Lead = 0.265, Window = 0.13, Beat = 0.1, Glint = false, First = 0.25, Tough = 1.55, Rest = 0.3, Twist = 0.6, Joint = 0.8, NoHeal = true },
+    };
+    static readonly double[] oldPay = { 1, 2, 3, 5, 8 };
+
+    /// <summary>A hunter with nothing gained but everything owned, because the prototype has no levels, no forge and no closed gates.</summary>
+    static SaveData Everything(int gate, int weapon) => new SaveData { gate = gate, weapon = weapon, paid = Tuning.Gates.Select(g => 1).ToArray(), weapons = { 1, 2 }, moves = { 2, 3 }, carried = { 2, 3 } };
+
     static int Main(string[] files)
     {
+        Tuning.Lively = false; // the prototype's crowd stands still, so everything else is compared with that
+        Array.Copy(oldGates, Tuning.Gates, oldGates.Length); Array.Copy(oldPay, Tuning.PayTimes, oldPay.Length);
         int bad = 0; foreach (var f in files) if (!Check(f)) bad++;
         Console.WriteLine(bad == 0 ? $"All {files.Length} recordings match" : $"{bad} of {files.Length} recordings differ"); return bad;
     }
@@ -26,7 +45,7 @@ static class Replay
             var a = line.Split(' '); string rest = line.Length > 2 ? line.Substring(2) : "";
             switch (a[0])
             {
-                case "M": game = new Session(new SaveData { gate = int.Parse(a[1]), weapon = int.Parse(a[2]) }, new Look(Chance) { Aspect = 390.0 / 844 }, () => next) { Width = 390 }; game.PageChanged += () => ended = game.Page == Page.End; seed = 5; break;
+                case "M": game = new Session(Everything(int.Parse(a[1]), int.Parse(a[2])), new Look(Chance) { Aspect = 390.0 / 844 }, () => next) { Width = 390 }; game.PageChanged += () => ended = game.Page == Page.End; seed = 5; break;
                 case "B": next = seed = uint.Parse(a[1]); game.StartRun(); break;
                 case "G": game.GoDeeper(); break;
                 case "S": game.Bank(); break;
@@ -37,13 +56,14 @@ static class Replay
                 case "K": game.Key(a[1][0]); break;
                 case "H": game.HoldLeft = a[1] == "1"; game.HoldRight = a[2] == "1"; break;
                 case "F":
-                    game.Frame(N(a[1])); frame++; var s = game.Run ?? game.Demo; var look = game.Look;
-                    var mine = new double[] { (int)s.Mode, s.D, s.X, s.Y, s.TargetX, s.Speed, s.UpSpeed, s.Charge, s.ChainLeft, s.Freeze, s.Safe, s.Lives, s.Chain, s.Cuts, s.Hits, s.Blows, s.Answered, s.Combos, s.Pot, look.Pen.Boxes.Count, look.Pen.Discs.Count }
-                        .Concat(Sum(look.Pen.Boxes)).Concat(Sum(look.Pen.Discs)).Concat(Camera(look.Shot)).Append(game.RedFlash * 0.35).ToArray();
-                    if (mine.Length != a.Length - 2) { Console.WriteLine($"{file}: {mine.Length} values against {a.Length - 2}"); return false; }
+                    game.Frame(N(a[1])); frame++; var s = game.Run ?? game.Demo;
+                    // The brute and the king no longer fight the way they did in the prototype, so nothing can match from there on
+                    if (s.Fight != null && s.Fight.Foes.Any(e => e.Kind == FoeKind.Brute || e.Kind == FoeKind.King)) { Console.WriteLine($"{Path.GetFileName(file)}: {frame} frames match up to the first {(s.Fight.Boss ? "king" : "brute")}, largest difference {worst:0.0e0}"); return true; }
+                    var mine = new double[] { (int)s.Mode, s.D, s.X, s.Y, s.TargetX, s.Speed, s.UpSpeed, s.Charge, s.ChainLeft, s.Freeze, s.Safe, s.Lives, s.Chain, s.Cuts, s.Hits, s.Blows, s.Answered, s.Combos, s.Pot, game.RedFlash * 0.35 };
+                    int last = mine.Length - 1; // the prototype's shapes and camera sit between the pot and the flash
                     for (int i = 0; i < mine.Length; i++)
                     {
-                        double want = N(a[i + 2]), off = Math.Abs(mine[i] - want) / Math.Max(1, Math.Abs(want)); worst = Math.Max(worst, off);
+                        double want = N(i < last ? a[i + 2] : a[a.Length - 1]), off = Math.Abs(mine[i] - want) / Math.Max(1, Math.Abs(want)); worst = Math.Max(worst, off);
                         if (off > 1e-6) { Console.WriteLine($"{file}: frame {frame} (at {s.D:0.0} m, {s.Mode}), value {i} is {mine[i]}, the prototype has {want}"); return false; }
                     }
                     break;
@@ -58,17 +78,4 @@ static class Replay
         }
         Console.WriteLine($"{Path.GetFileName(file)}: {frame} frames match, largest difference {worst:0.0e0}"); return true;
     }
-
-    // Must weigh things the same way record.js does
-    static double[] Sum(System.Collections.Generic.List<Shape> shapes)
-    {
-        var s = new double[4];
-        for (int n = 0; n < shapes.Count; n++)
-        {
-            var m = shapes[n].Place; double w = 1 + n % 97 * 0.01;
-            s[0] += w * (m.M00 + 2 * m.M01 + 3 * m.M02) + w * 1.5 * (m.M10 + 2 * m.M11 + 3 * m.M12) + w * 1.7 * (m.M20 + 2 * m.M21 + 3 * m.M22); s[1] += w * m.M03; s[2] += w * (m.M13 + 0.5 * m.M23); s[3] += (double)shapes[n].Color * (1 + n % 7);
-        }
-        return s;
-    }
-    static double[] Camera(Shot c) => new[] { c.Right.X, c.Right.Y, c.Right.Z, c.Up.X, c.Up.Y, c.Up.Z, c.Position.X, c.Position.Y, c.Position.Z, c.Fov };
 }

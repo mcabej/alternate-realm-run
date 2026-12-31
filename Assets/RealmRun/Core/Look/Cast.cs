@@ -32,6 +32,10 @@ namespace RealmRun
         public Part Left, Right;                    // what is in it
         public double Twist, Bow, Floor = -99;      // turn of the chest, how far it bows, and how high the floor under him is
         public double Long = 1;                     // stretches what he holds
+        public Vec EdgeLeft, EdgeRight;             // which way the edge of each blade faces. Zero lets it lead as the blade moves
+        public double Grip, Side, Nod;              // Grip: 1 puts his left hand on the hilt of what is in his right. Side: how far the chest tips to his right. Nod: head down
+        public Vec Through; public double Aimed;    // 1: his right blade points through this spot, wherever his hand ends up
+        public bool TrailLeft, TrailRight; public int Trail; public double Beat; // whether each blade leaves a streak, its colour, and the seconds it ages this frame
         public int Tint; public double Tinted, Heat, Gone; // a colour over all of him, how red his weapon glows, and how far he has crumbled away
     }
 
@@ -45,11 +49,10 @@ namespace RealmRun
         {
             if (used == spare.Count) spare.Add(new Figure());
             var f = spare[used++]; f.Who = who; f.Role = role; f.Body = body; f.Size = size; f.Away = role == Role.Hero; f.Face = new Vec(0, 0, f.Away ? -1 : 1); f.AimLeft = f.AimRight = default; f.Left = f.Right = Part.None;
-            f.Twist = f.Bow = f.Tinted = f.Heat = f.Gone = 0; f.Floor = -99; f.Long = 1; Cast.Add(f); return f;
+            f.Twist = f.Bow = f.Tinted = f.Heat = f.Gone = f.Grip = f.Side = f.Nod = f.Aimed = 0; f.EdgeLeft = f.EdgeRight = default; f.TrailLeft = f.TrailRight = false; f.Trail = Palette.Steel; f.Beat = tick; f.Floor = -99; f.Long = 1; Cast.Add(f); return f;
         }
 
         static Vec Turned(Mat m, Vec v) { var o = m.Apply(0, 0, 0); return (m.Apply(v.X, v.Y, v.Z) - o).Normal; }
-        static Vec Dir(Aim p) => new Vec(Math.Sin(p.Pitch) * Math.Sin(p.Yaw), Math.Cos(p.Pitch), Math.Sin(p.Pitch) * Math.Cos(p.Yaw));
 
         // ---------- Those who fall: thrown back, then they crumble into light ----------
         sealed class Fallen { public Figure Was; public double X, Y, D, Vx, Vy, Vd, R, Vr, T, All; public Vec Middle; }
@@ -60,11 +63,11 @@ namespace RealmRun
         {
             Figure was = null; double near = 1.6; foreach (var f in Cast) { if (f.Away || f.Gone > 0) continue; var at = f.Body.Apply(0, 0.8, 0); double n = Hypot(at.X - x, at.Z + d); if (n < near) { near = n; was = f; } }
             if (was == null) return;
-            var copy = new Figure { Who = new object(), Role = was.Role, Size = was.Size, Body = was.Body, Face = was.Face, FootLeft = was.FootLeft, FootRight = was.FootRight, HandLeft = was.HandLeft, HandRight = was.HandRight, AimLeft = was.AimLeft, AimRight = was.AimRight, Left = was.Left, Right = was.Right, Twist = was.Twist, Bow = was.Bow, Long = was.Long, Tint = was.Tint, Tinted = was.Tinted * 0.4 };
+            var copy = new Figure { Who = new object(), Role = was.Role, Size = was.Size, Body = was.Body, Face = was.Face, FootLeft = was.FootLeft, FootRight = was.FootRight, HandLeft = was.HandLeft, HandRight = was.HandRight, AimLeft = was.AimLeft, AimRight = was.AimRight, Left = was.Left, Right = was.Right, Twist = was.Twist, Bow = was.Bow, Side = was.Side, Nod = was.Nod, Grip = was.Grip, EdgeLeft = was.EdgeLeft, EdgeRight = was.EdgeRight, Long = was.Long, Tint = was.Tint, Tinted = was.Tinted * 0.4 };
             fallen.Add(new Fallen { Was = copy, Vx = vx, Vy = vy, Vd = vd, Vr = 3.4, T = time, All = time, Middle = was.Body.Apply(0, 1, 0) });
         }
 
-        void DrawFallen(double dt)
+        void DrawCrumbling(double dt)
         {
             fallen.RemoveAll(f => (f.T -= dt) <= 0);
             foreach (var f in fallen)
@@ -73,7 +76,7 @@ namespace RealmRun
                 var turn = Mat.Of(f.Middle.X + f.X, f.Middle.Y + f.Y, f.Middle.Z - f.D, -f.R, 0, 0, 1, 1, 1) * Mat.Of(-f.Middle.X, -f.Middle.Y, -f.Middle.Z, 0, 0, 0, 1, 1, 1);
                 Vec At(Vec v) => turn.Apply(v.X, v.Y, v.Z); var w = f.Was; var p = Enter(w.Who, w.Role, turn * w.Body, w.Size);
                 p.FootLeft = At(w.FootLeft); p.FootRight = At(w.FootRight); p.HandLeft = At(w.HandLeft); p.HandRight = At(w.HandRight); p.Face = Turned(turn, w.Face); if (w.Left != Part.None) p.AimLeft = Turned(turn, w.AimLeft); if (w.Right != Part.None) p.AimRight = Turned(turn, w.AimRight);
-                p.Left = w.Left; p.Right = w.Right; p.Twist = w.Twist; p.Long = w.Long; p.Bow = w.Bow - f.R * 0.25; p.Tint = w.Tint; p.Tinted = w.Tinted; p.Gone = gone;
+                p.EdgeLeft = Turned(turn, w.EdgeLeft); p.EdgeRight = Turned(turn, w.EdgeRight); p.Grip = w.Grip; p.Side = w.Side; p.Nod = w.Nod; p.Left = w.Left; p.Right = w.Right; p.Twist = w.Twist; p.Long = w.Long; p.Bow = w.Bow - f.R * 0.25; p.Tint = w.Tint; p.Tinted = w.Tinted; p.Gone = gone;
             }
         }
 
@@ -90,15 +93,16 @@ namespace RealmRun
             if (left) { f.HandLeft = hand; f.AimLeft = aim; f.Left = part; } else { f.HandRight = hand; f.AimRight = aim; f.Right = part; }
         }
 
-        void Guard(Run s, Item i) // an ordinary one, weapon up
+        void Guard(Run s, Item i) // an ordinary one. He raises his blade as you come
         {
-            double b = Math.Sin(s.Time * 3 + i.D) * 0.02; var f = Stand(i, Role.Grunt, 0); f.Floor = i.Y; f.Twist = 0.25; f.Bow = 0.1;
-            Hold(f, false, new Vec(-0.36, 1.22 + b, 0.30), new Vec(0.25, 0.85, 0.35), Part.Cleaver); Hold(f, true, new Vec(0.34, 1.12 + b, 0.34), default, Part.None);
+            var p = Pose.Mix(readyOne, oneRight[0], Smooth(1.6 - (i.D - s.D) / 9)); p.Hand.Y += Math.Sin(s.Time * 3 + i.D) * 0.02; Pen.Base *= Mat.Of(0, -p.Sink, 0, 0, 0, 0, 1, 1, 1); var f = Stand(i, Role.Grunt, 0); f.Floor = i.Y;
+            f.FootLeft.Y = f.FootRight.Y = i.Y; Strike(f, arms[0], p);
         }
 
         void Crawler(Run s, Item i) // clings to the wall on all fours
         {
-            double b = Math.Sin(s.Time * 5 + i.D) * 0.05; var f = Stand(i, Role.Climber, b); f.Bow = 0.5;
+            double b = Tuning.Lively && i.Alert ? Math.Sin(s.Time * 13 + i.Nerve * 9) * 0.2 : Math.Sin(s.Time * 5 + i.D) * 0.05; var f = Stand(i, Role.Climber, b); // he scrambles once he has seen you
+            f.Bow = 0.5;
             Hold(f, false, new Vec(-0.62, 0.12, 0.50 + b), default, Part.None); Hold(f, true, new Vec(0.62, 0.12, 0.62 - b), default, Part.None);
         }
 

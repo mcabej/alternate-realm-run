@@ -21,7 +21,7 @@ namespace RealmRun
         public readonly Role Role; public bool Seen;
         readonly GameObject body; readonly Transform root; readonly SkinnedMeshRenderer skin; readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly Joint hips, spine, chest, neck, head; readonly Limb armL, armR, legL, legR; readonly List<Cloth> cloths = new List<Cloth>(); readonly Quaternion facing; readonly Vector3 thighs;
-        Vector3 lastHip, edgeL, edgeR, tipL, tipR; bool fresh = true; float size = 1;
+        Vector3 lastHip, edgeL, edgeR, tipL, tipR; bool fresh = true; float size = 1; readonly Trail trailL = new Trail(), trailR = new Trail();
 
         public Puppet(Role role, Material[] materials, Transform parent)
         {
@@ -53,23 +53,32 @@ namespace RealmRun
 
             // The trunk: hips where the figure's are, then a bow and a turn shared out over the back
             hips.Bone.SetPositionAndRotation(hip + q * (hips.At - thighs) * size, q * hips.Turn); // his hip joints sit where the legs start
-            Vector3 across = turn * Vector3.right; float bow = (float)f.Bow * Mathf.Rad2Deg, twist = -(float)f.Twist * Mathf.Rad2Deg * (f.Away ? -1 : 1) * -1;
-            var half = Quaternion.AngleAxis(twist * 0.4f, up) * Quaternion.AngleAxis(bow * 0.5f, across); var full = Quaternion.AngleAxis(twist, up) * Quaternion.AngleAxis(bow, across);
+            Vector3 across = turn * Vector3.right; float bow = (float)f.Bow * Mathf.Rad2Deg, twist = (float)f.Twist * Mathf.Rad2Deg * (f.Away ? -1 : 1), tip = -(float)f.Side * Mathf.Rad2Deg;
+            var half = Quaternion.AngleAxis(twist * 0.4f, up) * Quaternion.AngleAxis(tip * 0.5f, ahead) * Quaternion.AngleAxis(bow * 0.5f, across); var full = Quaternion.AngleAxis(twist, up) * Quaternion.AngleAxis(tip, ahead) * Quaternion.AngleAxis(bow, across);
             spine.Bone.rotation = half * q * spine.Turn; chest.Bone.rotation = full * q * chest.Turn;
             Vector3 level = new Vector3(ahead.x, 0, ahead.z); if (level.sqrMagnitude < 0.05f || up.y < 0.3f) level = ahead; // he keeps looking where he goes, however he leans
-            var gaze = Quaternion.LookRotation(Vector3.Slerp(level.normalized, ahead, 0.25f), Vector3.Slerp(up.y < 0.3f ? up : Vector3.up, up, 0.4f)) * Quaternion.Inverse(facing); var held = full * q;
+            var gaze = Quaternion.LookRotation(Vector3.Slerp(level.normalized, ahead, 0.25f), Vector3.Slerp(up.y < 0.3f ? up : Vector3.up, up, 0.4f)) * Quaternion.AngleAxis((float)f.Nod * Mathf.Rad2Deg, Vector3.right) * Quaternion.Inverse(facing); var held = full * q;
             if (neck.Bone != null) neck.Bone.rotation = Quaternion.Slerp(held, gaze, 0.45f) * neck.Turn; head.Bone.rotation = Quaternion.Slerp(held, gaze, 0.9f) * head.Turn;
 
             // Legs. A lifted foot points its toes
             Vector3 face = V(f.Face).normalized; float ankle = legL.C.At.y * size; Leg(legL, V(f.FootLeft), face, up, ankle, (float)f.Floor); Leg(legR, V(f.FootRight), face, up, ankle, (float)f.Floor);
 
-            // Arms, then what they hold
-            Vector3 back = full * -ahead; Vector3 leftOf = full * -across;
-            Arm(armL, V(f.HandLeft), V(f.AimLeft), (back + leftOf * 0.55f - up * 0.75f).normalized, up, f, f.Left, ref tipL, ref edgeL, models); Arm(armR, V(f.HandRight), V(f.AimRight), (back - leftOf * 0.55f - up * 0.75f).normalized, up, f, f.Right, ref tipR, ref edgeR, models);
+            // Arms, then what they hold. With both hands on it, the weapon comes to where both can reach
+            Vector3 back = full * -ahead, leftOf = full * -across, right = V(f.HandRight), left = V(f.HandLeft), aim = V(f.AimRight), aimLeft = V(f.AimLeft); float grip = (float)f.Grip, aimed = (float)f.Aimed;
+            if (f.Right != Part.None) for (int i = 0; i < 6; i++)
+            {
+                right = Within(armR, right); if (aimed > 0) aim = Vector3.Slerp(V(f.AimRight).normalized, (V(f.Through) - right).normalized, aimed); if (grip <= 0) continue;
+                Vector3 hilt = right - aim.normalized * (Apart * size); right += (Within(armL, hilt) - hilt) * grip;
+            }
+            if (grip > 0) { left = Vector3.Lerp(left, right - aim.normalized * (Apart * size), grip); if (grip > 0.5f) aimLeft = aim; }
+            Arm(armR, right, aim, (back - leftOf * 0.55f - up * 0.75f).normalized, up, f, f.Right, V(f.EdgeRight), ref tipR, ref edgeR, models, trailR, f.TrailRight, hip); Arm(armL, left, aimLeft, (back + leftOf * 0.55f - up * 0.75f).normalized, up, f, f.Left, V(f.EdgeLeft), ref tipL, ref edgeL, models, trailL, f.TrailLeft, hip);
 
-            Swing(q, hip, dt); fresh = false; lastHip = hip;
+            Swing(q, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, up.y)); fresh = false; lastHip = hip;
             Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)f.Tinted; block.SetVector(tint, Vector4.one); block.SetVector(over, wash); block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone)); block.SetFloat(floorAt, f.Floor < -9 || f.Gone > 0.5 ? -99 : (float)f.Floor); skin.SetPropertyBlock(block);
         }
+
+        const float Apart = 0.17f; // between his hands on a hilt
+        Vector3 Within(Limb l, Vector3 to) { var from = l.A.Bone.position; return from + Vector3.ClampMagnitude(to - from, (l.Up + l.Low) * size * 0.985f); }
 
         // Bends a limb of two bones so its end gets to the spot, with the joint towards the pole. Gives back which way the lower half points
         Vector3 Reach(Limb l, Vector3 to, Vector3 pole)
@@ -86,19 +95,26 @@ namespace RealmRun
             var way = Vector3.Slerp(toes, loose, lifted * 0.8f); l.C.Bone.rotation = From(way, -shin) * Quaternion.Inverse(From(l.Pole, Vector3.up)) * l.C.Turn;
         }
 
-        void Arm(Limb l, Vector3 hand, Vector3 aim, Vector3 pole, Vector3 up, Figure f, Part part, ref Vector3 tip, ref Vector3 edge, ModelDrawer models)
+        void Arm(Limb l, Vector3 hand, Vector3 aim, Vector3 pole, Vector3 up, Figure f, Part part, Vector3 facing, ref Vector3 tip, ref Vector3 edge, ModelDrawer models, Trail trail, bool cuts, Vector3 home)
         {
-            var fore = Reach(l, hand, pole); var side = aim == Vector3.zero ? Vector3.zero : Vector3.ProjectOnPlane(aim, fore); var follow = l.B.Bone.rotation * Quaternion.Inverse(l.B.Turn);
-            if (side.magnitude > 0.25f) { var set = From(fore, side) * Quaternion.Inverse(From(l.End - l.B.At, -l.Pole)); l.B.Bone.rotation = Quaternion.Slerp(follow, set, 0.45f) * l.B.Turn; l.C.Bone.rotation = set * l.C.Turn; } else l.C.Bone.rotation = follow * l.C.Turn; // the thumb goes to the blade's side of the fist
-            if (part == Part.None || aim == Vector3.zero) return;
-            Vector3 grip = l.B.Bone.position + fore * (l.Low * size), now = aim.normalized, moved = Vector3.ProjectOnPlane(now - tip, now); tip = now; if (edge == Vector3.zero || fresh) edge = Vector3.up; // a moving blade leads with its edge
-            edge = moved.magnitude > 0.06f ? moved.normalized : Vector3.Slerp(edge, up, 0.12f); var hold = Vector3.ProjectOnPlane(edge, now); if (hold.sqrMagnitude < 0.01f) hold = Vector3.ProjectOnPlane(Vector3.right, now);
+            Vector3 goal = hand, fist = hand;
+            for (int i = 0; i < 4; i++) // turning the wrist moves the fist a little, so look where it went and aim again
+            {
+                var fore = Reach(l, goal, pole); var side = aim == Vector3.zero ? Vector3.zero : Vector3.ProjectOnPlane(aim, fore); var follow = l.B.Bone.rotation * Quaternion.Inverse(l.B.Turn);
+                float turned = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.12f, 0.4f, side.magnitude)); // the thumb goes to the blade's side of the fist, unless the blade runs on from his arm
+                var set = turned > 0 ? Quaternion.Slerp(follow, From(fore, side) * Quaternion.Inverse(From(l.End - l.B.At, -l.Pole)), turned) : follow; l.B.Bone.rotation = Quaternion.Slerp(follow, set, 0.45f) * l.B.Turn; l.C.Bone.rotation = set * l.C.Turn;
+                fist = l.C.Bone.position + l.C.Bone.rotation * Quaternion.Inverse(l.C.Turn) * (l.End - l.C.At) * size; goal += hand - fist;
+            }
+            if (part == Part.None || aim == Vector3.zero) { trail.Clear(); return; }
+            Vector3 grip = fist, now = aim.normalized, moved = Vector3.ProjectOnPlane(now - tip, now); tip = now; if (edge == Vector3.zero || fresh) edge = Vector3.up; // a moving blade leads with its edge
+            if (facing != Vector3.zero) edge = facing; else edge = moved.magnitude > 0.06f ? moved.normalized : Vector3.Slerp(edge, up, 0.12f); var hold = Vector3.ProjectOnPlane(edge, now); if (hold.sqrMagnitude < 0.01f) hold = Vector3.ProjectOnPlane(Vector3.right, now);
             Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)(f.Tinted * 0.7);
             models.Add(part, Matrix4x4.TRS(grip, Quaternion.LookRotation(-now, hold), new Vector3(size, size, size * (float)f.Long)), wash, 1, (float)f.Heat, (float)f.Gone);
+            if (fresh) trail.Clear(); if (cuts) trail.Add(grip - home, grip + now * (models.LengthOf(part) * size * (float)f.Long) - home); trail.Draw(home, ShapeDrawer.ToColor(f.Trail), (float)f.Beat, models);
         }
 
-        // Cloth: three links to a strip, blown back by his own speed, kept off the legs
-        void Swing(Quaternion q, Vector3 hip, float dt)
+        // Cloth: three links to a strip, blown back by his own speed, kept off the legs. When he lies down it settles around him as it was made, or it would never come to rest
+        void Swing(Quaternion q, Vector3 hip, float dt, float lying)
         {
             if (cloths.Count == 0) return; Vector3 moved = fresh ? Vector3.zero : hip - lastHip; if (moved.magnitude > 3) moved = Vector3.zero; float h = Mathf.Clamp(dt, 0, 0.034f); Vector3 wind = dt > 0 ? Vector3.ClampMagnitude(-moved / dt, 30) * 0.75f : Vector3.zero;
             foreach (var c in cloths)
@@ -107,13 +123,13 @@ namespace RealmRun
                 if (fresh) for (int i = 0; i < 4; i++) c.Now[i] = c.Was[i] = At(i);
                 else if (dt > 0) for (int i = 1; i < 4; i++)
                 {
-                    var p = c.Now[i] + moved; var last = c.Was[i] + moved; float flutter = Mathf.Sin(Time.time * 17 + i * 1.7f + c.Out.x * 5) * wind.magnitude * 0.22f; var pull = Vector3.down * 13 + wind + outward * flutter;
+                    var p = c.Now[i] + moved; var last = c.Was[i] + moved; float flutter = Mathf.Sin(Time.time * 17 + i * 1.7f + c.Out.x * 5) * wind.magnitude * 0.22f; var pull = Vector3.down * (13 * (1 - lying)) + wind + outward * flutter;
                     c.Was[i] = p; c.Now[i] = p + Vector3.ClampMagnitude((p - last) * 0.90f, 0.3f) + pull * (h * h);
                 }
                 c.Now[0] = At(0);
                 for (int turns = 0; turns < 2; turns++) for (int i = 1; i < 4; i++)
                 {
-                    var p = c.Now[i]; p = Vector3.Lerp(p, c.Now[i - 1] + (At(i) - At(i - 1)), i == 1 ? 0.30f : 0.10f); p = Clear(p, outward, legL); p = Clear(p, outward, legR);
+                    var p = c.Now[i]; p = Vector3.Lerp(p, c.Now[i - 1] + (At(i) - At(i - 1)), i == 1 ? 0.30f : 0.10f); p = Clear(p, outward, legL); p = Clear(p, outward, legR); p = Vector3.Lerp(p, At(i), lying);
                     c.Now[i] = c.Now[i - 1] + (p - c.Now[i - 1]).normalized * step;
                 }
                 for (int i = 0; i < 3; i++) { Vector3 rest = q * (c.Rest[i + 1] - c.Rest[i]), now = c.Now[i + 1] - c.Now[i]; var b = c.Bones[i]; b.Bone.rotation = Quaternion.FromToRotation(rest, now) * q * b.Turn; if (i > 0) b.Bone.position = c.Now[i]; }
@@ -126,6 +142,32 @@ namespace RealmRun
             foreach (var (s, e) in new[] { (a, k), (k, f) }) { var d = e - s; var near = s + d * Mathf.Clamp01(Vector3.Dot(p - s, d) / d.sqrMagnitude); var gap = p - near; float along = Vector3.Dot(gap, outward); if (gap.magnitude < room || along < 0 && Vector3.ProjectOnPlane(gap, outward).magnitude < room) p += outward * (room - along); }
             return p;
         }
+    }
+
+    /// <summary>The streak a blade leaves in the air. It is kept from the body it belongs to, so it moves along with him.</summary>
+    sealed class Trail
+    {
+        struct Mark { public Vector3 In, Out; public float Age; }
+        const float Lasts = 0.13f; const int Fine = 4; // steps between two marks, so the curve is round
+        readonly List<Mark> marks = new List<Mark>(); readonly List<Vector3> points = new List<Vector3>(); readonly List<Vector2> uvs = new List<Vector2>(); readonly List<int> triangles = new List<int>(); Mesh mesh;
+
+        public void Clear() => marks.Clear();
+        public void Add(Vector3 grip, Vector3 tip) => marks.Add(new Mark { In = grip, Out = tip });
+
+        public void Draw(Vector3 home, Color color, float dt, ModelDrawer models)
+        {
+            if (marks.Count == 0) return; for (int i = 0; i < marks.Count; i++) { var m = marks[i]; m.Age += dt; marks[i] = m; } marks.RemoveAll(m => m.Age > Lasts); if (marks.Count < 2) return;
+            points.Clear(); uvs.Clear(); triangles.Clear(); Mark At(int i) => marks[Mathf.Clamp(i, 0, marks.Count - 1)];
+            for (int i = 0; i < marks.Count - 1; i++) for (int n = 0; n < (i == marks.Count - 2 ? Fine + 1 : Fine); n++)
+            {
+                float t = n / (float)Fine, old = Mathf.Clamp01(1 - Mathf.Lerp(At(i).Age, At(i + 1).Age, t) / Lasts); Vector3 grip = Curve(At(i - 1).In, At(i).In, At(i + 1).In, At(i + 2).In, t), tip = Curve(At(i - 1).Out, At(i).Out, At(i + 1).Out, At(i + 2).Out, t);
+                int k = points.Count; points.Add(home + Vector3.Lerp(grip, tip, 0.3f)); points.Add(home + tip); uvs.Add(new Vector2(0, old)); uvs.Add(new Vector2(1, old)); if (k > 0) { triangles.Add(k - 2); triangles.Add(k - 1); triangles.Add(k); triangles.Add(k); triangles.Add(k - 1); triangles.Add(k + 1); }
+            }
+            if (mesh == null) { mesh = new Mesh { name = "Trail" }; mesh.MarkDynamic(); models.Keep(mesh); }
+            mesh.Clear(); mesh.SetVertices(points); mesh.SetUVs(0, uvs); mesh.SetTriangles(triangles, 0); models.Streak(mesh, color);
+        }
+
+        static Vector3 Curve(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float t) => (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * (t * t) + (b * 3 - a - c * 3 + d) * (t * t * t)) * 0.5f;
     }
 
     /// <summary>Hands out puppets to whoever is in sight, and takes them back.</summary>

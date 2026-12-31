@@ -7,17 +7,17 @@ using UnityEngine.UI;
 namespace RealmRun
 {
     /// <summary>Everything flat: lives and bars while you play, the menu, and the end screen. It only reads the session.</summary>
-    public sealed class Hud
+    public sealed partial class Hud
     {
         const float Points = 390; // the play area is always this many points wide
 
         readonly Session session; readonly Canvas canvas; readonly RectTransform stage, play, menu, end;
-        readonly CanvasGroup flash; readonly VerticalLayoutGroup menuStack, endStack;
+        readonly CanvasGroup flash; readonly List<VerticalLayoutGroup> stacks = new List<VerticalLayoutGroup>();
         // While you play
         readonly RectTransform lives, runBars, bossBars, chain, choices, combos; readonly Text firstStrike, count; readonly Image far, hold, kingHp, kingGuard; readonly Bubble hint, call;
-        readonly List<Heart> hearts = new List<Heart>(); readonly Card[] cards = new Card[4]; readonly Choice[] sides = new Choice[2]; int shownLives = -1, shownMax = -1, shownChain = -1; double shownCharge = -1; string shownKeys; bool shownFight; Item shownGate; bool? shownSide;
+        readonly List<Heart> hearts = new List<Heart>(); readonly Card[] cards = new Card[FightTuning.Combos.Length]; readonly Choice[] sides = new Choice[2]; int shownLives = -1, shownMax = -1, shownChain = -1; double shownCharge = -1; string shownKeys; bool shownFight; Item shownGate; bool? shownSide;
         // Menu and end
-        readonly Text gateWords, weaponWords, endTitle, endPay, endWords; readonly Button[] gateButtons, weaponButtons; readonly Text[] scores = new Text[4]; readonly Text again, back;
+        readonly Text menuTitle, menuXp, goal, gateWords, weaponWords, toHunter, toForge, endTitle, endPay, endGain, endWords; readonly Image menuBar, endBar; readonly Button[] gateButtons, weaponButtons; readonly Text[] scores = new Text[4]; readonly Text again, back;
 
         sealed class Card { public CanvasGroup Group; public Arrow[] Arrows; public Image[] Lit; }
         sealed class Choice { public Text Name, Words; public Image Paper; public Image[] Edge; }
@@ -39,25 +39,29 @@ namespace RealmRun
             for (int i = 1; i < 3; i++) { var notch = Ui.Block("Stage mark", kingHp.transform.parent, Ui.White).rectTransform; notch.anchorMin = new Vector2(i / 3f, 0); notch.anchorMax = new Vector2(i / 3f, 1); notch.sizeDelta = new Vector2(3, 0); }
             chain = Ui.Group("Chain", play).Put(0, 50, 104, 50); count = Ui.Words("Count", chain, 38, Ui.Ink, true).Row(0, 38); hold = Ui.Track("Time left", chain, Ui.Ink, 44, 6);
             choices = Ui.Group("Choices", stage); choices.anchorMin = new Vector2(0, 0.76f); choices.anchorMax = new Vector2(1, 0.76f); choices.pivot = new Vector2(0.5f, 1); choices.offsetMin = new Vector2(12, -104); choices.offsetMax = new Vector2(-12, 0); Ui.Columns(choices, 10); for (int i = 0; i < 2; i++) sides[i] = MakeChoice();
-            combos = Ui.Group("Combos", stage); Ui.Columns(combos, 6); for (int i = 0; i < 4; i++) cards[i] = MakeCard(FightTuning.Combos[i]);
+            combos = Ui.Group("Combos", stage); Ui.Columns(combos, 6); for (int i = 0; i < cards.Length; i++) cards[i] = MakeCard(FightTuning.Combos[i]);
             hint = new Bubble("Hint", stage, 0.79f, 14, 9, Ui.Glass, Ui.White); call = new Bubble("Call", stage, 0.13f, 14, 6, Ui.Glass, Ui.Ink);
 
             // ---------- Menu ----------
-            menu = MakePanel("Menu", out menuStack);
-            Ui.Words("Title", menu, 34, Ui.Ink, true, TextAnchor.UpperLeft, "Alternate Realm Run"); Ui.Words("Intro", menu, 16, Ui.Soft, text: "Run down whoever you can. Then stop, parry and break the ones who fight back.");
+            menu = MakePanel("Menu", 12);
+            Ui.Words("Title", menu, 34, Ui.Ink, true, TextAnchor.UpperLeft, "Alternate Realm Run");
+            var who = Ui.Group("Hunter", menu); Ui.Tall(who, 22); menuTitle = Ui.Words("Rank", who, 17, Ui.Gold, true, TextAnchor.MiddleLeft).Fill(); menuXp = Ui.Words("XP", who, 14, Ui.Soft, false, TextAnchor.MiddleRight).Fill(); menuBar = MakeBar(menu); goal = Ui.Words("Goal", menu, 15, Ui.Ink);
             var row = Ui.Group("Gates", menu); Ui.Columns(row, 7); Ui.Tall(row, 48); gateButtons = new Button[Tuning.Gates.Length]; for (int i = 0; i < gateButtons.Length; i++) { int gate = i; gateButtons[i] = Ui.Press("Gate " + Tuning.Gates[i].Name, row, Tuning.Gates[i].Name, false, 16, 48, () => session.PickGate(gate)); }
             gateWords = Ui.Words("Gate words", menu, 15, Ui.Soft);
             row = Ui.Group("Weapons", menu); Ui.Columns(row, 7); Ui.Tall(row, 48); weaponButtons = new Button[Tuning.WeaponCount]; for (int i = 0; i < weaponButtons.Length; i++) { var weapon = (Weapon)i; weaponButtons[i] = Ui.Press(weapon.ToString(), row, Tuning.Of(weapon).Name, false, 16, 48, () => session.PickWeapon(weapon)); }
-            weaponWords = Ui.Words("Weapon words", menu, 15, Ui.Soft); Ui.Press("Start", menu, "Run", true, 21, 58, session.StartRun);
+            weaponWords = Ui.Words("Weapon words", menu, 15, Ui.Soft);
+            row = Ui.Group("Growing", menu); Ui.Columns(row, 7); Ui.Tall(row, 48); toHunter = Ui.Press("To hunter", row, "", false, 16, 48, session.ShowHunter).GetComponentInChildren<Text>(); toForge = Ui.Press("To forge", row, "", false, 16, 48, session.ShowForge).GetComponentInChildren<Text>();
+            Ui.Press("Start", menu, "Run", true, 21, 58, session.StartRun);
 
             // ---------- The end ----------
-            end = MakePanel("End", out endStack);
-            endTitle = Ui.Words("Title", end, 34, Ui.Ink, true); endPay = Ui.Words("Pay", end, 36, Ui.Ink, true);
+            end = MakePanel("End", 12);
+            endTitle = Ui.Words("Title", end, 34, Ui.Ink, true); endPay = Ui.Words("Pay", end, 32, Ui.Ink, true); endGain = Ui.Words("Gain", end, 17, Ui.Gold, true); endBar = MakeBar(end);
             string[] names = { "Enemies cut on the run", "Blows parried or dodged", "Combos landed", "Hits taken" };
             for (int i = 0; i < 4; i++) { var line = Ui.Group(names[i], end); Ui.Tall(line, 22); Ui.Block("Rule", line, Ui.Line).Row(0, 1); Ui.Words("Name", line, 15, Ui.Ink, false, TextAnchor.LowerLeft, names[i]).Fill(); scores[i] = Ui.Words("Value", line, 15, Ui.Ink, true, TextAnchor.LowerRight).Fill(); }
             endWords = Ui.Words("Words", end, 16, Ui.Soft);
             again = Ui.Press("Again", end, "", true, 21, 58, () => { if (session.Run.Mode == Mode.Win) session.GoDeeper(); else session.StartRun(); }).GetComponentInChildren<Text>();
-            back = Ui.Press("Back", end, "", false, 16, 48, () => { if (session.Run.Mode == Mode.Win) session.Bank(); else session.ShowMenu(); }).GetComponentInChildren<Text>();
+            back = Ui.Press("Back", end, "", false, 16, 48, () => { if (session.Run.Mode == Mode.Win) session.Bank(); else { session.ShowMenu(); if (session.Save.Points > 0) session.ShowHunter(); } }).GetComponentInChildren<Text>();
+            MakeHunter(); MakeForge();
         }
 
         static void MakeEventSystem(Transform parent)
@@ -70,10 +74,10 @@ namespace RealmRun
 #endif
         }
 
-        RectTransform MakePanel(string name, out VerticalLayoutGroup stack)
+        RectTransform MakePanel(string name, float gap)
         {
             var paper = Ui.Block(name, stage, Ui.Paper); var r = paper.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = new Vector2(1, 0); r.pivot = new Vector2(0.5f, 0); r.sizeDelta = Vector2.zero;
-            stack = Ui.Stack(paper, 18, 20, 20, 12); paper.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize; return r;
+            stacks.Add(Ui.Stack(paper, 18, 20, 20, gap)); paper.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize; return r;
         }
 
         Choice MakeChoice()
@@ -99,7 +103,7 @@ namespace RealmRun
             float k = area.width / Points; canvas.scaleFactor = k; stage.anchoredPosition = new Vector2(area.x / k, 0); stage.sizeDelta = new Vector2(Points, area.height / k);
             float top = Mathf.Max(14, (area.height - safe.yMax) / k), bottom = safe.yMin / k; play.Fill(16, top, 16);
             combos.anchorMin = Vector2.zero; combos.anchorMax = new Vector2(1, 0); combos.pivot = new Vector2(0.5f, 0); combos.offsetMin = new Vector2(10, Mathf.Max(12, bottom)); combos.offsetMax = new Vector2(-10, Mathf.Max(12, bottom) + 98);
-            menuStack.padding.bottom = endStack.padding.bottom = Mathf.RoundToInt(Mathf.Max(20, bottom)); LayoutRebuilder.MarkLayoutForRebuild(menu); LayoutRebuilder.MarkLayoutForRebuild(end); hint.Reset(); call.Reset();
+            foreach (var s in stacks) { s.padding.bottom = Mathf.RoundToInt(Mathf.Max(20, bottom)); LayoutRebuilder.MarkLayoutForRebuild((RectTransform)s.transform); } hint.Reset(); call.Reset();
         }
 
         static void On(Component c, bool on) { if (c.gameObject.activeSelf != on) c.gameObject.SetActive(on); }
@@ -107,22 +111,26 @@ namespace RealmRun
         // ---------- Pages ----------
         public void ShowPage()
         {
-            On(menu, session.Page == Page.Menu); On(end, session.Page == Page.End); shownLives = shownChain = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
+            On(menu, session.Page == Page.Menu); On(end, session.Page == Page.End); On(hunter, session.Page == Page.Hunter); On(forge, session.Page == Page.Forge); shownLives = shownChain = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
+            for (int i = 0; i < cards.Length; i++) On(cards[i].Group, session.Save.carried.Contains(i)); // only what he carries
+            if (session.Page == Page.Hunter) ShowHunter(); if (session.Page == Page.Forge) ShowForge();
             if (session.Page == Page.Menu)
             {
-                gateWords.text = session.GateWords; weaponWords.text = session.WeaponWords; Mark(gateButtons, session.Save.gate); Mark(weaponButtons, session.Save.weapon);
+                var save = session.Save; menuTitle.text = session.HunterTitle; menuXp.text = session.XpWords; Ui.SetPart(menuBar, session.LevelPart); goal.text = session.NextGoal;
+                gateWords.text = session.GateWords; weaponWords.text = session.WeaponWords; Mark(gateButtons, save.gate, i => save.Beaten(i) ? Ui.Gold : save.Open(i) ? Ui.Ink : Ui.Line); Mark(weaponButtons, save.weapon, i => save.weapons.Contains(i) ? Ui.Ink : Ui.Hex(0x7d88ab));
+                toHunter.text = save.Points > 0 ? $"Hunter ({save.Points} to spend)" : "Hunter"; toHunter.color = save.Points > 0 ? Ui.Gold : Ui.Ink; toForge.text = $"Forge ({save.coins} coins)";
             }
             if (session.Page == Page.End)
             {
-                var r = session.Run; bool won = r.Mode == Mode.Win; endTitle.text = session.EndTitle; endPay.text = session.EndPay; endWords.text = session.EndWords;
+                var r = session.Run; bool won = r.Mode == Mode.Win; endTitle.text = session.EndTitle; endPay.text = session.EndPay; endWords.text = session.EndWords; endGain.text = session.GainWords; Ui.SetPart(endBar, session.LevelPart);
                 scores[0].text = $"{r.Cuts} of {r.Total}"; scores[1].text = $"{r.Answered} of {r.Blows}"; scores[2].text = r.Combos.ToString(); scores[3].text = r.Hits.ToString();
-                again.text = won ? $"Go deeper for {session.NextPayTimes}×" : "Run again"; back.text = won ? $"Bank {r.Pot} coins" : "Change gate or weapon";
+                again.text = won ? $"Go deeper for {session.NextPayTimes}×" : "Run again"; back.text = won ? $"Bank {r.Pot} coins" : session.Save.Points > 0 ? "Spend your points" : "Back to the menu";
             }
         }
 
-        static void Mark(Button[] buttons, int picked)
+        static void Mark(Button[] buttons, int picked, Func<int, Color> ink)
         {
-            for (int i = 0; i < buttons.Length; i++) { buttons[i].targetGraphic.color = i == picked ? Ui.Deep : Ui.Paper; buttons[i].GetComponentInChildren<Text>().color = i == picked ? Ui.White : Ui.Ink; }
+            for (int i = 0; i < buttons.Length; i++) { buttons[i].targetGraphic.color = i == picked ? Ui.Deep : Ui.Paper; buttons[i].GetComponentInChildren<Text>().color = i == picked ? Ui.White : ink(i); }
         }
 
         // ---------- Every frame ----------
