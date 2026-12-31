@@ -5,10 +5,12 @@ namespace RealmRun
         // The run
         Jump, Slide, Kick, Wall, Land, Cut, Drop, Aim, Power, Life, Hurt, Lose, Win,
         // The fights
-        Fight, Front, Join, Wind, Hit, Parry, Dodge, Swing, Early, Late, Break, Slash, Combo, Missed, Flurry, Stage, Kill, Go
+        Fight, Front, Join, Wind, Hit, Parry, Dodge, Swing, Early, Late, Break, Slash, Combo, Missed, Flurry, Stage, Kill, Go,
+        // The duels on the run. Parry, Early and Late happen there too
+        Clash
     }
 
-    public enum HurtBy { Pit, Low, High, Tall, Shield, Lancer, Saw, CutBlow, LowBlow, HighBlow, SlamBlow }
+    public enum HurtBy { Pit, Low, High, Tall, Shield, Lancer, Saw, Striker, CutBlow, LowBlow, HighBlow, SlamBlow }
 
     /// <summary>
     /// Something that just happened, for the picture, the words and the buzzes. In a fight X and Z are where he stands:
@@ -18,7 +20,7 @@ namespace RealmRun
     {
         public EventKind Kind;
         public double X, Y, Z;
-        public bool Flag;       // Fight: the king. Hit: he was open. Parry: perfect. Slash, Combo: on the beat. Dodge: he is open now. Swing: the king landed a leap
+        public bool Flag;       // Fight: the king. Cut: he was mid-swing. Hit: he was open. Parry: perfect. Slash, Combo: on the beat. Dodge: he is open now. Swing: the king landed a leap
         public int Number;      // Fight: first strike, percent. Stage: which one
         public ItemKind Item;   // Cut
         public FoeKind Foe;     // Kill, Join, Front

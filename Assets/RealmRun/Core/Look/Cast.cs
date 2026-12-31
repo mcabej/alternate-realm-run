@@ -98,7 +98,8 @@ namespace RealmRun
 
         void Crawler(Run s, Item i) // clings to the wall on all fours
         {
-            double b = Math.Sin(s.Time * 5 + i.D) * 0.05; var f = Stand(i, Role.Climber, b); f.Bow = 0.5;
+            double b = Tuning.Lively && i.Alert ? Math.Sin(s.Time * 13 + i.Nerve * 9) * 0.2 : Math.Sin(s.Time * 5 + i.D) * 0.05; var f = Stand(i, Role.Climber, b); // he scrambles once he has seen you
+            f.Bow = 0.5;
             Hold(f, false, new Vec(-0.62, 0.12, 0.50 + b), default, Part.None); Hold(f, true, new Vec(0.62, 0.12, 0.62 - b), default, Part.None);
         }
 

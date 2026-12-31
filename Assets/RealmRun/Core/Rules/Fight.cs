@@ -142,6 +142,7 @@ namespace RealmRun
 
         public void Tap()
         {
+            if (Mode == Mode.Run) { TapOnRun(); return; }
             var f = Fight; if (Mode != Mode.Fight || f.Done != 0 || f.Combo != null || quiet > 0) return; // quiet: a second tap right after a parry is a nervous thumb, not a choice
             double left = Coming();
             if (left < Never && InTime()) { if (commit > 0) wantParry = 0.2; else Parry(f.Attack, Math.Abs(left) < PerfectWindow); return; }

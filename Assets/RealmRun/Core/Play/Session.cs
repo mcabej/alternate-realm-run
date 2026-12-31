@@ -91,6 +91,7 @@ namespace RealmRun
                 switch (e.Kind)
                 {
                     case EventKind.Parry: Buzz?.Invoke(e.Flag ? 25 : 12); break;
+                    case EventKind.Clash: Buzz?.Invoke(20); break;
                     case EventKind.Break: Buzz?.Invoke(35); break;
                     case EventKind.Cut: Buzz?.Invoke(8); break;
                     case EventKind.Hurt: Buzz?.Invoke(60); red = 0.35; break;

@@ -34,7 +34,7 @@ namespace RealmRun
 
         public void Clear()
         {
-            bits.Clear(); fallen.Clear(); swing = hook = shake = lift = near = orbit = punch = guard = tilt = aside = away = look = 0; sparkOn = false; me = null; stances.Clear();
+            bits.Clear(); fallen.Clear(); swing = hook = shake = lift = near = orbit = punch = guard = tilt = aside = away = look = 0; sparkOn = false; me = null; stances.Clear(); crowd.Clear();
         }
 
         // The rules let his middle reach HalfWidth. The walls stand further out, so all of him fits. Anything that reaches HalfWidth is drawn up to the wall
@@ -72,7 +72,8 @@ namespace RealmRun
                     Shard(s, e.X, e.Y + 1.25, e.Z, 0.62, 0.8, 0.36, Palette.Man, 5); Shard(s, e.X, e.Y + 0.45, e.Z, 0.5, 0.75, 0.3, Palette.ManDark, 2);
                     Fell(e.X, e.Z, (e.X - s.X) * 1.6 + (e.X < s.X ? -1.2 : 1.2), 4.5, s.Speed * 0.75, 0.75);
                     if (e.Item == ItemKind.Shield) Shard(s, e.X, e.Y + 0.9, e.Z, 1.2, 1.3, 0.12, Palette.Plate, 4);
-                    swing = 0.18; if (s.Weapon == Weapon.Hook) { hook = 0.12; hookAt = new Vec(e.X, e.Y + 1, e.Z); }
+                    if (Lively && e.Flag) Chips(s, 6, e.X, e.Z - s.D, Palette.White, 6, 0.18); // sparks, if you caught him mid-swing
+                    swing = 0.18; if (Lively) guard = 0; if (s.Weapon == Weapon.Hook) { hook = 0.12; hookAt = new Vec(e.X, e.Y + 1, e.Z); }
                     break;
                 case EventKind.Jump: if (me != null) { me.Push = 0.12; me.Land = 0; Dust(s.X, Math.Max(0, s.Y - 0.1), s.D, 7, 3, s.Speed * 0.4); } break;
                 case EventKind.Kick: if (me != null) Dust(Math.Sign(s.X) * Room * 0.97, s.Y + 0.4, s.D, 7, 3, s.Speed * 0.5); break;
@@ -90,6 +91,9 @@ namespace RealmRun
                 case EventKind.Parry:
                     sparkOn = true; sparkX = Lerp(s.X, e.X, 0.5); sparkTime = 0.22; sparkBig = e.Flag; punch = e.Flag ? 0.2 : 0.12; Shake(e.Flag ? 0.16 : 0.08); swing = 0; guard = 0.24;
                     Chips(s, e.Flag ? 16 : 8, sparkX, 1.1, Palette.White, 6, 0.1);
+                    break;
+                case EventKind.Clash:
+                    sparkOn = sparkBig = true; sparkX = Lerp(s.X, e.X, 0.5); sparkTime = 0.22; punch = 0.16; Shake(0.18); swing = 0; guard = 0.2; Chips(s, 14, sparkX, 1.1, Palette.White, 7, 0.12); Dust(e.X, e.Y, s.D + e.Z, 8, 3, s.Speed * 0.7);
                     break;
                 case EventKind.Stage:
                     shake = 0.4; punch = 0.15; var q = s.Fight.Front;
@@ -212,7 +216,8 @@ namespace RealmRun
             switch (i.Kind)
             {
                 case ItemKind.Arena: Pen.Home(); Pen.Box(Palette.Line, 0, 0.012, -(i.D + 1.6), Room * 2, 0.02, 8); Circle(s, i.D, i.Boss); foreach (var e in i.Foes) DrawFoe(s, null, e, i.D); break;
-                case ItemKind.Enemy: Pen.At(i.X, i.Y, i.D); Guard(s, i); ShadeUnder(0.95); Man(Palette.Man, Palette.ManDark, sway * 0.25, -1.1); break;
+                case ItemKind.Enemy: case ItemKind.Shield when Lively: if (Lively) { DrawMob(s, i); break; }
+                    Pen.At(i.X, i.Y, i.D); Guard(s, i); ShadeUnder(0.95); Man(Palette.Man, Palette.ManDark, sway * 0.25, -1.1); break;
                 case ItemKind.Climber: Pen.At(ToWall(i.X) - Math.Sign(i.X) * 0.05, i.Y + 0.1, i.D, 0, 0, Math.Sign(i.X) * 1.45); Crawler(s, i); Man(Palette.Man, Palette.ManDark, sway * 0.4, -1.1); break;
                 case ItemKind.Shield:
                     Pen.At(i.X, i.Y, i.D); Warden(i); ShadeUnder(1.3); Man(Palette.Man, Palette.ManDark, 0);
@@ -257,13 +262,9 @@ namespace RealmRun
             if (s.Fight != null)
             {
                 Pen.Home(); Circle(s, s.D, s.Fight.Foes.Exists(q => q.Kind == FoeKind.King)); Pen.Box(Palette.Line, 0, 0.012, -(s.D + 1.6), Room * 2, 0.02, 8); foreach (var e in s.Fight.Foes) DrawFoe(s, s.Fight, e, s.D);
-                if (sparkOn)
-                {
-                    Pen.Home(); double r = (sparkBig ? 2.3 : 1.4) * (1.25 - sparkTime * 4); int color = sparkBig ? Palette.Gold : Palette.White; Pen.Put(Part.Burst, sparkX, 1.3, -(s.D + 0.95), r * 1.5, r * 1.5, 1, 0, 0, sparkX, sparkBig ? 0xffd24a : 0xbfe8ff, Clamp(1 - sparkTime / 0.22, 0, 1));
-                    Pen.Box(color, sparkX, 1.3, -(s.D + 1), r, 0.07, 0.07, 0, 0, 0.4); Pen.Box(color, sparkX, 1.3, -(s.D + 1), r, 0.07, 0.07, 0, 0, -0.9); Pen.Box(color, sparkX, 1.3, -(s.D + 1), r, 0.07, 0.07, 0, 0, 1.6);
-                    if ((sparkTime -= dt) <= 0) sparkOn = false;
-                }
+                Spark(s, dt);
             }
+            else if (Lively) Spark(s, dt);
             DrawHero(s, live); DrawFallen(live);
             bits.RemoveAll(b => (b.T -= live) <= 0);
             foreach (var b in bits)
@@ -272,6 +273,15 @@ namespace RealmRun
                 Pen.At(b.X, b.Y, b.D, b.R, b.R * 0.5, b.R * 0.7); double k = Math.Min(1, b.T * 4); Pen.Box(b.Color, 0, 0, 0, b.W * k, b.H * k, b.L * k); if (b.Part == Part.Puff) Pen.Put(Part.Puff, 0, 0, 0, b.W * 4, b.H * 4, 1, 0, 0, 0, 0xd8dcec, k * 0.55); else if (b.Part != Part.None) Pen.Put(b.Part, 0, 0, 0, b.W * k * 0.8, b.H * k * 0.8, b.L * k * 0.8, 0, 0, 0, Light(b.Color), 0.4);
             }
             MoveCamera(s, dt);
+        }
+
+        // Steel on steel, between you and him
+        void Spark(Run s, double dt)
+        {
+            if (!sparkOn) return;
+            Pen.Home(); double up = s.Fight != null ? 1.3 : s.Y + 1.3, r = (sparkBig ? 2.3 : 1.4) * (1.25 - sparkTime * 4); int color = sparkBig ? Palette.Gold : Palette.White; Pen.Put(Part.Burst, sparkX, up, -(s.D + 0.95), r * 1.5, r * 1.5, 1, 0, 0, sparkX, sparkBig ? 0xffd24a : 0xbfe8ff, Clamp(1 - sparkTime / 0.22, 0, 1));
+            Pen.Box(color, sparkX, up, -(s.D + 1), r, 0.07, 0.07, 0, 0, 0.4); Pen.Box(color, sparkX, up, -(s.D + 1), r, 0.07, 0.07, 0, 0, -0.9); Pen.Box(color, sparkX, up, -(s.D + 1), r, 0.07, 0.07, 0, 0, 1.6);
+            if ((sparkTime -= dt) <= 0) sparkOn = false;
         }
 
         static int Light(int color) => color == Palette.Man || color == Palette.Plate ? 0xa97cff : color == Palette.White ? 0xc8f0ff : color; // what comes off the shadow folk is violet
