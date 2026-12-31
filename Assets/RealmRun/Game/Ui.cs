@@ -25,6 +25,8 @@ namespace RealmRun
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.text = text; return t;
         }
 
+        public static Arrow Arrow(string name, Transform parent, Color color) { var a = Group(name, parent).gameObject.AddComponent<Arrow>(); a.color = color; a.raycastTarget = false; return a; }
+
         /// <summary>Fills its parent, except for these margins.</summary>
         public static T Fill<T>(this T c, float left = 0, float top = 0, float right = 0, float bottom = 0) where T : Component
         {

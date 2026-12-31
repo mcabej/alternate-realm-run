@@ -13,7 +13,9 @@ namespace RealmRun
 
         void Awake()
         {
+#if !UNITY_WEBGL || UNITY_EDITOR // a browser paces the frames itself, and a set rate makes it stutter
             Application.targetFrameRate = Mathf.Clamp((int)Math.Round(UnityEngine.Screen.currentResolution.refreshRateRatio.value), 60, 120);
+#endif
             UnityEngine.Screen.orientation = ScreenOrientation.Portrait; UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             var surround = MakeCamera("Surround", -2, 0xc9ccd0); surround.cullingMask = 0;

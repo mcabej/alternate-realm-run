@@ -19,7 +19,7 @@ namespace RealmRun
         // Menu and end
         readonly Text gateWords, weaponWords, endTitle, endPay, endWords; readonly Button[] gateButtons, weaponButtons; readonly Text[] scores = new Text[4]; readonly Text again, back;
 
-        sealed class Card { public CanvasGroup Group; public Text[] Arrows; public Image[] Lit; }
+        sealed class Card { public CanvasGroup Group; public Arrow[] Arrows; public Image[] Lit; }
         sealed class Choice { public Text Name, Words; public Image Paper; public Image[] Edge; }
 
         public Hud(Session session, Transform parent)
@@ -83,12 +83,12 @@ namespace RealmRun
 
         Card MakeCard(ComboTuning t)
         {
-            var paper = Ui.Block(t.Name, combos, Ui.Hex(0xe9ebed, 0.95f)); var c = new Card { Group = paper.gameObject.AddComponent<CanvasGroup>(), Arrows = new Text[t.Keys.Length], Lit = new Image[t.Keys.Length] };
+            var paper = Ui.Block(t.Name, combos, Ui.Hex(0xe9ebed, 0.95f)); var c = new Card { Group = paper.gameObject.AddComponent<CanvasGroup>(), Arrows = new Arrow[t.Keys.Length], Lit = new Image[t.Keys.Length] };
             Ui.Words("Name", paper.transform, 15, Ui.Ink, true, TextAnchor.UpperCenter, t.Name).Row(8, 17, 2, 2);
             for (int i = 0; i < t.Keys.Length; i++)
             {
                 var lit = Ui.Block("Arrow", paper.transform, Ui.Clear); var r = lit.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 1); r.pivot = new Vector2(0.5f, 1); r.sizeDelta = new Vector2(24, 26); r.anchoredPosition = new Vector2((i - (t.Keys.Length - 1) / 2f) * 25, -30);
-                c.Lit[i] = lit; c.Arrows[i] = Ui.Words("Text", lit.transform, 22, Ui.Ink, true, TextAnchor.MiddleCenter).Fill(-4, 0, -4, 0);
+                c.Lit[i] = lit; c.Arrows[i] = Ui.Arrow("Way", lit.transform, Ui.Ink).Fill();
             }
             Ui.Words("Words", paper.transform, 13, Ui.Soft, false, TextAnchor.UpperCenter, t.Text).Row(61, 32, 3, 3); Ui.Border(paper.transform, Ui.Ink, 2); return c;
         }
@@ -157,7 +157,7 @@ namespace RealmRun
             for (int n = 0; n < cards.Length; n++)
             {
                 string keys = FightTuning.Combos[n].Keys; bool fits = Run.Fits((ComboKind)n, c.Keys); if (fits && !keys.StartsWith(c.Keys, StringComparison.Ordinal)) keys = Run.SwapSides(keys); cards[n].Group.alpha = fits ? 1 : 0.25f;
-                for (int i = 0; i < keys.Length; i++) { cards[n].Arrows[i].text = keys[i] == 'l' ? "←" : keys[i] == 'r' ? "→" : keys[i] == 'u' ? "↑" : "↓"; cards[n].Lit[i].color = fits && i < c.Keys.Length ? Ui.Gold : Ui.Clear; }
+                for (int i = 0; i < keys.Length; i++) { cards[n].Arrows[i].Way = keys[i]; cards[n].Lit[i].color = fits && i < c.Keys.Length ? Ui.Gold : Ui.Clear; }
             }
         }
 
