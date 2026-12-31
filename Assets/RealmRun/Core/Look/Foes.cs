@@ -126,7 +126,7 @@ namespace RealmRun
             }
             Strike(who, arms[(int)e.Kind], p, aim); if (act == Act.Clash) m.Settle(pointed); var tip = tipAt; Pen.Home();
             bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3, both = o.Blow != null && o.Blow.Kind != BlowKind.Cut; who.TrailRight = cuts && (e.Kind != FoeKind.Twin || o.Hand > 0 || both); who.TrailLeft = cuts && e.Kind == FoeKind.Twin && (o.Hand < 0 || both); who.Trail = both && act != Act.Clash ? Palette.Fire : Palette.Steel; if (act == Act.Clash) who.Beat = beat;
-            if (act == Act.Clash && !o.Rang && o.Clash >= Snap - 0.002) { o.Rang = true; Ring(o.Clean); }
+            if (act == Act.Clash && !o.Rang && o.Clash >= Snap - 0.002) { o.Rang = true; Ring(o.Clean, 0); }
             if (warn != null && !red && s.Gate.Glint && warnLeft < lead + 0.02 && warnLeft > lead - 0.11 && o.Clash < 0) Pen.Put(Part.Glint, tip.X, tip.Y, tip.Z + 0.12, 1.1, 1.1, 1, 0, 0, 0, 0xffffff, 1);
             if (f == null || e.Dead) return;
 
@@ -168,18 +168,20 @@ namespace RealmRun
         }
 
         // ---------- The moment two blades meet ----------
-        void Ring(bool good)
+        double sparkAlong; // how fast it goes down the hall, to keep up with you on the run
+        void Ring(bool good, double along)
         {
-            sparkOn = true; sparkAge = 0; sparkBig = good; sparkAt = clashAt; punch = Math.Max(punch, good ? 0.2 : 0.12); Shake(good ? 0.16 : 0.08);
+            sparkOn = true; sparkAge = 0; sparkBig = good; sparkAt = clashAt; sparkAlong = along; punch = Math.Max(punch, good ? 0.2 : 0.12); Shake(good ? 0.16 : 0.08);
             for (int i = 0; i < (good ? 18 : 9); i++)
             {
-                double w = 0.06 + random() * 0.07; bits.Add(new Bit { X = clashAt.X, Y = clashAt.Y, D = -clashAt.Z, W = w, H = w, L = w * 2.5, Color = good && i % 2 == 0 ? Palette.Gold : Palette.White, Part = Part.Gem, Vx = Off(9) - clashHand * 2, Vy = 1.5 + random() * 5, Vd = Off(7), Vr = Off(24), T = 0.25 + random() * 0.25 });
+                double w = 0.06 + random() * 0.07; bits.Add(new Bit { X = clashAt.X, Y = clashAt.Y, D = -clashAt.Z, W = w, H = w, L = w * 2.5, Color = good && i % 2 == 0 ? Palette.Gold : Palette.White, Part = Part.Gem, Vx = Off(9) - clashHand * 2, Vy = 1.5 + random() * 5, Vd = along * 0.8 + Off(7), Vr = Off(24), T = 0.25 + random() * 0.25 });
             }
         }
 
-        void DrawSpark(double dt)
+        void DrawSpark(double dt, double live)
         {
             if (!sparkOn) return; double t = sparkAge / (sparkBig ? 0.3 : 0.2); sparkAge += dt; if (t >= 1) { sparkOn = false; return; }
+            sparkAt.Z -= sparkAlong * live;
             Pen.Home(); double r = (sparkBig ? 2.9 : 1.8) * (0.7 + 0.3 * t); Pen.Put(Part.Burst, sparkAt.X, sparkAt.Y, sparkAt.Z + 0.1, r, r, 1, 0, 0, sparkAt.X, sparkBig ? 0xffd24a : 0xbfe8ff, t);
             if (t < 0.4) { double g = (sparkBig ? 1.9 : 1.2) * (1 - t * 2); Pen.Put(Part.Glint, sparkAt.X, sparkAt.Y, sparkAt.Z + 0.14, g, g, 1, 0, 0, 0.5, 0xffffff, 1); }
         }

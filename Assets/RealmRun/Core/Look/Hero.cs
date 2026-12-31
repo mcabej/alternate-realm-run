@@ -17,7 +17,7 @@ namespace RealmRun
 
         sealed class Body : Stance
         {
-            public double Vx, WasX, Hip = 0.84, Pitch, Yaw, Roll, Land, Hard, Push, Brake, Close, Ox, Oz, Trail, Cling, Cut = -1, Parry = -1, Slip, Fell; public char Way; public bool Fresh, Clean; public Foe Foe; // Cut, Parry: seconds since it began
+            public double Vx, WasX, Hip = 0.84, Pitch, Yaw, Roll, Land, Hard, Push, Brake, Close, Ox, Oz, Trail, Cling, Cut = -1, Parry = -1, Slip, Fell; public char Way; public bool Fresh, Clean, Caught; public Foe Foe; // Cut, Parry: seconds since it began
             public readonly Moves Moves = new Moves();
             public Body(double x, double d) : base(x, d) { WasX = x; }
         }
@@ -146,7 +146,7 @@ namespace RealmRun
             if (act == Act.Strike && m.Fresh) { v.Cut(m.Way == 'l' ? two ? fromRight : oneRight : m.Way == 'r' ? two ? fromLeft : oneLeft : m.Way == 'u' ? two ? rising : oneRising : two ? slam : oneSlam); } m.Fresh = false;
             switch (act)
             {
-                case Act.Clash: var meet = Hands(clashHand > 0 ? catchLeft : catchRight); meet.Aimed = 1; v.Become(meet, Snap, beat); break;
+                case Act.Clash: var meet = m.Caught ? Pose.Mix(oneRight[1], oneRight[2], 0.7) : Hands(clashHand > 0 ? catchLeft : catchRight); meet.Aimed = 1; v.Become(meet, Snap, beat); break;
                 case Act.Follow: v.Become(Hands(clashHand > 0 ? sentLeft : sentRight), m.Clean ? 0.08 : 0.12, dt); break;
                 case Act.Strike: v.GoTo(m.Cut < Quick ? 0.4 + m.Cut / Quick * 1.6 : 2 + Math.Min(1, (m.Cut - Quick) / 0.1)); break;
                 case Act.Duck: v.Become(ducking, 0.09, dt); break;

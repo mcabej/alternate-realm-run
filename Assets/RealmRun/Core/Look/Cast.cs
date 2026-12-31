@@ -93,24 +93,11 @@ namespace RealmRun
             if (left) { f.HandLeft = hand; f.AimLeft = aim; f.Left = part; } else { f.HandRight = hand; f.AimRight = aim; f.Right = part; }
         }
 
-        void Guard(Run s, Item i) // an ordinary one. He raises his blade as you come
-        {
-            var p = Pose.Mix(readyOne, oneRight[0], Smooth(1.6 - (i.D - s.D) / 9)); p.Hand.Y += Math.Sin(s.Time * 3 + i.D) * 0.02; Pen.Base *= Mat.Of(0, -p.Sink, 0, 0, 0, 0, 1, 1, 1); var f = Stand(i, Role.Grunt, 0); f.Floor = i.Y;
-            f.FootLeft.Y = f.FootRight.Y = i.Y; Strike(f, arms[0], p);
-        }
-
         void Crawler(Run s, Item i) // clings to the wall on all fours
         {
             double b = Tuning.Lively && i.Alert ? Math.Sin(s.Time * 13 + i.Nerve * 9) * 0.2 : Math.Sin(s.Time * 5 + i.D) * 0.05; var f = Stand(i, Role.Climber, b); // he scrambles once he has seen you
             f.Bow = 0.5;
             Hold(f, false, new Vec(-0.62, 0.12, 0.50 + b), default, Part.None); Hold(f, true, new Vec(0.62, 0.12, 0.62 - b), default, Part.None);
-        }
-
-        void Warden(Item i) // behind his shield
-        {
-            var f = Stand(i, Role.Shieldman, 0.1); f.Floor = i.Y; f.Bow = 0.12;
-            Hold(f, true, new Vec(0.18, 1.05, 0.34), default, Part.None); Hold(f, false, new Vec(-0.50, 1.34, -0.02), new Vec(-0.10, 0.95, 0.25), Part.Cleaver);
-            Pen.Put(Part.Shield, 0, 0.92, 0.46);
         }
 
         void Lancer(Run s, Item i)

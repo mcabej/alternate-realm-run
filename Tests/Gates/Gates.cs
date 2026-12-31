@@ -75,13 +75,15 @@ static class GateTest
         lock (t) { t.Tries++; t.Run += run; t.Groups += groups; t.King += king; t.Cuts += s.Cuts; t.All += s.Total; t.Pay += s.BasePay; t.Time += clock; if (s.Mode == Mode.Win && s.Hits < lives + won) t.Wins++; }
     }
 
-    // ---------- On the run: looks a second ahead down a few lines and takes the best ----------
+    static double Norm(Random dice) => Math.Sqrt(-2 * Math.Log(1 - dice.NextDouble())) * Math.Cos(6.283 * dice.NextDouble());
+
+    // ---------- On the run: looks a second ahead down a few lines and takes the best, and parries whoever strikes with some error ----------
     sealed class Runner
     {
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         static readonly MethodInfo clone = typeof(object).GetMethod("MemberwiseClone", Any); static readonly FieldInfo events = typeof(Run).GetField("Events", Any), powers = typeof(Run).GetField("Powers", Any);
         static readonly double[] lines = { -4.4, -2.7, -1.9, -1, -0.5, 0, 0.5, 1, 1.9, 2.7, 4.4 };
-        readonly Player p; readonly Random dice; readonly Queue<(double at, double x, int act)> plans = new Queue<(double, double, int)>(); double think, goal;
+        readonly Player p; readonly Random dice; readonly Queue<(double at, double x, int act)> plans = new Queue<(double, double, int)>(); double think, goal, off; Item seen; bool again, did, missed;
         public Runner(Player p, int seed) { this.p = p; dice = new Random(seed); }
 
         static Run Copy(Run s)
@@ -94,12 +96,14 @@ static class GateTest
         double Guess(Run s, double x, int act)
         {
             var c = Copy(s); int hits = c.Hits, cuts = c.Cuts; c.TargetX = x; if (act == 1) c.Jump(); if (act == 2) c.Slide();
-            for (double t = 0; t < 1.2;) { t += 1 / 40.0; c.Step(1 / 40.0); if (c.Hits > hits) return -1000 + t * 200; }
+            for (double t = 0; t < 1.2;) { t += 1 / 40.0; if (c.Incoming?.Due < 0.05) c.Tap(); /* he trusts himself to parry */ c.Step(1 / 40.0); if (c.Hits > hits) return -1000 + t * 200; }
             return (c.Cuts - cuts) * 5 - Math.Abs(x - s.TargetX) * 0.15 - (act > 0 ? 0.6 : 0) - Math.Abs(x) * 0.05 + dice.NextDouble() * 0.5;
         }
 
         public void Play(Run s, double clock)
         {
+            var i = s.Incoming; if (i != null && (i != seen || i.Bounced != again)) { seen = i; again = i.Bounced; off = Norm(dice) * p.Off; missed = dice.NextDouble() < p.Wrong; did = false; }
+            if (i != null && !did && i.Due <= 0.05 + off) { did = true; if (!missed) s.Tap(); }
             if (clock >= think)
             {
                 think = clock + 0.1; double best = -1e9, line = 0; int act = 0;
@@ -116,7 +120,7 @@ static class GateTest
     {
         readonly Player p; readonly Random dice; Blow seen; Combo combo; string keys = ""; bool did, wrong; double off, next, flickAt;
         public Fighter(Player p, int seed) { this.p = p; dice = new Random(seed); }
-        double Norm() => Math.Sqrt(-2 * Math.Log(1 - dice.NextDouble())) * Math.Cos(6.283 * dice.NextDouble());
+        double Norm() => GateTest.Norm(dice);
 
         public void Play(Run s, double clock)
         {

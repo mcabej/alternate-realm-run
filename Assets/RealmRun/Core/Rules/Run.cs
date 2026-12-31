@@ -49,7 +49,7 @@ namespace RealmRun
             Mode = Mode.Run; Time = D = X = Y = TargetX = UpSpeed = 0; Speed = Gate.Speed; TopSpeed = Gate.Speed * (1 + Again * 0.07); // past the last gate it just keeps getting faster
             SlideLeft = AirTime = WallTime = Safe = Slowed = Carry = Freeze = wantJump = 0; Grounded = true; airJumps = Wall = lastWall = ricochet = 0;
             Lives = Math.Min(lives, MaxLives); Chain = BestChain = Cuts = Hits = Blows = Answered = Combos = 0; ChainLeft = Charge = 0;
-            tapLock = commit = wantParry = quiet = late = 0; SwingSide = 1; Lunge = null; Fight = null; mobSeed = seed; lastStriker = -99;
+            tapLock = commit = wantParry = quiet = late = lateTap = calm = 0; lastFight = ""; SwingSide = 1; Lunge = null; Fight = null; mobSeed = seed; lastStriker = -99;
             Events.Clear(); Items.Clear(); Pits.Clear(); Decks.Clear();
             Build();
         }
@@ -95,7 +95,7 @@ namespace RealmRun
 
         void Cut(Item i, bool free = false)
         {
-            i.Done = true; Cuts++; Chain++; BestChain = Math.Max(BestChain, Chain); ChainLeft = ChainTime; Charge = Math.Min(FullCharge, Charge + 3.2 + Math.Min(4, Chain / 10.0));
+            i.Done = true; i.Coming = false; Cuts++; Chain++; BestChain = Math.Max(BestChain, Chain); ChainLeft = ChainTime; Charge = Math.Min(FullCharge, Charge + 3.2 + Math.Min(4, Chain / 10.0));
             if (!free) Freeze = 0.028;
             Events.Add(new GameEvent { Kind = EventKind.Cut, X = i.X, Y = i.Y, Z = i.D, Item = i.Kind, Flag = i.Swung > 0 });
             if (Has(Power.Blood) && Chain % 25 == 0 && Lives < MaxLives) { Lives++; Say(EventKind.Life); }
@@ -133,7 +133,7 @@ namespace RealmRun
         {
             if (Freeze > 0) { Freeze -= dt; return; }
             if (!Active) return;
-            Time += dt; Safe = Math.Max(0, Safe - dt); Slowed = Math.Max(0, Slowed - dt * 0.8); SlideLeft = Math.Max(0, SlideLeft - dt);
+            Time += dt; Safe = Math.Max(0, Safe - dt); Slowed = Math.Max(0, Slowed - dt * 0.8); SlideLeft = Math.Max(0, SlideLeft - dt); lateTap = Math.Max(0, lateTap - dt); calm = Math.Max(0, calm - dt);
             bool run = Mode == Mode.Run;
             if (run && Chain > 0 && (ChainLeft -= dt) <= 0) { Say(EventKind.Drop); Chain = 0; }
             double want = TopSpeed * (1 + Math.Min(1, Chain / 40.0) * 0.28) * (1 - Slowed * 0.45);
@@ -191,7 +191,7 @@ namespace RealmRun
             for (int n = First; n < Items.Count; n++)
             {
                 var i = Items[n]; if (i.D - D > 60) break; if (i.Done) continue;
-                if (Lively && i.Cuttable) Act(i, dt);
+                if (Lively && i.Cuttable) { Act(i, dt); if (i.Done || i.Coming || i.Beaten > 0 || i.Past) { if (Mode != Mode.Run) return; continue; } }
                 double away = i.D - D;
                 double gap = Math.Abs(i.X - X);
                 switch (i.Kind)
@@ -200,7 +200,7 @@ namespace RealmRun
                     case ItemKind.Enemy:
                     case ItemKind.Climber:
                         if (InSwing(i, away, gap)) { if (away < 1.1 && Hurt(HurtBy.Striker)) i.Done = true; }
-                        else if (away < 1.5 && away > -0.8 && gap < Reach && Math.Abs(Y - i.Y) < 1.7) Cut(i);
+                        else if (away < 1.5 && away > -0.8 && gap < Reach && Math.Abs(Y - i.Y) < 1.7 && !(i.Mood == Mood.Block && Clash(i))) Cut(i);
                         break;
                     case ItemKind.Shield: MeetShield(i, away, gap); break;
                     case ItemKind.Lancer: MeetLancer(i, away, gap, dt); break;

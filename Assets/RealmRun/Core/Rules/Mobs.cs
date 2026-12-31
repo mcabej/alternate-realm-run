@@ -4,8 +4,8 @@ using static RealmRun.Tuning;
 
 namespace RealmRun
 {
-    /// <summary>How one of the crowd on the run fights. Rush: charges you. Dodge: springs out of your way, so go after him. Strike: a red swing straight ahead of him, so clip him from beside it.</summary>
-    public enum Mood { None, Rush, Dodge, Strike }
+    /// <summary>How one of the crowd on the run fights. Rush: charges you. Dodge: springs out of your way, so go after him. Strike: a red swing straight ahead of him, so clip him from beside it. Duel and Block: the real fighters, see Duels.cs.</summary>
+    public enum Mood { None, Rush, Dodge, Strike, Duel, Block }
 
     /// <summary>The crowd you cut down on the run. They see you coming, and each has his own way of fighting back.</summary>
     public sealed partial class Run
@@ -17,18 +17,21 @@ namespace RealmRun
         internal void Rouse(Item i) // as he is put in the hall
         {
             if (!Lively) return;
-            i.X0 = i.X; i.Nerve = Roll(); double roll = Roll(); if (i.Kind != ItemKind.Enemy) return;
-            double strikers = mobLevel <= 0 ? 0 : Clamp(0.1 + (mobLevel - 1) * 0.09, 0.1, 0.4);
+            i.X0 = i.X; i.Nerve = Roll(); double roll = Roll(); if (i.Kind != ItemKind.Enemy || i.Mood != Mood.None) return;
+            double strikers = mobLevel <= 0 || duelling ? 0 : Clamp(0.1 + (mobLevel - 1) * 0.09, 0.1, 0.4);
             i.Mood = roll < strikers && Math.Abs(i.D - lastStriker) > 7 ? Mood.Strike : roll > 0.68 && mobLevel > 0 ? Mood.Dodge : Mood.Rush;
+            if (i.Mood == Mood.Rush && i.Y == 0 && mobLevel >= 1.5 && !duelling) { double real = Roll(), many = 0.05 + mobLevel * 0.035; if (real < many) i.Mood = real < many * 0.35 ? Mood.Block : Mood.Duel; } // a real fighter hiding in the crowd
             if (i.Mood == Mood.Strike) lastStriker = i.D;
         }
 
         void Act(Item i, double dt)
         {
+            if (i.Coming || i.Beaten > 0) { StepDuel(i, dt); return; }
             double away = i.D - D, soon = away / Math.Max(8, Speed); // soon: seconds until you get there
             if (!i.Alert) { if (soon > 2.2 - i.Nerve * 0.6) return; i.Alert = true; }
             i.Raise = Math.Min(1, i.Raise + dt * 5); if (i.Swung > 0) i.Swung = Math.Min(1, i.Swung + dt / SwingTime);
             if (i.Leap > 0) { i.Leap = Math.Max(0, i.Leap - dt); if (i.Kind == ItemKind.Enemy) Shift(i, i.LeapX * dt / SpringTime, 0); }
+            if (i.Mood == Mood.Duel || i.Mood == Mood.Block) { if (away > 3) Shift(i, 0, -2 * dt); if (i.Mood == Mood.Duel && !i.Past) Engage(i, away); return; }
             if (away < 0) { if (i.Mood != Mood.None && i.Swung == 0) i.Swung = 0.01; return; } // you got past him, and he swings after you
             switch (i.Kind)
             {
