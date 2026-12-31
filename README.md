@@ -29,4 +29,4 @@ To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` file
 
 ## Checking it against the prototype
 
-`Prototype/parity/check.sh` plays the web version with made-up fingers and keys, then replays the same touches through the C# code. Every frame has to match: positions, lives, words, camera and every shape. It needs Node and .NET 8. Once the Unity game moves on from the prototype on purpose, delete `Prototype`.
+`Prototype/parity/check.sh` plays the web version with made-up fingers and keys, then replays the same touches through the C# code. Every frame has to match: positions, lives, words, camera and every shape. The crowd on the run now fights back, which the prototype's never did, so the check turns that off (`Tuning.Lively`) and compares everything else. It needs Node and .NET 8. Once the Unity game moves on from the prototype on purpose, delete `Prototype`.

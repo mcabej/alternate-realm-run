@@ -14,6 +14,7 @@ static class Replay
 
     static int Main(string[] files)
     {
+        Tuning.Lively = false; // the prototype's crowd stands still, so everything else is compared with that
         int bad = 0; foreach (var f in files) if (!Check(f)) bad++;
         Console.WriteLine(bad == 0 ? $"All {files.Length} recordings match" : $"{bad} of {files.Length} recordings differ"); return bad;
     }

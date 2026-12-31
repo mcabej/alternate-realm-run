@@ -33,7 +33,7 @@ namespace RealmRun
 
         public void Clear()
         {
-            bits.Clear(); swing = hook = shake = lift = near = orbit = punch = guard = tilt = aside = away = look = 0; sparkOn = false; me = null; stances.Clear();
+            bits.Clear(); swing = hook = shake = lift = near = orbit = punch = guard = tilt = aside = away = look = 0; sparkOn = false; me = null; stances.Clear(); crowd.Clear();
         }
 
         // The rules let his middle reach HalfWidth. The walls stand further out, so all of him fits. Anything that reaches HalfWidth is drawn up to the wall
@@ -70,6 +70,7 @@ namespace RealmRun
                 case EventKind.Cut:
                     Shard(s, e.X, e.Y + 1.25, e.Z, 0.62, 0.8, 0.36, Palette.Man, 5); Shard(s, e.X, e.Y + 0.45, e.Z, 0.5, 0.75, 0.3, Palette.ManDark, 2);
                     if (e.Item == ItemKind.Shield) Shard(s, e.X, e.Y + 0.9, e.Z, 1.2, 1.3, 0.12, Palette.Plate, 4);
+                    if (Lively) { Shard(s, e.X, e.Y + 1.5, e.Z, 0.09, 0.9, 0.07, Palette.White, 7); if (e.Flag) for (int n = 0; n < 5; n++) Shard(s, e.X, e.Y + 1.4, e.Z, 0.1, 0.1, 0.1, Palette.White, 4); } // his weapon flies, with sparks if you caught him mid-swing
                     swing = 0.18; if (s.Weapon == Weapon.Hook) { hook = 0.12; hookAt = new Vec(e.X, e.Y + 1, e.Z); }
                     break;
                 case EventKind.Jump: if (me != null) { me.Push = 0.12; me.Land = 0; Dust(s.X, Math.Max(0, s.Y - 0.1), s.D, 7, 3, s.Speed * 0.4); } break;
@@ -167,7 +168,8 @@ namespace RealmRun
             switch (i.Kind)
             {
                 case ItemKind.Arena: Pen.Home(); Pen.Box(Palette.Line, 0, 0.012, -(i.D + 1.6), Room * 2, 0.02, 8); foreach (var e in i.Foes) DrawFoe(s, null, e, i.D); break;
-                case ItemKind.Enemy: Pen.At(i.X, i.Y, i.D); ShadeUnder(0.95); Man(Palette.Man, Palette.ManDark, sway * 0.25, -1.1); break;
+                case ItemKind.Enemy: case ItemKind.Shield when Lively: if (Lively) { DrawMob(s, i); break; }
+                    Pen.At(i.X, i.Y, i.D); ShadeUnder(0.95); Man(Palette.Man, Palette.ManDark, sway * 0.25, -1.1); break;
                 case ItemKind.Climber: Pen.At(ToWall(i.X) - Math.Sign(i.X) * 0.05, i.Y + 0.1, i.D, 0, 0, Math.Sign(i.X) * 1.45); Man(Palette.Man, Palette.ManDark, sway * 0.4, -1.1); break;
                 case ItemKind.Shield:
                     Pen.At(i.X, i.Y, i.D); ShadeUnder(1.3); Man(Palette.Man, Palette.ManDark, 0);

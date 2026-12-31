@@ -52,6 +52,7 @@ namespace RealmRun
             new Lesson("pit", s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
             new Lesson("wall", s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)), "Too wide. Jump, then push into a side wall to run on it"),
             new Lesson("lancer", s => s.Run.Items.Exists(i => i.Kind == ItemKind.Lancer && i.Charge > 0 && !i.Done), "Get off the red line"),
+            new Lesson("striker", s => s.Run.Items.Exists(i => i.Mood == Mood.Strike && i.Alert && !i.Done && i.D > s.Run.D && i.D - s.Run.D < s.Run.Speed && Math.Abs(i.X - s.Run.X) < 1.6), "Red swing: pass just beside him to cut him"),
             new Lesson("hit", s => s.Run.Fight != null && s.Run.Fight.Time > 0.3 && s.Run.Fight.Attack == null && s.Combo == null, "Tap to hit the one in front. The pale ones are waiting."),
             new Lesson("open", s => s.Run.Fight != null && s.Combo == null && s.Run.Fight.Attack == null && s.Run.Fight.Foes.Exists(e => !e.Dead && e.Open > 0.4), "He’s open. Hit him now!"),
             new Lesson("side", s => s.Due(BlowKind.Cut, 0.6) && s.Run.Fight.Attack.Foe != s.Run.Fight.Front, "One cuts in from the side. Tap as it lands", true),
@@ -107,7 +108,8 @@ namespace RealmRun
         static readonly string[] why = // in the order of HurtBy
         {
             "You fell down a pit.", "You hit a low bar. Flick up to jump it.", "You hit a high bar. Flick down to slide under it.", "You ran into a wall.", "You ran into a shield. Slide under it or jump on it.",
-            "A lancer ran you down. Get off the red line.", "You ran into a saw.", "You were cut. Tap just as the blow lands to parry it.", "A low red blow caught you. Flick up to jump it.",
+            "A lancer ran you down. Get off the red line.", "You ran into a saw.", "You ran straight into a red swing. Pass beside him and you cut him.",
+            "You were cut. Tap just as the blow lands to parry it.", "A low red blow caught you. Flick up to jump it.",
             "A high red blow caught you. Flick down to slide under it.", "A slam caught you. Drag off the red floor.",
         };
     }

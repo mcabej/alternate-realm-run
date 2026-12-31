@@ -49,7 +49,7 @@ namespace RealmRun
             Mode = Mode.Run; Time = D = X = Y = TargetX = UpSpeed = 0; Speed = Gate.Speed; TopSpeed = Gate.Speed * (1 + extra * 0.07);
             SlideLeft = AirTime = WallTime = Safe = Slowed = Carry = Freeze = wantJump = 0; Grounded = true; airJumps = Wall = lastWall = ricochet = 0;
             Lives = Math.Min(lives, MaxLives); Chain = BestChain = Cuts = Hits = Blows = Answered = Combos = 0; ChainLeft = Charge = 0;
-            tapLock = commit = wantParry = quiet = late = 0; SwingSide = 1; Lunge = null; Fight = null;
+            tapLock = commit = wantParry = quiet = late = 0; SwingSide = 1; Lunge = null; Fight = null; mobSeed = seed; lastStriker = -99;
             Events.Clear(); Items.Clear(); Pits.Clear(); Decks.Clear();
             Build();
         }
@@ -94,7 +94,7 @@ namespace RealmRun
         {
             i.Done = true; Cuts++; Chain++; BestChain = Math.Max(BestChain, Chain); ChainLeft = ChainTime; Charge = Math.Min(FullCharge, Charge + 3.2 + Math.Min(4, Chain / 10.0));
             if (!free) Freeze = 0.028;
-            Events.Add(new GameEvent { Kind = EventKind.Cut, X = i.X, Y = i.Y, Z = i.D, Item = i.Kind });
+            Events.Add(new GameEvent { Kind = EventKind.Cut, X = i.X, Y = i.Y, Z = i.D, Item = i.Kind, Flag = i.Swung > 0 });
             if (Has(Power.Blood) && Chain % 25 == 0 && Lives < MaxLives) { Lives++; Say(EventKind.Life); }
             if (free || !Has(Power.Bounce) || ++ricochet % 3 != 0) return;
             foreach (var o in Items) if (!o.Done && o.Cuttable && o.D > D + 1 && o.D < D + 16) { Cut(o, true); break; }
@@ -187,13 +187,18 @@ namespace RealmRun
             while (First < Items.Count && Items[First].D + Items[First].Len < D - 6) First++;
             for (int n = First; n < Items.Count; n++)
             {
-                var i = Items[n]; double away = i.D - D; if (away > 60) break; if (i.Done) continue;
+                var i = Items[n]; if (i.D - D > 60) break; if (i.Done) continue;
+                if (Lively && i.Cuttable) Act(i, dt);
+                double away = i.D - D;
                 double gap = Math.Abs(i.X - X);
                 switch (i.Kind)
                 {
                     case ItemKind.Arena: if (away <= 0) StartFight(i); break;
                     case ItemKind.Enemy:
-                    case ItemKind.Climber: if (away < 1.5 && away > -0.8 && gap < Reach && Math.Abs(Y - i.Y) < 1.7) Cut(i); break;
+                    case ItemKind.Climber:
+                        if (InSwing(i, away, gap)) { if (away < 1.1 && Hurt(HurtBy.Striker)) i.Done = true; }
+                        else if (away < 1.5 && away > -0.8 && gap < Reach && Math.Abs(Y - i.Y) < 1.7) Cut(i);
+                        break;
                     case ItemKind.Shield: MeetShield(i, away, gap); break;
                     case ItemKind.Lancer: MeetLancer(i, away, gap, dt); break;
                     case ItemKind.Low: if (Math.Abs(away) < 0.45 && X > i.From - 0.2 && X < i.To + 0.2 && Y < 0.7) Hurt(HurtBy.Low); break;

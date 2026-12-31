@@ -18,6 +18,11 @@ namespace RealmRun
         public int Charge;                     // Lancer: 0 waiting, 1 aiming, 2 charging
         public double Aimed, Aim;              // Lancer: seconds spent aiming, and the line he charges down
         public int Side; public Power Power;   // Gate: which half of the hall, and what it gives
+        // The crowd: see Mobs.cs
+        public Mood Mood; public bool Alert, Sprung; // Alert: he has seen you. Sprung: he has made his one dodge
+        public double Nerve;                   // 0 to 1, so no two do the same thing at the same moment
+        public double Raise, Swung;            // 0 to 1, how far his weapon is up, and how far through his swing he is
+        public double Leap, LeapX;             // seconds left in the air, and how far sideways it takes him
         public bool Boss; public List<Foe> Foes; public List<FoeKind> More; // Arena: who waits here, and who steps in later
 
         public bool Cuttable => Kind <= ItemKind.Climber;
@@ -70,7 +75,7 @@ namespace RealmRun
         readonly Run run; readonly int m; readonly double start;
         public Layer(Run run, bool mirrored, double start) { this.run = run; m = mirrored ? -1 : 1; this.start = start; }
 
-        void Add(ItemKind kind, double d, double x, double y) => run.Items.Add(new Item { Kind = kind, D = start + d, X = x, Y = y });
+        void Add(ItemKind kind, double d, double x, double y) { var i = new Item { Kind = kind, D = start + d, X = x, Y = y }; run.Rouse(i); run.Items.Add(i); }
         void Span(ItemKind kind, double d, double a, double b, double len = 0) => run.Items.Add(new Item { Kind = kind, D = start + d, From = m > 0 ? a : -b, To = m > 0 ? b : -a, Len = len });
 
         public void Enemy(double d, double x, double y = 0) => Add(ItemKind.Enemy, d, x * m, y);
@@ -99,7 +104,7 @@ namespace RealmRun
                     var piece = Choose(fit);
                     for (int j = 0; j < 8 && (piece.Name == last || used.Skip(used.Count - 4).Contains(piece.Name) || level > 2 && piece.Level < 1.5 && Rand() < 0.5); j++) piece = Choose(fit);
                     if (Tier == 0 && Depth == 1 && k == 0 && i < 3) piece = Piece.Named(i == 0 ? "pack" : i == 1 ? "hurdles" : "leap"); // the easiest gate always opens gently
-                    last = piece.Name; used.Add(last);
+                    last = piece.Name; used.Add(last); mobLevel = Tier == 0 && Depth == 1 && k == 0 && i < 3 ? 0 : level;
                     piece.Make(new Layer(this, Rand() < 0.5, at));
                     at += piece.Length + Gap * (gate.Speed / 16);
                 }

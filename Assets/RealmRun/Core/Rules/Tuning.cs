@@ -53,6 +53,12 @@ namespace RealmRun
         public const double Tall = 1.7, Low = 0.8;  // his height, standing and sliding
         public const double WallTime = 1.75;        // longest wall run, in seconds
 
+        // The crowd on the run
+        /// <summary>Off, the crowd stands still like in the web prototype. Only the parity check turns it off.</summary>
+        public static bool Lively = true;
+        public const double SwingTime = 0.26, SpringTime = 0.3;     // seconds a swing and a leap take
+        public const double StrikeWide = 0.55, StrikeLong = 3.4;  // half the width of a red swing, and how far in front of him it is marked
+
         public const int Sections = 3, Pieces = 6;  // a gate is three stretches of six pieces, and each stretch ends in a fight
         public const double Gap = 7;                // room between pieces at 16 metres a second
         public const double FullCharge = 100;
