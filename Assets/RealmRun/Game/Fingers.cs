@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM && REALMRUN_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -9,13 +10,17 @@ namespace RealmRun
     public sealed class Fingers
     {
         const int Mouse = -1;
-        readonly Session session; float height; double now;
-        public Fingers(Session session) { this.session = session; }
+        readonly Session session; readonly Func<Vector2, bool> covered; float height; double now;
+        /// <summary>covered: whether a button is under this spot, so the game leaves that finger alone.</summary>
+        public Fingers(Session session, Func<Vector2, bool> covered) { this.session = session; this.covered = covered; }
+
+        /// <summary>Escape, or the back button on Android, went down this frame.</summary>
+        public bool Back { get; private set; }
 
         public void LetGo() => session.HoldLeft = session.HoldRight = false;
 
         // The session wants Y to go down the screen
-        void Press(int id, Vector2 at) => session.Press(id, at.x, height - at.y, now);
+        void Press(int id, Vector2 at) { if (!covered(at)) session.Press(id, at.x, height - at.y, now); }
         void Drag(int id, Vector2 at) => session.Drag(id, at.x, height - at.y, now);
 
         void Key(char key, bool pressed, bool released)
@@ -46,7 +51,7 @@ namespace RealmRun
                 if (mouse.leftButton.wasPressedThisFrame) Press(Mouse, at); else if (mouse.leftButton.isPressed) Drag(Mouse, at);
                 if (mouse.leftButton.wasReleasedThisFrame) session.Release(Mouse);
             }
-            var k = Keyboard.current; if (k == null) return;
+            var k = Keyboard.current; if (k == null) return; Back = k.escapeKey.wasPressedThisFrame;
             Key('l', k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame, k.leftArrowKey.wasReleasedThisFrame || k.aKey.wasReleasedThisFrame);
             Key('r', k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame, k.rightArrowKey.wasReleasedThisFrame || k.dKey.wasReleasedThisFrame);
             Key('u', k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame, false);
@@ -56,7 +61,7 @@ namespace RealmRun
 #else
         public void Read(float screenHeight)
         {
-            height = screenHeight; now = Time.realtimeSinceStartupAsDouble * 1000; Input.simulateMouseWithTouches = false;
+            height = screenHeight; now = Time.realtimeSinceStartupAsDouble * 1000; Input.simulateMouseWithTouches = false; Back = Input.GetKeyDown(KeyCode.Escape);
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i); bool over = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;

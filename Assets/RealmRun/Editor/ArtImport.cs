@@ -6,7 +6,7 @@ namespace RealmRun
     /// <summary>Reads the models and pictures in Resources the way the game wants them, so nobody has to set them by hand.</summary>
     sealed class ArtImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 2; // one more, and everything is read again
+        public override uint GetVersion() => 3; // one more, and everything is read again
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 
         void OnPreprocessModel()
@@ -18,7 +18,8 @@ namespace RealmRun
 
         void OnPreprocessTexture()
         {
-            if (!Ours("Textures")) return; var t = (TextureImporter)assetImporter; bool tiles = assetPath.EndsWith("Floor.png") || assetPath.EndsWith("Deck.png") || assetPath.EndsWith("Brick.png");
+            var t = (TextureImporter)assetImporter; if (Ours("Icons")) { t.textureType = TextureImporterType.Sprite; t.spriteImportMode = SpriteImportMode.Single; t.alphaIsTransparency = t.mipmapEnabled = true; t.wrapMode = TextureWrapMode.Clamp; t.filterMode = FilterMode.Trilinear; t.textureCompression = TextureImporterCompression.Uncompressed; return; }
+            if (!Ours("Textures")) return; bool tiles = assetPath.EndsWith("Floor.png") || assetPath.EndsWith("Deck.png") || assetPath.EndsWith("Brick.png");
             t.textureType = TextureImporterType.Default; t.sRGBTexture = true; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.mipmapEnabled = true; t.wrapMode = tiles ? TextureWrapMode.Repeat : TextureWrapMode.Clamp; t.anisoLevel = tiles ? 8 : 1; t.filterMode = FilterMode.Trilinear; t.maxTextureSize = 2048; t.textureCompression = TextureImporterCompression.CompressedHQ;
         }
     }
