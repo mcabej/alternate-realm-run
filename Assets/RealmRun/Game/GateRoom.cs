@@ -74,7 +74,8 @@ namespace RealmRun
         void Stand()
         {
             var f = hero; f.Who = this; f.Body = Mat.Of(0, 0, 0, 0, Math.PI + Turned, 0, 1, 1, 1); f.Floor = 0; f.Planted = true; f.Gaze = 0.35; f.Beat = step; f.Right = (Weapon)weapon == Weapon.Hammer ? Part.Hammer : (Weapon)weapon == Weapon.Hook ? Part.Hook : Part.Sword;
-            if (raised < 1) { f.Move = Clip.Raise; f.At = 0.62 + raised * 0.85; f.Ease = 0.22; f.Cue = weapon; } else { f.Move = Clip.AtEase; f.At = time % Clips.LengthOf(Clip.AtEase); f.Ease = 0.5; f.Cue = weapon; }
+            if (raised < 1) { f.Move = Clip.Raise; f.At = 0.62 + raised * 0.85; f.Ease = 0.22; f.Cue = weapon; } else { f.Move = Clip.AtEase; f.At = time % Clips.LengthOf(Clip.AtEase); f.Ease = 0.5; f.Cue = weapon; } f.Rest = raised >= 1 && f.Right == Part.Hammer ? 1 : 0; f.Near = true; f.HoldRight = 0;
+            if (raised >= 1 && f.Right == Part.Hook) Look.Hold(f, new Vec(0.40, -0.16, -0.30), new Vec(0.34, 0.92, 0), new Vec(-0.6, 0, -0.8)); // or you only see its thin side
             Cast.Clear(); Cast.Add(f);
         }
 

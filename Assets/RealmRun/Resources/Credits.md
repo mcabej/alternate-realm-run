@@ -30,6 +30,8 @@ His coat, armour, boots and gloves were made for this game.
 
 ## Weapons, hall and traps
 
+The hook was made for this game. The picture of the first one is still in the file that all of these share, so its makers stay in the list.
+
 | In the game | Model | By | Licence |
 | --- | --- | --- | --- |
 | Sword | [LongSword](https://sketchfab.com/3d-models/dcd17f92696645b8aa32a909070c354d) | I_Live | CC BY 4.0 |
