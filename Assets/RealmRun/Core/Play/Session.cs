@@ -8,7 +8,7 @@ namespace RealmRun
 {
     public enum Page { Menu, Playing, End, Hunter, Room }
 
-    /// <summary>The few combat moments that earn a physical tap. Ordered by priority so a stronger moment wins if two land in one frame.</summary>
+    /// <summary>The few combat moments that earn a physical tap. Ordered by priority so a stronger moment wins if two land in one frame; keep in step with Web.jslib.</summary>
     public enum Feel { Parry, Clash, PerfectParry, Break, Hurt, Boss }
 
     /// <summary>
