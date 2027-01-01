@@ -47,7 +47,7 @@ static class ArtTest
     {
         const double dt = 1 / 60.0;
         var ready = Parts.All.Concat(realm.MadeOf).ToHashSet();
-        var strange = new HashSet<Part>();
+        var strange = new HashSet<string>();
         var run = new Run(tier, (Weapon)(tier % 3), (uint)tier + 1, null, realm);
         var look = new Look(new Random(tier).NextDouble);
         var player = new GateTest.Player
@@ -71,7 +71,7 @@ static class ArtTest
             look.Draw(run, dt);
             run.Moment.Events.Clear();
             foreach (var part in look.Pen.Models.Select(m => m.Part).Concat(look.Cast.SelectMany(f => new Part[] { f.Left, f.Right })))
-                if (part != null && !ready.Contains(part) && strange.Add(part))
+                if (part != null && !ready.Contains(part) && strange.Add(part.Name))
                     Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
         }
         if (run.Mode != Mode.Win)
