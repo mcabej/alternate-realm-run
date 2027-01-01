@@ -4,32 +4,34 @@ using UnityEngine.UI;
 
 namespace RealmRun
 {
-    // The page that names everybody
-    public sealed partial class Hud
+    /// <summary>The page that names everybody. It lies over the page you opened it from.</summary>
+    sealed class CreditsPage : HudPage
     {
         const string By = "Joshua McCabe",
             LicenceLink = "https://creativecommons.org/licenses/by/4.0/";
-        RectTransform credits,
-            creditsPage;
-        VerticalLayoutGroup creditsStack;
-        ScrollRect creditsScroll;
-        bool creditsMade;
+        readonly RectTransform page;
+        readonly VerticalLayoutGroup stack;
+        readonly ScrollRect scroll;
+        bool open,
+            fresh,
+            made;
 
-        void MakeCredits()
+        public CreditsPage(Stage stage, Session session)
+            : base(stage, session)
         {
-            credits = Ui.Block("Credits", stage.Area, Ui.Hex(0x0b0e1c, 0.88f)).Fill().rectTransform;
-            credits.GetComponent<Image>().raycastTarget = true;
-            credits.gameObject.AddComponent<Rise>();
-            creditsPage = Ui.Group("Page", credits);
-            var top = Ui.Group("Top", creditsPage).Row(0, 48);
+            Panel = Ui.Block("Credits", stage.Area, Ui.Hex(0x0b0e1c, 0.88f)).Fill().rectTransform;
+            Panel.GetComponent<Image>().raycastTarget = true;
+            Panel.gameObject.AddComponent<Rise>();
+            page = Ui.Group("Page", Panel);
+            var top = Ui.Group("Top", page).Row(0, 48);
             Ui.Title("Title", top, 46, Ui.White, TextAnchor.MiddleLeft, "Credits").Fill(18, 0, 80);
-            var close = Ui.Press("Close", top, "Back", false, 16, 44, HideCredits);
+            var close = Ui.Press("Close", top, "Back", false, 16, 44, Back);
             var r = (RectTransform)close.transform;
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(1, 0.5f);
             r.sizeDelta = new Vector2(76, 44);
             r.anchoredPosition = new Vector2(-16, 0);
 
-            var window = Ui.Block("Window", creditsPage, Ui.Clear).Fill(0, 60);
+            var window = Ui.Block("Window", page, Ui.Clear).Fill(0, 60);
             window.raycastTarget = true;
             window.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 24);
             var list = Ui.Group("List", window.transform);
@@ -37,13 +39,13 @@ namespace RealmRun
             list.anchorMax = Vector2.one;
             list.pivot = new Vector2(0.5f, 1);
             list.offsetMin = list.offsetMax = Vector2.zero;
-            creditsStack = Ui.Stack(list, 18, 20, 40, 0);
+            stack = Ui.Stack(list, 18, 20, 40, 0);
             list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            creditsScroll = window.gameObject.AddComponent<ScrollRect>();
-            creditsScroll.content = list;
-            creditsScroll.viewport = window.rectTransform;
-            creditsScroll.horizontal = false;
-            creditsScroll.scrollSensitivity = 30;
+            scroll = window.gameObject.AddComponent<ScrollRect>();
+            scroll.content = list;
+            scroll.viewport = window.rectTransform;
+            scroll.horizontal = false;
+            scroll.scrollSensitivity = 30;
 
             Ui.Title("Game", list, 30, Ui.White, text: "Alternate Realm Run");
             Ui.Words("By", list, 16, Ui.Soft, text: "Made by " + By);
@@ -58,13 +60,29 @@ namespace RealmRun
             Gap(list, 14);
             Ui.Press("Licence", list, "Read the CC BY 4.0 licence", false, 16, 48, () => Application.OpenURL(LicenceLink));
             Gap(list, 6);
-            Ui.On(credits, false);
+        }
+
+        public override bool Here => open;
+
+        public void Open() => open = fresh = true;
+
+        public override void Back() => open = false;
+
+        // from the top every time, and with all the names from the first time on
+        protected override void Show()
+        {
+            if (!fresh)
+                return;
+            fresh = false;
+            scroll.verticalNormalizedPosition = 1;
+            if (!made)
+                MakeMakers();
         }
 
         void MakeMakers()
         {
-            creditsMade = true;
-            var list = creditsScroll.content;
+            made = true;
+            var list = scroll.content;
             foreach (var maker in Maker.Read(Resources.LoadAll<TextAsset>("Credits").OrderBy(l => l.name).Select(l => l.text)))
             {
                 Gap(list, 22);
@@ -94,19 +112,10 @@ namespace RealmRun
 
         static void Gap(Transform list, float height) => Ui.Tall(Ui.Group("Gap", list), height);
 
-        void ShowCredits()
+        public override void Fit()
         {
-            Ui.On(credits, true);
-            creditsScroll.verticalNormalizedPosition = 1;
-            ShowPage();
-            if (!creditsMade)
-                MakeMakers();
-        }
-
-        void HideCredits()
-        {
-            Ui.On(credits, false);
-            ShowPage();
+            page.Fill(0, Stage.Top);
+            stack.padding.bottom = Mathf.RoundToInt(Stage.Bottom + 40);
         }
     }
 }

@@ -19,22 +19,21 @@ namespace RealmRun
             public Image Picture;
         }
 
-        public ForgePage(Hud hud, Stage stage, Session session)
-            : base(session, session.Forge)
+        public ForgePage(Stage stage, Session session)
+            : base(stage, session, session.Forge, "Forge", 8)
         {
             room = session.Forge;
-            var forge = Panel = hud.MakePanel("Forge", 8);
-            var top = Ui.Group("Top", forge);
+            var top = Ui.Group("Top", Panel);
             Ui.Tall(top, 38);
             Ui.Title("Title", top, 38, Ui.White, TextAnchor.MiddleLeft, "Forge").Fill();
             coins = Ui.Words("Coins", top, 19, Ui.Gold, true, TextAnchor.MiddleRight).Fill();
-            words = Ui.Words("Words", forge, 15, Ui.Soft);
+            words = Ui.Words("Words", Panel, 15, Ui.Soft);
             Ui.Tall(words, 38);
             for (int i = 0; i < wares.Length; i++)
             {
                 var weapon = (Weapon)i;
                 var t = Tuning.Of(weapon);
-                var w = wares[i] = MakeWare(t.Name, forge, () => room.Tap(weapon));
+                var w = wares[i] = MakeWare(t.Name, Panel, () => room.Tap(weapon));
                 Ui.Tall(w.Paper, 70);
                 w.Picture = Ui.Picture("Picture", w.Paper.transform, Ui.White, Resources.Load<Sprite>("Icons/" + weapon))
                     .Put(8, 10, 50, 50);
@@ -45,7 +44,7 @@ namespace RealmRun
             }
             for (int i = 0; i < moves.Length; i += 2)
             {
-                var row = Ui.Group("Combos", forge);
+                var row = Ui.Group("Combos", Panel);
                 Ui.Columns(row, 8);
                 Ui.Tall(row, 80);
                 for (int n = i; n < i + 2 && n < moves.Length; n++)
@@ -60,7 +59,7 @@ namespace RealmRun
                     Ui.Words("Words", w.Paper.transform, 13, Ui.Ink, text: t.Text).Row(56, 18, 12, 4);
                 }
             }
-            stage.Lit(Ui.Press("Back", forge, "Back", true, 26, 54, session.ShowMenu).GetComponent<Forged>());
+            stage.Lit(Ui.Press("Back", Panel, "Back", true, 26, 54, session.ShowMenu));
         }
 
         static Ware MakeWare(string name, Transform parent, UnityEngine.Events.UnityAction click)
@@ -70,7 +69,7 @@ namespace RealmRun
             return new Ware { Paper = paper };
         }
 
-        public override void Show()
+        protected override void Show()
         {
             coins.text = Save.Coins + " coins";
             words.text =
