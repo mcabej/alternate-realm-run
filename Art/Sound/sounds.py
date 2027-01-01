@@ -234,8 +234,6 @@ def _(i, r): x = raw('portal_a', 0.02); k = int(np.argmax(level(x, 20))); x = x[
 def _(i, r): x = raw('portal_a', 0.02); k = int(np.argmax(level(x, 20))); pull = swell(x[max(0, k - int(0.42 * SR)):k + int(0.1 * SR)], 0.4); return hall(mix((pull, -2, 0), (fade(pitch(raw('taiko_a'), pick([-4, -5], i)), 0.1, 0.15), 0, 0.42), (fade(raw('embers_a', 0.2), 0.7, 0.25), -9, 0.36), (fade(pitch(raw('ring_a'), -9), 0.1, 0.25), -15, 0.42)), -13, 1.8)
 @sound('life', 1, -20)
 def _(i, r): beat = lambda q: fade(low(pitch(raw('taiko_a'), q), 500), 0.05, 0.1); return hall(mix((beat(-7), 0, 0), (beat(-9), -3, 0.24), (fade(raw('bell_a'), 0.3, 0.45), -9, 0.24), (fade(raw('embers_a', 0.2), 0.6, 0.3), -14, 0.2)), -12, 1.8)
-@sound('embers', 3, -32)         # the dead turn to sparks
-def _(i, r): return fade(swell(piece(raw('embers_a'), pick([0.3, 0.9, 1.4], i), pick([1.3, 1.9, 2.4], i)), 0.15), 0.5, 0.2)
 @sound('fight', 2, -14)          # they stop you
 def _(i, r): return hall(mix((fade(raw('hit_a'), 0.5, 0.35), 0, 0), (fade(pitch(raw('taiko_a'), pick([-3, -5], i)), 0.2, 0.2), -2, 0), (fade(raw('draw_a'), 0.3, 0.1), -10, 0.05)), -14, 1.8)
 @sound('king_comes', 1, -12)

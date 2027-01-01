@@ -106,7 +106,6 @@ namespace RealmRun
                 case ItemKind.Climber: Say(Cue.Cut, 0, e.X, Heft + 1.5); Say(Cue.MinionDie, 0, e.X, delay: 0.02); break;
                 default: Say(Cue.Cut, 0, e.X, Heft); if (Chance(0.55)) Say(Cue.GruntDie, 0, e.X, delay: 0.02); break;
             }
-            Say(Cue.Embers, 0, e.X, delay: 0.1);
         }
 
         void Died(GameEvent e)
@@ -119,7 +118,6 @@ namespace RealmRun
                 case FoeKind.Brute: Say(Cue.BruteDie, 0, e.X, delay: 0.08); break;
                 case FoeKind.King: Hush = true; Say(Cue.KingDie, delay: 0.1); break;
             }
-            Say(Cue.Embers, 4, e.X, delay: 0.5);
         }
 
         // The big two have one throat each: no grunt over a cry, and nothing over a roar
