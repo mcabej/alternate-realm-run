@@ -1,5 +1,5 @@
 """Hardly anything, and higher."""
-from studio import *
+from shared import *
 
 @sound('twin_effort', 3, -25)
 def _(i, r): return fade(pitch(high(raw(pick(['bladeeffort_e', 'bladeeffort_d', 'bladeeffort_b'], i)), 500), 2.5 + near(r, 1)), 0.08, 0.05)

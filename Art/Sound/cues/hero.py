@@ -1,42 +1,17 @@
 """Quick, light and close to you. Nearly silent: a breath now and then, a gasp when he is hit."""
-from studio import *
-from cues.blows import flesh
+from shared import *
 
-takes(
-    'Single leather boot footstep on stone floor, firm, dry, close-mic',
-    'One single fast running footstep, soft leather boot on worn stone floor, tight, dry, close, low thump with a little grit',
-    'Person jumping off, boots scuff on stone, quick cloth and leather flap',
-    'Person landing on stone in leather boots, firm thud with grit, leather creak',
-    'Body sliding across a gritty stone floor, leather and cloth, short fast slide',
-    "Heavy knight's plate armour moving suddenly, short iron rattle and clink",
-    'Fast thin sword swing through air, sharp whoosh, no impact',
-    'Heavy war hammer swung through air, thick low whoosh, no impact',
-    'Iron chain whipping through air, fast whoosh with short chain rattle',
-    'Huge greatsword swung slowly and hard through air, deep heavy whoosh, no impact',
-    'One fast sword swing through the air, thin sharp airy whoosh with a faint steel edge, dry, no impact',
-    'Fast steady air rushing past the ears while sprinting, smooth wind, constant',
-    'Slow heavy human heartbeat, close, muffled, deep, steady, constant',
-    step_b='l8gFfYBXYSuykz3N2Bv8', step_c='XrcbNzA86jIsQ4sPsqLu', step_d='vWbVvIPf5baT0QND6JUO',
-    step_e='spRXKnFtkwMc3UKKEdkb', land_a='okjJzsaXY3YDMtipN4R9', slide_a='KHvWi25jOgzbSe7cv6Rv',
-    rattle_a='tsSFQXXFgvJaXO9V7q0S', swsword_a='5GuyaWCklKVQ23WcDPQ3', swhammer_a='wJDrSqerTZDyktkZSzrW',
-    swchain_a='x3Rtd1EDjJzibr8Vl3Zi', swgreat_a='Rp4ldCG6sYXB2u7fb6lv', swish_c='TwTMRFk2ulzcXgrCFHiM',
-    l_wind='dGSLaG6Ipk9oS1cYbgT1', l_heart='5I2dn9GXROkbREGJnY18',
-)
-takes(
-    begins=0.15,
-    cloth_a='X6QIrm5WHpCXdOMd5h8d',
-)
-takes(
-    begins=0.1,
-    herohurt_a='Hfo3pENBGHlhgFG8btK9',
-)
-takes(
-    'Young man fighting, one short quiet effort breath as he strikes, realistic, dry, no words',
-    'Young man hit hard, short pained gasp through clenched teeth, realistic, dry, no words',
-    'Young man takes a hard hit, one short winded gasp through clenched teeth, realistic, restrained, dry, no words',
-    begins=0.12,
-    heroeffort_a='jsXjvMOu6lXZoxyE1ri7', herohurt_c='1gezLu2bsCdRkAEBURJN', herohurt_e='tPrgSoSD0pTKVBPAClzT',
-)
+takes('One single fast running footstep, soft leather boot on worn stone floor, tight, dry, close, low thump with a little grit',
+    step_b='l8gFfYBXYSuykz3N2Bv8', step_c='XrcbNzA86jIsQ4sPsqLu', step_d='vWbVvIPf5baT0QND6JUO', step_e='spRXKnFtkwMc3UKKEdkb')
+takes('Body sliding across a gritty stone floor, leather and cloth, short fast slide', slide_a='KHvWi25jOgzbSe7cv6Rv')
+takes('Fast thin sword swing through air, sharp whoosh, no impact', swsword_a='5GuyaWCklKVQ23WcDPQ3')
+takes('One fast sword swing through the air, thin sharp airy whoosh with a faint steel edge, dry, no impact', swish_c='TwTMRFk2ulzcXgrCFHiM')
+takes('Iron chain whipping through air, fast whoosh with short chain rattle', swchain_a='x3Rtd1EDjJzibr8Vl3Zi')
+takes('Young man fighting, one short quiet effort breath as he strikes, realistic, dry, no words', begins=0.12, heroeffort_a='jsXjvMOu6lXZoxyE1ri7')
+takes('Young man takes a hard hit, one short winded gasp through clenched teeth, realistic, restrained, dry, no words',
+    begins=0.12, herohurt_c='1gezLu2bsCdRkAEBURJN', herohurt_e='tPrgSoSD0pTKVBPAClzT')
+takes('Fast steady air rushing past the ears while sprinting, smooth wind, constant', l_wind='dGSLaG6Ipk9oS1cYbgT1')
+takes('Slow heavy human heartbeat, close, muffled, deep, steady, constant', l_heart='5I2dn9GXROkbREGJnY18')
 
 @sound('step', 8, -25)
 def _(i, r): x = fade(pitch(raw(pick(['step_b', 'step_c', 'step_d', 'step_e'], i)), near(r, 1.2) + (0 if i < 4 else -1.5)), 0.03, 0.045); return mix((x, 0, 0), (fade(high(r.standard_normal(2500) * 0.05, 2500), 0.004, 0.012), -8 + near(r, 3), 0.004))

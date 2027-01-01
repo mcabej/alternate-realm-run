@@ -1,5 +1,5 @@
 """A blow on its way. The loudest moment is the moment it lands."""
-from studio import *
+from shared import *
 
 @sound('wind_light', 4, -20, peak=0.20)     # the crowd, and anyone quick
 def _(i, r): return mix((whoosh(r, 0.32, 0.20, 2700 * 2 ** (near(r, 2) / 12)), 0, 0), (swell(fade(high(raw('scrape_a'), 3500), 0.2, 0.03), 0.16), -15, 0.03))

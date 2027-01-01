@@ -1,22 +1,13 @@
 """Not a man any more: low, hollow, with a second voice an octave under the first. He roars at the start and at each third of his health, and you hear him breathe between attacks."""
-from studio import *
+from shared import *
 
-takes(
-    'Demonic warlord, one very deep controlled growling exhale while striking, resonant iron helmet, no words',
-    'Demonic warlord hurt, very deep guttural snarl through clenched teeth, resonant iron helmet, no words',
-    'Demonic warlord roaring in rage, enormous deep guttural roar inside an iron helmet, large stone hall, no words',
-    'Giant demonic warlord dying, long deep failing breath and rattling growl inside an iron helmet, no words',
-    'Demonic warlord breathing slowly inside an iron helmet, one deep menacing breath, close',
-    "Inhuman warlord's voice, one very low guttural growl on a hard exhale as he strikes, hollow iron helmet resonance, controlled, no words",
-    begins=0.1,
-    kingbreath_a='Xu2qv6ZxHZVKTHbd4ZkC', kingdie_a='METMJvtKevwpiZyQHqPT', kingeffort_a='cNyev6GBBcFymCMHFvsn',
-    kingeffort_b='jT9fGhtYno1NYjKVl7Ig', kingeffort_c='D6UCQu2e45JZ4u2NxwnM', kingeffort_d='leAaLqqUCwjqXs805Pv7',
-    kingeffort_e='D0tZVdFU6yYrlLvNhZci', kinghurt_a='TUJsnEun0NCBh7ulrfav', kingroar_a='G5AoQgTbV86rYfJSfidc',
-)
-takes(
-    'Giant in full plate armour landing from a great height on stone, deep boom, iron crash, dust',
-    giantland_a='ukPhXNF9HQvWO34rJzJ4',
-)
+takes('Demonic warlord, one very deep controlled growling exhale while striking, resonant iron helmet, no words', begins=0.1, kingeffort_a='cNyev6GBBcFymCMHFvsn')
+takes("Inhuman warlord's voice, one very low guttural growl on a hard exhale as he strikes, hollow iron helmet resonance, controlled, no words",
+    begins=0.1, kingeffort_b='jT9fGhtYno1NYjKVl7Ig', kingeffort_c='D6UCQu2e45JZ4u2NxwnM', kingeffort_d='leAaLqqUCwjqXs805Pv7', kingeffort_e='D0tZVdFU6yYrlLvNhZci')
+takes('Demonic warlord hurt, very deep guttural snarl through clenched teeth, resonant iron helmet, no words', begins=0.1, kinghurt_a='TUJsnEun0NCBh7ulrfav')
+takes('Demonic warlord roaring in rage, enormous deep guttural roar inside an iron helmet, large stone hall, no words', begins=0.1, kingroar_a='G5AoQgTbV86rYfJSfidc')
+takes('Demonic warlord breathing slowly inside an iron helmet, one deep menacing breath, close', begins=0.1, kingbreath_a='Xu2qv6ZxHZVKTHbd4ZkC')
+takes('Giant demonic warlord dying, long deep failing breath and rattling growl inside an iron helmet, no words', begins=0.1, kingdie_a='METMJvtKevwpiZyQHqPT')
 
 def king(name, i, r, down=4.0):   # the same kind of layers, but lower, hollow, and with a second voice under the first
     x = pitch(raw(name), -down + near(r, 0.6)); under = low(pitch(raw(name), -down - 12), 420); iron = band(pitch(raw(name), -down + 0.35), 240, 1500); return mix((helm(x, (150, 340, 610, 1100), 0.7), 0, 0), (drive(under, 2.5), -5, 0.012), (iron, -9, 0.021))

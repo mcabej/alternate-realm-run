@@ -1,18 +1,10 @@
 """The pages: iron, stone and the forge, so they belong to the same hall."""
-from studio import *
+from shared import *
 
-takes(
-    'Small iron latch click, dry, short, close-mic',
-    'Sword drawn quickly from a scabbard, short clean metallic slide',
-    'Heavy iron chain picked up, short rattle, dry',
-    'Heavy wooden and iron war hammer lifted off stone, short thunk',
-    'Locked iron gate rattled once, dull heavy clunk',
-    'Single blacksmith hammer strike on an anvil, bright ringing hit',
-    'Heavy pouch of gold coins poured onto stone, dense rich metallic clatter',
-    latch_a='OM5jMXyuCbq1Ohfgse5u', locked_a='YZUGzkX6WGvSzcCQDBzV', draw_a='dgH9oWRbtPuCrHaYKVEj',
-    chainup_a='Ztvx7vx6iOShL7L5dTWM', hammerup_a='reZ6zcIcXWOq3aVdhDiV', anvil_a='i651FVoOY9HeuwKMeeGF',
-    coins_a='h9Dt124Bwa5rrtjeVsZB',
-)
+takes('Small iron latch click, dry, short, close-mic', latch_a='OM5jMXyuCbq1Ohfgse5u')
+takes('Locked iron gate rattled once, dull heavy clunk', locked_a='YZUGzkX6WGvSzcCQDBzV')
+takes('Single blacksmith hammer strike on an anvil, bright ringing hit', anvil_a='i651FVoOY9HeuwKMeeGF')
+takes('Heavy pouch of gold coins poured onto stone, dense rich metallic clatter', coins_a='h9Dt124Bwa5rrtjeVsZB')
 
 @sound('tap', 3, -26)
 def _(i, r): return mix((fade(low(pitch(raw('latch_a'), pick([-5, -4, -6], i)), 5000), 0.015, 0.015), 0, 0), (thump(150, 0.02), -7, 0))

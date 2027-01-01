@@ -2,7 +2,7 @@
 
 | File | What it is |
 | --- | --- |
-| `takes`, `music` | The raw takes from ElevenLabs. Not in git, because this repository is public and their terms do not allow handing out loose sounds. Josh has them: copy both folders here before running the scripts. Each file that uses them says what was asked for and the number of each |
+| `takes`, `music` | The raw takes from ElevenLabs. Not in git, because this repository is public and their terms do not allow handing out loose sounds. Josh has them: copy both folders here before running the scripts. `shared.py` and the files in `cues` say what was asked for and the number of each |
 | `sounds.py` | Builds every sound effect from several takes, and writes them to `Assets/RealmRun/Resources/Sounds`. What it builds is in `cues`, one file for each subject |
 | `music.py` | Cuts the music to whole bars, splits it into layers and writes it to `Assets/RealmRun/Resources/Music` |
 | `mix.py` | Turns a run from `Tests/Sound` into a WAV you can listen to, and measures it |
