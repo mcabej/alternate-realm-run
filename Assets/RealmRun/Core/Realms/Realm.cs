@@ -23,7 +23,12 @@ namespace RealmRun
         /// <summary>Every part of its own, so that they can be got ready before the run.</summary>
         public abstract IReadOnlyList<Part> MadeOf { get; }
 
+        /// <summary>Everybody you may meet there.</summary>
+        public abstract IReadOnlyList<Role> Cast { get; }
+
         /// <summary>How it is lit behind this gate.</summary>
         public abstract Lighting Light(int tier);
+
+        public abstract Soundscape Sound { get; }
     }
 }

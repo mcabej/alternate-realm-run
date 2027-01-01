@@ -32,6 +32,6 @@ namespace RealmRun
             at < 1 ? Maths.Lerp(Starts, Wound, Math.Max(0, at))
             : at < 2 ? Maths.Lerp(Wound, Lands, at - 1)
             : at < 3 ? Maths.Lerp(Lands, Ends, at - 2)
-            : Math.Min(Clips.LengthOf(Clip), Ends + at - 3);
+            : Math.Min(Clip.Length, Ends + at - 3);
     }
 }

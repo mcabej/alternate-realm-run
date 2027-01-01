@@ -60,7 +60,7 @@ namespace RealmRun
         {
             var s = Empty(w, out var stop);
             var look = new Look(() => 0.5);
-            Figure Me() => look.Cast.First(f => f.Role == Role.Hero);
+            Figure Me() => look.Cast.First(f => f.Role == Roles.Hero);
             void Go(double t, bool rules = true)
             {
                 for (int n = (int)Math.Round(t / Dt); n > 0; n--)
@@ -193,7 +193,7 @@ namespace RealmRun
                     look.Seen(s, e);
                 s.Moment.Events.Clear();
                 look.Draw(s, Dt);
-                var f = look.Cast.FirstOrDefault(c => c.Role != Role.Hero);
+                var f = look.Cast.FirstOrDefault(c => c.Role != Roles.Hero);
                 if (f == null)
                     continue;
                 p.Pose(f, (float)Dt);
@@ -251,7 +251,12 @@ namespace RealmRun
                 m.SetFloat("_Fire", 0.45f);
                 m.SetVector("_FogRange", new Vector4(900, 1000));
                 m.SetVector("_Torch", new Vector4(50, 50, 10));
-                puppet = new Puppet(who.StartsWith("Cast/") ? Role.Hero : (Role)Enum.Parse(typeof(Role), who), who, new[] { m }, home);
+                puppet = new Puppet(
+                    Realms.All.SelectMany(r => r.Cast).FirstOrDefault(r => r.Name == who) ?? Roles.Hero,
+                    who,
+                    new[] { m },
+                    home
+                );
                 skin = home.GetComponentInChildren<SkinnedMeshRenderer>();
                 skin.forceRenderingOff = true;
                 stood = new GameObject("Stood", typeof(MeshFilter), typeof(MeshRenderer));
@@ -317,7 +322,7 @@ namespace RealmRun
                     float t = Mathf.Max(Mathf.Abs(main.thumb), two ? Mathf.Abs(other.thumb) : 0),
                         p = Mathf.Max(Mathf.Abs(main.palm), two ? Mathf.Abs(other.palm) : 0);
                     if (Mathf.Max(t, p) > Mathf.Max(thumb, palm))
-                        worst = f.Move + (f.Arms != Clip.None ? "+" + f.Arms : "") + " at " + f.At.ToString("0.00");
+                        worst = f.Move + (f.Arms != null ? "+" + f.Arms : "") + " at " + f.At.ToString("0.00");
                     thumb = Mathf.Max(thumb, t);
                     palm = Mathf.Max(palm, p);
                 }

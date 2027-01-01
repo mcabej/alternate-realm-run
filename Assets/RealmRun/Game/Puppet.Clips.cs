@@ -20,7 +20,7 @@ namespace RealmRun
                     foreach (var c in Resources.LoadAll<AnimationClip>("Moves"))
                         clips[c.name] = c;
                 }
-                var made = AnimationClipPlayable.Create(graph, clips[Clips.FileOf(clip)]);
+                var made = AnimationClipPlayable.Create(graph, clips[clip.Take]);
                 made.SetApplyFootIK(false);
                 made.SetApplyPlayableIK(false);
                 n = inputs[clip] = mixer.AddInput(made, 0);
@@ -106,7 +106,7 @@ namespace RealmRun
             else if (turned)
             {
                 // off the floor, his legs go on from how they were seen. They stood on a spot, and the clip under them did not
-                if (!f.Planted && f.Move != Clip.Run)
+                if (!f.Planted && f.Move != Clips.Run)
                     for (int i = 1; i < Upper; i++)
                         before[i] = last[i] = seen[i];
                 for (int i = 0; i < bones.Length; i++)

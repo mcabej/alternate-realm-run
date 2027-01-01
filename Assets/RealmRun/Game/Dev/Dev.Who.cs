@@ -8,14 +8,14 @@ namespace RealmRun
     sealed partial class Dev
     {
         /// <summary>Who runs: the hero, or one of the line-up in Models/Cast.</summary>
-        public string Who { get; private set; } = nameof(Role.Hero);
+        public string Who { get; private set; } = Roles.Hero.Name;
         static readonly string[] cast = { "Ivory", "Knight", "Giant", "Frost", "Ember", "Night" };
 
         void WhoPart()
         {
             Head("Who you are");
             var people = new List<string>(cast);
-            people.Insert(0, nameof(Role.Hero));
+            people.Insert(0, Roles.Hero.Name);
             for (int i = 0; i < people.Count; i += 4)
             {
                 var row = Row(46);

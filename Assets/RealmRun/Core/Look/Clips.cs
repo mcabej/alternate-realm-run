@@ -2,118 +2,62 @@ using System;
 
 namespace RealmRun
 {
-    /// <summary>A recorded movement. Each is a take in Resources/Moves/Moves.fbx, made from the file with the same name in Art/Moves.</summary>
-    public enum Clip
-    {
-        None,
-        Run,
-        Jog,
-        Back,
-        StrafeLeft,
-        StrafeRight,
-        PoleRun,
-        SlideIn,
-        SlideOut,
-        JumpUp,
-        JumpHang,
-        JumpDown,
-        DodgeLeft,
-        DodgeRight, // getting about
-        Ready,
-        AtEase,
-        ReadyTwo,
-        ReadyPole,
-        ReadyShield,
-        Folded, // standing
-        Slash,
-        Overhead,
-        Rising,
-        Sweep,
-        Spin,
-        Slam,
-        Leap,
-        Pair,
-        Cross, // cutting.
-        Block,
-        BlockTwo,
-        Recoil,
-        Hurt,
-        Dazed,
-        Kneel,
-        Fall,
-        Crumple,
-        Climb,
-        Cheer,
-        Chudan,
-        Hasso,
-        SwordRun,
-        KesaLeft,
-        KesaRight,
-        LowLeft,
-        LevelRight,
-        Kiri,
-        Kiriage, // a swordsman with both hands on the hilt, recorded: see Art/capture.py. Chudan: the point at their throat. Hasso: the blade up by his right shoulder
-    }
-
-    /// <summary>What the game has to know about the clips. How they were measured, and what makes a good one, is in docs/ANIMATION.md.</summary>
+    /// <summary>
+    /// Every movement of a person, each a take in Resources/Moves/Moves.fbx made from the file with the same name in Art/Moves. How they were
+    /// measured, and what makes a good one, is in docs/ANIMATION.md.
+    /// </summary>
     public static class Clips
     {
-        static readonly (string file, double length)[] all =
-        {
-            (null, 1),
-            ("sprint", 0.792),
-            ("jog", 1.167),
-            ("walk-backwards", 0.958),
-            ("strafe-left", 0.958),
-            ("strafe-right", 0.958),
-            ("polearm-run", 0.792),
-            ("slide-start", 0.792),
-            ("slide-exit", 0.5),
-            ("ninjajump-start", 0.958),
-            ("ninjajump-idle", 1.958),
-            ("jump-running", 1.208),
-            ("dodge-left", 1),
-            ("dodge-right", 1),
-            ("idle-sword", 2.042),
-            ("one-hand-weapon-idle", 2.583),
-            ("two-handed-overhead-slam", 1.792),
-            ("polearm-idle", 2.583),
-            ("idle-shield", 2.458),
-            ("idle-foldarms", 2.458),
-            ("one-hand-slash-combo", 1.75),
-            ("sword-attack", 1.875),
-            // these two without their last frame, which snaps to another pose
-            ("sword-regular-a", 0.375),
-            ("sword-regular-b", 0.5),
-            ("sword-regular-c", 1.667),
-            ("two-handed-overhead-slam", 1.792),
-            ("jump-attack", 2.417),
-            ("dual-wield-combo", 2.208),
-            ("dual-wield-cross-slash", 1.625),
-            ("sword-block", 1.208),
-            ("weapon-block", 1.875),
-            ("idle-shield-break", 1.042),
-            ("hit-chest", 0.375),
-            ("dizzy", 2.375),
-            ("tired-kneeling", 0.75),
-            ("death-c", 2.5),
-            ("death-d", 2.167),
-            ("climb-wall", 2.042),
-            ("victory", 1.833),
-            ("katana-chudan", 2.5),
-            ("katana-hasso", 2.5),
-            ("katana-run", 0.792),
-            ("katana-kesa-left", 1.208),
-            ("katana-kesa-right", 1.042),
-            ("katana-low-left", 1.333),
-            ("katana-level-right", 1.208),
-            ("katana-down", 1.333),
-            ("katana-rising", 1.208),
-        };
+        public static readonly Clip Run = new Clip("sprint", 0.792),
+            Jog = new Clip("jog", 1.167),
+            Back = new Clip("walk-backwards", 0.958),
+            StrafeLeft = new Clip("strafe-left", 0.958),
+            StrafeRight = new Clip("strafe-right", 0.958),
+            PoleRun = new Clip("polearm-run", 0.792),
+            SlideIn = new Clip("slide-start", 0.792),
+            SlideOut = new Clip("slide-exit", 0.5),
+            JumpUp = new Clip("ninjajump-start", 0.958),
+            JumpHang = new Clip("ninjajump-idle", 1.958),
+            JumpDown = new Clip("jump-running", 1.208),
+            DodgeLeft = new Clip("dodge-left", 1),
+            DodgeRight = new Clip("dodge-right", 1),
+            Ready = new Clip("idle-sword", 2.042),
+            AtEase = new Clip("one-hand-weapon-idle", 2.583),
+            ReadyTwo = new Clip("two-handed-overhead-slam", 1.792),
+            ReadyPole = new Clip("polearm-idle", 2.583),
+            ReadyShield = new Clip("idle-shield", 2.458),
+            Folded = new Clip("idle-foldarms", 2.458),
+            Slash = new Clip("one-hand-slash-combo", 1.75),
+            Overhead = new Clip("sword-attack", 1.875),
+            Spin = new Clip("sword-regular-c", 1.667),
+            Slam = new Clip("two-handed-overhead-slam", 1.792),
+            Leap = new Clip("jump-attack", 2.417),
+            Pair = new Clip("dual-wield-combo", 2.208),
+            Cross = new Clip("dual-wield-cross-slash", 1.625),
+            Block = new Clip("sword-block", 1.208),
+            Recoil = new Clip("idle-shield-break", 1.042),
+            Hurt = new Clip("hit-chest", 0.375),
+            Dazed = new Clip("dizzy", 2.375),
+            Kneel = new Clip("tired-kneeling", 0.75),
+            Fall = new Clip("death-c", 2.5),
+            Crumple = new Clip("death-d", 2.167),
+            Climb = new Clip("climb-wall", 2.042),
+            Cheer = new Clip("victory", 1.833);
 
-        public static string FileOf(Clip c) => all[(int)c].file;
+        // These two without their last frame, which snaps to another pose
+        public static readonly Clip Rising = new Clip("sword-regular-a", 0.375, spare: 0.042),
+            Sweep = new Clip("sword-regular-b", 0.5, spare: 0.042);
 
-        public static double LengthOf(Clip c) => all[(int)c].length;
+        // A swordsman with both hands on the hilt, recorded: see Art/capture.py. Chudan: the point at their throat. Hasso: the blade up by his right shoulder
+        public static readonly Clip Chudan = new Clip("katana-chudan", 2.5),
+            Hasso = new Clip("katana-hasso", 2.5),
+            SwordRun = new Clip("katana-run", 0.792),
+            KesaLeft = new Clip("katana-kesa-left", 1.208),
+            KesaRight = new Clip("katana-kesa-right", 1.042),
+            LowLeft = new Clip("katana-low-left", 1.333),
+            LevelRight = new Clip("katana-level-right", 1.208),
+            Kiri = new Clip("katana-down", 1.333),
+            Kiriage = new Clip("katana-rising", 1.208);
 
         static readonly (double lands, double leaves) leftDown = (0.045, 0.172),
             rightDown = (0.505, 0.605); // when the ball of each foot is on the floor in the run

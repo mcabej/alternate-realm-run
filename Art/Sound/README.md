@@ -19,4 +19,4 @@ python -m demucs -n htdemucs music/run_1.mp3 music/king_1.mp3 music/king_2.mp3
 
 Put the results in one folder as `run_1_drums.wav`, `king_1_drums.wav`, `king_2_vocals.wav` and so on, then run `python music.py <that folder>`.
 
-To change one sound, change its few lines in `sounds.py`. To change how loud it is or how often it may play, change `Cues.cs` instead. `docs/AUDIO.md` has the rest.
+To change one sound, change its few lines in `sounds.py`. To change how loud it is or how often it may play, change its `Cue` in the code instead. `docs/AUDIO.md` has the rest.

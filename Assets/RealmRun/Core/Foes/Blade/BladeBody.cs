@@ -4,7 +4,7 @@ namespace RealmRun
 {
     sealed class BladeBody : Humanoid
     {
-        public override Role Role => Role.Blade;
+        public override Role Role => Roles.Blade;
         protected override HeldModel Right => Parts.Saber;
 
         public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>

@@ -35,7 +35,7 @@ namespace RealmRun
             new Act
             {
                 Name = "run",
-                Move = Clip.Run,
+                Move = Clips.Run,
                 Seconds = 0.47,
                 Speed = 10,
                 From = 1,
@@ -43,8 +43,8 @@ namespace RealmRun
             new Act
             {
                 Name = "cut on the run",
-                Move = Clip.Run,
-                Arms = Clip.Slash,
+                Move = Clips.Run,
+                Arms = Clips.Slash,
                 Seconds = 1.1,
                 Speed = 10,
                 From = 0.02,
@@ -52,21 +52,21 @@ namespace RealmRun
             new Act
             {
                 Name = "slash",
-                Move = Clip.Slash,
+                Move = Clips.Slash,
                 Seconds = 1.2,
                 From = 0.02,
             },
             new Act
             {
                 Name = "spin",
-                Move = Clip.Spin,
+                Move = Clips.Spin,
                 Seconds = 1.1,
                 From = 0.02,
             },
             new Act
             {
                 Name = "folded",
-                Move = Clip.Folded,
+                Move = Clips.Folded,
                 Seconds = 2.4,
                 From = 1,
                 Turned = true,
@@ -74,7 +74,7 @@ namespace RealmRun
             new Act
             {
                 Name = "hurt",
-                Move = Clip.Hurt,
+                Move = Clips.Hurt,
                 Seconds = 0.8,
                 From = 0.02,
             },
@@ -132,13 +132,13 @@ namespace RealmRun
             var sheet = new Texture2D(Wide * Across, High * views.Length, TextureFormat.RGB24, false);
             foreach (var act in acts)
             {
-                var puppet = new Puppet(Role.Hero, who, new[] { m }, home);
+                var puppet = new Puppet(Roles.Hero, who, new[] { m }, home);
                 var skin = home.GetComponentsInChildren<SkinnedMeshRenderer>().Last();
                 skin.forceRenderingOff = true;
                 var f = new Figure
                 {
                     Who = act,
-                    Role = Role.Hero,
+                    Role = Roles.Hero,
                     Floor = 0,
                     Away = false,
                     Move = act.Move,
@@ -156,10 +156,10 @@ namespace RealmRun
                     double t = n * (double)Dt,
                         gone = t * act.Speed;
                     f.Body = Mat.Of(0, 0, -gone, 0, act.Turned ? Math.PI : 0, 0, 1, 1, 1);
-                    f.At = act.Speed > 0 ? Clips.RunAt(gone / stride, stride) : Math.Min(t, Clips.LengthOf(act.Move));
-                    f.ArmsAt = Math.Min(t, Clips.LengthOf(act.Arms == Clip.None ? act.Move : act.Arms));
+                    f.At = act.Speed > 0 ? Clips.RunAt(gone / stride, stride) : Math.Min(t, act.Move.Length);
+                    f.ArmsAt = Math.Min(t, (act.Arms == null ? act.Move : act.Arms).Length);
                     if (act.Turned)
-                        f.At = t % Clips.LengthOf(act.Move);
+                        f.At = t % act.Move.Length;
                     puppet.Pose(f, Dt, models);
                     if (t + 1e-6 < act.From + act.Seconds * shot / Across)
                     {

@@ -213,9 +213,9 @@ namespace RealmRun
                 var here = new HashSet<object>();
                 foreach (var f in look.Cast)
                 {
-                    if (f.Role != Role.Hero && !foes)
+                    if (f.Role != Roles.Hero && !foes)
                         continue;
-                    string model = f.Role == Role.Hero ? hero : f.Role.ToString();
+                    string model = f.Role == Roles.Hero ? hero : f.Role.ToString();
                     here.Add(f.Who);
                     if (!on.TryGetValue(f.Who, out var p))
                     {
@@ -333,10 +333,10 @@ namespace RealmRun
             {
                 string when =
                     $"{f.Move}@{f.At:0.00}"
-                    + (f.Arms != Clip.None ? $"+{f.Arms}@{f.ArmsAt:0.00}" : "")
+                    + (f.Arms != null ? $"+{f.Arms}@{f.ArmsAt:0.00}" : "")
                     + (f.Aimed > 0 ? " meeting" : "")
                     + (f.Right != null ? " " + f.Right : "");
-                string does = f.Move + (f.Arms != Clip.None ? "+" + f.Arms : "");
+                string does = f.Move + (f.Arms != null ? "+" + f.Arms : "");
                 if (does != did)
                 {
                     was = did;

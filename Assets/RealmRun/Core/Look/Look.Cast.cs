@@ -19,7 +19,7 @@ namespace RealmRun
             f.Role = role;
             f.Body = body;
             f.Size = size;
-            f.Away = role == Role.Hero;
+            f.Away = role == Roles.Hero;
             f.Clear();
             f.Beat = tick;
             Cast.Add(f);

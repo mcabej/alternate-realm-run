@@ -19,36 +19,58 @@ namespace RealmRun
             public bool Hushed;
         }
 
+        readonly Session session;
         readonly Ears ears;
         readonly Transform home;
         readonly Voice[] voices = new Voice[Voices];
-        readonly AudioClip[][] takes = new AudioClip[Cues.All.Length][];
+        readonly SoundShelf shelf = new SoundShelf();
         readonly AudioSource[] loops = new AudioSource[5];
         readonly Dictionary<Song, AudioSource[,]> songs = new Dictionary<Song, AudioSource[,]>();
         readonly Func<Song, bool> ready;
+        readonly Predicate<AudioClip> heard;
+        string around;
         static readonly Song[] allSongs = (Song[])Enum.GetValues(typeof(Song));
 
         public Sounds(Session session, Transform parent)
         {
+            this.session = session;
             ears = new Ears(session, Environment.TickCount);
             ready = Ready;
+            heard = Heard;
             home = new GameObject("Sounds", typeof(AudioListener)).transform;
             home.SetParent(parent, false);
             for (int i = 0; i < Voices; i++)
                 voices[i] = new Voice { Source = Source("Voice") };
-            foreach (var c in Cues.All)
-            {
-                var t = takes[(int)c] = new AudioClip[Cues.Of(c).Takes];
-                for (int i = 0; i < t.Length; i++)
-                    t[i] = Load("Sounds/" + Cues.File(c, i));
-            }
             for (int l = 0; l < loops.Length; l++)
             {
                 var s = loops[l] = Source("Loop");
-                s.clip = Load("Sounds/" + Cues.File((Loop)l));
+                if ((Loop)l != Loop.Around)
+                    s.clip = Load("Sounds/loop_" + ((Loop)l).ToString().ToLowerInvariant());
                 s.loop = true;
                 s.volume = 0;
             }
+            Surround();
+        }
+
+        void Surround()
+        {
+            if (ears.Around == around)
+                return;
+            around = ears.Around;
+            var s = loops[(int)Loop.Around];
+            s.Stop();
+            s.clip = shelf.Air(around);
+        }
+
+        bool Heard(AudioClip clip)
+        {
+            foreach (var v in voices)
+                if (v.Source.clip == clip)
+                    return true;
+            foreach (var l in loops)
+                if (l.clip == clip)
+                    return true;
+            return false;
         }
 
         static AudioClip Load(string path)
@@ -86,6 +108,8 @@ namespace RealmRun
         public void Frame(double dt, double going)
         {
             double now = AudioSettings.dspTime;
+            if (session.Run != null)
+                shelf.Enter(session.Run.Realm);
             if (!Audible())
             {
                 ears.Plays.Clear();
@@ -120,6 +144,8 @@ namespace RealmRun
                     }
                     v.Source.volume = v.Volume * v.Fade * (float)ears.Buses[(int)v.Bus];
                 }
+            Surround();
+            shelf.Tidy(heard);
             for (int l = 0; l < loops.Length; l++)
             {
                 var s = loops[l];
@@ -127,7 +153,7 @@ namespace RealmRun
                 if (s.clip == null)
                     continue;
                 s.volume = to;
-                if (to > 0.003f && !s.isPlaying)
+                if (to > 0.003f && !s.isPlaying && s.clip.loadState == AudioDataLoadState.Loaded)
                     s.Play();
                 else if (to <= 0.003f && s.isPlaying)
                     s.Pause();
@@ -139,7 +165,7 @@ namespace RealmRun
 
         void Play(Ears.Play p, double now)
         {
-            var clip = takes[(int)p.Cue][p.Take];
+            var clip = shelf.Take(p.Cue, p.Take);
             if (clip == null || p.Skip >= clip.length - 0.02)
                 return;
             Voice best = null;
@@ -157,7 +183,7 @@ namespace RealmRun
             var s = best.Source;
             s.Stop();
             s.clip = clip;
-            best.Bus = Cues.Of(p.Cue).Bus;
+            best.Bus = p.Cue.Bus;
             best.Volume = (float)p.Volume;
             best.Fade = 1;
             best.Hushed = false;

@@ -32,31 +32,31 @@ namespace RealmRun
         {
             var s = session.Save;
             if (going > 0 && !wasGoing)
-                Say(Cue.Portal, skip: 0.35);
+                Say(Cues.Portal, skip: 0.35);
             wasGoing = going > 0; // he is through 0.55 seconds after the tap, as it lets go
             if (session.Paused && session.CountDown != count && session.CountDown > 0)
-                Say(Cue.Count, higher: session.CountDown == 1 ? 3 : 0);
+                Say(Cues.Count, higher: session.CountDown == 1 ? 3 : 0);
             count = session.CountDown;
             if (s.Coins < coins)
-                Say(Cue.Buy);
+                Say(Cues.Buy);
             else if (s.Coins > coins)
-                Say(Cue.Bank);
+                Say(Cues.Bank);
             else if (session.Room?.Refused != null && session.Room.Refused != refused || session.Locked >= 0 && session.Locked != locked)
-                Say(Cue.Locked);
+                Say(Cues.Locked);
             else if (s.Weapon != weapon)
                 Say(
-                    s.Weapon == Weapon.Hammer ? Cue.TakeHammer
-                    : s.Weapon == Weapon.Hook ? Cue.TakeHook
-                    : Cue.TakeSword
+                    s.Weapon == Weapon.Hammer ? Cues.TakeHammer
+                    : s.Weapon == Weapon.Hook ? Cues.TakeHook
+                    : Cues.TakeSword
                 );
             else if (session.Page == Page.Hunter && page == Page.Hunter && s.Points < points)
-                Say(Cue.Raise);
+                Say(Cues.Raise);
             else if ((s.Gate != gate || session.Locked < 0 && locked >= 0) && session.Page == Page.Menu || s.carried.Count != moves)
-                Say(Cue.Choose);
+                Say(Cues.Choose);
             Remember();
         }
 
         /// <summary>Any button.</summary>
-        public void Tapped() => Say(Cue.Tap);
+        public void Tapped() => Say(Cues.Tap);
     }
 }

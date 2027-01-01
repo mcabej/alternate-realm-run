@@ -7,17 +7,18 @@ import sys, os, collections, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.signal import resample_poly
 
 SR = 48000; HERE = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(HERE, '../../Assets/RealmRun/Resources')
-PARTS = ['menu', 'run_body', 'run_drums', 'king_body', 'king_drums', 'king_last', 'win', 'lose']; LOOPS = ['hall', 'wind', 'saw', 'portal', 'heart']; BUSES = 6
+PARTS = ['menu', 'run_body', 'run_drums', 'king_body', 'king_drums', 'king_last', 'win', 'lose']; LOOPS = ['around', 'wind', 'saw', 'portal', 'heart']; BUSES = 6
 cache = {}
 def load(folder, name):
     if name not in cache: x, sr = sf.read(f'{RES}/{folder}/{name}.ogg', dtype='float32'); x = x if x.ndim == 2 else np.stack([x, x], 1); cache[name] = x if sr == SR else resample_poly(x, 160, 147, axis=0).astype('f4')
     return cache[name]
 
-plays, songs, hushes, rows = [], [], [], []
+plays, songs, hushes, arounds, rows = [], [], [], [], []
 for line in open(sys.argv[1]):
     kind, *v = line.split()
     if kind == 'play': plays.append((float(v[0]), v[1], *map(float, v[2:])))
     elif kind == 'song': songs.append((float(v[0]), v[1], float(v[2])))
+    elif kind == 'around': arounds.append((int(float(v[0]) * SR), v[1]))
     elif kind == 'hush': hushes.append(float(v[0]))
     else: rows.append([float(x) for x in v])
 rows = np.array(rows); T = rows[:, 0]; n = int((T[-1] + 1) * SR)
@@ -33,8 +34,10 @@ for at, name, vol, pitch, pan, skip, bus in plays:
     add(busses[int(bus)], a, x)
 for at, name, skip in songs:
     x = load('Music', name)[int(skip * SR):]; a = int(at * SR); x = x[:n - a]; add('music', a, x * level(BUSES + len(LOOPS) + PARTS.index(name), a, len(x)))
+def loop(file, l, a, b): x = load('Sounds', file); add('loops', a, np.tile(x, ((b - a) // len(x) + 1, 1))[:b - a] * level(BUSES + l, a, b - a))
+for (a, file), b in zip(arounds, [a for a, _ in arounds[1:]] + [n]): loop(file, LOOPS.index('around'), a, b)
 for l, name in enumerate(LOOPS):
-    x = load('Sounds', 'loop_' + name); add('loops', 0, np.tile(x, (n // len(x) + 1, 1))[:n] * level(BUSES + l, 0, n))
+    if name != 'around': loop('loop_' + name, l, 0, n)
 
 y = sum(stems.values()); meter = pyln.Meter(SR); peak = np.abs(y).max()
 def lufs(x): return meter.integrated_loudness(x.astype('f8')) if np.abs(x).max() > 0 else -99

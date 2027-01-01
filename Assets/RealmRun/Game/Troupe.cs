@@ -16,61 +16,50 @@ namespace RealmRun
         readonly Material shadow;
 
         /// <summary>Whose model the hero wears, from Resources/Models.</summary>
-        public string Hero = nameof(Role.Hero);
+        public string Hero = Roles.Hero.Name;
 
-        string ModelOf(Role r) => r == Role.Hero ? Hero : r.ToString();
+        string ModelOf(Role r) => r == Roles.Hero ? Hero : r.Name;
 
         public Troupe(Transform parent, ModelDrawer models)
         {
             this.parent = parent;
             this.models = models;
-            shadow = new Material(Resources.Load<Shader>("Shadow"));
-            shadow.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            // ready before the run, so nothing stutters
-            foreach (Role r in Enum.GetValues(typeof(Role)))
-            {
-                for (
-                    int i = 0;
-                    i
-                        < (
-                            r == Role.Grunt ? 8
-                            : r == Role.Blade ? 4
-                            : r == Role.Twin ? 3
-                            : r == Role.Hero || r == Role.King ? 1
-                            : 2
-                        );
-                    i++
-                )
-                    Rest(Make(r));
-            }
+            shadow = Materials.Shadow();
+            shadow.enableInstancing = false;
+            Ready(new[] { Roles.Hero });
         }
 
-        Puppet Make(Role r)
+        /// <summary>Makes as many of everybody as are often in sight at once.</summary>
+        public void Ready(IEnumerable<Role> roles)
         {
-            string model = ModelOf(r);
+            foreach (var role in roles)
+                if (!resting.ContainsKey(ModelOf(role)))
+                    for (int i = 0; i < role.Many; i++)
+                        Rest(Make(role));
+        }
+
+        Puppet Make(Role role)
+        {
+            string model = ModelOf(role);
             if (!dress.TryGetValue(model, out var set))
             {
-                var m = new Material(Resources.Load<Material>("Figure"))
-                {
-                    mainTexture = Resources.Load<Texture2D>("Textures/" + model),
-                    enableInstancing = false,
-                };
-                m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f));
-                m.SetFloat("_Fire", 0.45f);
-                m.SetColor("_Edge", r == Role.Hero ? new Color(0.30f, 0.78f, 1.05f) : new Color(1.45f, 1.15f, 0.95f));
-                m.SetFloat("_Lift", r == Role.Hero ? 1.3f : 2.4f); /* by night he is edged in ice and everybody else in bone */
-                PartMaker.Air(m);
-                dress[model] = set = new[] { m, shadow };
+                dress[model] = set = new[] { Materials.Of(role.Finish, model), shadow };
+                set[0].enableInstancing = false; // Unity draws every skin by itself
             }
-            return new Puppet(r, model, set, parent);
+            return new Puppet(role, model, set, parent);
         }
 
         void Rest(Puppet p)
         {
             p.Show(false);
-            if (!resting.TryGetValue(p.Model, out var pile))
-                resting[p.Model] = pile = new Stack<Puppet>();
-            pile.Push(p);
+            Waiting(p.Model).Push(p);
+        }
+
+        Stack<Puppet> Waiting(string model)
+        {
+            if (!resting.TryGetValue(model, out var all))
+                resting[model] = all = new Stack<Puppet>();
+            return all;
         }
 
         public void Draw(List<Figure> cast, float dt)
@@ -87,7 +76,8 @@ namespace RealmRun
                 }
                 if (p == null)
                 {
-                    p = resting.TryGetValue(ModelOf(f.Role), out var pile) && pile.Count > 0 ? pile.Pop() : Make(f.Role);
+                    var waiting = Waiting(ModelOf(f.Role));
+                    p = waiting.Count > 0 ? waiting.Pop() : Make(f.Role);
                     on[f.Who] = p;
                     p.Show(true);
                 }

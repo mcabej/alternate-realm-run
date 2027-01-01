@@ -30,7 +30,7 @@ namespace RealmRun
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new SaveData()), Save);
             Save.Repair();
             undying = weak = quiet = OldLight = false;
-            Who = nameof(Role.Hero);
+            Who = Roles.Hero.Name;
             Rouse();
             lives = 0;
             pace = 1;

@@ -155,7 +155,7 @@ namespace RealmRun
             }
             else
                 Pen.At(x, s.Mode == Mode.Lose ? Math.Max(y, 0) : y, d, m.Pitch, m.Yaw, m.Roll);
-            var f = Enter(this, Role.Hero, Pen.Base);
+            var f = Enter(this, Roles.Hero, Pen.Base);
             f.Floor = floor;
             f.Aloft = onWall || lifted; // what he is pulled up onto is above his feet for a while
             f.Rise = SlopeAt(s, floor);
@@ -175,55 +175,55 @@ namespace RealmRun
             if (s.Mode == Mode.Lose)
             {
                 m.Fell += dt;
-                f.Play(Clip.Fall, 0.12 + m.Fell * 1.2, 0.08);
+                f.Play(Clips.Fall, 0.12 + m.Fell * 1.2, 0.08);
                 f.Planted = false;
                 f.Floor = floor;
                 return;
             }
             if (sliding)
-                f.Play(Clip.SlideIn, m.Slid < 0.26 ? 0.14 + m.Slid * 1.4 : Math.Min(0.6, 0.5 + (m.Slid - 0.26) * 0.2), 0.18);
+                f.Play(Clips.SlideIn, m.Slid < 0.26 ? 0.14 + m.Slid * 1.4 : Math.Min(0.6, 0.5 + (m.Slid - 0.26) * 0.2), 0.18);
             else if (duck)
-                f.Play(Clip.DodgeLeft, 0.12 + Math.Min(0.28, m.Slid * 2.4), 0.06);
+                f.Play(Clips.DodgeLeft, 0.12 + Math.Min(0.28, m.Slid * 2.4), 0.06);
             else if (lifted)
-                f.Loop(Clip.JumpHang, s.Time, 0.15);
+                f.Loop(Clips.JumpHang, s.Time, 0.15);
             else if (air)
             {
                 if (s.You.UpSpeed > 1)
-                    f.Play(Clip.JumpUp, Math.Min(0.95, 0.24 + m.Air * 1.5), 0.08);
+                    f.Play(Clips.JumpUp, Math.Min(0.95, 0.24 + m.Air * 1.5), 0.08);
                 else
-                    f.Play(Clip.JumpDown, 0.5, 0.22);
+                    f.Play(Clips.JumpDown, 0.5, 0.22);
             }
             else if (rising)
             {
-                f.Play(Clip.SlideOut, 0.15 + m.Up / Rise * 0.35, 0.05);
+                f.Play(Clips.SlideOut, 0.15 + m.Up / Rise * 0.35, 0.05);
                 f.Gaze = 0.5;
             }
             else if (run)
             {
-                f.Play(Clip.Run, Clips.RunAt(phase, stride), 0.14);
+                f.Play(Clips.Run, Clips.RunAt(phase, stride), 0.14);
                 f.Gaze = 0.5;
             }
             else if (s.Mode == Mode.Win && !busy)
             {
                 if (m.Won < 1.9)
                 {
-                    f.Play(Clip.Cheer, m.Won, 0.25);
+                    f.Play(Clips.Cheer, m.Won, 0.25);
                     f.Raised = Clamp(Math.Min(m.Won, 1.3 - m.Won) / 0.3, 0, 1);
                     if (m.Won > 1.1)
                     {
-                        f.Arms = Clip.AtEase;
+                        f.Arms = Clips.AtEase;
                         f.ArmsAt = m.Won;
                         f.ArmsEase = 0.4;
                     }
                 }
                 else
-                    f.Loop(Clip.AtEase, m.Won, 0.4);
+                    f.Loop(Clips.AtEase, m.Won, 0.4);
             }
             else if (busy)
                 f.Play(v.Swing.Clip, v.Swing.Time(v.At), 0.12); // his blade is there at once, and his legs follow
             else if (m.Dodge > 0)
             {
-                f.Play(m.Aside < 0 ? Clip.DodgeLeft : Clip.DodgeRight, 0.1 + (0.34 - m.Dodge) * 1.7, 0.07);
+                f.Play(m.Aside < 0 ? Clips.DodgeLeft : Clips.DodgeRight, 0.1 + (0.34 - m.Dodge) * 1.7, 0.07);
                 f.Gaze = 0.5;
             }
             else
@@ -231,7 +231,7 @@ namespace RealmRun
                 if (s.Gear.Weapon != Weapon.Hook)
                     f.Loop(GuardOf(s.Gear.Weapon), s.Time, 0.24);
                 else
-                    f.Loop(Clip.Ready, s.Time * 1.2, 0.24);
+                    f.Loop(Clips.Ready, s.Time * 1.2, 0.24);
                 f.Gaze = 0.4;
             }
 
@@ -284,7 +284,7 @@ namespace RealmRun
         const double Rise = 0.26,
             Footing = 0.93; // seconds from the end of a slide to his next stride, and where in the run that is: the clip ends in it, and a jump comes down in it, left foot first
 
-        static Clip GuardOf(Weapon w) => w == Weapon.Hammer ? Clip.Hasso : Clip.Chudan;
+        static Clip GuardOf(Weapon w) => w == Weapon.Hammer ? Clips.Hasso : Clips.Chudan;
 
         // In a fight he has it ready, each in a guard of its own: the sword in both hands with its point at them, the hammer in both hands up by his shoulder, the hook in one hand before him
         void OnGuard(Run s, Figure f)
@@ -296,7 +296,7 @@ namespace RealmRun
             if (f.Move != guard)
             {
                 f.Arms = guard;
-                f.ArmsAt = s.Time % Clips.LengthOf(guard);
+                f.ArmsAt = s.Time % guard.Length;
             }
         }
 
@@ -305,16 +305,16 @@ namespace RealmRun
 
         public static void Carry(Figure f, Weapon w, double time)
         {
-            bool runs = f.Move == Clip.Run;
+            bool runs = f.Move == Clips.Run;
             if (runs)
                 f.ArmsEase = Math.Max(f.Ease, Recover);
             if (w == Weapon.Hook)
             {
-                f.Arms = Clip.Ready;
-                f.ArmsAt = time * 1.2 % Clips.LengthOf(Clip.Ready);
+                f.Arms = Clips.Ready;
+                f.ArmsAt = time * 1.2 % Clips.Ready.Length;
                 return;
             }
-            f.Arms = runs ? Clip.SwordRun : Clip.Hasso;
+            f.Arms = runs ? Clips.SwordRun : Clips.Hasso;
             f.ArmsAt = runs ? f.At : 0.6;
             f.Grip = 1;
         }

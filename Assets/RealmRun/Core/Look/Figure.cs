@@ -1,18 +1,5 @@
 namespace RealmRun
 {
-    public enum Role
-    {
-        Hero,
-        Grunt,
-        Shieldman,
-        Lancer,
-        Climber,
-        Blade,
-        Twin,
-        Brute,
-        King,
-    }
-
     /// <summary>A model in a spot. Glow means something else for each: how full a Bar is, how far a Slash has come, how bright a Wave burns.</summary>
     public struct Placed
     {
@@ -94,7 +81,7 @@ namespace RealmRun
         internal void Play(Clip clip, double at, double ease)
         {
             Move = clip;
-            At = Maths.Clamp(at, 0, Clips.LengthOf(clip));
+            At = Maths.Clamp(at, 0, clip.Length);
             Ease = ease;
         }
 
@@ -103,7 +90,7 @@ namespace RealmRun
         {
             AimLeft = AimRight = default;
             Left = Right = null;
-            Move = Arms = Clip.None;
+            Move = Arms = null;
             At = ArmsAt = 0;
             Cue = 0;
             Ease = 0.15;
@@ -132,6 +119,6 @@ namespace RealmRun
             Long = 1;
         }
 
-        internal void Loop(Clip clip, double time, double ease) => Play(clip, time % Clips.LengthOf(clip), ease);
+        internal void Loop(Clip clip, double time, double ease) => Play(clip, time % clip.Length, ease);
     }
 }
