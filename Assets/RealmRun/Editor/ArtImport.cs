@@ -8,7 +8,7 @@ namespace RealmRun
     /// <summary>Reads the models and pictures in Resources the way the game wants them, so nobody has to set them by hand.</summary>
     sealed class ArtImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 8; // one more, and everything is read again
+        public override uint GetVersion() => 9; // one more, and everything is read again
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 
         const string Mirrored = "two-handed-horizontal-swing"; // is there a second time, from the other side

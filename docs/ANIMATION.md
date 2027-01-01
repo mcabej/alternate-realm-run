@@ -10,7 +10,7 @@ How things move in this game, and the standard every new movement has to meet. R
 2. **From one clip to the next.** The new clip takes over at once, and what is left of the old one dies out along one smooth curve ([inertialization](https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions), made for Gears of War 4). No second clip to play, no foot dragged between two poses.
 3. **What the moment adds.** A lean, a jolt, his eyes on where he goes. Small, and on top.
 4. **Feet.** The ball of a foot that is down stays where it is. When he has moved too far for it, he takes a step.
-5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm. The same goes for what somebody carries while his clip has empty hands: the sword that trails behind on the run, the hammer over a shoulder, a lance. Only that hand is placed, never the rest of him.
+5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm. The same goes for what somebody carries while his clip has empty hands: the sword that trails behind on the run, the hammer over a shoulder, a lance. Only that hand is placed, never the rest of him. Where a blade points says nothing about how the wrist is rolled, so `Puppet` keeps the roll of a placed hand from jumping: no faster than 540° a second.
 6. **Cloth**, last, since it hangs from all of the above.
 
 `Puppet.cs` does them in that order. The order matters: each one works on what the one before it left behind.

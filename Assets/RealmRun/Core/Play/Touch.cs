@@ -62,6 +62,7 @@ namespace RealmRun
         /// <summary>A key goes down: l, r, u or d for the arrows, x for space. Set HoldLeft and HoldRight as well.</summary>
         public void Key(char key)
         {
+            if (Page == Page.Menu && (key == 'l' || key == 'r')) TurnGate(key == 'l' ? -1 : 1);
             if (!Playing) return;
             if (Combo != null) { if (key != 'x') Run.Flick(key); }
             else if (key == 'u' || key == 'x' && Run.Mode == Mode.Run && !(Run.Incoming?.Due < 0.8)) Run.Jump(); // space jumps, unless somebody is about to strike

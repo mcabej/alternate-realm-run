@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>Takes the pictures the screens show, of the weapons and the faces, from the game's own models. Take them again when a model changes.</summary>
+    /// <summary>Takes the pictures the screens show, of the weapons and the faces, from the game's own models, and the letters for the gate from its font. Take them again when a model changes.</summary>
     static class Pictures
     {
         const string Folder = "Assets/RealmRun/Resources/Icons/";
@@ -14,7 +14,30 @@ namespace RealmRun
         [MenuItem("Realm Run/Take the pictures again")]
         public static void TakeAll()
         {
-            Weapon("Sword", 1); Weapon("Hammer", 1); Weapon("Hook", 1.9f); Face(Role.Hero, 0.52f, -24); Face(Role.King, 0.56f, 24); AssetDatabase.Refresh();
+            Weapon("Sword", 1); Weapon("Hammer", 1); Weapon("Hook", 1.9f); Face(Role.Hero, 0.52f, -24); Face(Role.King, 0.56f, 24); Letters(); AssetDatabase.Refresh();
+        }
+
+        // The gates' letters side by side. How see-through a dot is says how far it is from the letter's edge, so Whirl.shader can make it glow
+        static void Letters()
+        {
+            const int Cell = 128, Fine = 2, Reach = 22, Tall = 88; int count = Tuning.Gates.Length, w = Cell * count * Fine, h = Cell * Fine; var font = Resources.Load<Font>("Fonts/NewRocker"); string all = string.Concat(Tuning.Gates.Select(g => g.Name)); font.RequestCharactersInTexture(all, 220);
+            var film = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32); RenderTexture.active = film; GL.Clear(false, true, Color.black); GL.PushMatrix(); GL.LoadPixelMatrix(0, w, 0, h); font.material.color = Color.white; font.material.SetPass(0); GL.Begin(GL.QUADS); GL.Color(Color.white);
+            for (int i = 0; i < count; i++)
+            {
+                font.GetCharacterInfo(all[i], out var c, 220); float k = Mathf.Min((float)Tall * Fine / c.glyphHeight, (float)Tall * Fine / c.glyphWidth), x = (i + 0.5f) * h, y = h / 2f, a = c.glyphWidth * k / 2, b = c.glyphHeight * k / 2;
+                GL.TexCoord(c.uvBottomLeft); GL.Vertex3(x - a, y - b, 0); GL.TexCoord(c.uvTopLeft); GL.Vertex3(x - a, y + b, 0); GL.TexCoord(c.uvTopRight); GL.Vertex3(x + a, y + b, 0); GL.TexCoord(c.uvBottomRight); GL.Vertex3(x + a, y - b, 0);
+            }
+            GL.End(); GL.PopMatrix(); var sheet = new Texture2D(w, h, TextureFormat.RGBA32, false); sheet.ReadPixels(new Rect(0, 0, w, h), 0, 0); RenderTexture.active = null; RenderTexture.ReleaseTemporary(film); var on = System.Array.ConvertAll(sheet.GetPixels32(), p => p.r > 127);
+            const int Far = Reach * Fine; var dots = new Color32[Cell * count * Cell];
+            System.Threading.Tasks.Parallel.For(0, Cell, y =>
+            {
+                for (int x = 0; x < Cell * count; x++)
+                {
+                    int cx = x * Fine, cy = y * Fine, best = Far * Far; bool here = on[cy * w + cx]; for (int v = Mathf.Max(0, cy - Far); v <= Mathf.Min(h - 1, cy + Far); v++) for (int u = Mathf.Max(0, cx - Far); u <= Mathf.Min(w - 1, cx + Far); u++) if (on[v * w + u] != here) best = Mathf.Min(best, (u - cx) * (u - cx) + (v - cy) * (v - cy));
+                    float d = Mathf.Sqrt(best) / Far * (here ? 1 : -1); dots[y * Cell * count + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt((d * 0.5f + 0.5f) * 255));
+                }
+            });
+            var picture = new Texture2D(Cell * count, Cell, TextureFormat.RGBA32, false); picture.SetPixels32(dots); File.WriteAllBytes("Assets/RealmRun/Resources/Textures/Ranks.png", picture.EncodeToPNG()); Object.DestroyImmediate(sheet); Object.DestroyImmediate(picture);
         }
 
         static Material Dress(string picture, float alpha, Color shade)

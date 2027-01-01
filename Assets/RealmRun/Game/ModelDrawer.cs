@@ -12,12 +12,12 @@ namespace RealmRun
     public sealed class ModelDrawer : IDisposable
     {
         const int Batch = 250;
-        static readonly int tint = Shader.PropertyToID("_Tint"), over = Shader.PropertyToID("_Over"), more = Shader.PropertyToID("_More");
+        static readonly int tint = Shader.PropertyToID("_Tint"), over = Shader.PropertyToID("_Over"), more = Shader.PropertyToID("_More"), floorAt = Shader.PropertyToID("_Floor");
 
         sealed class Pile { public Mesh Mesh; public Material Material; public Matrix4x4 Fix = Matrix4x4.identity; public bool Turns, Light; public readonly List<Matrix4x4> Places = new List<Matrix4x4>(); public readonly List<Vector4> Tints = new List<Vector4>(), Overs = new List<Vector4>(), Mores = new List<Vector4>(); }
 
-        readonly Camera camera; readonly Material sky, streak; readonly Dictionary<Part, float> lengths = new Dictionary<Part, float>(); readonly MaterialPropertyBlock paint = new MaterialPropertyBlock(); readonly Mesh card; readonly Dictionary<Part, Pile> piles = new Dictionary<Part, Pile>(); readonly List<UnityEngine.Object> made = new List<UnityEngine.Object>();
-        readonly Matrix4x4[] places = new Matrix4x4[Batch]; readonly Vector4[] tints = new Vector4[Batch], overs = new Vector4[Batch], mores = new Vector4[Batch]; readonly List<MaterialPropertyBlock> blocks = new List<MaterialPropertyBlock>(); int used;
+        readonly Camera camera; readonly Material sky, streak, shadow; readonly Dictionary<Part, float> lengths = new Dictionary<Part, float>(); readonly MaterialPropertyBlock paint = new MaterialPropertyBlock(); readonly Mesh card; readonly Dictionary<Part, Pile> piles = new Dictionary<Part, Pile>(); readonly List<UnityEngine.Object> made = new List<UnityEngine.Object>();
+        readonly Matrix4x4[] places = new Matrix4x4[Batch]; readonly Vector4[] tints = new Vector4[Batch], overs = new Vector4[Batch], mores = new Vector4[Batch]; readonly float[] floors = new float[Batch]; readonly List<MaterialPropertyBlock> blocks = new List<MaterialPropertyBlock>(); int used;
 
         public ModelDrawer(Camera camera)
         {
@@ -34,6 +34,7 @@ namespace RealmRun
                 piles[part] = new Pile { Mesh = card, Material = m, Light = true, Turns = part == Part.Puff };
             }
             sky = Make("Light", null); sky.SetFloat("_Kind", 12); sky.renderQueue = 1000; this.card = card;
+            shadow = new Material(Resources.Load<Material>("Shadow")) { enableInstancing = true }; /* a saved one, or a build leaves out the shader for many at once */ shadow.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance)); made.Add(shadow);
             streak = Make("Light", null); streak.SetFloat("_Kind", 13); streak.renderQueue = 3005;
             foreach (var pair in piles) if (pair.Key <= Part.Chain && pair.Value.Mesh != null) { var b = pair.Value.Mesh.bounds; float far = 0; for (int i = 0; i < 8; i++) far = Mathf.Max(far, -pair.Value.Fix.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))).z); lengths[pair.Key] = far; } // held things point down their own -Z
             var spark = Make("Figure", null); spark.SetFloat("_Alpha", 1); spark.SetFloat("_Rim", 0); piles[Part.Gem] = new Pile { Mesh = MakeGem(), Material = spark }; // no picture, so all of it glows
@@ -63,7 +64,8 @@ namespace RealmRun
             p.Places.Add(place * p.Fix); p.Tints.Add(Vector4.one); p.Overs.Add(wash); p.Mores.Add(new Vector4(glow, heat, gone));
         }
 
-        public void Draw(Pen pen)
+        /// <summary>floor: where there is a level one, weapons throw a shadow on it, whether somebody holds them or not.</summary>
+        public void Draw(Pen pen, float? floor = null)
         {
             foreach (var m in pen.Models)
             {
@@ -77,10 +79,19 @@ namespace RealmRun
                 else { p.Places.Add(at * p.Fix); p.Tints.Add(color); p.Overs.Add(default); p.Mores.Add(new Vector4(glow, 0, 0)); }
             }
             var eye = camera.transform; Graphics.RenderMesh(new RenderParams(sky) { camera = camera, worldBounds = new Bounds(eye.position, Vector3.one * 400) }, card, 0, Matrix4x4.TRS(eye.position + eye.forward * 100, eye.rotation, new Vector3(400, 400, 1)));
-            used = 0; foreach (var p in piles.Values) Send(p); Forget();
+            used = 0; if (floor is float ground) foreach (var pair in piles) if (pair.Key <= Part.Chain) Shade(pair.Value, ground); foreach (var p in piles.Values) Send(p); Forget();
         }
 
         public void Forget() { foreach (var p in piles.Values) { p.Places.Clear(); p.Tints.Clear(); p.Overs.Clear(); p.Mores.Clear(); } }
+
+        void Shade(Pile p, float floor)
+        {
+            for (int start = 0; start < p.Places.Count; start += Batch)
+            {
+                int n = Math.Min(Batch, p.Places.Count - start); p.Places.CopyTo(start, places, 0, n); for (int i = 0; i < n; i++) floors[i] = floor; if (used == blocks.Count) blocks.Add(new MaterialPropertyBlock()); var block = blocks[used++]; block.SetFloatArray(floorAt, floors);
+                Graphics.RenderMeshInstanced(new RenderParams(shadow) { camera = camera, matProps = block, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, worldBounds = new Bounds(camera.transform.position, Vector3.one * 400) }, p.Mesh, 0, places, n);
+            }
+        }
 
         void Send(Pile p)
         {

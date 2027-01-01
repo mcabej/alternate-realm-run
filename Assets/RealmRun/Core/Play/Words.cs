@@ -86,16 +86,15 @@ namespace RealmRun
         }
 
         // ---------- What the screens say ----------
-        public string GateWords
+        public string GateWords // one short line
         {
             get
             {
-                if (locked >= 0) return $"{Gates[locked].Title} is closed. Beat the king of {In(locked - 1)} to open it.";
+                if (Shut) return $"Beat the king of {In(locked - 1)} to open it";
                 var t = Gates[Save.gate]; int best = Save.paid[Save.gate], lives = t.Lives + Save.MakeHunter().ExtraLives;
-                return $"{t.Title}, for level {t.For} and up. {lives} lives{(t.NoHeal ? ", and kills give none back" : "")}. {(best > 0 ? $"Best pay {best} of {t.Worth}." : $"Pays up to {t.Worth}.")}";
+                return $"{(Save.Level < t.For ? $"For level {t.For}. " : "")}{lives} {(lives == 1 ? "life" : "lives")}{(t.NoHeal ? ", none back" : "")}. {(best > 0 ? $"Best pay {best} of {t.Worth}" : $"Pays up to {t.Worth}")}";
             }
         }
-        public string WeaponWords => Of((Weapon)Save.weapon).Text;
         public string FirstStrikeWords => Run.Fight != null ? "" : $"First strike {Math.Floor(Run.Charge / FullCharge * Run.Gate.First * 100 + 0.5)}%";
         public double NextPayTimes => PayTimes[Math.Min(PayTimes.Length, Run.Depth + 1) - 1];
         public string EndTitle => Run.Mode != Mode.Win ? "You fell" : Gain.Rank >= 0 ? RankName(Gain.Rank) : "King down";

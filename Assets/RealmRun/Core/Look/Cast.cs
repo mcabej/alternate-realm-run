@@ -85,7 +85,7 @@ namespace RealmRun
         // ---------- How those met on the run hold themselves. The base is where they stand ----------
         Figure Stand(object who, Role role, double floor) { var f = Enter(who, role, Pen.Base); f.Floor = floor; f.Planted = true; return f; }
 
-        static void Hold(Figure f, bool left, Vec hand, Vec aim, double weight = 1) // takes one hand out of the clip. All in his own space: +X is his left
+        public static void Hold(Figure f, bool left, Vec hand, Vec aim, double weight = 1) // takes one hand out of the clip. All in his own space: +X is his left
         {
             var m = f.Body; hand = m.Apply(hand.X, hand.Y, hand.Z); if (aim.X != 0 || aim.Y != 0 || aim.Z != 0) aim = Turned(m, aim);
             if (left) { f.HandLeft = hand; f.AimLeft = aim; f.HoldLeft = weight; } else { f.HandRight = hand; f.AimRight = aim; f.HoldRight = weight; }

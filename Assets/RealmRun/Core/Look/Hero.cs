@@ -73,7 +73,7 @@ namespace RealmRun
 
             if (busy && f.Move != v.Swing.Clip) { f.Arms = v.Swing.Clip; f.ArmsAt = v.Swing.Time(v.At); f.Ease = act == Act.Clash ? Snap : Quick; }
             if (busy) { f.Lefty = v.Swing.Two && v.Swing.From < 0; f.Grip = v.Swing.Two ? 1 : 0; f.Aimed = act == Act.Clash ? 1 : 0; f.Through = clashAt; bool cuts = act == Act.Strike && v.At > 1 && v.At < 3; f.TrailRight = cuts && !f.Lefty; f.TrailLeft = cuts && f.Lefty; }
-            else if (run && !air && !lifted && !sliding) Carry(s, f);
+            else if (run && !air && !lifted && !sliding) Carry(f, s.Weapon, phase);
             if (m.Land > 0) f.Sink = Math.Sin(m.Land / 0.2 * Math.PI) * 0.3 * m.Hard; if (m.Brake > 0 && fight && !busy) f.Sink = Math.Max(f.Sink, Math.Min(1, m.Brake * 5) * 0.16);
             if (s.Weapon == Weapon.Hook && hook > 0) Throw(s, f);
         }
@@ -82,11 +82,11 @@ namespace RealmRun
         static double SlopeAt(Run s, double floor) { double rise = s.FloorAt(s.X, s.D + 0.3) - floor, fell = floor - s.FloorAt(s.X, s.D - 0.3); return Math.Abs(rise) < 0.3 && Math.Abs(fell) < 0.3 ? (rise + fell) / 0.6 : 0; }
 
         // On the run the weapon trails behind him instead of pumping up and down with his fist, but his arm still moves with his shoulders
-        void Carry(Run s, Figure f)
+        public static void Carry(Figure f, Weapon w, double phase)
         {
             double pump = Math.Sin((phase + 0.08) * Math.PI * 2), hop = Math.Cos(phase * Math.PI * 4) * 0.02;
-            if (s.Weapon == Weapon.Hammer) Hold(f, false, new Vec(0.34, 1.12 + hop, -0.28 + pump * 0.05), new Vec(0.14, 0.66, 0.74), 0.9); // over his shoulder
-            else if (s.Weapon == Weapon.Hook) return;
+            if (w == Weapon.Hammer) Hold(f, false, new Vec(0.34, 1.12 + hop, -0.28 + pump * 0.05), new Vec(0.14, 0.66, 0.74), 0.9); // over his shoulder
+            else if (w == Weapon.Hook) return;
             else Hold(f, false, new Vec(0.50, 0.96 + hop + pump * 0.03, 0.10 - pump * 0.12), new Vec(0.34, -0.16 + pump * 0.06, 0.92), 0.9);
         }
 

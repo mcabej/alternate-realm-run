@@ -7,9 +7,9 @@ namespace RealmRun
     {
         None,
         Run, Jog, Back, StrafeLeft, StrafeRight, PoleRun, SlideIn, JumpUp, JumpHang, JumpDown, DodgeLeft, DodgeRight, // getting about
-        Ready, AtEase, ReadyTwo, ReadyPole, ReadyShield, // standing
+        Ready, AtEase, ReadyTwo, ReadyPole, ReadyShield, Folded, // standing
         Slash, Overhead, Rising, Sweep, Spin, Heavy, HeavyBack, Slam, Leap, Pair, Cross, // cutting. HeavyBack is Heavy in a mirror
-        Block, BlockTwo, Recoil, Hurt, Dazed, Kneel, Fall, Crumple, Climb, Cheer, Raise,
+        Block, BlockTwo, Recoil, Hurt, Dazed, Kneel, Fall, Crumple, Climb, Cheer,
     }
 
     /// <summary>What the game has to know about the clips. How they were measured, and what makes a good one, is in docs/ANIMATION.md.</summary>
@@ -19,9 +19,9 @@ namespace RealmRun
         {
             (null, 1),
             ("sprint", 0.792), ("jog", 1.167), ("walk-backwards", 0.958), ("strafe-left", 0.958), ("strafe-right", 0.958), ("polearm-run", 0.792), ("slide-start", 0.792), ("ninjajump-start", 0.958), ("ninjajump-idle", 1.958), ("jump-running", 1.208), ("dodge-left", 1), ("dodge-right", 1),
-            ("idle-sword", 2.042), ("one-hand-weapon-idle", 2.583), ("two-handed-overhead-slam", 1.792), ("polearm-idle", 2.583), ("idle-shield", 2.458),
+            ("idle-sword", 2.042), ("one-hand-weapon-idle", 2.583), ("two-handed-overhead-slam", 1.792), ("polearm-idle", 2.583), ("idle-shield", 2.458), ("idle-foldarms", 2.458),
             ("one-hand-slash-combo", 1.75), ("sword-attack", 1.875), ("sword-regular-a", 0.417), ("sword-regular-b", 0.542), ("sword-regular-c", 1.667), ("two-handed-horizontal-swing", 1.625), ("two-handed-horizontal-swing mirrored", 1.625), ("two-handed-overhead-slam", 1.792), ("jump-attack", 2.417), ("dual-wield-combo", 2.208), ("dual-wield-cross-slash", 1.625),
-            ("sword-block", 1.208), ("weapon-block", 1.875), ("idle-shield-break", 1.042), ("hit-chest", 0.375), ("dizzy", 2.375), ("tired-kneeling", 0.75), ("death-c", 2.5), ("death-d", 2.167), ("climb-wall", 2.042), ("victory", 1.833), ("weapon-draw", 1.5),
+            ("sword-block", 1.208), ("weapon-block", 1.875), ("idle-shield-break", 1.042), ("hit-chest", 0.375), ("dizzy", 2.375), ("tired-kneeling", 0.75), ("death-c", 2.5), ("death-d", 2.167), ("climb-wall", 2.042), ("victory", 1.833),
         };
 
         public static string FileOf(Clip c) => all[(int)c].file;
