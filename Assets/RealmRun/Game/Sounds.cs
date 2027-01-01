@@ -67,7 +67,10 @@ namespace RealmRun
             foreach (var v in voices)
                 if (v.Source.clip == clip)
                     return true;
-            return loops[(int)Loop.Around].clip == clip;
+            foreach (var l in loops)
+                if (l.clip == clip)
+                    return true;
+            return false;
         }
 
         static AudioClip Load(string path)
