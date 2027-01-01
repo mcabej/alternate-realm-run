@@ -115,15 +115,15 @@ namespace RealmRun
         void Stand()
         {
             const double Spin = 0.24, Off = 0.10, Push = 36, Stride = 5; // seconds to turn and until he gets going, how hard he sets off, and metres for two steps
-            var f = hero; f.Who = this; f.Floor = 0; f.Beat = step; f.Cue = 0; f.HoldRight = f.Rest = 0; f.Stuck = false; f.EdgeRight = default; f.Right = Part.None; f.Gaze = 0.4; f.Planted = going < 0;
+            var f = hero; f.Who = this; f.Floor = 0; f.Beat = step; f.Cue = 0; f.HoldRight = 0; f.Stuck = false; f.EdgeRight = default; f.Right = Part.None; f.Gaze = 0.4; f.Planted = going < 0;
             if (going < 0) { f.Body = Mat.Of(0, 0, 0, 0, Math.PI + Turned, 0, 1, 1, 1); f.Move = Clip.Folded; f.At = time % Clips.LengthOf(Clip.Folded); f.Ease = 0.3; Waiting(); }
             else
             {
                 double k = Smooth(going / Spin), t = Math.Max(0, going - Off), on = Push / 2 * t * t, steps = on / Stride;
                 f.Body = Mat.Of(0, 0, -on, 0, Maths.Lerp(Math.PI + Turned, Math.PI * 2, k), 0, 1, 1, 1); f.Move = Clip.Run; f.At = Clips.RunAt(0.05 + Math.Max(going * 1.1, steps), Stride); f.Ease = 0.2;
                 var (grip, way, lean, turn) = Waits();
-                if (going < Pulls) { Waiting(); f.Stuck = true; f.HandRight = grip; f.AimRight = way; f.EdgeRight = EdgeOf(lean, turn); f.HoldRight = Smooth((going - 0.06) / (Pulls - 0.08)); } // his hand goes to it
-                else { f.Right = InHand; Look.Carry(f, (Weapon)weapon, steps); if (OnChain) Chain(grip, (going - Pulls) * (going - Pulls) * 90); } // he has it, and brings it up to how he carries it on the run. The chain goes back up
+                if (going < Pulls) { Waiting(); f.Stuck = true; f.HandRight = (Weapon)weapon == Weapon.Sword ? grip + way * Puppet.Under : grip; f.AimRight = way; f.EdgeRight = EdgeOf(lean, turn); f.HoldRight = Smooth((going - 0.06) / (Pulls - 0.08)); } // his hand goes to it
+                else { f.Right = InHand; Look.Carry(f, (Weapon)weapon, time); if (OnChain) Chain(grip, (going - Pulls) * (going - Pulls) * 90); } // he has it, and brings it up to how he carries it on the run. The chain goes back up
             }
             Cast.Clear(); Cast.Add(f);
         }

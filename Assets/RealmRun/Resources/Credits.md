@@ -93,6 +93,7 @@ The hook was made for this game. The picture of the first one is still in the fi
 | In the game | Clips | By | Licence |
 | --- | --- | --- | --- |
 | Everyone's movement | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) | Mesh2Motion, Quaternius | CC0 |
+| The swordsman's guards and cuts | [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), made with funding from NSF EIA-0196217 | Carnegie Mellon University; BVH version by Bruce Hahne | Free to use, also in a product that is sold |
 
 ## Music and sound
 

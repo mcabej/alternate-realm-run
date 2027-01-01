@@ -27,8 +27,8 @@ namespace RealmRun
                 case FoeKind.Goon: return k == BlowKind.Low ? rising : k == BlowKind.High ? slashLeft : k == BlowKind.Slam ? overhead : odd ? slashLeft : slashRight;
                 case FoeKind.Blade: return k == BlowKind.Low ? rising : k == BlowKind.High ? slashLeft : k == BlowKind.Slam ? pounce : odd ? sweep : overhead;
                 case FoeKind.Twin: return k == BlowKind.Low ? rising : k == BlowKind.Cut ? nth % 3 == 0 ? pairRight : nth % 3 == 1 ? pairLeft : pairThrust : cross;
-                case FoeKind.Brute: return k == BlowKind.Low ? rising : k == BlowKind.Slam ? slam : odd ? heavyBack : heavy;
-                default: return k == BlowKind.Low ? rising : k == BlowKind.High ? spin : k == BlowKind.Slam ? leaps ? pounce : slam : odd ? heavyBack : heavy;
+                case FoeKind.Brute: return k == BlowKind.Low ? kiriage : k == BlowKind.Slam ? slam : odd ? kesaRight : kesaLeft;
+                default: return k == BlowKind.Low ? kiriage : k == BlowKind.High ? spin : k == BlowKind.Slam ? leaps ? pounce : slam : odd ? kesaRight : kesaLeft;
             }
         }
 
@@ -100,13 +100,13 @@ namespace RealmRun
             Pen.At(px, e.Y, pd, 0, o.Face, -o.Sway, k); var who = Enter(e, roles[(int)e.Kind], Pen.Base, k); who.Floor = 0; who.Aloft = e.Y > 0.05; who.Planted = !who.Aloft; who.Heat = red ? 0.35 + 0.65 * Math.Max(warnWind, warnGo) : 0; who.Cue = m.Cue;
             Carried(who, e.Kind); Acting(s, e, o, act, who, movedX, movedD, k); who.Bow -= o.Jolt * 0.35; who.Twist += o.Jolt * o.JoltSide * -0.35; who.Nod -= o.Jolt * 0.3;
             who.Tint = broken ? Palette.Gold : isOpen ? 0xe0b84a : 0xc4c9d6; who.Tinted = broken ? 0.55 : isOpen ? 0.35 : idle ? 0.55 : 0;
-            if (o.Caught > 0) { clashAt = who.Body.Apply(0, 1.38, 0.5); who.Beat = beat; if (!o.Rang && m.Since >= Snap - 0.002) { o.Rang = true; Ring(true, 0); } o.Caught -= beat; } // your cut stops on his blade
+            if (o.Caught > 0) { clashAt = who.Body.Apply(0, 1.38, 0.5); who.Through = clashAt; who.Beat = beat; if (!o.Rang && m.Since >= Snap - 0.002) { o.Rang = true; Ring(true, 0); } o.Caught -= beat; } // your cut stops on his blade
             if (act == Act.Clash) // where the blades meet: in front of you, on the side it came from
             {
                 double ux = gapX / apart, ud = gapD / apart, wide = o.Hand * (0.3 + (k - 1) * 0.35); clashAt = new Vec(hx + ux * 0.66 - ud * wide, s.Y + 1.5 + (k - 1) * 0.85, -(hd + ud * 0.66 + ux * wide)); clashHand = o.Hand; who.Through = clashAt; who.Aimed = 1; who.Other = e.Kind == FoeKind.Twin && o.Hand < 0; who.Beat = beat;
             }
             Pen.Home(); var tip = who.Body.Apply(-o.Swing.Point.X, o.Swing.Point.Y, o.Swing.Point.Z);
-            bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3, both = o.Blow != null && o.Blow.Kind != BlowKind.Cut, twin = e.Kind == FoeKind.Twin, lefty = who.Lefty || twin && o.Hand < 0; who.TrailRight = cuts && (!lefty || twin && both); who.TrailLeft = cuts && (lefty || twin && both); who.Trail = both && act != Act.Clash ? Palette.Fire : Palette.Steel;
+            bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3, both = o.Blow != null && o.Blow.Kind != BlowKind.Cut, twin = e.Kind == FoeKind.Twin, lefty = twin && o.Hand < 0; who.TrailRight = cuts && (!lefty || twin && both); who.TrailLeft = cuts && (lefty || twin && both); who.Trail = both && act != Act.Clash ? Palette.Fire : Palette.Steel;
             if (act == Act.Clash && !o.Rang && o.Clash >= Snap - 0.002) { o.Rang = true; Ring(o.Clean, 0); }
             if (warn != null && !red && s.Gate.Glint && warnLeft < lead + 0.02 && warnLeft > lead - 0.11 && o.Clash < 0) Pen.Put(Part.Glint, tip.X, tip.Y, tip.Z + 0.12, 1.1, 1.1, 1, 0, 0, 0, 0xffffff, 1);
             if (f == null || e.Dead) return;
@@ -130,9 +130,9 @@ namespace RealmRun
             switch (act)
             {
                 case Act.Wind: case Act.Strike: case Act.Follow: case Act.Clash:
-                    Play(f, o.Swing.Clip, o.Swing.Time(m.At), act == Act.Clash ? Snap : act == Act.Wind ? Math.Min(0.22, o.Winding * 0.8) : 0.12); f.Lefty = o.Swing.Two && o.Swing.From < 0; f.Grip = o.Swing.Two ? 1 : 0; return;
+                    Play(f, o.Swing.Clip, o.Swing.Time(m.At), act == Act.Clash ? Snap : act == Act.Wind ? Math.Min(0.22, o.Winding * 0.8) : 0.12); f.Grip = o.Swing.Two ? 1 : 0; return;
                 case Act.Stagger: Play(f, Clip.Recoil, 0.05 + m.Since * (o.Clean ? 0.75 : 1), 0.07); if (e.Thrown > 0) f.Planted = false; return; // thrown back by a combo, his heels drag
-                case Act.Block: if (two) { Play(f, Clip.BlockTwo, 0.3 + m.Since, o.Caught > 0 ? Snap : 0.05); f.Grip = 1; } else Play(f, Clip.Block, 0.15 + m.Since * 0.5, o.Caught > 0 ? Snap : 0.05); return;
+                case Act.Block: if (two) { Play(f, Clip.Chudan, 0.3 + m.Since, o.Caught > 0 ? Snap : 0.05); f.Grip = 1; if (o.Caught > 0) f.Aimed = 1; } else Play(f, Clip.Block, 0.15 + m.Since * 0.5, o.Caught > 0 ? Snap : 0.05); return;
                 case Act.Hurt: Play(f, Clip.Hurt, m.Since * 1.2, 0.04); return;
                 case Act.Broken: if (e.Kind == FoeKind.King) Loop(f, Clip.Kneel, m.Since, 0.3); else Loop(f, Clip.Dazed, m.Since * 1.2, 0.22); return;
                 case Act.Open: Loop(f, Clip.Dazed, m.Since, 0.25); return;

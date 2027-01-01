@@ -13,12 +13,14 @@ source = args[0] if args else os.path.join(here, 'Moves')
 target = args[1] if len(args) > 1 else os.path.join(here, '..', 'Assets', 'RealmRun', 'Resources', 'Moves', 'Moves.fbx')
 extras = ('index_', 'middle_', 'pinky_', 'ring_', 'thumb_', 'leaf', 'head_leaf')  # our models have fists, and the clips' fingers would only cost room
 
+skip = ('two-handed-horizontal-swing',)  # its fists sit up to 108 degrees askew on one shaft, with a forearm turned 160. Those who cut with both hands have the recorded cuts (capture.py)
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.fps = 24  # what the clips were made at; anything else would resample them
 rig = None
 clips = []
-for name in sorted(f[:-4] for f in os.listdir(source) if f.endswith('.glb')):
+for name in sorted(f[:-4] for f in os.listdir(source) if f.endswith('.glb') and f[:-4] not in skip):
     before = set(bpy.data.objects), set(bpy.data.actions)
     bpy.ops.import_scene.gltf(filepath=os.path.join(source, name + '.glb'))
     new = [o for o in bpy.data.objects if o not in before[0]]

@@ -28,15 +28,14 @@ namespace RealmRun
         public Mat Body;                            // the spot he stands on. It looks down the hall if Away, else towards you
         public bool Away;
         public Clip Move, Arms; public double At, ArmsAt; // what all of him does and, if there is any, what his upper half does instead. Seconds into the clip
-        public int Cue; public double Ease = 0.15;  // a new Cue, or another clip, starts from however he stood and takes this many seconds to get there
+        public int Cue; public double Ease = 0.15, ArmsEase;  // a new Cue, or another clip, starts from however he stood and takes this many seconds to get there. ArmsEase: the same for what Arms does, if that is faster or slower than his legs
         public bool Planted, Aloft; public double Floor = -99, Rise, Sink; // Planted: a foot on the floor stays where it is. Aloft: he is in the air or on a wall, so his feet have nothing to do with the floor. Floor: how high it is under him, and Rise: how much higher it gets with every metre down the hall. Sink: how far his hips drop
         public double Twist, Bow, Side, Nod, Gaze;  // on top of the clip: the chest turned to his left, forward and to his right, the head down, and how much he keeps looking ahead
-        public Part Left, Right; public bool Lefty; // what is in each hand. Lefty: the clip is a mirror, so his left hand leads on a weapon for two
+        public Part Left, Right; // what is in each hand
         public double Grip;                         // 1: both hands are on it
         public Vec HandLeft, HandRight, AimLeft, AimRight, EdgeRight; public double HoldLeft, HoldRight; // EdgeRight: which way the knuckles of his right hand face, and with them the edge of what it holds. Nothing: however the clip has it. Hold: 1 takes a hand out of the clip and puts it in this spot, with what it holds pointing that way
         public bool Near;                           // that spot for his right hand is measured from his chest instead of from the floor he stands on, so it dips and leans along with him
         public bool Stuck;                          // that spot stays where it is while he goes past, so his hand follows it at once
-        public double Rest;                         // 1: what is in his right hand lies on that shoulder, and goes wherever the shoulder goes
         public Vec Through; public double Aimed; public bool Other; // 1: his blade passes through this spot, wherever the clip has it. Other: the one in his left hand
         public double Long = 1;                     // stretches what he holds
         public bool TrailLeft, TrailRight; public int Trail; public double Beat; // whether each blade leaves a streak, its colour, and the seconds that pass for him this frame
@@ -54,7 +53,7 @@ namespace RealmRun
         {
             if (used == spare.Count) spare.Add(new Figure());
             var f = spare[used++]; f.Who = who; f.Role = role; f.Body = body; f.Size = size; f.Away = role == Role.Hero; f.AimLeft = f.AimRight = default; f.Left = f.Right = Part.None; f.Move = f.Arms = Clip.None; f.At = f.ArmsAt = 0; f.Cue = 0; f.Ease = 0.15;
-            f.Twist = f.Bow = f.Tinted = f.Heat = f.Gone = f.Grip = f.Side = f.Nod = f.Gaze = f.Sink = f.Rise = f.Aimed = f.HoldLeft = f.HoldRight = f.Rest = 0; f.EdgeRight = default; f.Near = f.Stuck = false; f.Lefty = f.Planted = f.Aloft = f.Hidden = f.Other = f.TrailLeft = f.TrailRight = false; f.Trail = Palette.Steel; f.Beat = tick; f.Floor = -99; f.Long = 1; Cast.Add(f); return f;
+            f.ArmsEase = f.Twist = f.Bow = f.Tinted = f.Heat = f.Gone = f.Grip = f.Side = f.Nod = f.Gaze = f.Sink = f.Rise = f.Aimed = f.HoldLeft = f.HoldRight = 0; f.EdgeRight = default; f.Near = f.Stuck = false; f.Planted = f.Aloft = f.Hidden = f.Other = f.TrailLeft = f.TrailRight = false; f.Trail = Palette.Steel; f.Beat = tick; f.Floor = -99; f.Long = 1; Cast.Add(f); return f;
         }
 
         static void Play(Figure f, Clip clip, double at, double ease) { f.Move = clip; f.At = Clamp(at, 0, Clips.LengthOf(clip)); f.Ease = ease; }

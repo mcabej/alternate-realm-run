@@ -220,17 +220,17 @@ def assemble(name,ps,J,size=2048):
     me=bpy.data.meshes.new(name); me.from_pydata(V.tolist(),[],F.tolist()); me.uv_layers.new(name='UVMap').data.foreach_set('uv',U[F].astype(np.float32).ravel()); c=me.color_attributes.new('Color','BYTE_COLOR','CORNER'); c.data.foreach_set('color_srgb',np.concatenate([np.clip(C,0,1),np.ones((len(C),1))],1)[F].astype(np.float32).ravel()); me.shade_smooth(); me.normals_split_custom_set_from_vertices(N.tolist())
     im=bpy.data.images.new(name,size,size,alpha=True); im.alpha_mode='CHANNEL_PACKED'; im.pixels.foreach_set(atlas.ravel()); im.update()
     sc=bpy.context.scene; rig=bpy.data.objects.new('Rig',bpy.data.armatures.new('Rig')); o=bpy.data.objects.new('Skin',me); sc.collection.objects.link(rig); sc.collection.objects.link(o); o.parent=rig; o.modifiers.new('a','ARMATURE').object=rig
-    bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='EDIT'); UP={'spine':'hips','chest':'spine','neck':'chest','head':'neck'}; used=[b for b in BONES+['gripL','gripR'] if b in J and (b in CORE or b.startswith('grip') or W[:,AT[b]].any() or any(W[:,AT[b[:-1]+str(i)]].any() for i in range(3)))]
+    bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='EDIT'); UP={'spine':'hips','chest':'spine','neck':'chest','head':'neck'}; used=[b for b in BONES+['gripL','gripR','hiltL','hiltR','tipL','tipR'] if b in J and (b in CORE or b[:-1] in('grip','hilt','tip') or W[:,AT[b]].any() or any(W[:,AT[b[:-1]+str(i)]].any() for i in range(3)))]
     for b in used: e=rig.data.edit_bones.new(b); e.head=Vector(J[b]); e.tail=e.head+Vector((0,0,.08))
     for b in used:
-        s=b[-1]; up=UP.get(b) or {'clav':'chest','arm':'clav'+s,'fore':'arm'+s,'hand':'fore'+s,'grip':'hand'+s,'thigh':'hips','shin':'thigh'+s,'foot':'shin'+s}.get(b[:-1])
+        s=b[-1]; up=UP.get(b) or {'clav':'chest','arm':'clav'+s,'fore':'arm'+s,'hand':'fore'+s,'grip':'hand'+s,'hilt':'hand'+s,'tip':'hand'+s,'thigh':'hips','shin':'thigh'+s,'foot':'shin'+s}.get(b[:-1])
         if b[:4] in('tail','gown'): up='hips' if s=='0' else b[:-1]+str(int(s)-1)
         if b[:4] in('hair','cape','scar'): up=('head' if b[:4]=='hair' else 'chest') if s=='0' else b[:-1]+str(int(s)-1)
         if up: rig.data.edit_bones[b].parent=rig.data.edit_bones[up]
     bpy.ops.object.mode_set(mode='OBJECT')
     top=np.argsort(-W,1)[:,:4]; 
     for b in used:
-        if b[:4]=='grip': continue
+        if b[:-1] in('grip','hilt','tip'): continue
         g=o.vertex_groups.new(name=b); w=np.where((top==AT[b]).any(1),W[:,AT[b]],0)
         for i in np.where(w>.004)[0]: g.add([int(i)],float(w[i]),'REPLACE')
     print('INFO',name,'faces',len(F),'points',len(V),'tall',V[:,2].max().round(2)); return rig,o,im

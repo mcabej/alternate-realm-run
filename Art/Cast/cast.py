@@ -1,5 +1,5 @@
 """Builds the line-up in Models/Cast out of the parts in Cast.blend and the outfits of the hero and his enemies. Run build.sh from the root of the repo."""
-import bpy,sys,os; import numpy as np; sys.path.insert(0,os.path.dirname(__file__)); import view; from parts import *; from kit import *
+import bpy,sys,os; import numpy as np; sys.path.insert(0,os.path.dirname(__file__)); import view; from parts import *; from kit import *; from hand import hands,bare
 out,who=sys.argv[sys.argv.index('--')+1:][:2]; bpy.ops.wm.open_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'Cast.blend'))
 for o in list(bpy.data.objects):
     if o.name.startswith(('Skin','Rig','Icos')) or o.type in('LIGHT','CAMERA'): bpy.data.objects.remove(o)
@@ -39,7 +39,7 @@ def ivory():
     t=hair(v,[(0,0x0c0a12),(.5,0x1e1a2c),(1,0x4a4368)],3200,only=lambda lo,hi:hi[0]>.135 and hi[2]<1.655,back=False)[0]
     c=t.V[t.V[:,2]>1.57].mean(0); q=t.V-c; r=np.radians(-90); t.V=np.stack([q[:,0]*0+q[:,1]*1.25,q[:,0]*1.0+.02,q[:,2]*1.55],1)+[0,.085,v.J['head'][2]+.20]; n=t.N; t.N=np.stack([n[:,1],n[:,0],n[:,2]],1); t.F=t.F[:,::-1]; n=t.copy(); n.V[:,0]*=-1; n.N[:,0]*=-1; n.F=n.F[:,::-1]; J=v.J; chain([t,n],J,'B',J['head'][2]+.16,J['head'][2]-.24); f+=h+[t,n]; B2=dict(B); k=1.03
     for b in ('hairB0','hairB1','hairB2'): B2[b]=B['head']+(J[b]-J['head'])*k
-    return [p]+crown(v,f,B2,k,.95),B2
+    return [bare(p)]+hands(B2,'woman',1.14,[(0,0x17141c),(.6,0x2a2633),(1,0x413b4e)])+crown(v,f,B2,k,.95),B2
 def suit(role,drop=(),cut=True):
     p,A=game(role); own(p)
     if cut: p=p.where(1-p.on('head'))
@@ -49,14 +49,14 @@ def knight():
     p,A=suit('Lancer',(6,7)); plates=[1,4,8,9,10,11,12,13,14,15,24,25]; drape=[26,37,5]; m=mask(p,plates); rest=mask(p)&~m; low=p.faces((p.I==0)&(p.V[p.F][:,:,2].max(1)<.47)); m|=mask(low); rest=mask(p)&~m; paint(p,rest,[(0,0x0e1222),(.45,0x1d2c52),(1,0x5a6f9e)],high=96); paint(p,drape,[(0,0x14224a),(.6,0x2c4f9a),(1,0x86a8e0)]); paint(p,m,[(0,0x2b2530),(.3,0x8c8078),(.7,0xcfc6b8),(1,0xf2ead8)]); p.dye(rgb(0xd2a050),[12,13]); p.dye(rgb(0xd2a050),[10,11])
     B=mirror(build(A,tall=.985,shoulders=1.04,hips=1.06,legs=1.0,torso=.98)); p=fit(p,A,B,{'chest':(.98,1,1),'spine':(1.0,1,1),'hips':(1.06,1.04,1),'arm':1.08,'fore':1.08,'hand':1.0,'thigh':1.1,'shin':1.06,'foot':1.02})
     v=vrm('bob'); c=[(0,0x3a0f0c),(.45,0x9a3a1c),(1,0xf09a54)]; f=head(v,iris=0x4fc08a,skin=0xf0d2bc,mood=dict(angry=.5,eye_angry=.25),eyes=.88,jaw=1.06,chin=.006,brow=0x5a2414,lash=0x2a120e)+hair(v,c,7500)
-    a=cape(B,cloth(768,512,[(0,0x0e1838),(.5,0x1f3a7c),(1,0x3f68b8)],0xc8983f,sign=(.60,.20,0xd9ab52,False)),B['neck'][2]+.015,.30,.20,1.7,.16,back=.105); return [p,a]+crown(v,f,B,1.05,1.12),B
+    a=cape(B,cloth(768,512,[(0,0x0e1838),(.5,0x1f3a7c),(1,0x3f68b8)],0xc8983f,sign=(.60,.20,0xd9ab52,False)),B['neck'][2]+.015,.30,.20,1.7,.16,back=.105); return [bare(p),a]+hands(B,'man',1.18,[(0,0x141d36),(.6,0x24355f),(1,0x4a5f92)])+crown(v,f,B,1.05,1.12),B
 def giant():
     """Broad as a door. Black iron with gold worked in, white hair cropped short and a beard"""
     p,A=suit('King',(1,11,13)); paint(p,None,[(0,0x0b0d10),(.22,0x1c2a2a),(.45,0x2f4a46),(.62,0x8a6428),(1,0xf2cd7c)],high=99)
     B=mirror(build(A,tall=1.0,shoulders=1.12,hips=1.06,legs=.97,torso=1.0,arms=1.03)); p=fit(p,A,B,{'chest':(1.14,1.16,1),'spine':(1.2,1.2,1),'hips':(1.12,1.14,1),'clav':(1,1.1,1.05),'arm':1.18,'fore':1.16,'hand':1.1,'thigh':1.12,'shin':1.08,'foot':1.05,'tail':(1.1,1.1,1)})
     v=vrm('man'); skin=0x8f6248; c=[(0,0x6e7480),(.5,0xb9c0cc),(1,0xf6f8ff)]; f=head(v,iris=0xf0b048,skin=skin,mood=dict(angry=.12,eye_angry=.7),eyes=.82,tall=.95,jaw=1.16,chin=.012,cheek=1.05,brow=0xb9c0cc,lash=0x140e0c); H=hair(v,c,10,back=True)[1:]
     c0=f[1].V[f[1].V[:,0]>0].mean(0); bd=beard(f[0],c0,c)
-    return [p]+crown(v,f+H+[bd],B,1.06,1.5),B
+    return [bare(p)]+hands(B,'man',1.38,[(0,0x0c1011),(.6,0x1a2423),(1,0x33423e)])+crown(v,f+H+[bd],B,1.06,1.5),B
 def scarf(J,stops,hem):
     """Twice round the neck, and two long ends that fly behind"""
     img=cloth(64,512,stops,stops[1][1],folds=14,band=0); n=J['neck']; rows,cols=9,29; P=np.zeros((rows,cols,3)); W=np.zeros((rows,cols,len(BONES)))
@@ -79,7 +79,7 @@ def frost():
     p,A=suit('Blade',(1,)); back=[k for k in range(p.I.max()+1) if (p.I==k).any() and (p.I==k).sum()<40 and p.V[p.F[p.I==k]][:,:,1].min()>.11 and p.V[p.F[p.I==k]][:,:,2].min()>1.2]; p=p.islands(back,drop=True); plates=[2,3,6,7,8,9,10,11,12,13,18,19,14,15]; m=mask(p,plates); rest=mask(p)&~m; paint(p,rest,[(0,0x0a0b16),(.5,0x1c2140),(1,0x46507c)],high=98); paint(p,m,[(0,0x1a1d33),(.35,0x6d7898),(.7,0xbcc6dc),(1,0xf4f7ff)],high=98)
     B=mirror(build(A,tall=.985,shoulders=.95,hips=.98,legs=1.05,torso=.98,arms=1.02)); p=fit(p,A,B,{'chest':(.92,.92,1),'spine':(.85,.86,1),'hips':(.92,.9,1),'arm':.86,'fore':.9,'hand':.92,'thigh':.88,'shin':.9,'foot':.95})
     v=vrm('man'); f=head(v,iris=0x9a7bff,skin=0xfaf0f0,mood=dict(angry=.3),eyes=.95,jaw=.97,chin=.004,brow=0x8a90b0,lash=0x2a2840)+hair(v,[(0,0x3c4266),(.5,0x9aa4cc),(1,0xf4f7ff)],8500)
-    sc=scarf(B,[(0,0x2a1450),(.5,0x5a34a8),(1,0x9a74f0)],0xb890ff); return [p]+sc+crown(v,f,B,1.0,1.05),B
+    sc=scarf(B,[(0,0x2a1450),(.5,0x5a34a8),(1,0x9a74f0)],0xb890ff); return [bare(p)]+hands(B,'man',1.14,[(0,0x12142a),(.6,0x262c50),(1,0x56618f)])+sc+crown(v,f,B,1.0,1.05),B
 def wear(v,word,stops,**k): p=v.take(v.body,word); p.img[:,:,:3]=ramp(np.clip((p.img[:,:,:3]@LUM-k.get('low',.35))/(k.get('high',.97)-k.get('low',.35)),0,1),stops) if stops else p.img[:,:,:3]; return p
 def ember():
     """Came straight from home: a red hoodie, and a hunter's gloves, guards and boots"""
@@ -87,7 +87,7 @@ def ember():
     top=wear(v,'Tops',[(0,0x2e080d),(.5,0x86202a),(1,0xc8483f)],low=.5); at,nn=texels(top); z0=v.J['chest'][2]+.045; on=(nn[:,:,1]>.35)&(at[:,:,1]>.03)&mark(np.nan_to_num(at[:,:,0],nan=9),np.nan_to_num(at[:,:,2],nan=9)-z0,.105)&(np.abs(at[:,:,0])<.2); top.img[on,:3]=rgb(0xffa04a); top.img[on,3]=.95; leg=wear(v,'Bottoms',None); leg.img[:,:,:3]=np.clip(leg.img[:,:,:3]*1.5,0,1); body=[fit(q,v.J,B,{'arm':1.0}) for q in (top,leg)]
     keep=[6,7,17,19,45,46,47,48,171,172,9,10,20,21,30,31,40,43,38,39,62,71,73,74]; g=fit(g.islands(keep),A,B,{'hand':.95,'fore':1.0,'shin':1.0,'foot':.95}); push(g,body[0],.006,g.on('foreL','foreR')>.5); push(g,body[1],.005,(g.on('shinL','shinR')>.5))
     f=head(v,iris=0xff8a3c,skin=0xd8ab88,mood=dict(angry=.45,smile=.25),eyes=.92,jaw=1.0,brow=0x3a2620,lash=0x20140f)+hair(v,[(0,0x140d0c),(.5,0x38241c),(1,0x8a5a3c)],7000)
-    return body+[g]+crown(v,f,B,1.03,1.0),B
+    return body+[bare(g)]+hands(B,'man',1.1,[(0,0x17161c),(.6,0x2a2931),(1,0x484650)])+crown(v,f,B,1.03,1.0),B
 def night():
     """A gown with the night sky on it, and hair to her waist"""
     v=vrm('gown'); L=vrm('long'); B=mirror(lower(build(v.J,tall=1.04,legs=1.06),48)); g,A=hero(0x1c1a30,0x17152a,0x1c1a30,0x2a2440,0x4a4f80,0x8f7bff,trousers=0x17152a,boot=0x1d1a30,glove=0x1b1830); fists(B,A,.9)
@@ -96,7 +96,7 @@ def night():
     f=head(v,iris=0x8f7bff,skin=0xfff0f0,mood=dict(angry=.25,eye_angry=.15),eyes=.94,jaw=.97,chin=.003,brow=0x6a5a90,lash=0x1c1630); J=L.J; h=hair(L,[(0,0x3a2f66),(.5,0x9a8ad0),(1,0xf0eaff)],8500); chain(h,J,'B',J['neck'][2]+.02,1.09)
     k=1.03; S=vrm('gown'); 
     for b in ('hairB0','hairB1','hairB2'): B[b]=B['head']+(J[b]-J['head'])*k
-    return [top,g]+crown(v,f,B,k)+crown(L,h,B,k),B
+    return [top,bare(g)]+hands(B,'woman',1.08,[(0,0x141128),(.6,0x241f40),(1,0x433c6e)])+crown(v,f,B,k)+crown(L,h,B,k),B
 CAST=dict(ivory=ivory,knight=knight,giant=giant,frost=frost,ember=ember,night=night)
 if __name__=='__main__':
     ps,J=CAST[who](); rig,o,im=assemble(who,ps,J)
