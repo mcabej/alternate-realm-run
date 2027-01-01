@@ -222,6 +222,7 @@ namespace RealmRun
                 through = root.InverseTransformPoint(V(f.Through));
                 aims = f.Other;
             }
+            gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.16f);
             // as the clip has them, but with the elbow where such a forearm can have it
             Store(clear);
             if (f.Grip <= 0 || gripped < 1)
@@ -235,16 +236,22 @@ namespace RealmRun
                         Free(h);
                     }
             }
-            if (f.Right != Parts.Lance || f.HoldRight <= 0)
-                Bounds(handR);
-            Bounds(handL);
-            gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.16f);
+            Wrists();
+            void Wrists()
+            {
+                if (f.Right != Parts.Lance || f.HoldRight <= 0)
+                    Bounds(handR);
+                Bounds(handL);
+            }
             float part = gripped;
             bool partly = part > 0 && part < 1 && f.Aimed <= 0;
             if (partly) // on his way to the hilt or off it he is somewhere between his arms without it and with both fists on it, and that is worked out as if they were. Brought there by halves, a hand would still be a forearm away in the last frame before it closes
             {
                 Store(loose);
                 Restore(clear);
+                Wrists();
+                foreach (var h in fists)
+                    h.Swung = 0;
                 gripped = 1;
             }
             Hand main = f.Other ? handL : handR,
@@ -693,8 +700,12 @@ namespace RealmRun
         void Steadied(Figure f)
         {
             bool jumps = snaps;
-            float most = Mathf.Max(45, 2000 * beat),
-                left = 0;
+            Hand main = f.Other ? handL : handR,
+                off = f.Other ? handR : handL;
+            var back = Quaternion.Inverse(main.Limb.C.rotation);
+            Vector3 beside = back * (GripOf(off) - GripOf(main)); // where the one hand is, seen from the other
+            var facesBy = back * off.Limb.C.rotation;
+            float most = Mathf.Max(45, 2000 * beat);
             if (fresh)
                 Array.Clear(offs, 0, offs.Length);
             for (int i = 0; i < armBones.Length; i++)
@@ -704,7 +715,6 @@ namespace RealmRun
                 float turned = fresh ? 0 : Quaternion.Angle(solved[i], q);
                 jumps |= turned - moves[i] > most || turned > Mathf.Max(75, 4500 * beat); // a fast cut is no jump: there the clip itself turns that much, whatever the frame rate
                 solved[i] = q;
-                left = Mathf.Max(left, Mathf.Abs(way));
                 if (way != 0)
                     q = Quaternion.AngleAxis(way * Mathf.Rad2Deg, offs[i].Way) * q;
                 bones[armBones[i]].localRotation = q;
@@ -714,7 +724,6 @@ namespace RealmRun
                 if (jumps)
                 {
                     Spin(shown[i] * Quaternion.Inverse(solved[i]), out var axis, out float angle);
-                    left = Mathf.Max(left, Mathf.Abs(angle));
                     offs[i] =
                         aimed > 0
                             ? Settle.Begin(axis, angle, angle * (1 + 1.1f * beat / Reaches), beat, Reaches) /* at speed from the first frame on, or he would cover most of it in one */
@@ -733,16 +742,16 @@ namespace RealmRun
                             Put(h, GripOf(h), Vector3.zero, 1);
                 Bounds(handL, aimed * 12);
                 Bounds(handR, aimed * 12);
-                if (gripped > 0)
+                if (gripped >= 1 || aimed > 0 && gripped > 0)
+                    Together(main, off);
+                else if (gripped > 0) // on the way to the hilt or off it the one hand keeps to the other as it was worked out. So there is nothing left to do once his arms have settled, and nothing new once the grip has closed
                 {
                     Store(loose);
-                    float part = gripped;
-                    if (aimed <= 0)
-                        gripped = 1;
-                    Together(f.Other ? handL : handR, f.Other ? handR : handL);
-                    gripped = part;
-                    if (part < 1 && aimed <= 0)
-                        Blend(loose, Eased(part) * Mathf.Clamp01(left / 0.2f)); // and no more of it once his arms have settled, when they are there already
+                    var turn = main.Limb.C.rotation * facesBy;
+                    Reach(off.Limb, GripOf(main) + main.Limb.C.rotation * beside - turn * off.Grip * size);
+                    Share(off, turn);
+                    Bounds(off);
+                    Blend(loose, Eased(gripped));
                 }
                 float between = 4 * gripped * (1 - gripped);
                 if (f.Grip <= 0 && between > 0 && aimed <= 0) // the shortest way from a hilt to his side leads through his belly
