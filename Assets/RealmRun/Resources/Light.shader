@@ -13,6 +13,7 @@ Shader "RealmRun/Light"
             #pragma target 3.0
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
+            #include "Night.cginc"
             float _Kind; float4 _FogRange, _FogColor;
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)
@@ -70,7 +71,7 @@ Shader "RealmRun/Light"
                 else if (_Kind < 7.5) // Strip: a warning on the floor, arrows running towards you
                 {
                     float ends = edge(1 - abs(p.x), 0.05) * edge(1 - abs(p.y), 0.05); float arrows = smoothstep(0.42, 0.5, abs(frac(m.y * 0.9 + abs(m.x) * 0.9 + T * 1.6) - 0.5) + 0.12); float side = smoothstep(more.y * 0.5 - 0.10, more.y * 0.5 - 0.05, abs(m.x));
-                    solid = (0.42 + 0.30 * arrows + 0.45 * side) * ends * g; body = solid; core = side * ends * g * 0.35;
+                    solid = (0.42 + 0.30 * arrows + 0.45 * side) * ends * g; body = solid; core = side * ends * g * 0.35; if (_Night > 0) { solid = (0.50 + 0.10 * arrows + 0.35 * side) * ends * g; body = solid; core = (side * 0.45 + arrows * 0.22) * ends * g; }
                 }
                 else if (_Kind < 8.5) // Alert: somebody is cutting in
                 {
@@ -86,13 +87,21 @@ Shader "RealmRun/Light"
                 {
                     float n = noise(p * 3 + tint.rg * 9) * 0.5; body = saturate(1 - r - n * 0.4); body = body * body * (3 - 2 * body) * g; solid = body;
                 }
+                else if (_Kind > 14.5) // Halo: the air glows round a flame
+                {
+                    body = pow(saturate(1 - r), 2.6) * g;
+                }
+                else if (_Kind > 13.5) // Spill: the light a warning throws on the stone round it. The warning itself is as much smaller as its margin, 0.9 m
+                {
+                    float2 off = max(abs(m) - (more.yz * 0.5 - 0.9), 0); body = pow(saturate(1 - length(off) / 0.9), 2) * g;
+                }
                 else if (_Kind > 12.5) // Streak: what a blade leaves behind. Across it from hilt to point, and up it from old to new
                 {
                     float w = p.x * 0.5 + 0.5, n = p.y * 0.5 + 0.5; float thread = 0.7 + 0.3 * noise(float2(w * 24, n * 2)); body = pow(w, 1.5) * pow(n, 1.2) * thread * edge(1 - w, 0.03) * 0.95 * g; core = smoothstep(0.80, 0.95, w) * edge(1 - w, 0.03) * n * n * g; solid = body * 0.45;
                 }
                 else if (_Kind > 11.5) // Sky: mist at eye level, night above it
                 {
-                    float3 to = normalize(i.world - _WorldSpaceCameraPos); float up = to.y; float2 q = to.xz / max(0.2, to.y + 0.35); float mist = cloud(q * 2.2 + T * 0.01); float3 night = lerp(float3(0.10, 0.10, 0.22), float3(0.24, 0.17, 0.42), smoothstep(0.35, 0.75, mist));
+                    float3 to = normalize(i.world - _WorldSpaceCameraPos); float up = to.y; if (_Night > 0) return float4(NightSky(to), 1); float2 q = to.xz / max(0.2, to.y + 0.35); float mist = cloud(q * 2.2 + T * 0.01); float3 night = lerp(float3(0.10, 0.10, 0.22), float3(0.24, 0.17, 0.42), smoothstep(0.35, 0.75, mist));
                     float3 sky = lerp(_FogColor.rgb, night, smoothstep(0.0, 0.30, up + (mist - 0.5) * 0.10)); float2 g2 = q * 60; float star = hash(floor(g2)); float2 o2 = frac(g2) - 0.5; sky += step(0.965, star) * saturate(1 - length(o2) * 4) * smoothstep(0.08, 0.3, up) * 0.6; return float4(sky, 1);
                 }
                 else // Veil: the gate you run through

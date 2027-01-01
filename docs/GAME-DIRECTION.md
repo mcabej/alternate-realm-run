@@ -52,5 +52,24 @@ The user is building a mission-loop game (no story). As of 2026-12-30:
 
 - 2027-01-01, user: wanted music for the menu, sound for the run, and own sounds for the mobs, the boss and the king, made with ElevenLabs the way big studios work, and "don't be cringe". Built, not yet judged: `docs/AUDIO.md`. Chosen for that last part: no voice lines, no laughs, no choir, and a hero who hardly makes a sound.
 
+- 2027-01-01, user: wanted lighting that feels "moody and exciting and fun to play", the way professionals do it, and said "build it on gate D first. I want to play test it". Built for D only, not yet judged; the menu and the other gates keep the plain light, pixel for pixel. `Night.cs` says how a gate is lit and `Night.cginc` does it. What it goes by, from Valve's Left 4 Dead talk, Dead Cells and others:
+  - What you see first, in this order: what hurts, people, the way ahead, the stone. Turn a picture grey to check: red and the old floor were equally bright, so a warning all but vanished.
+  - Dark stone, warm pools under the torches, and one pale glow at the far end that runs down the wet floor. People stay dark against it, with a thin edge of light: ice for him, bone for everybody else.
+  - Tried and worse: lighting people up so they show on dark stone. From afar they turned as grey as the floor. Light what is behind them instead.
+  - A pit was a dark hole in a pale floor. On a dark floor its rim has to burn.
+  - No glow over the whole screen, it costs a phone too much. Flames and warnings get a flat picture of a glow.
+  - Next, if it is liked: colours of its own for each gate.
+- 2027-01-01, user: "build the combat lighting next", and wanted to see less far ahead, darker, for "anticipation of oh, what's gonna come out next?". Both built for D only, not yet judged:
+  - Whatever glows in a fight lights the hall for that moment: blades that meet (gold if perfect), a blade that cuts, a red blow, the king's waves, the circle on the floor. At most five at once. It comes from what is drawn, so the rules know nothing of it.
+  - The torches sink when the king steps up, gutter when he is hurt and blaze when the king is down. In the king's last stage the far end of the hall turns red.
+  - The dark hides who is coming, and never that somebody is. Torches catch as he nears them, eyes show first, and walls, saws, bars, red lanes and the rims of pits glow through. Measured at 1 to 2.6 seconds ahead: without that glow, saws, bars and pits all but vanished from 1.6 seconds out. With it they mostly show about as well as by the plain light, or better. People show about half as well, on purpose.
+  - Tried and worse: strong flashes, which bleached the floor white. Flashes that follow each other closely are dimmer, so a flurry does not strobe.
+- 2027-01-01, user, after playing D with and without the shorter view: "darker feels better, do the other gates next". Built, not yet judged:
+  - Every hall has the colour its gate has on the menu: D ice, C teal, B cobalt with blue fire, A violet, S red, Legendary gold, Mythical pink with cyan fire. Pits burn in a colour of their own too.
+  - Red is what hurts, so on S the stone is grey under white fire, and only the far end and the pits are red.
+  - How far you see goes by seconds, not metres, or Mythical would give far less warning than D.
+  - Tried and worse: blue fire on blue stone in B (neon, and the hero sank into it), and warm shadows under warm fire on C and Legendary (mustard). Shadows have to be cooler than the fire.
+  - What stands in your way smoulders up close as well. Without that, bars, walls and saws showed half as well as by the old light on the fastest gates.
+
 **Rejected after trying:** characters posed in code instead of by clips ("sloppy"); floor coins ("like subway surfer"); generated anime mock-ups ("AI slop"); free-aim dash prototype ("randomly slashing the air", far too easy, disliked constantly falling); wearing enemy parts (removed, too confusing).
 **How to apply:** keep rules few and simple, make it hard, no gravity or falling, test with plain shapes.

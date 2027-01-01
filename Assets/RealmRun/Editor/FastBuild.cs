@@ -22,6 +22,7 @@ namespace RealmRun
         {
             bool releaseLto = HasFlag("-releaseLto");
             bool development = HasFlag("-development");
+            bool devMenu = HasFlag("-devMenu"); // a copy for testing, with the switches in Dev.cs
             string buildPath = GetArg("-customBuildPath") ?? GetArg("-buildPath");
             string buildVersion = GetArg("-buildVersion");
             string androidVersionCode = GetArg("-androidVersionCode");
@@ -91,9 +92,10 @@ namespace RealmRun
                 target = target,
                 targetGroup = group,
                 options = development ? BuildOptions.Development : BuildOptions.None,
+                extraScriptingDefines = devMenu ? new[] { "REALMRUN_DEV" } : new string[0],
             };
 
-            Debug.Log($"[FastBuild] Building {target} -> {buildPath} (releaseLto={releaseLto}, dev={development})");
+            Debug.Log($"[FastBuild] Building {target} -> {buildPath} (releaseLto={releaseLto}, dev={development}, devMenu={devMenu})");
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
 

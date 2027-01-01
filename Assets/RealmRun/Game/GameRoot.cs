@@ -4,12 +4,19 @@ using UnityEngine;
 namespace RealmRun
 {
     /// <summary>Put this on one empty object in an empty scene and press Play. It makes its own camera, shapes and screens.</summary>
-    public sealed class GameRoot : MonoBehaviour
+    public sealed partial class GameRoot : MonoBehaviour
     {
+#if UNITY_EDITOR || REALMRUN_DEV
+        const string SaveKey = "realm-run-dev"; // whoever tests can cheat, so it is kept apart from real progress
+#else
         const string SaveKey = "realm-run-1";
+#endif
         const float WidestShape = 0.62f; // wider screens, such as the editor's, get a portrait strip in the middle
 
-        Session session; Camera view; ShapeDrawer shapes; ModelDrawer models; Troupe troupe; GateRoom room; Fingers fingers; Hud hud; Sounds sounds; Rect area; int width, height; Rect safe;
+        Session session; Camera view; ShapeDrawer shapes; ModelDrawer models; Troupe troupe; GateRoom room; Fingers fingers; Hud hud; Sounds sounds; Rect area; int width, height; Rect safe; bool held; // held: the game stands still, but is still drawn
+
+        // For the dev menu (Dev.cs). In the game people play nobody answers these, so the calls are left out
+        partial void Made(); partial void Fitted(); partial void Cover(Vector2 at, ref bool yes); partial void Return(ref bool done); partial void Before(ref double dt); partial void After(); partial void Light(ref Run run);
 
         void Awake()
         {
@@ -24,8 +31,8 @@ namespace RealmRun
 
             session = new Session(Load(), new Look(), () => (uint)UnityEngine.Random.Range(1, int.MaxValue));
             session.Buzz += Haptics.Buzz; session.Saved += Store; session.PageChanged += () => { PlayerPrefs.Save(); hud.ShowPage(); };
-            room = new GateRoom(transform); hud = new Hud(session, room, transform); fingers = new Fingers(session, hud.Covers); sounds = new Sounds(session, transform); Ui.Tapped = sounds.Tapped;
-            FitScreen(); hud.ShowPage();
+            room = new GateRoom(transform); hud = new Hud(session, room, transform); fingers = new Fingers(session, Covers); sounds = new Sounds(session, transform); Ui.Tapped = sounds.Tapped;
+            Made(); FitScreen(); hud.ShowPage();
         }
 
         Camera MakeCamera(string label, float depth, int background)
@@ -38,28 +45,30 @@ namespace RealmRun
         {
             width = UnityEngine.Screen.width; height = UnityEngine.Screen.height; safe = UnityEngine.Screen.safeArea;
             float w = Mathf.Min(width, height * WidestShape); area = new Rect((width - w) / 2, 0, w, height);
-            view.rect = new Rect(area.x / width, 0, w / width, 1); session.Width = w; session.Look.Aspect = w / height; hud.Fit(area, safe);
+            view.rect = new Rect(area.x / width, 0, w / width, 1); session.Width = w; session.Look.Aspect = w / height; hud.Fit(area, safe); Fitted();
         }
+
+        bool Covers(Vector2 at) { bool yes = hud.Covers(at); Cover(at, ref yes); return yes; }
 
         void Update()
         {
             if (width != UnityEngine.Screen.width || height != UnityEngine.Screen.height || safe != UnityEngine.Screen.safeArea) FitScreen();
-            fingers.Read(height); if (fingers.Back) hud.Back();
-            Step(Math.Min(0.05, Time.unscaledDeltaTime));
+            fingers.Read(height); if (fingers.Back) { bool done = false; Return(ref done); if (!done) hud.Back(); }
+            double dt = Math.Min(0.05, Time.unscaledDeltaTime); Before(ref dt); Step(dt); After();
             sounds.Frame(Math.Min(0.05, Time.unscaledDeltaTime), room.Going); hud.Show(Time.unscaledDeltaTime);
         }
 
         void Step(double dt)
         {
-            session.Frame(dt); if (session.Run == null) { room.Draw(session.Save.weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt); if (session.Run == null) { room.See(view); arrive = 1; troupe.Draw(room.Cast, (float)dt); models.Draw(room.Pen, 0); return; } }
-            room.Show(false); if (session.Paused) dt = 0; var look = session.Look; shapes.Aim(look.Shot); arrive = Mathf.Max(0, arrive - (float)dt / Arrive); view.fieldOfView = Mathf.Lerp(view.fieldOfView, 100, arrive * arrive); shapes.Draw(look.Pen); troupe.Draw(look.Cast, (float)dt); models.Draw(look.Pen);
+            if (!held) session.Frame(dt); var lit = session.Run; Light(ref lit); Night.Falls(lit, session.Paused || held ? 0 : (float)dt); if (session.Run == null) { room.Draw(session.Save.weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt); if (session.Run == null) { room.See(view); arrive = 1; troupe.Draw(room.Cast, (float)dt); models.Draw(room.Pen, 0); return; } }
+            room.Show(false); if (session.Paused || held) dt = 0; var look = session.Look; shapes.Aim(look.Shot); arrive = Mathf.Max(0, arrive - (float)dt / Arrive); view.fieldOfView = Mathf.Lerp(view.fieldOfView, 100, arrive * arrive); shapes.Draw(look.Pen); troupe.Draw(look.Cast, (float)dt); models.Draw(look.Pen);
         }
 
         const float Arrive = 0.8f; float arrive; // seconds until the view has settled after he comes through the gate
 
         void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); AudioListener.pause = paused; }
         void OnApplicationFocus(bool focused) { if (!Application.isEditor) AudioListener.pause = !focused; if (focused) return; fingers?.LetGo(); if (!Application.isEditor) session?.Pause(); }
-        void OnDestroy() { shapes?.Dispose(); troupe?.Dispose(); room?.Dispose(); models?.Dispose(); }
+        void OnDestroy() { Night.Falls(null, 0); shapes?.Dispose(); troupe?.Dispose(); room?.Dispose(); models?.Dispose(); }
 
         static SaveData Load()
         {

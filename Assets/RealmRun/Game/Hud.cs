@@ -145,8 +145,11 @@ namespace RealmRun
             foreach (var s in stacks) { s.padding.bottom = Mathf.RoundToInt(Mathf.Max(20, bottom)); LayoutRebuilder.MarkLayoutForRebuild((RectTransform)s.transform); } hint.Reset(); call.Reset();
         }
 
+        /// <summary>Nothing flat at all, for a clean picture.</summary>
+        public bool Hidden { get => !canvas.enabled; set { if (canvas.enabled == value) canvas.enabled = !value; } }
+
         /// <summary>Whether the pause button is under this spot, in pixels.</summary>
-        public bool Covers(Vector2 at) => stopper.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(stopper, at, null);
+        public bool Covers(Vector2 at) => !Hidden && stopper.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(stopper, at, null);
 
         /// <summary>Escape, or the back button on Android.</summary>
         public void Back()

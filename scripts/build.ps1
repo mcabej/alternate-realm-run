@@ -15,6 +15,7 @@
   .\scripts\build.ps1 web -Deploy
   .\scripts\build.ps1 web -Deploy -Preview
   .\scripts\build.ps1 web -Release -Deploy
+  .\scripts\build.ps1 web -DevMenu -OutDir build\playtest\dev   # a copy for testing, with the dev menu
   .\scripts\build.ps1 android
 #>
 [CmdletBinding()]
@@ -27,6 +28,7 @@ param(
     [switch]$Preview,
     [switch]$Release,
     [switch]$Development,
+    [switch]$DevMenu,
     [string]$UnityPath,
     [string]$WarmRoot = (Join-Path $env:LOCALAPPDATA "RealmRunBuild"),
     [string]$OutDir
@@ -59,6 +61,9 @@ $platformName = if ($isWeb) { "WebGL" } else { "Android" }
 if ($Deploy) {
     if (-not $isWeb) {
         throw "-Deploy is only supported for the 'web' target."
+    }
+    if ($DevMenu) {
+        throw "Refusing to deploy: -DevMenu is a copy for testing, and players must never get it."
     }
 
     & git -C $repoRoot fetch origin master --quiet
@@ -142,6 +147,7 @@ $unityArgs = @(
 )
 if ($Release) { $unityArgs += "-releaseLto" }
 if ($Development) { $unityArgs += "-development" }
+if ($DevMenu) { $unityArgs += "-devMenu" }
 
 Write-Host "    Running Unity ($method)..."
 $proc = Start-Process -FilePath $UnityPath -ArgumentList $unityArgs -NoNewWindow -PassThru -Wait
