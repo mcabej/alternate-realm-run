@@ -22,8 +22,8 @@ namespace RealmRun
         /// <summary>How he goes down for good.</summary>
         public abstract Downfall Downfall { get; }
 
-        /// <summary>What he throws this blow with. nth: how many blows of this attack came before. leaps: he comes down from far away with it.</summary>
-        public abstract Swing SwingOf(BlowKind blow, int nth, bool leaps);
+        /// <summary>What he throws this blow with. nth: how many blows of this attack came before. far: he throws it from down the hall.</summary>
+        public abstract Swing SwingOf(BlowKind blow, int nth, bool far);
 
         /// <summary>The clip for what he is doing. time: seconds into the gate.</summary>
         public abstract void Pose(Figure f, Foe foe, Fighter stance, double time);

@@ -178,7 +178,7 @@ namespace RealmRun
                 bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow || act == Act.Clash; // the same clip goes on
                 if (blow != null && blow != o.Blow)
                 {
-                    o.Swing = body.SwingOf(blow.Kind, nth, blow.Leaps);
+                    o.Swing = body.SwingOf(blow.Kind, nth, blow.Far);
                     o.Hand = o.Swing.From;
                     o.Blow = blow;
                 }

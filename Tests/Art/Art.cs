@@ -10,7 +10,7 @@ using RealmRun;
 
 /// <summary>
 /// Every part, everybody and every clip the code names is there to be drawn: the mesh in its file, the picture in Textures, the take as long
-/// as the code says, and the part or the person in a list that is got ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, and nothing may be drawn that was not ready. Unity would only
+/// as the code says, and the part or the person in a list that is got ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, nothing may be drawn that was not ready, and every swing is thrown by somebody. Unity would only
 /// say so once somebody sees the gap. What others made is credited, under a licence that allows a game that is sold.
 /// dotnet run -c Release
 /// </summary>
@@ -19,7 +19,9 @@ static class ArtTest
     static readonly string resources = Find("Assets/RealmRun/Resources");
     static readonly Dictionary<string, Fbx> files = new Dictionary<string, Fbx>();
     static readonly HashSet<string> wrong = new HashSet<string>();
-    static readonly HashSet<Clip> played = new HashSet<Clip>();
+    static readonly HashSet<Clip> played = new HashSet<Clip>(),
+        struck = new HashSet<Clip>(); // by somebody with a blow on its way
+    static readonly Swing[] spare = { Swings.Cross }; // for blows from above that no twin throws yet
     static readonly HashSet<string> credited = new HashSet<string>(); // what is in the game, as the credits call it
 
     static int Main()
@@ -71,6 +73,9 @@ static class ArtTest
             Parallel.ForEach(realm.Kit.Pieces.Concat(realm.Kit.Duels), p => Play(realm, new OnePiece(realm, p, false), 0, p.Name));
             Play(realm, new EveryFight(realm), 0, "a fight with everybody");
         }
+        foreach (var (name, swing) in Named<Swing>())
+            if (!struck.Contains(swing.Clip) && !spare.Contains(swing))
+                Wrong($"nobody ever strikes with {name}");
         foreach (var clip in played)
             There("somebody in a run", clip);
         Console.WriteLine(
@@ -101,6 +106,7 @@ static class ArtTest
         bool fights = run.Course.Items.Exists(i => i is Arena);
         bool Over() => fights ? run.Mode == Mode.Win : run.You.D > run.Course.End;
         var moves = new HashSet<Clip>();
+        var blows = new HashSet<Clip>();
         double clock = 0;
         for (; !Over() && clock < 3600; clock += dt)
         {
@@ -130,10 +136,15 @@ static class ArtTest
                 if (f.Move == null)
                     Wrong($"{f.Role} is seen without a clip to play");
                 moves.UnionWith(new[] { f.Move, (f as Person)?.Arms }.Where(c => c != null));
+                if (run.Fight?.Attack is Attack a && a.Foe.Body.Role == f.Role)
+                    blows.Add(f.Move);
             }
         }
         lock (played)
+        {
             played.UnionWith(moves);
+            struck.UnionWith(blows);
+        }
         if (!Over())
             Wrong($"nobody got to the end of {what} in {realm.GetType().Name}, so what comes there was not looked at");
     }

@@ -96,9 +96,9 @@ namespace RealmRun
                 Heavy = true,
             };
 
-        public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
+        public override Swing SwingOf(BlowKind blow, int nth, bool far) =>
             blow == BlowKind.Slam ? pounces
-            : leaps ? howls
+            : far ? howls
             : blow == BlowKind.Low ? rushes
             : blow == BlowKind.High ? rears
             : nth % 2 == 1 ? bitesBack

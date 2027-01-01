@@ -20,7 +20,7 @@ sealed class FlyerBody : Body
             Fades = 0.6,
         };
 
-    public override Swing SwingOf(BlowKind blow, int nth, bool leaps) => swing;
+    public override Swing SwingOf(BlowKind blow, int nth, bool far) => swing;
 
     public override void Pose(Figure f, Foe foe, Fighter stance, double time) => f.Loop(Flyers.Flap, time, 0.2);
 }
