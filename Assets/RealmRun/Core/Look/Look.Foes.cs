@@ -196,7 +196,7 @@ namespace RealmRun
             if (struck)
             {
                 o.Struck = 0.2;
-                o.Guarded = !isOpen && !broken && e.MaxGuard > 0 && !s.CanPress(e);
+                o.Guarded = !isOpen && !broken && e.MaxGuard > 0 && !s.Fight.CanPress(e);
                 o.Jolt = o.Guarded ? 0.45 : 1;
                 o.JoltSide = s.Moment.SwingSide;
             }
@@ -316,7 +316,7 @@ namespace RealmRun
                 o.Face = Ease(o.Face, f == null ? 0 : Clamp(Math.Atan2(-gapX, gapD), -0.95, 0.95), 12, dt);
 
             Pen.Home();
-            if (f != null && f.Combo == null && s.Target() == e && e.Z < 5)
+            if (f != null && f.Combo == null && s.Fight.Target() == e && e.Z < 5)
                 Flat(Part.Reticle, px, 0.05, pd, 1.7 * k, 1.7 * k, Palette.White);
             Pen.At(px, e.Y, pd, 0, o.Face, -o.Sway, k);
             var who = Enter(e, roles[(int)e.Kind], Pen.Base, k);

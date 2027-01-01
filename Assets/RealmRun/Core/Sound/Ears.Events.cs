@@ -98,7 +98,7 @@ namespace RealmRun
                             Say(Cue.Guard, -5, e.X, Heft);
                     }
                     if (e.Flag && Chance(0.4))
-                        Hurt(run.Lunge?.Foe, -3);
+                        Hurt(run.Fight?.Lunge?.Foe, -3);
                     break;
                 case EventKind.Parry:
                     Hush = true;

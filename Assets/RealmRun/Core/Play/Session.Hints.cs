@@ -87,7 +87,7 @@ namespace RealmRun
             ),
             new Lesson(
                 "press",
-                s => s.Run.Fight != null && s.Combo == null && s.Run.CanPress(s.Run.Fight.Front) && s.Run.Fight.Attack.Left > 0.75,
+                s => s.Run.Fight != null && s.Combo == null && s.Run.Fight.CanPress(s.Run.Fight.Front) && s.Run.Fight.Attack.Left > 0.75,
                 "He’s winding up. Get a hit in, then get ready"
             ),
             new Lesson(

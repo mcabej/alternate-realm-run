@@ -130,7 +130,7 @@ static class BossPace
             var b = a?.Now;
             var c = f.Combo;
             double left = b != null ? a.Left : 9;
-            var foe = s.Target() ?? f.Foes[0];
+            var foe = s.Fight.Target() ?? f.Foes[0];
             if (c != null)
             {
                 if (c != combo)
