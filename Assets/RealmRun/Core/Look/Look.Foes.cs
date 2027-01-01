@@ -293,7 +293,7 @@ namespace RealmRun
             if (f == null || e.Dead)
                 return;
 
-            double top = body.Tall * k + 0.1;
+            double top = e.Flies + body.Tall * k + 0.1;
             if (a != null && f.Front != e && !broken) // one cutting in from the side gets a mark and a line to you
             {
                 Pen.Put(Parts.Alert, px, top + 0.28, -pd, 0.8, 0.8, 1, 0, 0, 0, 0xffffff, 1);
@@ -322,7 +322,7 @@ namespace RealmRun
             else if (now != null && !a.Parried)
                 now.Kind.Look.Warn(this, a, d, warnGo);
             if (broken)
-                DrawBeat(s, f.Combo, px, body.Middle * k, pd);
+                DrawBeat(s, f.Combo, px, e.Flies + body.Middle * k, pd);
         }
     }
 }

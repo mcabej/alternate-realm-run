@@ -11,6 +11,7 @@ namespace RealmRun
             Z; // across the hall, off the floor, and how far in front of you
         public readonly double HomeX; // where he stood at the start, which keeps their swaying out of step
         public readonly double Size;
+        public readonly double Flies; // how many metres over the floor. 0: he walks
         public double Hp, // what combos take off once he is broken
             Guard; // how much it takes to break him
         public readonly double MaxHp,
@@ -30,9 +31,10 @@ namespace RealmRun
         public int Stage; // from 0
         public bool Dead;
 
-        protected Foe(double x, double z, double size, double hp, double guard, double temper)
+        protected Foe(double x, double z, double size, double hp, double guard, double temper, double flies = 0)
         {
             X = HomeX = x;
+            Y = Flies = flies;
             Z = z;
             Size = size;
             Hp = MaxHp = hp;

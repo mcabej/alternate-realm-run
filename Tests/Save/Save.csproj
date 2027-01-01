@@ -10,10 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Save.cs" />
-    <Compile Include="../Gates/Gates.cs" />
-    <Compile Include="../Gates/Ahead.cs" />
-    <Compile Include="../Gates/Habit.cs" />
-    <Compile Include="../Gates/Sparring.cs" />
+    <Compile Include="../Gates/*.cs" />
     <Compile Include="$(Core)/**/*.cs" />
   </ItemGroup>
 </Project>

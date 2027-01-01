@@ -9,8 +9,8 @@ namespace RealmRun
     /// </summary>
     public abstract class Relentless : Foe
     {
-        protected Relentless(double x, double z, double size, double hp, double guard)
-            : base(x, z, size, hp, guard, temper: 3) { }
+        protected Relentless(double x, double z, double size, double hp, double guard, double flies = 0)
+            : base(x, z, size, hp, guard, temper: 3, flies) { }
 
         public override bool Presses => true;
         internal override double FirstWait => 0.5;

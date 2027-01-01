@@ -12,6 +12,9 @@ namespace RealmRun
 
         public abstract Kit Kit { get; }
 
+        /// <summary>There is a wall on either side to run along. Without them the floor just ends there, and you can steer no further.</summary>
+        public abstract bool Walled { get; }
+
         /// <summary>What you run through this time. Only visit and chance decide it, so the same two always give the same course.</summary>
         public Course Lay(Visit visit, Chance chance)
         {
@@ -20,7 +23,7 @@ namespace RealmRun
             return course;
         }
 
-        protected virtual Course Build(Visit visit, Chance chance) => new CourseBuilder(Kit, visit, chance).Build();
+        protected virtual Course Build(Visit visit, Chance chance) => new CourseBuilder(Kit, Walled, visit, chance).Build();
 
         /// <summary>What that course looks like.</summary>
         internal abstract Scenery Dress(Course course);

@@ -16,19 +16,19 @@ namespace RealmRun
                 double p = Clamp(1 - a.Left / LeapTime, 0, 1);
                 e.X = Lerp(e.X, a.Aim, p);
                 e.Z = Lerp(AwayAt, Deep(e) + 0.2, p);
-                e.Y = Math.Sin(p * Math.PI) * 3.2;
+                e.Y = e.Flies + Math.Sin(p * Math.PI) * 3.2;
                 return;
             }
             e.X = Toward(e.X, Clamp(you.X, -1.6, 1.6), 3 * dt);
             e.Z = Toward(e.Z, AwayAt, 13 * dt);
-            e.Y = e.Z < AwayAt - 0.05 ? Math.Sin(Clamp((e.Z - 2) / (AwayAt - 2), 0, 1) * Math.PI) * 1.3 : 0;
+            e.Y = e.Flies + (e.Z < AwayAt - 0.05 ? Math.Sin(Clamp((e.Z - 2) / (AwayAt - 2), 0, 1) * Math.PI) * 1.3 : 0);
         }
 
         /// <summary>Always on you. Thrown off by a combo he comes running back in, and between attacks he prowls.</summary>
         public static void Press(Foe e, Fight fight, Runner you, double dt)
         {
             bool attacks = Attacks(e, fight);
-            e.Y = 0;
+            e.Y = e.Flies;
             if (e.Thrown > 0)
                 e.Z = Lerp(e.Z, 5.2, 1 - Math.Exp(-13 * dt));
             else if (attacks)
@@ -77,7 +77,7 @@ namespace RealmRun
             }
             e.X = Toward(e.X, x, fast * dt);
             e.Z = Lerp(e.Z, z, 1 - Math.Exp(-(attacks ? 5 : 3.5) * dt));
-            e.Y = 0;
+            e.Y = e.Flies;
         }
 
         static bool Attacks(Foe e, Fight fight) => fight.Attack != null && fight.Attack.Foe == e;

@@ -123,16 +123,22 @@ namespace RealmRun
                 foreach (var e in s.Fight.Foes)
                     DrawFoe(s, s.Fight, e, s.You.D);
             }
-            DrawTheFallen();
+            DrawTheFallen(s.Course);
             DrawSpark(dt, live);
             DrawHero(s, live);
-            DrawCrumbling(live);
+            DrawCrumbling(s, live);
             bits.RemoveAll(b => (b.T -= live) <= 0);
             foreach (var b in bits)
             {
-                b.X = Clamp(b.X + b.Vx * live, -Edges.Room + 0.3, Edges.Room - 0.3);
+                b.X += b.Vx * live;
+                if (s.Realm.Walled)
+                    b.X = Clamp(b.X, -Edges.Room + 0.3, Edges.Room - 0.3);
+                double low =
+                    PastTheEdge(s, b.X) ? Course.Bottomless
+                    : b.Low != 0 ? b.Low
+                    : 0.2;
                 b.Vy -= 20 * live;
-                b.Y = Math.Max(b.Low != 0 ? b.Low : 0.2, b.Y + b.Vy * live);
+                b.Y = Math.Max(low, b.Y + b.Vy * live);
                 b.D += b.Vd * live;
                 b.R += b.Vr * live;
                 Pen.At(b.X, b.Y, b.D, b.R, b.R * 0.5, b.R * 0.7);
@@ -144,6 +150,9 @@ namespace RealmRun
             }
             MoveCamera(s, dt);
         }
+
+        /// <summary>Beyond the side of a floor that just ends there.</summary>
+        static bool PastTheEdge(Run s, double x) => !s.Realm.Walled && Math.Abs(x) > Edges.Room;
 
         static int Light(int color) =>
             color == Palette.Man || color == Palette.Plate ? 0xa97cff

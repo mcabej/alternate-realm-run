@@ -11,10 +11,7 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="../Hall/Inside.cs" />
-    <Compile Include="../Gates/Gates.cs" />
-    <Compile Include="../Gates/Ahead.cs" />
-    <Compile Include="../Gates/Habit.cs" />
-    <Compile Include="../Gates/Sparring.cs" />
+    <Compile Include="../Gates/*.cs" />
     <Compile Include="$(Core)/**/*.cs" />
   </ItemGroup>
 </Project>

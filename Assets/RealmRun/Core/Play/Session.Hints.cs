@@ -36,14 +36,8 @@ namespace RealmRun
             new Lesson(new Advice("low", "Flick up to jump"), s => s.Ahead<Barrier>()),
             new Lesson(new Advice("high", "Flick down to slide"), s => s.Ahead<Beam>()),
             new Lesson(new Advice("shield", "Shield: slide under it, or jump on it"), s => s.Ahead<Shieldman>()),
-            new Lesson(
-                new Advice("pit", "Jump the gap"),
-                s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D))
-            ),
-            new Lesson(
-                new Advice("wall", "Too wide. Jump, then push into a side wall to run on it"),
-                s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D))
-            ),
+            new Lesson(new Advice("pit", "Jump the gap"), s => s.GapAhead(jumps: true)),
+            new Lesson(new Advice("wall", "Too wide. Jump, then push into a side wall to run on it"), s => s.GapAhead(jumps: false)),
             new Lesson(
                 new Advice("lancer", "Get off the red line"),
                 s => s.Run.Course.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done)
@@ -88,6 +82,12 @@ namespace RealmRun
         };
 
         bool Soon(double d) => d - Run.You.D > 2 && d - Run.You.D < Run.You.Speed * 1.7;
+
+        // jumps: one you can jump over, or one you need a wall for
+        bool GapAhead(bool jumps) => Run.Course.Pits.Exists(p => p.To - p.From > 6 && Soon(p.D) && CanJump(p) == jumps);
+
+        // Without walls there are only gaps you can jump: see Piece.NeedsWall
+        bool CanJump(Pit p) => !Run.Realm.Walled || Tuning.CanJump(p.Len, Run.Gate.Speed);
 
         // one of these is next, and it is you it stands in front of
         bool Ahead<T>()
