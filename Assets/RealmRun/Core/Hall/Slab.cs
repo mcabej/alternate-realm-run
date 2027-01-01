@@ -1,5 +1,3 @@
-using System;
-
 namespace RealmRun
 {
     /// <summary>A block of stone as high as a wall, some way down the hall. Go round it, and you cannot steer into its side.</summary>
@@ -12,9 +10,5 @@ namespace RealmRun
         }
 
         internal override bool Solid(double x, double d) => d > D - 0.2 && d < D + Len && x > From - 0.35 && x < To + 0.35;
-
-        // As it has always been, though it is wrong: to the crowd it is a man in the middle of the hall, wherever it stands
-        internal override bool Blocks(Mob who, double x, double d) =>
-            Math.Abs(Y - who.Y) < 1 && Maths.Hypot(X - x, D - d) < Math.Min(1, Maths.Hypot(X - who.X, D - who.D));
     }
 }
