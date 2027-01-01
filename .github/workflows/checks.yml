@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [format, metas, save, sound, art, hall, bosspace, gates, parity]
+        check: [format, metas, save, sound, art, hall, open, bosspace, gates, parity]
     steps:
       - uses: actions/checkout@v7
 
