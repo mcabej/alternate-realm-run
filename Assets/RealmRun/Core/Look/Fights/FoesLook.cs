@@ -53,7 +53,9 @@ namespace RealmRun
                     break;
                 case EventKind.Clash:
                     blocker = s.Fight?.Attack?.Foe;
-                    debris.Dust(e.X, e.Y, d, 8, 3, s.You.Speed * 0.7);
+                    double floor = s.Course.FloorAt(e.X, d);
+                    if (floor > Course.Bottomless)
+                        debris.Dust(e.X, floor, d, 8, 3, s.You.Speed * 0.7);
                     break;
                 case EventKind.Stage:
                     var q = e.Foe;

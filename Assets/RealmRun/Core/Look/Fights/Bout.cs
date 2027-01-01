@@ -42,7 +42,7 @@ namespace RealmRun
             Open = !Broken && foe.Open > 0;
             Front = fight == null || fight.Front == foe;
             Next = NextOf(Attack, foe, lead);
-            Warning = WarningOf(Attack, lead);
+            Warning = WarningOf(Attack, foe, lead);
             Winds = Warning.Blow != null ? Clamp(Attack.Time / Math.Max(0.1, (Warning.Blow.After - lead) * 0.75), 0, 1) : 0;
         }
 
@@ -78,8 +78,8 @@ namespace RealmRun
             return last;
         }
 
-        // Once a wave has left his hands it is the one after that
-        static Coming WarningOf(Attack a, double lead)
+        // Once a wave has left his hands it is the one after that, if that is his as well
+        static Coming WarningOf(Attack a, Foe e, double lead)
         {
             if (a == null)
                 return new Coming(null, 9, 0, lead);
@@ -88,7 +88,7 @@ namespace RealmRun
             double left = a.Left;
             if (warn.Far)
             {
-                while (j < a.Blows.Count - 1 && warn.IsWave && left < WaveTime - 0.12)
+                while (j < a.Blows.Count - 1 && a.Blows[j + 1].Foe == e && warn.IsWave && left < WaveTime - 0.12)
                 {
                     warn = a.Blows[++j];
                     left += warn.After;

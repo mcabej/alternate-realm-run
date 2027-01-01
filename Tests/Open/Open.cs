@@ -33,6 +33,7 @@ static class OpenTest
         GapHints.Check(findings, ledge, new WalledIn(ledge));
         MidLeap.Check(findings);
         Flock.Check(findings, ledge);
+        Aloft.Check(findings, ledge);
         Parallel.For(0, Tuning.Gates.Length, gate => LikeWalls(gate));
         Grabs();
         findings.Expect(
@@ -48,6 +49,15 @@ static class OpenTest
             "king's guard broken in his leap",
             "king killed after his leap",
             "slam from the side",
+            "slam of a mate after a wave",
+            "slam out of a leap",
+            "Parry in the air",
+            "Clash in the air",
+            "Hit in the air",
+            "Break in the air",
+            "Slash in the air",
+            "Combo in the air",
+            "Kill in the air",
             "flyer hit",
             "wave from a flyer",
             "flyer struck in a duel",
