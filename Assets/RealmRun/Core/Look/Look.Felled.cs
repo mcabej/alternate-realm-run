@@ -20,7 +20,7 @@ namespace RealmRun
         {
             var fall = e.Body.Downfall;
             double k = e.Size,
-                dt = tick,
+                dt = cast.Time.Tick,
                 t = o.Down += dt;
             o.D += o.Drift * dt;
             o.Drift *= Math.Exp(-5 * dt);
@@ -41,12 +41,12 @@ namespace RealmRun
             if (o.Drop.Over && lain >= fall.Lands && o.After >= 0)
             {
                 o.After = -1;
-                Dust(o.X, o.Drop.Height, o.D + 0.6 * k, fall.Heavy ? 26 : 9, fall.Heavy ? 4 : 2.5, 1, fall.Heavy ? 0.22 : 0.14);
+                debris.Dust(o.X, o.Drop.Height, o.D + 0.6 * k, fall.Heavy ? 26 : 9, fall.Heavy ? 4 : 2.5, 1, fall.Heavy ? 0.22 : 0.14);
                 if (fall.Heavy)
-                    Shake(0.25);
+                    camera.Shake(0.25);
             }
             Pen.At(o.X, o.Drop.Height, o.D, 0, o.Face, 0, k);
-            var who = Enter(e, e.Body.Role, Pen.Base, k);
+            var who = cast.Enter(e, e.Body.Role, Pen.Base, k);
             e.Body.Arm(who);
             who.Cue = o.Moves.Cue;
             who.Floor = o.Drop.Floor;

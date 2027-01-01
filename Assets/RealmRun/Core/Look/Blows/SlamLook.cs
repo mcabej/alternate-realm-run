@@ -7,30 +7,30 @@ namespace RealmRun
     {
         public override double Stays => 0.34;
 
-        public override void Warn(Look look, Attack a, double d, double go)
+        public override void Warn(Pen pen, Attack a, double d, double go)
         {
             double g = Clamp(a.Time / a.Now.After, 0, 1);
-            look.Flat(Parts.Strip, a.Aim, 0.05, d + 0.4, 1.9, 3.6, Palette.Pale, 0.7);
+            pen.Flat(Parts.Strip, a.Aim, 0.05, d + 0.4, 1.9, 3.6, Palette.Pale, 0.7);
             if (g > 0.01)
-                look.Flat(Parts.Strip, a.Aim, 0.065, d + 2.2 - 1.8 * g, 1.9, 3.6 * g, Palette.Red);
+                pen.Flat(Parts.Strip, a.Aim, 0.065, d + 2.2 - 1.8 * g, 1.9, 3.6 * g, Palette.Red);
         }
 
-        public override void Come(Look look, Attack a, double d, double left)
+        public override void Come(Pen pen, Attack a, double d, double left)
         {
             if (left >= 1.25)
                 return;
             double g = Clamp(1 - left / 1.25, 0, 1);
-            look.Flat(Parts.Strip, a.Aim, 0.05, d + 0.9, 2.1, 3.4, Palette.Pale, 0.7);
-            look.Flat(Parts.Strip, a.Aim, 0.065, d + 0.9, 2.1 * g, 3.4 * g, Palette.Red);
+            pen.Flat(Parts.Strip, a.Aim, 0.05, d + 0.9, 2.1, 3.4, Palette.Pale, 0.7);
+            pen.Flat(Parts.Strip, a.Aim, 0.065, d + 0.9, 2.1 * g, 3.4 * g, Palette.Red);
         }
 
-        public override void Land(Look look, double x, double d, bool leapt)
+        public override void Land(Debris debris, CameraWork camera, double x, double d, bool leapt)
         {
-            look.Shake(leapt ? 0.32 : 0.2);
+            camera.Shake(leapt ? 0.32 : 0.2);
             if (leapt)
-                look.Dust(x, 0, d + 1.6, 18, 4, 0, 0.2);
+                debris.Dust(x, 0, d + 1.6, 18, 4, 0, 0.2);
             else
-                look.Dust(x, 0, d + 0.7, 10, 3, 0, 0.16);
+                debris.Dust(x, 0, d + 0.7, 10, 3, 0, 0.16);
         }
     }
 }

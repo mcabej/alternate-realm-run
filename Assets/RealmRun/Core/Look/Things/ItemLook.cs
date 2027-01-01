@@ -7,17 +7,24 @@ namespace RealmRun
     {
         internal abstract Type Of { get; }
 
-        internal abstract void Draw(Look look, Run s, Item i);
+        internal abstract void Draw(Cast cast, Pen pen, Run s, Item i);
+
+        /// <summary>How he fights if he is a real fighter in a duel, which is then drawn instead. Null if he is not in one.</summary>
+        internal abstract Duellist InDuel(Item i);
     }
 
-    /// <summary>Write one of these for each kind of Item. Look has what they share, such as Flat and Stand.</summary>
+    /// <summary>Write one of these for each kind of Item. The same one draws all of them in every run, so whatever it has to remember of one is his Stance in the Cast.</summary>
     abstract class ItemLook<T> : ItemLook
         where T : Item
     {
-        internal override Type Of => typeof(T);
+        internal sealed override Type Of => typeof(T);
 
-        internal override void Draw(Look look, Run s, Item i) => Draw(look, look.Pen, s, (T)i);
+        internal sealed override void Draw(Cast cast, Pen pen, Run s, Item i) => Draw(cast, pen, s, (T)i);
 
-        protected abstract void Draw(Look look, Pen pen, Run s, T i);
+        internal sealed override Duellist InDuel(Item i) => InDuel((T)i);
+
+        protected abstract void Draw(Cast cast, Pen pen, Run s, T i);
+
+        protected virtual Duellist InDuel(T i) => null;
     }
 }
