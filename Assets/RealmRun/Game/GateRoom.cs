@@ -120,6 +120,7 @@ namespace RealmRun
             water.SetFloat(rank, gate);
             water.SetFloat(closed, dark);
             Pen.Clear();
+            Reflect(dt);
             Room();
             Broken();
             Stand();
@@ -162,7 +163,21 @@ namespace RealmRun
                 Pen.Put(Parts.Crystals, side * 3.9, 0, -Gate + 3.2, 0.8, 0.8, 0.8, 0, side * 2, 0, light, 0.8);
             }
             Pen.Put(Parts.Portal, 0, 0, -Gate, 1, 1, 1);
-            Pen.Put(Parts.Sigil, 0, 0.03, -0.2, 4.6, 4.6, 1, -Math.PI / 2, 0, 0, light, 1.1 * pulse);
+            double sign = Maths.Lerp(4.6, 3.2, mirror.Here);
+            Pen.Put(
+                Parts.Sigil,
+                0,
+                0.03,
+                Maths.Lerp(-0.2, 0, mirror.Here),
+                sign,
+                sign,
+                1,
+                -Math.PI / 2,
+                0,
+                Turning.Angle * Math.PI / 180,
+                light,
+                1.1 * pulse
+            );
             for (int n = 0; n < 34; n++) // sparks that drift out of the gate
             {
                 double life = (time * (0.10 + 0.10 * Drift(n, 3.1)) + Drift(n, 7.7)) % 1,

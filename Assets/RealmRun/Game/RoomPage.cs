@@ -18,5 +18,11 @@ namespace RealmRun
 
         public bool Here => Session.Page == Page.Room && Session.Room == room;
         public abstract void Show();
+
+        /// <summary>You have just come in. Show follows.</summary>
+        public virtual void Open() { }
+
+        /// <summary>The screen has another size now. All in points: how high it is, and how much of it at the top and at the bottom belongs to the phone.</summary>
+        public virtual void Fit(float high, float top, float bottom) { }
     }
 }

@@ -65,10 +65,10 @@ namespace RealmRun
 
         void Broken() // the stone gave where it came down, and it stays like that when he has pulled it out
         {
-            if (OnChain || landed < 0)
+            if (OnChain || landed < 0 || !Armed)
                 return;
             bool heavy = (Weapon)weapon == Weapon.Hammer;
-            double up = Smooth(landed / 0.07);
+            double up = Smooth(landed / 0.07) * (Mirrored ? 1 - mirror.Here : 1);
             int n = heavy ? 13 : 8;
             var (grip, way, _, _) = Waits();
             var hit = grip + way * (grip.Y / -way.Y);
@@ -95,11 +95,13 @@ namespace RealmRun
 
         void Waiting()
         {
+            if (!Armed)
+                return;
             var (grip, _, lean, turn) = Waits();
-            Pen.Put(InHand, grip.X, grip.Y, grip.Z, 1, 1, 1, Math.PI / 2 - lean, turn);
+            Pen.Put(InHand, grip.X, grip.Y + Lifted, grip.Z, 1, 1, 1, Math.PI / 2 - lean, turn);
             if (OnChain)
             {
-                Chain(grip, 0);
+                Chain(grip, Lifted);
                 return;
             }
             if (landed < 0 || landed > 0.55)
@@ -151,13 +153,14 @@ namespace RealmRun
             f.Floor = 0;
             f.Beat = step;
             f.Gaze = 0.4;
-            f.Planted = going < 0;
+            f.Planted = going < 0 && !Mirrored; // in the mirror the floor turns with him
             if (going < 0)
             {
-                f.Body = Mat.Of(0, 0, 0, 0, Math.PI + Turned, 0, 1, 1, 1);
+                f.Body = Mat.Of(0, 0, 0, 0, Facing, 0, 1, 1, 1);
                 f.Move = Clips.Folded;
                 f.At = time % Clips.Folded.Length;
                 f.Ease = 0.3;
+                Shine(f);
                 Waiting();
             }
             else
@@ -220,8 +223,11 @@ namespace RealmRun
             var at = Aim; // it swings in from the side you turn to
             eye = Vector3.Lerp(eye, new Vector3(0, 3.0f, (float)Gate - 0.6f), k) + Vector3.up * (0.25f * Mathf.Sin(k * Mathf.PI)); /* behind him all the way */
             at = Vector3.Lerp(at, new Vector3(0, 3.1f, (float)Gate + 4), Mathf.Clamp01(k * 3));
-            camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye));
-            camera.fieldOfView = Mathf.Lerp(Fov, 78, k);
+            var turn = Quaternion.LookRotation(at - eye);
+            float fov = Mathf.Lerp(Fov, 78, k);
+            mirror.See(HeadHeight, camera.aspect, t, ref eye, ref turn, ref fov);
+            camera.transform.SetPositionAndRotation(eye, turn);
+            camera.fieldOfView = fov;
         }
     }
 }
