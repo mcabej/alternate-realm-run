@@ -10,6 +10,9 @@ Shader "RealmRun/Figure"
         _Rim ("Rim", Float) = 1
         _Shade ("Dusk falls on it", Color) = (1,1,1,1)
         _Fire ("How much the torches light it", Float) = 0.5
+        _Edge ("By night: the light along its edges. Alpha 1: the mist spares it", Color) = (0,0,0,0)
+        _Lift ("By night: how much brighter than the hall it is kept", Float) = 1
+        _Beacon ("By night: how much it smoulders where the dark would hide it", Float) = 0
     }
     SubShader
     {
@@ -23,8 +26,9 @@ Shader "RealmRun/Figure"
             #pragma target 3.0
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
+            #include "Night.cginc"
 
-            sampler2D _MainTex; float _Alpha, _World, _Rim, _Fire; float4 _Shade, _FogColor, _FogRange, _Torch; // _Torch: how far from the middle, how high, metres between two on one side
+            sampler2D _MainTex; float4 _Edge; float _Lift, _Beacon; float _Alpha, _World, _Rim, _Fire; float4 _Shade, _FogColor, _FogRange, _Torch; // _Torch: how far from the middle, how high, metres between two on one side
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)  // multiplies
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Over)  // laid over it, alpha says how much
@@ -58,19 +62,24 @@ Shader "RealmRun/Figure"
                 float3 view = normalize(_WorldSpaceCameraPos - i.world); float sun = dot(n, float3(-0.2798, 0.8393, -0.4663));
                 float lit = smoothstep(-0.05, 0.28, sun) * 0.62 + smoothstep(0.35, 0.8, sun) * 0.38;
                 float3 light = lerp(float3(0.50, 0.53, 0.74), float3(1.12, 1.09, 1.03), lit) * (0.88 + 0.12 * n.y);
-                float3 c = base * light * _Shade.rgb;
-                for (int k = -1; k < 2; k += 2) // the nearest torch on each side: they stand in step, so nobody has to list them
+                float3 c; float rim;
+                if (_Night > 0) { rim = pow(1 - saturate(dot(n, view)), 2.8); c = ByNight(base, n, view, i.world, lit, _Torch, _Fire, _Edge.rgb, _Lift, _World, rim); }
+                else
                 {
-                    float along = i.world.z - _Torch.z * (k < 0 ? 0.25 : 0.75), nth = round(along / _Torch.z); float3 to = float3(k * _Torch.x - i.world.x, _Torch.y - i.world.y, nth * _Torch.z - along); float far = dot(to, to);
-                    float flick = 1 + 0.10 * sin(_Time.y * 13 + nth * 4.2 + k) + 0.06 * sin(_Time.y * 21 + nth); c += base * float3(1.55, 0.92, 0.36) * _Fire * flick * saturate(dot(n, to) / sqrt(far) * 0.7 + 0.3) / (1.4 + far * 0.45);
+                    c = base * light * _Shade.rgb;
+                    for (int k = -1; k < 2; k += 2) // the nearest torch on each side: they stand in step, so nobody has to list them
+                    {
+                        float along = i.world.z - _Torch.z * (k < 0 ? 0.25 : 0.75), nth = round(along / _Torch.z); float3 to = float3(k * _Torch.x - i.world.x, _Torch.y - i.world.y, nth * _Torch.z - along); float far = dot(to, to);
+                        float flick = 1 + 0.10 * sin(_Time.y * 13 + nth * 4.2 + k) + 0.06 * sin(_Time.y * 21 + nth); c += base * float3(1.55, 0.92, 0.36) * _Fire * flick * saturate(dot(n, to) / sqrt(far) * 0.7 + 0.3) / (1.4 + far * 0.45);
+                    }
+                    c = lerp(c, float3(0.055, 0.04, 0.12), saturate(-i.world.y * 0.24)); // pits have no floor to see
+                    rim = pow(1 - saturate(dot(n, view)), 3) * _Rim; c += rim * float3(0.16, 0.24, 0.42) * (0.4 + 0.6 * saturate(n.y + 0.4));
                 }
-                c = lerp(c, float3(0.055, 0.04, 0.12), saturate(-i.world.y * 0.24)); // pits have no floor to see
-                float rim = pow(1 - saturate(dot(n, view)), 3) * _Rim; c += rim * float3(0.16, 0.24, 0.42) * (0.4 + 0.6 * saturate(n.y + 0.4));
                 c = lerp(c, base * (1.25 + more.x * 0.9), glow);
                 c = lerp(c, float3(1.0, 0.16, 0.08) * (0.75 + 0.8 * dot(base, 0.4) + rim), more.y * (1 - 0.35 * glow));
                 c = lerp(c, over.rgb * (0.45 + 0.65 * lit) * (0.62 + 1.1 * dot(base, 0.333)), over.a);
                 c = lerp(c, float3(0.66, 0.42, 1.0) * 1.5, burn);
-                c = lerp(saturate(c), _FogColor.rgb, smoothstep(_FogRange.x, _FogRange.y, i.depth));
+                c = _Night > 0 ? lerp(saturate(c), NightMist(-view), NightFog(i.depth, i.world.y < -0.03 ? 1 : _Edge.a)) + _Edge.rgb * (_NightPierce * (NightFog(i.depth, 0) * rim * _Edge.a * 0.4 + max(NightFog(i.depth, 0), 0.75) * _Beacon * (0.06 + dot(base, 0.6)))) : lerp(saturate(c), _FogColor.rgb, smoothstep(_FogRange.x, _FogRange.y, i.depth));
                 #ifndef UNITY_COLORSPACE_GAMMA
                 c = float3(GammaToLinearSpaceExact(c.r), GammaToLinearSpaceExact(c.g), GammaToLinearSpaceExact(c.b));
                 #endif
