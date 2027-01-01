@@ -1,7 +1,7 @@
 namespace RealmRun
 {
     /// <summary>
-    /// One room of your base: what you can do there, with no drawing. To add one, write it, list it in Home.cs, and give it a RoomPage on the
+    /// One room of your base: what you can do there, with no drawing. To add one, write it, list it in Session.Home.cs, and give it a RoomPage on the
     /// Unity side. A run knows nothing about rooms. They hear how it went, and they hear how much time went by.
     /// </summary>
     public abstract class Room

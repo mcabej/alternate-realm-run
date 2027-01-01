@@ -38,7 +38,7 @@ namespace RealmRun
         public int Side;
         public Power Power;
 
-        // The crowd: see Mobs.cs
+        // The crowd: see Run.Mobs.cs
         // Alert: he has seen you. Sprung: he has made his one dodge
         public Mood Mood;
         public bool Alert,
@@ -49,7 +49,7 @@ namespace RealmRun
         public double Leap,
             LeapX; // seconds left in the air, and how far sideways it takes him
 
-        // The real fighters: see Duels.cs
+        // The real fighters: see Run.Duels.cs
         public bool Coming,
             Bounced,
             Past; // Coming: his blow is on its way. Bounced: he has caught your first cut. Past: he had his go and is behind you

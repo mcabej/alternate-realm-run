@@ -65,7 +65,7 @@ if ($Staging) {
     if ($Deploy) { throw "Use -Staging or -Deploy, not both: staging builds carry developer tooling that must not go live." }
     $stagingKey = Join-Path $env:USERPROFILE ".ssh\realmrun-staging"
     if (-not (Test-Path $stagingKey)) {
-        throw "Staging key not found at $stagingKey. It is authorised on agent-007 to run only app-receive; see README > Builds."
+        throw "Staging key not found at $stagingKey. It is authorised on agent-007 to run only app-receive; see docs/BUILDS.md."
     }
 }
 

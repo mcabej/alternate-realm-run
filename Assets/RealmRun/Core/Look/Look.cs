@@ -16,9 +16,9 @@ namespace RealmRun
     }
 
     /// <summary>
-    /// Turns a Run into models, figures and a camera. Nothing in the rules knows about it. This file is the hall, the camera and the
-    /// flying bits. The bodies are in the files beside it. The hall's grey boxes from the prototype are still laid out, but only as
-    /// unseen stand-ins. Prototype/parity compares the rules and the words, not the drawing.
+    /// Turns a Run into models, figures and a camera. Nothing in the rules knows about it. This file puts a frame together, and the Look
+    /// files beside it each do one part. The hall's grey boxes from the prototype are still laid out, but only as unseen stand-ins.
+    /// Prototype/parity compares the rules and the words, not the drawing.
     /// </summary>
     public sealed partial class Look
     {

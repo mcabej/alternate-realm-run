@@ -15,7 +15,7 @@ namespace RealmRun
 
     /// <summary>
     /// Everything between the player and the rules: which screen is up, the slow motion, the hints and the words. Tell it about
-    /// fingers and keys, call Frame once a frame, then show its state. Touch.cs has the fingers and Words.cs the words.
+    /// fingers and keys, call Frame once a frame, then show its state. Session.Touch.cs has the fingers and Session.Words.cs the words.
     /// </summary>
     public sealed partial class Session
     {

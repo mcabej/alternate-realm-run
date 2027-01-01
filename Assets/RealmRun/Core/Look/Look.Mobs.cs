@@ -46,7 +46,7 @@ namespace RealmRun
             f.ArmsAt = at;
         }
 
-        // One of the crowd on the run, on his own two feet. The rules are in Rules/Mobs.cs
+        // One of the crowd on the run, on his own two feet. The rules are in Rules/Run.Mobs.cs
         void DrawMob(Run s, Item i)
         {
             if (i.Mood == Mood.Duel || i.Mood == Mood.Block)
@@ -160,7 +160,7 @@ namespace RealmRun
 
         const double Springs = 0.44; // seconds a fighter on the run is in the air before his blow lands
 
-        // A real fighter on the run, drawn as the ones you meet in the group fights. The rules are in Rules/Duels.cs
+        // A real fighter on the run, drawn as the ones you meet in the group fights. The rules are in Rules/Run.Duels.cs
         void DrawDuel(Run s, Item i)
         {
             bool twin = i.Mood == Mood.Block,

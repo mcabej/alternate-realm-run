@@ -4,7 +4,7 @@ using static RealmRun.Tuning;
 
 namespace RealmRun
 {
-    /// <summary>How one of the crowd on the run fights. Rush: charges you. Dodge: springs out of your way, so go after him. Strike: a red swing straight ahead of him, so clip him from beside it. Duel and Block: the real fighters, see Duels.cs.</summary>
+    /// <summary>How one of the crowd on the run fights. Rush: charges you. Dodge: springs out of your way, so go after him. Strike: a red swing straight ahead of him, so clip him from beside it. Duel and Block: the real fighters, see Run.Duels.cs.</summary>
     public enum Mood
     {
         None,

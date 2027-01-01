@@ -14,7 +14,7 @@ namespace RealmRun
 
     /// <summary>
     /// One trip through the gates, with no drawing in here. Steer with TargetX, call Jump, Slide, Tap and Flick, then Step.
-    /// This half is the running. Fight.cs is the fighting and Hall.cs builds what you run through.
+    /// This file is what there is. Run.Step.cs is the running, Run.Fight.cs the fighting, and Run.Hall.cs builds what you run through.
     /// </summary>
     public sealed partial class Run
     {
