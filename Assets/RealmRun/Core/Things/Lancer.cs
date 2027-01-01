@@ -20,7 +20,7 @@ namespace RealmRun
                 Charge = 1;
                 Aimed = 0;
                 Aim = Clamp(run.You.X, -2.9, 2.9);
-                run.Say(EventKind.Aim);
+                run.Moment.Say(EventKind.Aim);
             }
             if (Charge == 1)
             {
@@ -36,7 +36,7 @@ namespace RealmRun
                 return;
             if (gap < 0.75 && run.You.Y < 1.15 && a < 0.9)
             {
-                if (run.Hurt("A lancer ran you down. Get off the red line."))
+                if (run.Health.Hurt("A lancer ran you down. Get off the red line."))
                     Done = true;
             }
             else if (gap < Math.Max(1.75, run.Gear.Reach) && a < 0.35)

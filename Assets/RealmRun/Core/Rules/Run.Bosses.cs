@@ -28,10 +28,10 @@ namespace RealmRun
                 Fight.KingStep = Math.Max(0, Fight.KingStep - 1);
             e.Heat = 0;
             e.Patience = 2 + Math.Floor(chance.Next() * 2);
-            SwingSide = -SwingSide;
-            Freeze = Math.Max(Freeze, 0.05);
+            Moment.OtherSide();
+            Moment.FreezeAtLeast(0.05);
             StartAttack(e, 1, chance.Pick(Ripostes));
-            Events.Add(
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Clash,

@@ -61,7 +61,7 @@ namespace RealmRun
                 return;
             f.Stage = stage;
             king.Hp = king.MaxHp * (3 - stage) / 3;
-            Run.Events.Add(new GameEvent { Kind = EventKind.Stage, Number = stage });
+            Run.Moment.Events.Add(new GameEvent { Kind = EventKind.Stage, Number = stage });
         }
     }
 }

@@ -108,7 +108,7 @@ static class BossPace
         s.Course.Pits.Clear();
         s.Course.Decks.Clear();
         s.You.D = stop.D - 0.05;
-        s.Charge = 50;
+        s.Tally.Charge = 50;
         const double dt = 1 / 60.0;
         double clock = 0,
             next = 0,
@@ -120,7 +120,7 @@ static class BossPace
         string keys = "";
         bool did = false,
             wrong = false;
-        int hits = s.Hits;
+        int hits = s.Tally.Hits;
         while (s.Fight == null)
             s.Step(dt);
         var f = s.Fight;
@@ -197,7 +197,7 @@ static class BossPace
             since += c != null ? 0 : dt;
             if (c == null && foe.Open <= 0 && left > 0.5)
                 t.Dead += dt;
-            foreach (var e in s.Events)
+            foreach (var e in s.Moment.Events)
                 if (e.Kind == EventKind.Swing)
                 {
                     t.Lulls.Add(since);
@@ -205,11 +205,11 @@ static class BossPace
                 }
                 else if (e.Kind == EventKind.Break)
                     since = 0;
-            s.Events.Clear();
+            s.Moment.Events.Clear();
         }
         t.Fights++;
         t.Time += clock;
-        t.Hits += s.Hits - hits;
+        t.Hits += s.Tally.Hits - hits;
         if (s.Mode != Mode.Lose && f.Done != 0)
             t.Wins++;
     }

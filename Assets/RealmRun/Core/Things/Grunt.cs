@@ -55,7 +55,7 @@ namespace RealmRun
         {
             if (InSwing(run, away, gap))
             {
-                if (away < 1.1 && run.Hurt("You ran straight into a red swing. Pass beside him and you cut him."))
+                if (away < 1.1 && run.Health.Hurt("You ran straight into a red swing. Pass beside him and you cut him."))
                     Done = true;
             }
             else if (InReach(run, away, gap) && !(Mood == Mood.Block && run.Clash(this)))

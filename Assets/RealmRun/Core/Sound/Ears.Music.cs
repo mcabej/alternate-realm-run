@@ -42,7 +42,7 @@ namespace RealmRun
                 0.4,
                 dt
             );
-            Ease(Loop.Heart, live && run.Active && run.Lives == 1 && run.MaxLives > 1 ? 1 : 0, 0.3, dt);
+            Ease(Loop.Heart, live && run.Active && run.Health.Lives == 1 && run.Health.Max > 1 ? 1 : 0, 0.3, dt);
             for (int l = 0; l < loops.Length; l++)
                 Loops[l] = sound * loops[l] * Cues.Gain(Cues.Master + Cues.LoopMix + duck * Cues.LoopsGive);
             hush = session.Paused ? Math.Max(-10, hush - dt * 50) : Math.Min(0, hush + dt * 25);
@@ -64,7 +64,7 @@ namespace RealmRun
             over = run != null && !run.Active ? over + dt : 0;
             if (run != null && run.Active)
             {
-                drums += (Clamp(run.Chain / 14.0, 0, 1) - drums) * (1 - Math.Exp(-dt / 1.5)); // the drums come in with your chain
+                drums += (Clamp(run.Tally.Chain / 14.0, 0, 1) - drums) * (1 - Math.Exp(-dt / 1.5)); // the drums come in with your chain
                 if (f != null && f.Boss)
                 {
                     bool final = f.Stage >= 2;

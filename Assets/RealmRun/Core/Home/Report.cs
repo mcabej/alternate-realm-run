@@ -24,12 +24,12 @@ namespace RealmRun
         {
             Gate = run.Tier;
             Depth = run.Depth;
-            Cuts = run.Cuts;
+            Cuts = run.Tally.Cuts;
             Crowd = run.Course.Crowd;
-            Hits = run.Hits;
-            Blows = run.Blows;
-            Answered = run.Answered;
-            Combos = run.Combos;
+            Hits = run.Tally.Hits;
+            Blows = run.Tally.Blows;
+            Answered = run.Tally.Answered;
+            Combos = run.Tally.Combos;
             Weapon = run.Gear.Weapon;
             Xp = run.Xp;
             Won = run.Mode == Mode.Win;

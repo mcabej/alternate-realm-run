@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using static RealmRun.Maths;
 using static RealmRun.Tuning;
 
@@ -29,17 +28,17 @@ namespace RealmRun
         public double Height => SlideLeft > 0 ? Low : Tall;
 
         readonly Gear gear;
-        readonly List<GameEvent> events;
+        readonly Moment moment;
         double carriedTo,
             wallTime,
             wantJump;
         int airJumps,
             lastWall;
 
-        public Runner(Gear gear, double speed, double topSpeed, List<GameEvent> events)
+        public Runner(Gear gear, double speed, double topSpeed, Moment moment)
         {
             this.gear = gear;
-            this.events = events;
+            this.moment = moment;
             Speed = speed;
             TopSpeed = topSpeed;
         }
@@ -57,7 +56,7 @@ namespace RealmRun
             if (running)
                 Speed = Math.Max(Speed, TopSpeed * 1.22);
             SlideLeft = 0.62;
-            Say(EventKind.Slide);
+            moment.Say(EventKind.Slide);
         }
 
         public void StandUp() => SlideLeft = 0;
@@ -153,7 +152,7 @@ namespace RealmRun
             else
                 return;
             wantJump = 0;
-            Say(EventKind.Jump);
+            moment.Say(EventKind.Jump);
         }
 
         void Fall(Course course, double dt)
@@ -169,7 +168,7 @@ namespace RealmRun
                 return;
             }
             if (!Grounded)
-                events.Add(
+                moment.Add(
                     new GameEvent
                     {
                         Kind = EventKind.Land,
@@ -200,7 +199,7 @@ namespace RealmRun
             wallTime = 0;
             airJumps = 0;
             SlideLeft = 0;
-            Say(EventKind.Wall);
+            moment.Say(EventKind.Wall);
         }
 
         void AlongWall(double dt)
@@ -213,7 +212,7 @@ namespace RealmRun
             {
                 LeaveWall();
                 UpSpeed = 6.4;
-                Say(EventKind.Kick);
+                moment.Say(EventKind.Kick);
             }
             else if (wallTime > WallTime)
                 LeaveWall();
@@ -250,7 +249,5 @@ namespace RealmRun
             UpSpeed = 0;
             return Footing.Lifted;
         }
-
-        void Say(EventKind kind) => events.Add(new GameEvent { Kind = kind });
     }
 }

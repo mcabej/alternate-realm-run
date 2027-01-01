@@ -82,7 +82,7 @@ namespace RealmRun
             };
             if (!Big(e))
                 e.Heat = 0;
-            Events.Add(
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Wind,
@@ -212,7 +212,7 @@ namespace RealmRun
                 c.Foe.Guard = c.Foe.MaxGuard * 0.5;
                 f.Combo = null;
                 f.Wait = 0.5;
-                Say(EventKind.Missed);
+                Moment.Say(EventKind.Missed);
             }
         }
 
@@ -269,8 +269,8 @@ namespace RealmRun
             {
                 if (!a.Parried)
                 {
-                    Answer();
-                    Events.Add(
+                    Tally.AddBlow(true);
+                    Moment.Add(
                         new GameEvent
                         {
                             Kind = EventKind.Dodge,
@@ -286,9 +286,9 @@ namespace RealmRun
                     }
                 }
             }
-            else if (Hurt(b.Kind))
+            else if (Health.Hurt(b.Kind))
             {
-                Blows++;
+                Tally.AddBlow(false);
                 late = b.Kind == BlowKind.Cut ? 0.16 : 0;
                 if (Mode != Mode.Fight)
                     return;
@@ -299,7 +299,7 @@ namespace RealmRun
             a.Parried = false;
             while (a.Index < a.Blows.Count && a.Now.Foe.Dead)
                 a.Index++;
-            Events.Add(
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Swing,

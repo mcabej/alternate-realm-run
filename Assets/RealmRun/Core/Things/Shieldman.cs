@@ -24,7 +24,7 @@ namespace RealmRun
                 if (up > 0.75)
                     run.You.Bounce();
             }
-            else if (gap < 0.85 && away < 0.7 && up < 1.3 && run.Hurt("You ran into a shield. Slide under it or jump on it."))
+            else if (gap < 0.85 && away < 0.7 && up < 1.3 && run.Health.Hurt("You ran into a shield. Slide under it or jump on it."))
                 Done = true;
         }
 

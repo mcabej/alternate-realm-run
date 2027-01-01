@@ -111,10 +111,10 @@ namespace RealmRun
             endPart.Part = won ? r.BasePay / (float)r.Gate.Worth : (float)(r.You.D / r.Course.End);
             endGain.text = session.GainWords;
             endBar.Part = (float)session.LevelPart;
-            scores[0].text = $"{r.Cuts} of {r.Course.Crowd}";
-            scores[1].text = $"{r.Answered} of {r.Blows}";
-            scores[2].text = r.Combos.ToString();
-            scores[3].text = r.Hits.ToString();
+            scores[0].text = $"{r.Tally.Cuts} of {r.Course.Crowd}";
+            scores[1].text = $"{r.Tally.Answered} of {r.Tally.Blows}";
+            scores[2].text = r.Tally.Combos.ToString();
+            scores[3].text = r.Tally.Hits.ToString();
             again.text = won ? $"Go deeper for {session.NextPayTimes}×" : "Run again";
             back.text =
                 won ? $"Bank {r.Pot} coins"

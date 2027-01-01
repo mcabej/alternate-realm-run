@@ -222,8 +222,8 @@ static class SoundTest
                     runner.Play(run, clock);
                 else
                     fighter.Play(run, clock);
-                if (run.Lives < 2 && (to == null || run.You.D < run.Course.End * 0.9))
-                    run.Lives = run.MaxLives;
+                if (run.Health.Lives < 2 && (to == null || run.You.D < run.Course.End * 0.9))
+                    run.Health.Lives = run.Health.Max;
             }
             var a = run.Fight?.Attack;
             var before = a?.Now;
@@ -275,6 +275,6 @@ static class SoundTest
             }
         }
         if (to != null)
-            Console.WriteLine($"{N(clock)} seconds, {run.Mode}, {run.Cuts} cut");
+            Console.WriteLine($"{N(clock)} seconds, {run.Mode}, {run.Tally.Cuts} cut");
     }
 }

@@ -91,15 +91,15 @@ namespace RealmRun
         internal bool Clash(Mob i)
         {
             double due = Math.Max(Gate.Rebound, LastDue() + Gate.Every);
-            if (i.Bounced || Safe > 0 || !Open(You.D + 2, You.D + You.Speed * (due + 0.35) + 5))
+            if (i.Bounced || Health.Safe > 0 || !Open(You.D + 2, You.D + You.Speed * (due + 0.35) + 5))
                 return false;
             i.Bounced = i.Coming = true;
             i.Due = i.Span = due;
             You.Speed *= 0.86;
-            ChainLeft = Math.Max(ChainLeft, ChainTime * 0.6);
-            Freeze = 0.075;
-            SwingSide = -SwingSide;
-            Events.Add(
+            Tally.KeepChain(0.6);
+            Moment.Freeze = 0.075;
+            Moment.OtherSide();
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Clash,
@@ -120,7 +120,7 @@ namespace RealmRun
                 i.X += Clamp(You.X - i.X, -3 * dt, 3 * dt);
                 if (i.Beaten <= 0)
                 {
-                    Freeze = 0.05;
+                    Moment.Freeze = 0.05;
                     Cut(i, true);
                 }
                 return;
@@ -141,9 +141,9 @@ namespace RealmRun
             i.Coming = false;
             i.Swung = 1;
             i.Past = true; // it lands, and he is behind you
-            if (Math.Abs(i.X - You.X) < 1.4 && Math.Abs(You.Y - i.Y) < 1.3 && Hurt(BlowKind.Cut))
+            if (Math.Abs(i.X - You.X) < 1.4 && Math.Abs(You.Y - i.Y) < 1.3 && Health.Hurt(BlowKind.Cut))
             {
-                Blows++;
+                Tally.AddBlow(false);
                 lateTap = 0.2;
             }
         }
@@ -162,7 +162,7 @@ namespace RealmRun
                 if (lateTap > 0)
                 {
                     lateTap = 0;
-                    Say(EventKind.Late);
+                    Moment.Say(EventKind.Late);
                 }
                 return;
             }
@@ -173,11 +173,11 @@ namespace RealmRun
                 i.Beaten = Riposte;
                 i.Swung = 1;
                 calm = 0.16;
-                SwingSide = -SwingSide;
-                Freeze = perfect ? 0.11 : 0.06;
-                Charge = Math.Min(FullCharge, Charge + (perfect ? 8 : 4));
-                Answer();
-                Events.Add(
+                Moment.OtherSide();
+                Moment.Freeze = perfect ? 0.11 : 0.06;
+                Tally.AddCharge(perfect ? 8 : 4);
+                Tally.AddBlow(true);
+                Moment.Add(
                     new GameEvent
                     {
                         Kind = EventKind.Parry,
@@ -190,7 +190,7 @@ namespace RealmRun
                 return;
             }
             i.Early++;
-            Say(EventKind.Early);
+            Moment.Say(EventKind.Early);
         }
     }
 }

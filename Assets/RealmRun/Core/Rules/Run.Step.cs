@@ -8,16 +8,15 @@ namespace RealmRun
         // ---------- One tick ----------
         public void Step(double dt)
         {
-            if (Freeze > 0)
+            if (Moment.Freeze > 0)
             {
-                Freeze -= dt;
+                Moment.Freeze -= dt;
                 return;
             }
             if (!Active)
                 return;
             Time += dt;
-            Safe = Math.Max(0, Safe - dt);
-            Slowed = Math.Max(0, Slowed - dt * 0.8);
+            Health.Pass(dt);
             lateTap = Math.Max(0, lateTap - dt);
             calm = Math.Max(0, calm - dt);
             if (Mode == Mode.Fight)
@@ -26,21 +25,18 @@ namespace RealmRun
                 StepFight(dt);
                 return;
             }
-            if (Chain > 0 && (ChainLeft -= dt) <= 0)
-            {
-                Say(EventKind.Drop);
-                Chain = 0;
-            }
-            Land(You.Run(Course, You.TopSpeed * (1 + Math.Min(1, Chain / 40.0) * 0.28) * (1 - Slowed * 0.45), dt));
+            if (Tally.DropsChain(dt))
+                Moment.Say(EventKind.Drop);
+            Land(You.Run(Course, You.TopSpeed * Tally.Haste * Health.Pace, dt));
             Meet(dt);
         }
 
         void Land(Footing footing)
         {
             if (footing == Footing.Fell)
-                LoseLife("You fell down a pit.");
+                Health.LoseLife("You fell down a pit.");
             if (footing == Footing.Lifted)
-                Safe = 0.7;
+                Health.Protect(0.7);
         }
 
         void Meet(double dt)
@@ -73,8 +69,8 @@ namespace RealmRun
         internal void Gain(Power p)
         {
             Gear.Powers.Add(p);
-            Lives = Math.Min(Lives, MaxLives);
-            Events.Add(new GameEvent { Kind = EventKind.Power, Power = p });
+            Health.Limit();
+            Moment.Add(new GameEvent { Kind = EventKind.Power, Power = p });
         }
     }
 }

@@ -166,7 +166,7 @@ namespace RealmRun
                     shake = 0.35;
                     break;
                 case EventKind.Hit:
-                    Slice(s.SwingSide > 0 ? 'r' : 'l');
+                    Slice(s.Moment.SwingSide > 0 ? 'r' : 'l');
                     Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3);
                     if (e.Flag)
                         punch = Math.Max(punch, 0.06);
@@ -183,7 +183,7 @@ namespace RealmRun
                     returned = e.Far;
                     if (!returned)
                         break;
-                    clashHand = s.SwingSide;
+                    clashHand = s.Moment.SwingSide;
                     clashAt = new Vec(s.You.X + (me?.Ox ?? 0), s.You.Y + 1.2, -(s.You.D + (me?.Oz ?? 0) + 0.8));
                     Ring(e.Flag, 0); // only his wave met your blade, and it flies back at him
                     for (int i = -3; i < 4; i++)

@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using static RealmRun.Tuning;
 
 namespace RealmRun
@@ -32,34 +30,26 @@ namespace RealmRun
         // First: items on the course before this one are behind you
         public Realm Realm { get; private set; }
         public Course Course { get; private set; }
-        public Mode Mode;
+        public Runner You { get; private set; }
+        public Health Health { get; private set; }
+        public Tally Tally { get; private set; }
+        public Moment Moment { get; private set; }
         public double Time;
         public int First;
-        public readonly List<GameEvent> Events = new List<GameEvent>();
-        public int Lives,
-            Chain,
-            BestChain,
-            Cuts,
-            Hits,
-            Blows,
-            Answered,
-            Combos,
-            Pay,
-            BasePay;
-        public string Why; // what the last thing that hurt you has to say, for the end screen
-        public double ChainLeft,
-            Charge;
-
-        public Runner You { get; private set; }
-        public double Safe,
-            Slowed,
-            Freeze; // Freeze: the short stop when a blow lands
         int ricochet;
+        bool won;
 
+        /// <summary>What you were paid for this gate, and what that was before going deeper made it more.</summary>
+        public int Pay { get; private set; }
+        public int BasePay { get; private set; }
+
+        public Mode Mode =>
+            Health.Dead ? Mode.Lose
+            : won ? Mode.Win
+            : Fight != null ? Mode.Fight
+            : Mode.Run;
         public GateTuning Gate => Gates[Tier];
-        public int MaxLives => Math.Max(1, Gate.Lives + Gear.Hunter.ExtraLives - (Gear.Has(Power.Greed) ? 1 : 0));
         public bool Active => Mode == Mode.Run || Mode == Mode.Fight;
-        public double ChainTime => Gate.Hold * Gear.Hand.Hold;
 
         /// <summary>only: the realm every gate leads to. Leave it out and each leads to its own.</summary>
         public Run(int tier, Weapon weapon, uint seed, Hunter hunter = null, Realm only = null)
@@ -79,29 +69,25 @@ namespace RealmRun
                 Tier++;
             else
                 Again++;
-            Enter(Lives + 1);
+            Enter(Health.Lives + 1);
         }
 
         void Enter(int lives)
         {
-            Mode = Mode.Run;
-            Time = Safe = Slowed = Freeze = 0;
+            Time = 0;
+            won = false;
             ricochet = 0;
-            You = new Runner(Gear, Gate.Speed, Gate.Speed * (1 + Again * 0.07), Events); // past the last gate it just keeps getting faster
-            Lives = Math.Min(lives, MaxLives);
-            Chain = BestChain = Cuts = Hits = Blows = Answered = Combos = 0;
-            ChainLeft = Charge = 0;
             tapLock = commit = wantParry = quiet = late = lateTap = calm = 0;
-            SwingSide = 1;
             Lunge = null;
             Fight = null;
-            Events.Clear();
+            Moment = new Moment();
+            Tally = new Tally(Gate, Gear);
+            You = new Runner(Gear, Gate.Speed, Gate.Speed * (1 + Again * 0.07), Moment); // past the last gate it just keeps getting faster
+            Health = new Health(lives, Gate, Gear, You, Tally, Moment);
             First = 0;
             Realm = only ?? Realms.Behind(Tier);
             Course = Realm.Lay(new Visit(Gate, Depth, Tier == 0 && Depth == 1, Gear.Wanted()), chance);
         }
-
-        internal void Say(EventKind kind) => Events.Add(new GameEvent { Kind = kind });
 
         // ---------- What you can do ----------
         public void Jump()

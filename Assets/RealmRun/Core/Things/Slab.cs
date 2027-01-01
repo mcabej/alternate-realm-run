@@ -6,7 +6,7 @@ namespace RealmRun
         internal override void Meet(Run run, double away, double gap, double dt)
         {
             if (away < 0.2 && away > -Len && run.You.X > From - 0.25 && run.You.X < To + 0.25 && run.You.Y < 3)
-                run.Hurt("You ran into a wall.");
+                run.Health.Hurt("You ran into a wall.");
         }
 
         internal override bool Solid(double x, double d) => d > D - 0.2 && d < D + Len && x > From - 0.35 && x < To + 0.35;
