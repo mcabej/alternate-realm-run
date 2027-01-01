@@ -54,7 +54,7 @@ static class GateTest
                     int gate = Math.Min(save.Rank + 1, Tuning.Gates.Length - 1); while (save.Points > 0) { if (save.strength <= save.vitality && save.strength < Hunter.MostPoints) save.strength++; else if (save.vitality <= save.senses && save.vitality < Hunter.MostPoints) save.vitality++; else save.senses++; }
                     var s = new Run(gate, (Weapon)0, (uint)(c * 7919 + run * 101 + 7), save.MakeHunter()); var runner = new Runner(p, run * 31 + c); var fighter = new Fighter(p, run * 17 + c); double clock = 0;
                     while (s.Active && clock < 900) { if (s.Fight == null) runner.Play(s, clock); else fighter.Play(s, clock); s.Step(1 / 60.0); s.Events.Clear(); clock += 1 / 60.0; }
-                    minutes += clock / 60; save.xp += s.Xp; if (s.Mode != Mode.Win) continue; coins += s.BasePay; save.paid[gate] = s.BasePay; firsts[c, gate] = (run, minutes, save.Level, coins);
+                    minutes += clock / 60; save.xp += s.Xp; if (s.Mode != Mode.Win) continue; coins += s.BasePay; save.Pays(gate, s.BasePay); firsts[c, gate] = (run, minutes, save.Level, coins);
                 }
             });
             string line = $"{p.Name,-8}"; for (int g = 0; g < Tuning.Gates.Length; g++) { var all = Enumerable.Range(0, climbs).Select(c => firsts[c, g]).OrderBy(f => f?.runs ?? 999).ToList(); var f = all[climbs / 2]; line += $"  {Tuning.Gates[g].Name}: " + (f == null ? "not yet" : $"run {f.Value.runs}, {f.Value.minutes:0} min, level {f.Value.level}, {f.Value.coins} coins"); }

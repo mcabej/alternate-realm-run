@@ -1,0 +1,19 @@
+namespace RealmRun
+{
+    /// <summary>What happened at one gate, for anything at home that cares. Made once for every gate, won or lost. A gate you went deeper into gets its own.</summary>
+    public sealed class Report
+    {
+        public readonly int Gate, Depth, Cuts, Crowd, Hits, Blows, Answered, Combos, Pay, Xp; // Crowd: how many there were to cut. Pay: what it was worth before any going deeper. Nothing if you fell
+        public readonly Weapon Weapon; public readonly bool Won, First; // First: that king had never fallen before
+        readonly int[] felled;
+
+        public Report(Run run, int[] felled, bool first)
+        {
+            Gate = run.Tier; Depth = run.Depth; Cuts = run.Cuts; Crowd = (int)run.Total; Hits = run.Hits; Blows = run.Blows; Answered = run.Answered; Combos = run.Combos; Weapon = run.Weapon; Xp = run.Xp;
+            Won = run.Mode == Mode.Win; Pay = Won ? run.BasePay : 0; First = Won && first; this.felled = (int[])felled.Clone();
+        }
+
+        /// <summary>How many of those fell in the fights, the king among them.</summary>
+        public int Felled(FoeKind kind) => felled[(int)kind];
+    }
+}

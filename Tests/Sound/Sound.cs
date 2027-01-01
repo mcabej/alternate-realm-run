@@ -42,7 +42,7 @@ static class SoundTest
 
     static void Listen(int gate, uint seed, TextWriter to, Tally t = null)
     {
-        t ??= new Tally(); var save = new SaveData { xp = Growth.XpFor(Math.Max(1, Tuning.Gates[gate].For)) }; save.paid = save.paid.Select((_, i) => i < gate ? 1 : 0).ToArray(); save.gate = gate; save.Repair(); save.weapons.AddRange(new[] { 1, 2 }); save.weapon = to != null ? 0 : (int)(seed % 3);
+        t ??= new Tally(); var save = new SaveData { xp = Growth.XpFor(Math.Max(1, Tuning.Gates[gate].For)) }; for (int i = 0; i < gate; i++) save.Pays(i, 1); save.Gate = gate; save.Repair(); save.weapons.AddRange(new[] { "Hammer", "Hook" }); save.Weapon = to != null ? Weapon.Sword : (Weapon)(seed % 3);
         for (int p = save.Points, k = 0; k < p; k++) if (k % 3 == 0) save.strength++; else if (k % 3 == 1) save.vitality++; else save.senses++;
         foreach (string known in new[] { "steer" }) save.Learn(known); var session = new Session(save, new Look(), () => seed); var ears = new Ears(session, (int)seed); double clock = 0, going = 0; var lastTake = new Dictionary<Cue, int>(); var recent = new Queue<double>();
         // Every swing, by when it peaks, to hold against when the blows land

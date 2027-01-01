@@ -13,6 +13,7 @@
 !/Tests/BossPace/BossPace.csproj
 !/Tests/Gates/Gates.csproj
 !/Tests/Sound/Sound.csproj
+!/Tests/Save/Save.csproj
 *.sln
 *.slnx
 *.user
@@ -41,6 +42,10 @@ sysinfo.txt
 # The sound test
 /Tests/Sound/bin/
 /Tests/Sound/obj/
+
+# The save test
+/Tests/Save/bin/
+/Tests/Save/obj/
 
 # Raw sounds from ElevenLabs: their terms do not allow publishing them on their own
 /Art/Sound/takes/

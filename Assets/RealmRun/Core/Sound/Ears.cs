@@ -221,19 +221,19 @@ namespace RealmRun
         }
 
         // ---------- The pages: what changed since the last frame ----------
-        int coins, points, weapon, gate, count, locked; string refused; bool wasGoing; Page page; int moves;
-        void Remember() { var s = session.Save; coins = s.coins; points = s.Points; weapon = s.weapon; gate = s.gate; refused = session.Refused; page = session.Page; locked = session.Locked; moves = s.carried.Count; }
+        int coins, points, gate, count, locked; Weapon weapon; string refused; bool wasGoing; Page page; int moves;
+        void Remember() { var s = session.Save; coins = s.Coins; points = s.Points; weapon = s.Weapon; gate = s.Gate; refused = session.Room?.Refused; page = session.Page; locked = session.Locked; moves = s.carried.Count; }
 
         void Screens(double going)
         {
             var s = session.Save;
             if (going > 0 && !wasGoing) Say(Cue.Portal, skip: 0.35); wasGoing = going > 0; // he is through 0.55 seconds after the tap, as it lets go
             if (session.Paused && session.CountDown != count && session.CountDown > 0) Say(Cue.Count, higher: session.CountDown == 1 ? 3 : 0); count = session.CountDown;
-            if (s.coins < coins) Say(Cue.Buy); else if (s.coins > coins) Say(Cue.Bank);
-            else if (session.Refused != null && session.Refused != refused || session.Locked >= 0 && session.Locked != locked) Say(Cue.Locked);
-            else if (s.weapon != weapon) Say(s.weapon == (int)Weapon.Hammer ? Cue.TakeHammer : s.weapon == (int)Weapon.Hook ? Cue.TakeHook : Cue.TakeSword);
+            if (s.Coins < coins) Say(Cue.Buy); else if (s.Coins > coins) Say(Cue.Bank);
+            else if (session.Room?.Refused != null && session.Room.Refused != refused || session.Locked >= 0 && session.Locked != locked) Say(Cue.Locked);
+            else if (s.Weapon != weapon) Say(s.Weapon == Weapon.Hammer ? Cue.TakeHammer : s.Weapon == Weapon.Hook ? Cue.TakeHook : Cue.TakeSword);
             else if (session.Page == Page.Hunter && page == Page.Hunter && s.Points < points) Say(Cue.Raise);
-            else if ((s.gate != gate || session.Locked < 0 && locked >= 0) && session.Page == Page.Menu || s.carried.Count != moves) Say(Cue.Choose);
+            else if ((s.Gate != gate || session.Locked < 0 && locked >= 0) && session.Page == Page.Menu || s.carried.Count != moves) Say(Cue.Choose);
             Remember();
         }
         /// <summary>Any button.</summary>

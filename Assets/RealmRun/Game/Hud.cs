@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace RealmRun
 {
-    /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Growing.cs has the hunter and the forge. It only reads the session.</summary>
+    /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Growing.cs has the hunter, and every room of the base is a RoomPage. It only reads the session.</summary>
     public sealed partial class Hud
     {
         sealed class Switch { public Forged Face; public Image Picture; public GameObject Off; public Held Held; public void Stand(float fromRight, bool bare) { Face.color = bare ? Ui.Clear : Ui.Stone; var r = Face.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(bare && fromRight > 0 ? 0 : 1, 1); r.anchoredPosition = new Vector2(bare ? 0 : -fromRight, 0); } public void Show(bool on) { Picture.color = Ui.Hex(on ? 0xeef2ff : 0x6b7599); Off.SetActive(!on); } }
@@ -21,6 +21,8 @@ namespace RealmRun
         readonly List<Forged> hearts = new List<Forged>(); readonly List<Mark> marks = new List<Mark>(); readonly Card[] cards = new Card[FightTuning.Combos.Length]; readonly Side[] sides = new Side[2]; int shownLives = -1, shownMax = -1, shownChain = -1, shownStage = -1; double shownCharge = -1; string shownKeys; bool shownFight; Page lastPage; Item shownGate; bool? shownSide; float lost, grew, was = 1, beat, blaze;
         // The other pages
         readonly Text gateWords, startWord, atStake, endTitle, endPay, endGain, endWords; readonly Pick toHunter, toForge; readonly Sprite[] weaponPictures; readonly Forged start; readonly Component[] turns = new Component[2]; readonly Text[] scores = new Text[4]; readonly Text again, back; readonly Forged endPart, endBar;
+
+        readonly RoomPage[] rooms;
 
         sealed class Card { public Forged Paper; public CanvasGroup Group; public Arrow[] Arrows; public Image[] Lit; }
         sealed class Side { public Text Name, Words; public Forged Paper; }
@@ -67,7 +69,7 @@ namespace RealmRun
             gateWords = Ui.Words("Gate words", foot, 16, Ui.Ink, false, TextAnchor.UpperCenter).Row(0, 20).Lift();
             weaponPictures = new Sprite[Tuning.WeaponCount]; for (int i = 0; i < weaponPictures.Length; i++) weaponPictures[i] = Resources.Load<Sprite>("Icons/" + (Weapon)i);
             var row = Ui.Group("Buttons", foot).Row(Foot - 82, 82); toHunter = Ui.Choice("To hunter", row, "", 14, Ui.Gold, Resources.Load<Sprite>("Icons/Hero face"), session.ShowHunter); toHunter.Face.Put(0, 0, 84, 82);
-            toForge = Ui.Choice("To forge", row, "Forge", 14, Ui.Blade, weaponPictures[0], session.ShowForge); toForge.Face.Put(270, 0, 84, 82); start = Ui.Press("Start", row, "", true, 42, 82, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(93, 0, 93); startWord = start.GetComponentInChildren<Text>(); lit.Add(start);
+            toForge = Ui.Choice("To forge", row, "Forge", 14, Ui.Blade, weaponPictures[0], () => session.Visit(session.Forge)); toForge.Face.Put(270, 0, 84, 82); start = Ui.Press("Start", row, "", true, 42, 82, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(93, 0, 93); startWord = start.GetComponentInChildren<Text>(); lit.Add(start);
 
             // ---------- The two switches, side by side on a plate each in the pause. On the menu only their pictures, one in each corner, clear of the name ----------
             switches = Ui.Group("Switches", stage); switchGroup = switches.gameObject.AddComponent<CanvasGroup>(); musicSwitch = MakeSwitch("Music", 46, () => { if (Woken(musicSwitch)) return; session.Save.musicOff = !session.Save.musicOff; session.Keep(); ShowPage(); }); soundSwitch = MakeSwitch("Sound", 0, () => { if (Woken(soundSwitch)) return; session.Save.soundOff = !session.Save.soundOff; session.Keep(); ShowPage(); });
@@ -83,7 +85,7 @@ namespace RealmRun
             endWords = Ui.Words("Words", end, 16, Ui.Ink);
             again = Ui.Press("Again", end, "", true, 28, 62, () => { if (session.Run.Mode == Mode.Win) session.GoDeeper(); else session.StartRun(); }).GetComponentInChildren<Text>(); lit.Add(again.GetComponentInParent<Forged>());
             back = Ui.Press("Back", end, "", false, 16, 48, () => { if (session.Run.Mode == Mode.Win) session.Bank(); else { session.ShowMenu(); if (session.Save.Points > 0) session.ShowHunter(); } }).GetComponentInChildren<Text>();
-            MakeHunter(); MakeForge(); MakeCredits(); through = Ui.Block("Through the gate", stage, Ui.Clear).Fill();
+            MakeHunter(); rooms = new RoomPage[] { new ForgePage(this, session) }; MakeCredits(); through = Ui.Block("Through the gate", stage, Ui.Clear).Fill();
         }
 
         static void MakeEventSystem(Transform parent)
@@ -112,13 +114,16 @@ namespace RealmRun
         void ShowSwitches() { musicSwitch.Show(heard && !session.Save.musicOff); soundSwitch.Show(heard && !session.Save.soundOff); }
 
         // Rows stacked up from the bottom of the screen, on the dark the hall fades into
-        RectTransform MakePanel(string name, float gap)
+        internal RectTransform MakePanel(string name, float gap)
         {
             var r = Ui.Group(name, stage); r.anchorMin = Vector2.zero; r.anchorMax = new Vector2(1, 0); r.pivot = new Vector2(0.5f, 0); r.sizeDelta = Vector2.zero; r.gameObject.AddComponent<Rise>(); var dark = Ui.Hex(0x0d1122, 0.93f);
             var floor = Ui.Block("Dark", r, dark).Fill(0, 40, 0, -40); floor.gameObject.AddComponent<LayoutElement>().ignoreLayout = true; floor.raycastTarget = true; // it goes on below, so the page can rise
             var fade = Ui.Picture("Fade", r, dark, Skin.Fade); fade.gameObject.AddComponent<LayoutElement>().ignoreLayout = true; var f = fade.rectTransform; f.anchorMin = new Vector2(0, 1); f.anchorMax = Vector2.one; f.pivot = new Vector2(0.5f, 0); f.sizeDelta = new Vector2(0, 150); f.anchoredPosition = new Vector2(0, -40);
             stacks.Add(Ui.Stack(r, 18, 20, 20, gap)); r.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize; return r;
         }
+
+        /// <summary>A button that glows in the colour of the gate.</summary>
+        internal void Lit(Forged button) => lit.Add(button);
 
         // Somebody's face in a frame, a little larger than the frame
         static Forged Portrait(string icon, Transform parent, float size)
@@ -158,7 +163,7 @@ namespace RealmRun
         /// <summary>Escape, or the back button on Android.</summary>
         public void Back()
         {
-            if (room.Going > 0) return; if (credits.gameObject.activeSelf) HideCredits(); else if (session.Paused) { session.Resume(); ShowPage(); } else if (session.Page == Page.Hunter || session.Page == Page.Forge) session.ShowMenu(); else session.Pause();
+            if (room.Going > 0) return; if (credits.gameObject.activeSelf) HideCredits(); else if (session.Paused) { session.Resume(); ShowPage(); } else if (session.Page == Page.Hunter || session.Page == Page.Room) session.ShowMenu(); else session.Pause();
         }
 
         static void On(Component c, bool on) { if (c.gameObject.activeSelf != on) c.gameObject.SetActive(on); }
@@ -167,15 +172,15 @@ namespace RealmRun
         public void ShowPage()
         {
             bool named = credits.gameObject.activeSelf, waiting = session.Paused && session.CountDown == 0;
-            On(menu, session.Page == Page.Menu && !named); On(crown, session.Page == Page.Menu && !named); On(pause, waiting); On(end, session.Page == Page.End); On(hunter, session.Page == Page.Hunter && !named); On(forge, session.Page == Page.Forge); shownLives = shownChain = shownStage = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
-            for (int i = 0; i < cards.Length; i++) On(cards[i].Group, session.Save.carried.Contains(i)); // only what he carries
+            On(menu, session.Page == Page.Menu && !named); On(crown, session.Page == Page.Menu && !named); On(pause, waiting); On(end, session.Page == Page.End); On(hunter, session.Page == Page.Hunter && !named); foreach (var r in rooms) On(r.Panel, r.Here); shownLives = shownChain = shownStage = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
+            for (int i = 0; i < cards.Length; i++) On(cards[i].Group, session.Save.Carries((ComboKind)i)); // only what he carries
             On(switches, waiting || session.Page == Page.Menu && !named); bool bare = session.Page == Page.Menu; musicSwitch.Stand(46, bare); soundSwitch.Stand(0, bare); ShowSwitches();
-            if (session.Page == Page.Hunter) ShowHunter(); if (session.Page == Page.Forge) ShowForge();
+            if (session.Page == Page.Hunter) ShowHunter(); foreach (var r in rooms) if (r.Here) r.Show();
             if (session.Page == Page.Menu)
             {
                 var save = session.Save; bool shut = session.Shut; gateWords.text = session.GateWords; On(turns[0], session.Shown > 0); On(turns[1], session.Shown < Tuning.Gates.Length - 1);
                 start.Kind = shut ? Forged.Shape.Plate : Forged.Shape.Gate; start.color = shut ? Ui.Stone : Ui.White; start.Bright = shut ? 0 : 0.9f; start.GetComponent<Button>().interactable = !shut; startWord.text = shut ? "Closed" : "Run"; startWord.fontSize = shut ? 28 : 42; startWord.color = shut ? Ui.Hex(0x8b97bf) : Ui.White;
-                toHunter.Name.text = save.Points > 1 ? $"{save.Points} points" : save.Points > 0 ? "1 point" : $"Level {save.Level}"; toHunter.Name.color = save.Points > 0 ? Ui.Gold : Ui.Ink; toHunter.Face.Bright = save.Points > 0 ? 1 : 0; toForge.Picture.sprite = weaponPictures[save.weapon]; toForge.Name.color = Ui.Ink;
+                toHunter.Name.text = save.Points > 1 ? $"{save.Points} points" : save.Points > 0 ? "1 point" : $"Level {save.Level}"; toHunter.Name.color = save.Points > 0 ? Ui.Gold : Ui.Ink; toHunter.Face.Bright = save.Points > 0 ? 1 : 0; toForge.Picture.sprite = weaponPictures[(int)save.Weapon]; toForge.Name.color = Ui.Ink;
             }
             if (session.Page == Page.Playing) { PlaceMarks(); if (lastPage != Page.Playing) blaze = 1; } lastPage = session.Page;
             if (waiting) { int pot = session.Run.Pot; atStake.text = pot > 0 ? $"Leave now and you lose the {pot} coins you have at stake." : $"Gate {session.Run.Gate.Name}. A run you leave pays nothing."; }

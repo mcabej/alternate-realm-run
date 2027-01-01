@@ -45,16 +45,27 @@ The Android build is signed with Unity's debug key, so it installs from the file
 | Folder | What it is |
 | --- | --- |
 | `Assets/RealmRun/Core/Rules` | The game itself, with no Unity in it. Start with `Tuning.cs` and `FightTuning.cs` for speeds, damage and enemy moves |
-| `Assets/RealmRun/Core/Play` | Touch steering, hints, words, which screen is up, and what is saved. `Growing.cs` has levels, ranks and the forge |
+| `Assets/RealmRun/Core/Play` | Touch steering, hints, words, which screen is up, and what is saved. `Growing.cs` has levels and ranks |
+| `Assets/RealmRun/Core/Home` | The base: its rooms, what you can hold, who works there, and the time that goes by while you are away |
 | `Assets/RealmRun/Core/Sound` | What you hear and when. `Cues.cs` has every sound and how loud it is |
 | `Assets/RealmRun/Core/Look` | Who does what and when, the camera, and which model goes where. `Clips.cs` lists every movement and when each cut lands. The hall's grey shapes are still laid out here, unseen |
-| `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` plays the characters' clips, `ModelDrawer.cs` draws the rest. `Hud.cs`, `Growing.cs` and `Credits.cs` are the screens, `Ui.cs` and `Forged.cs` the pieces they are made of, `Sounds.cs` plays the sound, and `GateRoom.cs` is the gate you stand in front of on the menu |
+| `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` plays the characters' clips, `ModelDrawer.cs` draws the rest. `Hud.cs`, `Growing.cs`, `ForgePage.cs` and `Credits.cs` are the screens, `Storage.cs` keeps the save, `Ui.cs` and `Forged.cs` the pieces they are made of, `Sounds.cs` plays the sound, and `GateRoom.cs` is the gate you stand in front of on the menu |
 | `Assets/RealmRun/Resources` | The models, their movements, their textures, the shaders, the fonts, the music, the sounds and the credits. The pictures in `Icons` are taken from the models, and `Textures/Ranks.png` holds the gates' letters: after changing a model, the font or the gates, choose Realm Run > Take the pictures again |
 | `Art` | The same models as Blender files, the clips in `Moves` with the script that packs them, the title as a drawing, and the raw sounds with the scripts that build them |
 | `docs/ANIMATION.md` | How things move, and the standard for anything new that does |
 | `Prototype` | The web version, kept to compare against |
 | `docs/AUDIO.md` | How the sound works, and the rules to keep |
 | `docs/GAME-DIRECTION.md` | What was decided, tried and rejected |
+
+## Adding to the base
+
+- **A room**: write a `Room` in `Core/Home`, list it in `Home.cs`, and give it a `RoomPage` in `Game`, listed in `Hud.cs`. `Hear` tells it how each gate went and `Pass` how many seconds went by, with the game open or shut. Nothing in `Core/Rules` has to know.
+- **Something to hold**, such as an ingredient: a name in `Goods`. The wallet holds any amount of anything.
+- **The save**: everything is kept by name, so weapons, combos and gates can be added or moved freely. Never change a name that is already kept. A new field needs nothing special: older saves start with its default.
+
+## Checking the save
+
+`dotnet run -c Release` in `Tests/Save` opens old and damaged saves, buys things, puts the clock back and plays real gates, and fails if anything is lost or counted twice. Run it after changing `SaveData.cs` or anything in `Core/Home`. It needs .NET 8.
 
 ## Checking the difficulty
 
