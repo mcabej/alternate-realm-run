@@ -20,6 +20,7 @@ static class ArtTest
     static readonly Dictionary<string, Fbx> files = new Dictionary<string, Fbx>();
     static readonly HashSet<string> wrong = new HashSet<string>();
     static readonly HashSet<Clip> played = new HashSet<Clip>();
+    static readonly HashSet<string> credited = new HashSet<string>(); // what is in the game, as the credits call it
 
     static int Main()
     {
@@ -50,7 +51,11 @@ static class ArtTest
             if (role == null)
                 Wrong("somebody in a Cast is not made yet: the list stands above them");
             else
+            {
                 There(role);
+                if (!credited.Any(use => use.StartsWith(role.Name)))
+                    Wrong($"no list in Credits says who made the {role.Name}");
+            }
         foreach (var (name, clip) in Named<Clip>())
             There(name, clip);
         foreach (var realm in Realms.All)
@@ -216,6 +221,7 @@ static class ArtTest
                 var makers = Maker.Read(new[] { File.ReadAllText(file) });
                 if (makers.Count == 0)
                     Wrong($"Credits/{Path.GetFileName(file)} credits nobody");
+                credited.UnionWith(makers.SelectMany(m => m.Works).SelectMany(w => w.Uses));
                 foreach (var work in makers.SelectMany(m => m.Works))
                     if (!allowed.Contains(work.Licence))
                         Wrong($"{work.Name} is under {work.Licence}, and nobody has read whether that allows a game that is sold");
