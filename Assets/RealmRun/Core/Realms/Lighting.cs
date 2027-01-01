@@ -19,5 +19,14 @@ namespace RealmRun
         /// <summary>The flame itself: its own orange, unless the place burns something else. And the air round it.</summary>
         public Tint Flame,
             Air = new Tint(1, 0.50f, 0.16f);
+
+        /// <summary>How many metres the torches along the sides reach. Nothing: there are none.</summary>
+        public float Torchlight = 6.9f;
+
+        /// <summary>How much the ground shines, from dry to wet through: 0 to 1.</summary>
+        public float Wet = 1;
+
+        /// <summary>How much of what is below the ground is lost in the rift, from nothing to all of it: 0 to 1.</summary>
+        public float Abyss = 1;
     }
 }
