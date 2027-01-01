@@ -18,7 +18,7 @@ namespace RealmRun
         GruntEffort, GruntDie, Bones, MinionHiss, MinionDie, BladeEffort, BladeDie, TwinEffort, TwinDie, BruteEffort, BruteHurt, BruteDie, GiantStep,
         KingEffort, KingHurt, KingRoar, KingBreath, KingDie, KingLand,
         // The hall
-        Portal, Power, Life, Embers, Fight, KingComes, ChainLost,
+        Portal, Power, Life, Fight, KingComes, ChainLost,
         // The pages
         Tap, Choose, Locked, TakeSword, TakeHammer, TakeHook, Buy, Raise, Bank, Count
     }
@@ -67,7 +67,7 @@ namespace RealmRun
             [Cue.KingEffort] = new CueTuning { Bus = Bus.Voices, Takes = 5, Gap = 1.2, Bend = 0.4 }, [Cue.KingHurt] = new CueTuning { Bus = Bus.Voices, Takes = 3, Gap = 1.8, Bend = 0.4 }, [Cue.KingRoar] = new CueTuning { Bus = Bus.Voices, Takes = 3, Gap = 2, Bend = 0.3, Duck = -8, DuckTime = 1.6 },
             [Cue.KingBreath] = new CueTuning { Bus = Bus.Voices, Takes = 2, Gap = 7, Bend = 0.4 }, [Cue.KingDie] = new CueTuning { Bus = Bus.Voices, Takes = 1, Bend = 0, Duck = -14, DuckTime = 2.5 }, [Cue.KingLand] = new CueTuning { Bus = Bus.Blows, Takes = 2, Volume = -1, Gap = 0.3, Duck = -10, DuckTime = 0.8 },
 
-            [Cue.Portal] = new CueTuning { Bus = Bus.World, Takes = 2, Peak = 0.90, Gap = 0.5, Duck = -4, DuckTime = 0.8 }, [Cue.Power] = new CueTuning { Bus = Bus.World, Takes = 2, Bend = 0 }, [Cue.Life] = new CueTuning { Bus = Bus.World, Takes = 1, Bend = 0, Gap = 0.5 }, [Cue.Embers] = new CueTuning { Bus = Bus.World, Takes = 3, Gap = 0.35 },
+            [Cue.Portal] = new CueTuning { Bus = Bus.World, Takes = 2, Peak = 0.90, Gap = 0.5, Duck = -4, DuckTime = 0.8 }, [Cue.Power] = new CueTuning { Bus = Bus.World, Takes = 2, Bend = 0 }, [Cue.Life] = new CueTuning { Bus = Bus.World, Takes = 1, Bend = 0, Gap = 0.5 },
             [Cue.Fight] = new CueTuning { Bus = Bus.World, Takes = 2, Duck = -5, DuckTime = 0.8 }, [Cue.KingComes] = new CueTuning { Bus = Bus.Blows, Takes = 1, Bend = 0, Duck = -12, DuckTime = 1.2 }, [Cue.ChainLost] = new CueTuning { Bus = Bus.World, Takes = 1, Gap = 0.5 },
 
             [Cue.Tap] = new CueTuning { Bus = Bus.Screens, Takes = 3, Bend = 0.3, Gap = 0.04 }, [Cue.Choose] = new CueTuning { Bus = Bus.Screens, Takes = 2, Bend = 0.3 }, [Cue.Locked] = new CueTuning { Bus = Bus.Screens, Takes = 1 },
