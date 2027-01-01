@@ -5,17 +5,20 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using RealmRun;
 
 /// <summary>
 /// Every part the code names is there to be drawn: the mesh in its file, the picture in Textures, and the part itself in a list that is got
-/// ready before a run. Unity would only say so once somebody sees the gap.
+/// ready before a run. Then a made-up player runs every gate of every realm, and nothing may be drawn that was not ready. Unity would only
+/// say so once somebody sees the gap.
 /// dotnet run -c Release
 /// </summary>
 static class ArtTest
 {
     static readonly string resources = Find("Assets/RealmRun/Resources");
-    static readonly Dictionary<string, HashSet<string>> files = new Dictionary<string, HashSet<string>>();
+    static readonly Dictionary<string, ILookup<string, string>> files = new Dictionary<string, ILookup<string, string>>();
     static int wrong;
 
     static int Main()
@@ -30,8 +33,51 @@ static class ArtTest
         foreach (var (name, part) in Named())
             if (!ready.Contains(part))
                 Wrong($"{name} is not in Parts.All or in what its realm is MadeOf");
+        Parallel.ForEach(
+            from realm in Realms.All
+            from tier in Enumerable.Range(0, Tuning.Gates.Length)
+            select (realm, tier),
+            at => Play(at.realm, at.tier)
+        );
         Console.WriteLine(wrong == 0 ? $"{ready.Count} parts, and all of them are there" : $"{wrong} things are wrong");
         return wrong == 0 ? 0 : 1;
+    }
+
+    static void Play(Realm realm, int tier)
+    {
+        const double dt = 1 / 60.0;
+        var ready = Parts.All.Concat(realm.MadeOf).ToHashSet();
+        var strange = new HashSet<Part>();
+        var run = new Run(tier, (Weapon)(tier % 3), (uint)tier + 1, null, realm);
+        var look = new Look(new Random(tier).NextDouble);
+        var player = new GateTest.Player
+        {
+            Name = "good",
+            Slow = 0.08,
+            Off = 0.03,
+            Wrong = 0.05,
+        };
+        var runner = new GateTest.Runner(player, tier);
+        var fighter = new GateTest.Fighter(player, tier);
+        double clock = 0;
+        for (; run.Mode != Mode.Win && clock < 900; clock += dt)
+        {
+            if (run.Active && run.Fight == null)
+                runner.Play(run, clock);
+            else if (run.Active)
+                fighter.Play(run, clock);
+            run.Health.Lives = 50;
+            run.Step(dt);
+            look.Draw(run, dt);
+            run.Moment.Events.Clear();
+            foreach (var part in look.Pen.Models.Select(m => m.Part).Concat(look.Cast.SelectMany(f => new Part[] { f.Left, f.Right })))
+                if (part != null && !ready.Contains(part) && strange.Add(part))
+                    Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
+        }
+        if (run.Mode != Mode.Win)
+            Wrong(
+                $"nobody got through gate {Tuning.Gates[tier].Name} of {realm.GetType().Name}, so what comes at its end was not looked at"
+            );
     }
 
     static IEnumerable<(string, Part)> Named() =>
@@ -50,8 +96,9 @@ static class ArtTest
         }
         if (part is Model m)
         {
-            if (!MeshesIn(m.File).Contains(m.Name))
-                Wrong($"there is no mesh called {m.Name} in Models/{m.File}.fbx");
+            int many = MeshesIn(m.File)[m.Name].Count();
+            if (many != 1)
+                Wrong($"there are {many} meshes called {m.Name} in Models/{m.File}.fbx");
             Picture(m.Name, m.Picture);
         }
         if (part is Block b)
@@ -72,23 +119,23 @@ static class ArtTest
     static string Named(string file, string folder) =>
         Path.ChangeExtension(Path.GetRelativePath(Path.Combine(resources, folder), file), null).Replace('\\', '/');
 
-    static HashSet<string> MeshesIn(string file)
+    static ILookup<string, string> MeshesIn(string file)
     {
         if (files.TryGetValue(file, out var names))
             return names;
         string path = Path.Combine(resources, "Models", file + ".fbx");
-        // An fbx writes each thing in it down as its name, two odd bytes and what it is
+        // How a binary fbx writes down a mesh
         return files[file] = !File.Exists(path)
-            ? new HashSet<string>()
+            ? new string[0].ToLookup(n => n)
             : Regex
-                .Matches(Encoding.Latin1.GetString(File.ReadAllBytes(path)), "([\\w. -]+)\0\u0001Model")
+                .Matches(Encoding.Latin1.GetString(File.ReadAllBytes(path)), "([\\w. -]+)\0\u0001ModelS\u0004\0\0\0Mesh")
                 .Select(m => m.Groups[1].Value)
-                .ToHashSet();
+                .ToLookup(n => n);
     }
 
     static void Wrong(string what)
     {
-        wrong++;
+        Interlocked.Increment(ref wrong);
         Console.WriteLine("WRONG: " + what);
     }
 
