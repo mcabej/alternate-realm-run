@@ -35,6 +35,17 @@ namespace RealmRun
             Span,
             Close; // seconds until the blow lands, how long it takes in all, and how fast he closes in
 
+        /// <summary>How many metres over the floor it flies, above whatever Y it is put at. 0: it walks.</summary>
+        public virtual double Flies => 0;
+
+        /// <summary>How high the floor is that it belongs to.</summary>
+        internal double Level => Y - Flies;
+
+        internal override void Placed(Chance chance) => Y += Flies;
+
+        /// <summary>It can be where the floor is this high. One that flies only needs it to be below.</summary>
+        internal bool CanBeOver(double floor) => Flies > 0 ? floor < Y : Math.Abs(floor - Y) <= 0.05;
+
         /// <summary>You can run into him: he is not dead, in the middle of a duel, or behind you.</summary>
         internal bool InYourWay => !Done && !Coming && Beaten <= 0 && !Past;
 
@@ -44,6 +55,9 @@ namespace RealmRun
 
         /// <summary>He has seen you and you are still ahead of him. away: metres until you reach him. soon: seconds.</summary>
         internal abstract void Come(Crowd crowd, double away, double soon, double dt);
+
+        /// <summary>He may be given any Mood, a duel among them, and knows what to do in it.</summary>
+        internal virtual bool Moody => false;
 
         /// <summary>For the dev menu: he lets go of whatever he was about to do to you.</summary>
         public virtual void Calm() { }
@@ -60,10 +74,10 @@ namespace RealmRun
         /// <summary>What you hear as he is cut down. x: where he is across the hall.</summary>
         internal abstract void Dies(Ears ears, double x);
 
-        /// <summary>Run close enough past him and you cut him down.</summary>
+        /// <summary>Run close enough past him and you cut him down, unless he blocks it.</summary>
         internal override void Meet(Run run, double away, double gap, double dt)
         {
-            if (InReach(run, away, gap))
+            if (InReach(run, away, gap) && !(Mood == Mood.Block && run.Duels.Clash(this)))
                 run.Cutter.Cut(this);
         }
 

@@ -100,7 +100,7 @@ namespace RealmRun
                         blows.Add(
                             new Blow
                             {
-                                Kind = BlowKind.Cut,
+                                Kind = mate.FromTheSide.Blows[0].Kind,
                                 Foe = mate,
                                 After = Math.Max(0.5, 0.95 * pace * Vary()),
                             }
@@ -118,7 +118,6 @@ namespace RealmRun
                 Foe = e,
                 Aim = you.X,
                 Blows = blows,
-                Far = move.Far,
                 Flurry = move.Flurry ? blows.Count : 0,
             };
             moment.Add(
@@ -134,16 +133,16 @@ namespace RealmRun
             );
         }
 
-        // Never too quick to read. Two jumps in a row need time to land
+        // Never too quick to read, or to answer after the one before
         double Least(Blow b, Blow before)
         {
             double least = gate.Lead + 0.04;
             if (b.Far && before == null)
                 least = Math.Max(least, WaveTime + 0.45);
-            if (b.Far && b.Kind == BlowKind.Slam)
+            if (b.Leaps)
                 least = Math.Max(least, LeapTime + 0.45);
-            if (before != null && b.Kind == BlowKind.Low && before.Kind == BlowKind.Low)
-                least = Math.Max(least, 0.76);
+            if (before != null)
+                least = Math.Max(least, b.Kind.LeastAfter(before.Kind));
             return least;
         }
     }

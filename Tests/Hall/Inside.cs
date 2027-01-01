@@ -12,6 +12,8 @@ abstract class Inside : Realm
 
     public override Kit Kit => realm.Kit;
 
+    public override bool Walled => realm.Walled;
+
     internal override Scenery Dress(Course course) => realm.Dress(course);
 
     public override IReadOnlyList<Part> MadeOf => realm.MadeOf;
