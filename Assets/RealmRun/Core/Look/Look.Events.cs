@@ -259,7 +259,7 @@ namespace RealmRun
                     }
                     break;
                 case EventKind.Kill:
-                    bool big = e.Foe is King;
+                    bool big = e.Foe.Body.Downfall.Heavy;
                     Chips(s, big ? 16 : 5, e.X, e.Z, Palette.Man, big ? 8 : 5, big ? 0.22 : 0.14);
                     if (big)
                         Shake(0.3);

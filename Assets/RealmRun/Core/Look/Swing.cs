@@ -1,0 +1,37 @@
+using System;
+
+namespace RealmRun
+{
+    /// <summary>A cut in a clip, in seconds: where it starts, where he is wound up, where it lands and where the blade has stopped.</summary>
+    sealed class Swing
+    {
+        // From: 1 his right, -1 his left
+        public readonly Clip Clip;
+        public readonly double Starts,
+            Wound,
+            Lands,
+            Ends;
+        public readonly int From;
+
+        // both hands on it, and where the point of it is when he is wound up: to his right, up and ahead
+        public bool Two;
+        public Vec Point;
+
+        public Swing(Clip clip, int from, double starts, double wound, double lands, double ends)
+        {
+            Clip = clip;
+            From = from;
+            Starts = starts;
+            Wound = wound;
+            Lands = lands;
+            Ends = ends;
+        }
+
+        /// <summary>at: 0 at the start, 1 wound up, 2 when it lands, 3 when the blade has stopped, and after that seconds.</summary>
+        public double Time(double at) =>
+            at < 1 ? Maths.Lerp(Starts, Wound, Math.Max(0, at))
+            : at < 2 ? Maths.Lerp(Wound, Lands, at - 1)
+            : at < 3 ? Maths.Lerp(Lands, Ends, at - 2)
+            : Math.Min(Clips.LengthOf(Clip), Ends + at - 3);
+    }
+}

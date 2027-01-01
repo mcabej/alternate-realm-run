@@ -10,6 +10,8 @@ namespace RealmRun
 
         static readonly Move[] moves = { new Move((Cut, 1.15)) };
 
+        internal override Body Body { get; } = new GoonBody();
+
         public override bool Frail => true;
 
         internal override Move Next(GateTuning gate, Chance chance) => chance.Pick(moves);

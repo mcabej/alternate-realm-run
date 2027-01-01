@@ -32,9 +32,9 @@ namespace RealmRun
             if (man.Charge > 0)
                 f.Heat = runs ? 1 : 0.6;
             if (runs)
-                Look.Loop(f, Clip.PoleRun, beat * 0.792, 0.12);
+                f.Loop(Clip.PoleRun, beat * 0.792, 0.12);
             else
-                Look.Loop(f, Clip.ReadyPole, s.Time + man.D, 0.2);
+                f.Loop(Clip.ReadyPole, s.Time + man.D, 0.2);
             double b = runs ? Math.Cos(beat * Math.PI * 4) * 0.03 : 0;
             Look.Hold(f, false, new Vec(-0.36, 1.0 + b, -0.1), new Vec(0, 0, 1));
             Look.Hold(f, true, new Vec(-0.2, 1.02 + b, 0.42), default);

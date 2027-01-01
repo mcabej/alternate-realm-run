@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using static RealmRun.Maths;
+using static RealmRun.Moves;
+using static RealmRun.Swings;
 using static RealmRun.Tuning;
 
 namespace RealmRun
@@ -31,12 +33,12 @@ namespace RealmRun
         readonly Dictionary<Mob, Walker> crowd = new Dictionary<Mob, Walker>();
 
         // Coming at you he really runs. Any other way he goes, he walks
-        static void Legs(Figure f, Stance o, double movedX, double movedD, double k)
+        static void Legs(Figure f, Stance o, double k)
         {
-            if (o.Pace > 3.2 && movedD < 0 && Math.Abs(movedD) > Math.Abs(movedX))
-                Play(f, Clip.Run, Clips.RunAt(o.Steps, StrideOf(o, k) / k), 0.16);
+            if (o.Pace > 3.2 && o.MovedD < 0 && Math.Abs(o.MovedD) > Math.Abs(o.MovedX))
+                f.Play(Clip.Run, Clips.RunAt(o.Steps, o.Stride(k) / k), 0.16);
             else
-                Walk(f, o, movedX, movedD);
+                o.Walk(f);
         }
 
         // his legs go on, and the rest of him does this
@@ -64,7 +66,7 @@ namespace RealmRun
             if (!crowd.TryGetValue(i, out var o))
                 crowd[i] = o = new Walker();
             var m = o.Moves;
-            GoTo(o, i.X, i.D, 1, tick, out double movedX, out double movedD);
+            o.GoTo(i.X, i.D, 1, tick);
 
             if (red) // where his swing will land. It fills as you get there
             {
@@ -87,11 +89,11 @@ namespace RealmRun
             {
                 if (walks)
                 {
-                    Legs(f, o, movedX, movedD, 1);
+                    Legs(f, o, 1);
                     Above(f, Clip.ReadyShield, t % Clips.LengthOf(Clip.ReadyShield));
                 }
                 else
-                    Loop(f, Clip.ReadyShield, t, 0.2);
+                    f.Loop(Clip.ReadyShield, t, 0.2);
                 Hold(f, true, new Vec(0.18, 1.05, 0.34), default);
                 Pen.Put(Part.Shield, 0, 0.92, 0.46);
                 return;
@@ -104,9 +106,9 @@ namespace RealmRun
                 {
                     m.Start(Act.Strike);
                     o.Swing =
-                        strike ? slam
-                        : i.Mood == Mood.Rush ? leap
-                        : slashRight;
+                        strike ? Slam
+                        : i.Mood == Mood.Rush ? Leap
+                        : SlashRight;
                 }
                 if (i.Swung < 1 && m.Act == Act.Strike)
                     m.At = 1 + (strike ? Math.Min(1, i.Swung * 2.2) : Math.Pow(i.Swung, 1.6));
@@ -116,15 +118,15 @@ namespace RealmRun
                     m.At = Math.Max(2, m.At);
                     m.At += tick / (m.At < 3 ? 0.09 : 1);
                 }
-                Play(f, o.Swing.Clip, o.Swing.Time(m.At), 0.08);
+                f.Play(o.Swing.Clip, o.Swing.Time(m.At), 0.08);
                 f.TrailRight = m.At > 1.1 && m.At < 3;
                 f.Aloft = y > i.Y + 0.05;
             }
             else if (strike)
-                Play(f, slam.Clip, slam.Time(Smooth(i.Raise) * 0.97 + (i.Raise >= 1 ? Math.Sin(t * 3) * 0.03 : 0)), 0.25);
+                f.Play(Slam.Clip, Slam.Time(Smooth(i.Raise) * 0.97 + (i.Raise >= 1 ? Math.Sin(t * 3) * 0.03 : 0)), 0.25);
             else if (springs)
             {
-                Play(f, i.LeapX > 0 ? Clip.DodgeLeft : Clip.DodgeRight, 0.1 + (1 - i.Leap / SpringTime) * 0.55, 0.06);
+                f.Play(i.LeapX > 0 ? Clip.DodgeLeft : Clip.DodgeRight, 0.1 + (1 - i.Leap / SpringTime) * 0.55, 0.06);
                 f.Planted = false;
             }
             else
@@ -132,16 +134,16 @@ namespace RealmRun
                 double near = i.Alert && i.Mood == Mood.Rush ? Smooth(1.6 - away / 9) : 0; // the closer he is, the further back it goes
                 if (walks)
                 {
-                    Legs(f, o, movedX, movedD, 1);
+                    Legs(f, o, 1);
                     if (near > 0)
-                        Above(f, overhead.Clip, overhead.Time(near));
+                        Above(f, Overhead.Clip, Overhead.Time(near));
                     else
                         Above(f, Clip.Ready, t % Clips.LengthOf(Clip.Ready));
                 }
                 else if (near > 0)
-                    Play(f, slashRight.Clip, slashRight.Time(near), 0.25);
+                    f.Play(SlashRight.Clip, SlashRight.Time(near), 0.25);
                 else
-                    Loop(f, i.Alert ? Clip.Ready : Clip.AtEase, t, 0.25);
+                    f.Loop(i.Alert ? Clip.Ready : Clip.AtEase, t, 0.25);
                 // he crouches before he springs
                 if (i.Mood == Mood.Dodge && i.Alert && !i.Sprung)
                     f.Sink = Clamp(1.2 - away / Math.Max(8, s.You.Speed), 0, 0.4) * 0.45;
@@ -177,9 +179,9 @@ namespace RealmRun
                 {
                     X = i.X,
                     Swing =
-                        twin ? pairRight
-                        : i.Nerve < 0.5 ? pounce
-                        : slashLeft,
+                        twin ? PairRight
+                        : i.Nerve < 0.5 ? Pounce
+                        : SlashLeft,
                 };
             var m = o.Moves;
             var swing = o.Swing;
@@ -221,8 +223,8 @@ namespace RealmRun
             double d = s.You.D + ahead;
             o.X = x;
             o.Ahead = ahead;
-            GoTo(o, x, d, k, tick, out double movedX, out double movedD);
-            bool leaps = coming && !locked && thrown <= 0 && left < Springs && swing != slashLeft;
+            o.GoTo(x, d, k, tick);
+            bool leaps = coming && !locked && thrown <= 0 && left < Springs && swing != SlashLeft;
             double up = thrown * u * 2.2 + (leaps && twin ? Math.Sin(left / Springs * Math.PI) * 0.45 : 0);
             o.Up = coming && !locked ? up : Ease(o.Up, 0, 40, beat); // a pounce has its own height in the clip
 
@@ -238,7 +240,7 @@ namespace RealmRun
                 if (act != Act.Clash)
                     m.Start(act);
                 if (act == Act.Wind)
-                    o.Winding = Math.Max(0.1, (left - (swing == slashLeft ? lead : Springs)) * 0.75);
+                    o.Winding = Math.Max(0.1, (left - (swing == SlashLeft ? lead : Springs)) * 0.75);
             }
             else
                 m.Since += act == Act.Clash ? beat : tick;
@@ -250,7 +252,7 @@ namespace RealmRun
                 case Act.Strike:
                     m.At =
                         i.Due <= 0 ? Along(2, -i.Due, 0.09)
-                        : swing == pounce ? 2 - left / Springs
+                        : swing == Pounce ? 2 - left / Springs
                         : 1 + go;
                     break;
                 case Act.Follow:
@@ -286,39 +288,39 @@ namespace RealmRun
                         Crossed(f, m.Since, Snap);
                         break;
                     }
-                    Play(f, swing.Clip, swing.Time(m.At), Snap);
+                    f.Play(swing.Clip, swing.Time(m.At), Snap);
                     f.Through = clashAt;
                     f.Aimed = 1;
                     break;
                 case Act.Stagger:
-                    Play(f, Clip.Recoil, 0.05 + m.Since, 0.07);
+                    f.Play(Clip.Recoil, 0.05 + m.Since, 0.07);
                     break;
                 case Act.Wind:
                 case Act.Strike:
                     if (leaps && twin)
                     {
-                        Play(f, Clip.JumpDown, 0.5, 0.12);
+                        f.Play(Clip.JumpDown, 0.5, 0.12);
                         Above(f, swing.Clip, swing.Time(m.At));
                     }
                     else if (runs && !leaps)
                     {
-                        Legs(f, o, movedX, movedD, k);
+                        Legs(f, o, k);
                         Above(f, swing.Clip, swing.Time(m.At));
                     }
                     else
                     {
-                        Play(f, swing.Clip, swing.Time(m.At), 0.12);
+                        f.Play(swing.Clip, swing.Time(m.At), 0.12);
                         f.Planted = !slides;
                     }
                     break;
                 case Act.Follow:
-                    Play(f, swing.Clip, swing.Time(m.At), 0.12);
+                    f.Play(swing.Clip, swing.Time(m.At), 0.12);
                     f.Planted = true;
                     break;
                 default:
                     if (runs)
                     {
-                        Legs(f, o, movedX, movedD, k);
+                        Legs(f, o, k);
                         if (twin)
                             Crossed(f, t, 0.2);
                         else
@@ -330,7 +332,7 @@ namespace RealmRun
                         if (twin)
                             Crossed(f, t, 0.25);
                         else
-                            Loop(f, i.Alert ? Clip.Ready : Clip.AtEase, t, 0.25);
+                            f.Loop(i.Alert ? Clip.Ready : Clip.AtEase, t, 0.25);
                     }
                     break;
             }
@@ -376,7 +378,7 @@ namespace RealmRun
             if (f.Move != Clip.None)
                 Above(f, Clip.Cross, at);
             else
-                Play(f, Clip.Cross, at, ease);
+                f.Play(Clip.Cross, at, ease);
         }
     }
 }

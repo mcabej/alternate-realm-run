@@ -144,5 +144,14 @@ namespace RealmRun
             Heat,
             Gone;
         public bool Hidden; // he is there, but not to be seen this frame
+
+        internal void Play(Clip clip, double at, double ease)
+        {
+            Move = clip;
+            At = Maths.Clamp(at, 0, Clips.LengthOf(clip));
+            Ease = ease;
+        }
+
+        internal void Loop(Clip clip, double time, double ease) => Play(clip, time % Clips.LengthOf(clip), ease);
     }
 }

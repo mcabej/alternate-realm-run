@@ -13,6 +13,8 @@ namespace RealmRun
         // On the easiest gate: no red ones
         static readonly Move[] easy = { moves[0], moves[1] };
 
+        internal override Body Body { get; } = new BladeBody();
+
         internal override Move Next(GateTuning gate, Chance chance) => chance.Pick(gate.Level < 1.5 ? easy : moves);
     }
 }

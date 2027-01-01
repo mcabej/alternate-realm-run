@@ -15,6 +15,8 @@ namespace RealmRun
             new Move((Cut, 0.9), (Cut, 0.44)),
         };
 
+        internal override Body Body { get; } = new TwinBody();
+
         internal override Move Next(GateTuning gate, Chance chance) => chance.Pick(moves);
     }
 }

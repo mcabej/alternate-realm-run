@@ -80,7 +80,7 @@ namespace RealmRun
                 double gone = Clamp(1.25 - f.T / f.All * 1.25, 0, 1);
                 var w = f.Was;
                 var p = Enter(w.Who, w.Role, Mat.Of(f.X, f.Y, -f.D, 0, 0, 0, 1, 1, 1) * w.Body, w.Size);
-                Play(p, Clip.Fall, 0.12 + (f.All - f.T) * 1.3, 0.1);
+                p.Play(Clip.Fall, 0.12 + (f.All - f.T) * 1.3, 0.1);
                 p.Left = w.Left;
                 p.Right = w.Right;
                 p.Long = w.Long;

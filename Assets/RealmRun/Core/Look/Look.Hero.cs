@@ -1,5 +1,7 @@
 using System;
 using static RealmRun.Maths;
+using static RealmRun.Moves;
+using static RealmRun.Swings;
 using static RealmRun.Tuning;
 
 namespace RealmRun
@@ -7,57 +9,7 @@ namespace RealmRun
     /// <summary>You.</summary>
     public sealed partial class Look
     {
-        // What somebody is busy with. Every change starts from wherever his body is, so nothing snaps
-        enum Act
-        {
-            None,
-            Guard,
-            Wait,
-            Wind,
-            Strike,
-            Follow,
-            Clash,
-            Stagger,
-            Open,
-            Block,
-            Hurt,
-            Broken,
-            Run,
-            Air,
-            Slide,
-            Duck,
-            Dodge,
-        }
-
-        class Moves
-        {
-            // Since: seconds into this. At: how far along the swing, see Swing.Time
-            public Act Act;
-            public double Since,
-                At;
-            public int Cue;
-            public Swing Swing;
-
-            public void Start(Act act)
-            {
-                Since = Act == Act.None ? 99 : 0;
-                Act = act;
-                Cue++;
-            }
-        }
-
-        // Pace: how fast he goes about. Steps: strides taken
-        class Stance
-        {
-            public double LastX = double.NaN,
-                LastD = double.NaN,
-                Sway,
-                Pace,
-                Steps;
-            public readonly Moves Moves = new Moves();
-        }
-
-        sealed class Body : Stance
+        sealed class HeroStance : Stance
         {
             // Cut, Parry: seconds since it began. Keen: his arms go on while everything else stands still for a hit
             public double Vx,
@@ -91,18 +43,18 @@ namespace RealmRun
             public int Cuts,
                 Aside;
 
-            public Body(double x)
+            public HeroStance(double x)
             {
                 WasX = x;
             }
         }
 
-        Body me;
+        HeroStance me;
 
         // ---------- You ----------
         void DrawHero(Run s, double dt)
         {
-            var m = me ?? (me = new Body(s.You.X));
+            var m = me ?? (me = new HeroStance(s.You.X));
             bool run = s.Mode == Mode.Run,
                 fight = s.Fight != null,
                 onWall = s.You.Wall != 0,
@@ -211,34 +163,34 @@ namespace RealmRun
             if (s.Mode == Mode.Lose)
             {
                 m.Fell += dt;
-                Play(f, Clip.Fall, 0.12 + m.Fell * 1.2, 0.08);
+                f.Play(Clip.Fall, 0.12 + m.Fell * 1.2, 0.08);
                 f.Planted = false;
                 f.Floor = floor;
                 return;
             }
             if (sliding)
-                Play(f, Clip.SlideIn, m.Slid < 0.15 ? 0.2 + m.Slid * 2 : Math.Min(0.6, 0.5 + (m.Slid - 0.15) * 0.2), 0.09);
+                f.Play(Clip.SlideIn, m.Slid < 0.15 ? 0.2 + m.Slid * 2 : Math.Min(0.6, 0.5 + (m.Slid - 0.15) * 0.2), 0.09);
             else if (duck)
-                Play(f, Clip.DodgeLeft, 0.12 + Math.Min(0.28, m.Slid * 2.4), 0.06);
+                f.Play(Clip.DodgeLeft, 0.12 + Math.Min(0.28, m.Slid * 2.4), 0.06);
             else if (lifted)
-                Loop(f, Clip.JumpHang, s.Time, 0.15);
+                f.Loop(Clip.JumpHang, s.Time, 0.15);
             else if (air)
             {
                 if (s.You.UpSpeed > 1)
-                    Play(f, Clip.JumpUp, Math.Min(0.95, 0.24 + m.Air * 1.5), 0.08);
+                    f.Play(Clip.JumpUp, Math.Min(0.95, 0.24 + m.Air * 1.5), 0.08);
                 else
-                    Play(f, Clip.JumpDown, 0.5, 0.22);
+                    f.Play(Clip.JumpDown, 0.5, 0.22);
             }
             else if (run)
             {
-                Play(f, Clip.Run, Clips.RunAt(phase, stride), 0.14);
+                f.Play(Clip.Run, Clips.RunAt(phase, stride), 0.14);
                 f.Gaze = 0.5;
             }
             else if (s.Mode == Mode.Win && !busy)
             {
                 if (m.Won < 1.9)
                 {
-                    Play(f, Clip.Cheer, m.Won, 0.25);
+                    f.Play(Clip.Cheer, m.Won, 0.25);
                     if (m.Won > 1.1)
                     {
                         f.Arms = Clip.AtEase;
@@ -247,20 +199,20 @@ namespace RealmRun
                     }
                 }
                 else
-                    Loop(f, Clip.AtEase, m.Won, 0.4);
+                    f.Loop(Clip.AtEase, m.Won, 0.4);
             }
             else if (busy)
             {
-                Play(f, v.Swing.Clip, v.Swing.Time(v.At), act == Act.Clash ? Snap : Quick);
+                f.Play(v.Swing.Clip, v.Swing.Time(v.At), act == Act.Clash ? Snap : Quick);
             }
             else if (m.Dodge > 0)
             {
-                Play(f, m.Aside < 0 ? Clip.DodgeLeft : Clip.DodgeRight, 0.1 + (0.34 - m.Dodge) * 1.7, 0.07);
+                f.Play(m.Aside < 0 ? Clip.DodgeLeft : Clip.DodgeRight, 0.1 + (0.34 - m.Dodge) * 1.7, 0.07);
                 f.Gaze = 0.5;
             }
             else
             {
-                Loop(f, Clip.Ready, s.Time * 1.2, 0.24);
+                f.Loop(Clip.Ready, s.Time * 1.2, 0.24);
                 f.Gaze = 0.4;
             }
 
@@ -374,24 +326,28 @@ namespace RealmRun
             : s.Gear.Weapon == Weapon.Hammer ? Part.Hammer
             : Part.Hook;
 
+        // His cuts to either side, taking turns
+        static readonly Swing[] cutLeftward =  { SlashRight, Overhead },
+            cutRightward =  { Sweep, SlashLeft };
+
         static Swing CutOf(char way, int nth, bool two) =>
             two
                 ? way == 'l'
-                    ? heavy
+                    ? Heavy
                     : way == 'r'
-                        ? heavyBack
+                        ? HeavyBack
                         : way == 'u'
-                            ? rising
-                            : slam
+                            ? Rising
+                            : Slam
                 : way == 'l'
                     ? cutLeftward[nth / 2 % 2]
                     : way == 'r'
                         ? cutRightward[nth / 2 % 2]
                         : way == 'u'
-                            ? rising
-                            : leap;
+                            ? Rising
+                            : Leap;
 
-        Act HeroAct(Run s, Body m, bool fight, bool sliding, bool duck, bool off, double dt)
+        Act HeroAct(Run s, HeroStance m, bool fight, bool sliding, bool duck, bool off, double dt)
         {
             var v = m.Moves;
             m.Keen = false;
@@ -440,11 +396,11 @@ namespace RealmRun
                 v.Swing =
                     m.Caught || clashHand > 0
                         ? two
-                            ? heavy
-                            : slashRight
+                            ? Heavy
+                            : SlashRight
                         : two
-                            ? heavyBack
-                            : slashLeft;
+                            ? HeavyBack
+                            : SlashLeft;
             if (act == Act.Strike && m.Fresh)
                 v.Swing = CutOf(m.Way, m.Cuts++, two);
             if (act != v.Act && !(act == Act.Follow && v.Act == Act.Clash) || m.Fresh || parried)

@@ -41,6 +41,8 @@ namespace RealmRun
             Side = Math.Sign(x);
         }
 
+        internal abstract Body Body { get; }
+
         /// <summary>Hits and a single parry end him. There is no guard to break first.</summary>
         public virtual bool Frail => false;
 
