@@ -36,30 +36,13 @@ Nobody talks, laughs or sings. They only breathe, strain and fall.
 
 Steel on steel has its own place too: the music has a dip at 4 kHz to leave room for it.
 
-## Where things are
-
-| File | What it does |
-| --- | --- |
-| `Core/Sound/Cues.cs` | Every sound: its loudness, takes, spread, gap and duck. Change these first |
-| `Core/Sound/Ears*.cs` | Hears the game and decides what plays, and how loud each group, loop and layer is |
-| `Core/Sound/Band.cs` | Starts and joins the music, in time with the sound card's clock |
-| `Game/Sounds.cs` | Plays it in Unity. It decides nothing |
-| `Editor/ArtImport.cs` | How Unity packs the files |
-| `Art/Sound` | The scripts that build everything. The raw takes go here too, but are kept out of git: see the licence below |
+## In a browser
 
 In a browser nothing may sound before the first touch, and Unity then skips whatever was waiting ahead by the time since the page opened. So on the web `Game/Sounds.cs` starts nothing until the browser lets sound out, which it asks through `Game/Web.jslib`. Until then the music and sound switches show as off, because nothing can be heard, and a first tap on either one only lets the sound in instead of turning it off (`Game/Hud.Switches.cs`). Before this, the first thing a new player tapped was usually the switch that looked on, and the game stayed silent until they tapped it again. Only a first visit shows this: after that Chrome lets the site play sound at once.
 
 There is no Unity audio mixer, because a browser cannot run its effects. The ducking is done in code, and the hall's echo is already in the files.
 
-## Checking it
-
-`dotnet run -c Release` in `Tests/Sound` has made-up players play 24 runs while the sound listens. It fails if a file is missing, a swing does not peak as its blow lands, a red blow comes without its warning, or a take plays twice running. To hear a run without Unity:
-
-```
-cd Tests/Sound
-dotnet run -c Release write run.txt 1
-python ../../Art/Sound/mix.py run.txt run.wav
-```
+## How loud
 
 Aim for -18 to -20 LUFS over a whole run, with no peak over 0 dB, with the music 2 dB or so under the blows.
 

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs every check that needs no Unity, and fails if any of them does. Needs .NET 8, and Node for parity.
 # Tests/check.sh [names]   names: format save sound hall bosspace gates parity
+# What each one is for stands at the top of its own .cs file in Tests, or of Prototype/parity/check.sh.
 # Gates and BossPace only print numbers to read, so they fail only when they do not build or they crash.
 cd "$(dirname "$0")/.." || exit 1
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
