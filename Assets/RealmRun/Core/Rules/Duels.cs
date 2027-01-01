@@ -10,10 +10,45 @@ namespace RealmRun
     /// A Duel strikes as he meets you. A Block catches your first cut, is thrown back down the hall and comes at you again.
     /// Everything is timed in seconds, so it feels the same at any speed.
     /// </summary>
-    public sealed partial class Run
+    public sealed class Duels
     {
+        readonly Course course;
+        readonly Runner you;
+        readonly GateTuning gate;
+        readonly Reflexes reflexes;
+        readonly Cutter cutter;
+        readonly Tally tally;
+        readonly Health health;
+        readonly Moment moment;
         double lateTap,
             calm; // lateTap: he has only just hit you. calm: a second tap right after a parry is a nervous thumb
+
+        public Duels(
+            Course course,
+            Runner you,
+            GateTuning gate,
+            Reflexes reflexes,
+            Cutter cutter,
+            Tally tally,
+            Health health,
+            Moment moment
+        )
+        {
+            this.course = course;
+            this.you = you;
+            this.gate = gate;
+            this.reflexes = reflexes;
+            this.cutter = cutter;
+            this.tally = tally;
+            this.health = health;
+            this.moment = moment;
+        }
+
+        internal void Pass(double dt)
+        {
+            lateTap = Math.Max(0, lateTap - dt);
+            calm = Math.Max(0, calm - dt);
+        }
 
         /// <summary>Whose blow lands next, or nothing.</summary>
         public Mob Incoming
@@ -21,10 +56,10 @@ namespace RealmRun
             get
             {
                 Mob best = null;
-                for (int n = First; n < Course.Items.Count; n++)
+                for (int n = course.First; n < course.Items.Count; n++)
                 {
-                    var i = Course.Items[n];
-                    if (i.D - You.D > 60)
+                    var i = course.Items[n];
+                    if (i.D - you.D > 60)
                         break;
                     if (i is Mob m && !m.Done && m.Coming && (best == null || m.Due < best.Due))
                         best = m;
@@ -36,10 +71,10 @@ namespace RealmRun
         double LastDue()
         {
             double last = -9;
-            for (int n = First; n < Course.Items.Count; n++)
+            for (int n = course.First; n < course.Items.Count; n++)
             {
-                var i = Course.Items[n];
-                if (i.D - You.D > 60)
+                var i = course.Items[n];
+                if (i.D - you.D > 60)
                     break;
                 if (i is Mob m && !m.Done && m.Coming)
                     last = Math.Max(last, m.Due);
@@ -50,33 +85,33 @@ namespace RealmRun
         // Nothing else to deal with between these two spots, so a duel never asks for a jump and a parry at once
         bool Open(double from, double to)
         {
-            if (You.Y > 0.3 && You.Grounded || You.Wall != 0 || You.Carried)
+            if (you.Y > 0.3 && you.Grounded || you.Wall != 0 || you.Carried)
                 return false;
-            foreach (var p in Course.Pits)
+            foreach (var p in course.Pits)
                 if (p.D < to && p.D + p.Len > from)
                     return false;
-            foreach (var k in Course.Decks)
+            foreach (var k in course.Decks)
                 if (k.D < to && k.D + k.Len > from)
                     return false;
-            for (int n = First; n < Course.Items.Count; n++)
+            for (int n = course.First; n < course.Items.Count; n++)
             {
-                var i = Course.Items[n];
+                var i = course.Items[n];
                 if (i.D > to + 12)
                     break;
-                if (!i.Done && i.Busy(this, from, to))
+                if (!i.Done && i.Busy(you, from, to))
                     return false;
             }
             return true;
         }
 
-        // He picks his moment. If the road is not clear by then he is only one of the crowd
-        void Engage(Mob i, double away)
+        /// <summary>He picks his moment. If the road is not clear by then he is only one of the crowd.</summary>
+        internal void Engage(Mob i, double away)
         {
-            double due = (away - 1) / (You.Speed + 6);
+            double due = (away - 1) / (you.Speed + 6);
             if (due > 1.3 || away < 3)
                 return;
-            due = Math.Max(due, LastDue() + Gate.Every);
-            if (due > 2.4 || !Open(You.D + You.Speed * (due - 0.35), Math.Max(i.D, You.D + You.Speed * (due + 0.3))))
+            due = Math.Max(due, LastDue() + gate.Every);
+            if (due > 2.4 || !Open(you.D + you.Speed * (due - 0.35), Math.Max(i.D, you.D + you.Speed * (due + 0.3))))
             {
                 i.Mood = Mood.Rush;
                 return;
@@ -87,52 +122,52 @@ namespace RealmRun
             i.Raise = 1;
         }
 
-        // Steel on steel. He is thrown back ahead of you and comes again
+        /// <summary>Steel on steel: he is thrown back ahead of you and comes again. False if he cannot.</summary>
         internal bool Clash(Mob i)
         {
-            double due = Math.Max(Gate.Rebound, LastDue() + Gate.Every);
-            if (i.Bounced || Health.Safe > 0 || !Open(You.D + 2, You.D + You.Speed * (due + 0.35) + 5))
+            double due = Math.Max(gate.Rebound, LastDue() + gate.Every);
+            if (i.Bounced || health.Safe > 0 || !Open(you.D + 2, you.D + you.Speed * (due + 0.35) + 5))
                 return false;
             i.Bounced = i.Coming = true;
             i.Due = i.Span = due;
-            You.Speed *= 0.86;
-            Tally.KeepChain(0.6);
-            Moment.Freeze = 0.075;
-            Moment.OtherSide();
-            Moment.Add(
+            you.Speed *= 0.86;
+            tally.KeepChain(0.6);
+            moment.Freeze = 0.075;
+            moment.OtherSide();
+            moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Clash,
                     X = i.X,
                     Y = i.Y,
-                    Z = i.D - You.D,
+                    Z = i.D - you.D,
                 }
             );
             return true;
         }
 
-        void StepDuel(Mob i, double dt)
+        internal void Step(Mob i, double dt)
         {
             if (i.Beaten > 0) // parried: he reels in front of you, and your blade comes round
             {
                 i.Beaten -= dt;
-                i.D = You.D + 1.1 + (1 - Math.Max(0, i.Beaten) / Riposte) * 0.8;
-                i.X += Clamp(You.X - i.X, -3 * dt, 3 * dt);
+                i.D = you.D + 1.1 + (1 - Math.Max(0, i.Beaten) / Riposte) * 0.8;
+                i.X += Clamp(you.X - i.X, -3 * dt, 3 * dt);
                 if (i.Beaten <= 0)
                 {
-                    Moment.Freeze = 0.05;
-                    Cut(i, true);
+                    moment.Freeze = 0.05;
+                    cutter.Cut(i, true);
                 }
                 return;
             }
             i.Due -= dt;
             double left = Math.Max(0, i.Due);
-            i.D = You.D + (i.Bounced ? 1.1 + 4.6 * Math.Sin(Math.PI * Math.Pow(1 - left / i.Span, 0.8)) : 1 + i.Close * left);
+            i.D = you.D + (i.Bounced ? 1.1 + 4.6 * Math.Sin(Math.PI * Math.Pow(1 - left / i.Span, 0.8)) : 1 + i.Close * left);
             // he follows you until he commits
             if (i.Due > 0.1)
             {
                 double follow = i.Bounced ? 12 : 9;
-                i.X = Clamp(i.X + Clamp(You.X - i.X, -follow * dt, follow * dt), -HalfWidth + 0.4, HalfWidth - 0.4);
+                i.X = Clamp(i.X + Clamp(you.X - i.X, -follow * dt, follow * dt), -HalfWidth + 0.4, HalfWidth - 0.4);
             }
             if (i.Due < SwingTime)
                 i.Swung = Clamp(1 - i.Due / SwingTime, 0.01, 1);
@@ -141,20 +176,20 @@ namespace RealmRun
             i.Coming = false;
             i.Swung = 1;
             i.Past = true; // it lands, and he is behind you
-            if (Math.Abs(i.X - You.X) < 1.4 && Math.Abs(You.Y - i.Y) < 1.3 && Health.Hurt(BlowKind.Cut))
+            if (Math.Abs(i.X - you.X) < 1.4 && Math.Abs(you.Y - i.Y) < 1.3 && health.Hurt(BlowKind.Cut))
             {
-                Tally.AddBlow(false);
+                tally.AddBlow(false);
                 lateTap = 0.2;
             }
         }
 
         // A little kinder than in a fight, because you are steering as well. Never so wide that hammering away works
-        double RunWindow => Math.Min(0.33, ParryWindow * 1.3);
+        double RunWindow => Math.Min(0.33, reflexes.Parry * 1.3);
 
-        // A tap on the run. With nobody striking it does nothing, so putting your thumb down to steer is always safe
-        void TapOnRun()
+        /// <summary>With nobody striking it does nothing, so putting your thumb down to steer is always safe.</summary>
+        public void Tap()
         {
-            if (Course.Asleep || calm > 0)
+            if (course.Asleep || calm > 0)
                 return;
             var i = Incoming;
             if (i == null || i.Due > Spoil)
@@ -162,35 +197,35 @@ namespace RealmRun
                 if (lateTap > 0)
                 {
                     lateTap = 0;
-                    Moment.Say(EventKind.Late);
+                    moment.Say(EventKind.Late);
                 }
                 return;
             }
             if (i.Early < 2 && i.Due <= RunWindow * (i.Early > 0 ? 0.45 : 1))
             {
-                bool perfect = Math.Abs(i.Due) < PerfectWindow;
+                bool perfect = Math.Abs(i.Due) < reflexes.Perfect;
                 i.Coming = false;
                 i.Beaten = Riposte;
                 i.Swung = 1;
                 calm = 0.16;
-                Moment.OtherSide();
-                Moment.Freeze = perfect ? 0.11 : 0.06;
-                Tally.AddCharge(perfect ? 8 : 4);
-                Tally.AddBlow(true);
-                Moment.Add(
+                moment.OtherSide();
+                moment.Freeze = perfect ? 0.11 : 0.06;
+                tally.AddCharge(perfect ? 8 : 4);
+                tally.AddBlow(true);
+                moment.Add(
                     new GameEvent
                     {
                         Kind = EventKind.Parry,
                         X = i.X,
                         Y = i.Y,
-                        Z = i.D - You.D,
+                        Z = i.D - you.D,
                         Flag = perfect,
                     }
                 );
                 return;
             }
             i.Early++;
-            Moment.Say(EventKind.Early);
+            moment.Say(EventKind.Early);
         }
     }
 }

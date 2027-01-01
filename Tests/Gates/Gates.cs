@@ -268,7 +268,7 @@ static class GateTest
             for (double t = 0; t < 1.2; )
             {
                 t += 1 / 40.0;
-                if (c.Incoming?.Due < 0.05)
+                if (c.Duels.Incoming?.Due < 0.05)
                     c.Tap(); /* he trusts himself to parry */
                 c.Step(1 / 40.0);
                 if (c.Tally.Hits > hits)
@@ -283,7 +283,7 @@ static class GateTest
 
         public void Play(Run s, double clock)
         {
-            var i = s.Incoming;
+            var i = s.Duels.Incoming;
             if (i != null && (i != seen || i.Bounced != again))
             {
                 seen = i;

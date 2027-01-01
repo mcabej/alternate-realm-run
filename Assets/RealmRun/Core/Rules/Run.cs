@@ -1,3 +1,4 @@
+using System;
 using static RealmRun.Tuning;
 
 namespace RealmRun
@@ -27,16 +28,17 @@ namespace RealmRun
         readonly Realm only;
 
         // This gate
-        // First: items on the course before this one are behind you
         public Realm Realm { get; private set; }
         public Course Course { get; private set; }
         public Runner You { get; private set; }
         public Health Health { get; private set; }
         public Tally Tally { get; private set; }
         public Moment Moment { get; private set; }
+        public Reflexes Reflexes { get; private set; }
+        public Cutter Cutter { get; private set; }
+        public Duels Duels { get; private set; }
+        public Crowd Crowd { get; private set; }
         public double Time;
-        public int First;
-        int ricochet;
         bool won;
 
         /// <summary>What you were paid for this gate, and what that was before going deeper made it more.</summary>
@@ -76,18 +78,29 @@ namespace RealmRun
         {
             Time = 0;
             won = false;
-            ricochet = 0;
-            tapLock = commit = wantParry = quiet = late = lateTap = calm = 0;
+            tapLock = commit = wantParry = quiet = late = 0;
             Lunge = null;
             Fight = null;
             Moment = new Moment();
             Tally = new Tally(Gate, Gear);
             You = new Runner(Gear, Gate.Speed, Gate.Speed * (1 + Again * 0.07), Moment); // past the last gate it just keeps getting faster
             Health = new Health(lives, Gate, Gear, You, Tally, Moment);
-            First = 0;
             Realm = only ?? Realms.Behind(Tier);
             Course = Realm.Lay(new Visit(Gate, Depth, Tier == 0 && Depth == 1, Gear.Wanted()), chance);
+            Reflexes = new Reflexes(Gate, Gear);
+            Cutter = new Cutter(Course, You, Gear, Tally, Health, Moment);
+            Duels = new Duels(Course, You, Gate, Reflexes, Cutter, Tally, Health, Moment);
+            Crowd = new Crowd(Course, You, Gear, Duels);
         }
+
+        int WorkOutPay()
+        {
+            BasePay = Gate.Worth / 5 * Tally.Fifths(Course.Crowd);
+            return (int)(BasePay * PayTimes[Math.Min(PayTimes.Length, Depth) - 1] * (Gear.Has(Power.Greed) ? 2 : 1));
+        }
+
+        /// <summary>What this gate has taught you. Falling still teaches you something, more the further you got.</summary>
+        public int Xp => (int)(Gate.Xp * (won ? 0.6 + Tally.Points(Course.Crowd) * 0.004 : 0.4 * Math.Min(1, You.D / Course.End)));
 
         // ---------- What you can do ----------
         public void Jump()

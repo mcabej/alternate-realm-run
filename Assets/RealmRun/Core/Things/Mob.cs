@@ -2,7 +2,7 @@ using System;
 
 namespace RealmRun
 {
-    /// <summary>How one of the crowd on the run fights. Rush: charges you. Dodge: springs out of your way, so go after him. Strike: a red swing straight ahead of him, so clip him from beside it. Duel and Block: the real fighters, see Run.Duels.cs.</summary>
+    /// <summary>How one of the crowd on the run fights. Rush: charges you. Dodge: springs out of your way, so go after him. Strike: a red swing straight ahead of him, so clip him from beside it. Duel and Block: the real fighters, see Duels.cs.</summary>
     public enum Mood
     {
         None,
@@ -13,7 +13,7 @@ namespace RealmRun
         Block,
     }
 
-    /// <summary>One of the crowd you cut down on the run. What they all do is in Run.Mobs.cs, and what only his kind does is in his own class.</summary>
+    /// <summary>One of the crowd you cut down on the run. What they all do is in Crowd.cs, and what only his kind does is in his own class.</summary>
     public abstract class Mob : Item
     {
         // Alert: he has seen you. Sprung: he has made his one dodge
@@ -27,7 +27,7 @@ namespace RealmRun
         public double Leap,
             LeapX; // seconds left in the air, and how far sideways it takes him
 
-        // The real fighters: see Run.Duels.cs
+        // The real fighters: see Duels.cs
         public bool Coming,
             Bounced,
             Past; // Coming: his blow is on its way. Bounced: he has caught your first cut. Past: he had his go and is behind you
@@ -35,18 +35,21 @@ namespace RealmRun
             Span,
             Close; // seconds until the blow lands, how long it takes in all, and how fast he closes in
 
+        /// <summary>His blow is on its way or has just been answered, or he is done with you.</summary>
+        internal bool Dueling => Done || Coming || Beaten > 0 || Past;
+
         // seconds until you cut him down after a parry, and taps that came too soon
         public double Beaten;
         public int Early;
 
         /// <summary>He has seen you and you are still ahead of him. away: metres until you reach him. soon: seconds.</summary>
-        internal abstract void Come(Run run, double away, double soon, double dt);
+        internal abstract void Come(Crowd crowd, double away, double soon, double dt);
 
         /// <summary>Run close enough past him and you cut him down.</summary>
         internal override void Meet(Run run, double away, double gap, double dt)
         {
             if (InReach(run, away, gap))
-                run.Cut(this);
+                run.Cutter.Cut(this);
         }
 
         protected bool InReach(Run run, double away, double gap) =>

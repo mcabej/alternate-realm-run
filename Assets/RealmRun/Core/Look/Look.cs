@@ -119,7 +119,7 @@ namespace RealmRun
             punch = Math.Max(0, punch - dt);
             shake = Math.Max(0, shake - dt);
             Hall(s);
-            for (int n = s.First; n < s.Course.Items.Count; n++)
+            for (int n = s.Course.First; n < s.Course.Items.Count; n++)
             {
                 var i = s.Course.Items[n];
                 if (i.D - s.You.D > ViewDistance)

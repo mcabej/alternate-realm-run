@@ -165,7 +165,7 @@ static class SameTest
         var r = s.Run ?? s.Demo;
         ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.You.D), r.You.X), r.You.Y), r.You.Speed), r.Time), r.Tally.Charge);
         h = Mix(Mix(Mix(Mix(Mix(Mix(h, r.Health.Lives), r.Tally.Cuts), r.Tally.Hits), r.Tally.Chain), (ulong)r.Mode), r.Gear.Powers.Count);
-        for (int n = r.First; n < r.Course.Items.Count && r.Course.Items[n].D < r.You.D + 90; n++)
+        for (int n = r.Course.First; n < r.Course.Items.Count && r.Course.Items[n].D < r.You.D + 90; n++)
         {
             var i = r.Course.Items[n];
             h = Mix(Mix(Mix(Mix(h, i.D), i.X), i.Y), i.Done ? 1 : 0);

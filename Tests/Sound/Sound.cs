@@ -228,7 +228,7 @@ static class SoundTest
             var a = run.Fight?.Attack;
             var before = a?.Now;
             bool parried = a != null && a.Parried;
-            var ahead = run.Fight == null ? run.Incoming : null;
+            var ahead = run.Fight == null ? run.Duels.Incoming : null;
             if (before != null)
             {
                 blow = before;

@@ -135,9 +135,6 @@ namespace RealmRun
         void NextUp() => StepUp(Fight.Alive.OrderBy(e => Math.Abs(e.X - You.X) + e.Z).FirstOrDefault());
 
         // ---------- Tap: parry if a blow is about to land, otherwise strike ----------
-        public double ParryWindow => Gate.Window * Gear.Hunter.Eye * Gear.Hand.Parry * (Gear.Has(Power.Steady) ? 1.4 : 1);
-        double PerfectWindow => Math.Min(0.075, Gate.Window * 0.38);
-
         const double Never = 9;
 
         double Coming() // seconds until a blow you could parry
@@ -147,7 +144,7 @@ namespace RealmRun
         }
 
         bool InTime() =>
-            Coming() <= ParryWindow * (Fight.Attack != null && Fight.Attack.Early > 0 ? 0.45 : 1)
+            Coming() <= Reflexes.Parry * (Fight.Attack != null && Fight.Attack.Early > 0 ? 0.45 : 1)
             && Fight.Attack != null
             && Fight.Attack.Early < 2;
 
@@ -155,7 +152,7 @@ namespace RealmRun
         {
             if (Mode == Mode.Run)
             {
-                TapOnRun();
+                Duels.Tap();
                 return;
             }
             var f = Fight;
@@ -168,7 +165,7 @@ namespace RealmRun
                 if (commit > 0)
                     wantParry = 0.2;
                 else
-                    Parry(f.Attack, Math.Abs(left) < PerfectWindow);
+                    Parry(f.Attack, Math.Abs(left) < Reflexes.Perfect);
                 return;
             }
             if (late > 0)

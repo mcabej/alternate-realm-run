@@ -24,7 +24,7 @@ static class Ahead
         var done = new Dictionary<object, object>(ReferenceEqualityComparer.Instance) { [run.Course] = near };
         near.Pits.AddRange(run.Course.Pits);
         near.Decks.AddRange(run.Course.Decks);
-        for (int n = run.First; n < run.Course.Items.Count; n++)
+        for (int n = run.Course.First; n < run.Course.Items.Count; n++)
         {
             var i = run.Course.Items[n];
             if (i.D > run.You.D + run.You.Speed * 1.7 + 6)
@@ -33,7 +33,6 @@ static class Ahead
                 near.Items.Add((Item)Copy(i, done));
         }
         var copy = (Run)Copy(run, done);
-        copy.First = 0;
         return copy;
     }
 

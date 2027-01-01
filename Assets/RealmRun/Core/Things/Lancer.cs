@@ -11,7 +11,7 @@ namespace RealmRun
         public double Aimed,
             Aim; // seconds spent aiming, and the line he charges down
 
-        internal override void Come(Run run, double away, double soon, double dt) { }
+        internal override void Come(Crowd crowd, double away, double soon, double dt) { }
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {
@@ -40,9 +40,9 @@ namespace RealmRun
                     Done = true;
             }
             else if (gap < Math.Max(1.75, run.Gear.Reach) && a < 0.35)
-                run.Cut(this);
+                run.Cutter.Cut(this);
         }
 
-        internal override bool Busy(Run run, double from, double to) => D > from && D < to + 12; // he comes to meet you
+        internal override bool Busy(Runner you, double from, double to) => D > from && D < to + 12; // he comes to meet you
     }
 }

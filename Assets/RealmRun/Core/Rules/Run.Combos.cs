@@ -27,7 +27,7 @@ namespace RealmRun
             {
                 if (c.Time < 0.09)
                     return;
-                if (Math.Abs(c.Time - BeatTime) > Gate.Beat * Gear.Hunter.Eye)
+                if (Math.Abs(c.Time - BeatTime) > Reflexes.Beat)
                     c.Sharp = false;
             }
             bool onBeat = c.Sharp;

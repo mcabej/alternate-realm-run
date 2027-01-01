@@ -17,8 +17,7 @@ namespace RealmRun
                 return;
             Time += dt;
             Health.Pass(dt);
-            lateTap = Math.Max(0, lateTap - dt);
-            calm = Math.Max(0, calm - dt);
+            Duels.Pass(dt);
             if (Mode == Mode.Fight)
             {
                 Land(You.Stand(Course, dt));
@@ -41,26 +40,16 @@ namespace RealmRun
 
         void Meet(double dt)
         {
-            while (First < Course.Items.Count && Course.Items[First].D + Course.Items[First].Len < You.D - 6)
-                First++;
-            for (int n = First; n < Course.Items.Count; n++)
+            Course.Pass(You.D);
+            for (int n = Course.First; n < Course.Items.Count; n++)
             {
                 var i = Course.Items[n];
                 if (i.D - You.D > 60)
                     break;
                 if (i.Done)
                     continue;
-                if (!Course.Asleep && i is Mob m)
-                {
-                    Act(m, dt);
-                    if (m.Done || m.Coming || m.Beaten > 0 || m.Past)
-                    {
-                        if (Mode != Mode.Run)
-                            return;
-                        continue;
-                    }
-                }
-                i.Meet(this, i.D - You.D, Math.Abs(i.X - You.X), dt);
+                if (Course.Asleep || !(i is Mob m) || Crowd.Act(m, dt))
+                    i.Meet(this, i.D - You.D, Math.Abs(i.X - You.X), dt);
                 if (Mode != Mode.Run)
                     return;
             }

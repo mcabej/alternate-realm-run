@@ -180,7 +180,7 @@ namespace RealmRun
                 if (key != 'x')
                     Run.Flick(key);
             }
-            else if (key == 'u' || key == 'x' && Run.Mode == Mode.Run && !(Run.Incoming?.Due < 0.8))
+            else if (key == 'u' || key == 'x' && Run.Mode == Mode.Run && !(Run.Duels.Incoming?.Due < 0.8))
                 Run.Jump(); // space jumps, unless somebody is about to strike
             else if (key == 'd')
                 Run.Slide();

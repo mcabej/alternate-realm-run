@@ -212,7 +212,6 @@ namespace RealmRun
             {
                 Demo.Time += dt;
                 Demo.You.D = 20 + Demo.Time * 3 % 260;
-                Demo.First = 0;
             }
             red = Math.Max(0, red - dt);
             RedFlash = red / 0.35;
