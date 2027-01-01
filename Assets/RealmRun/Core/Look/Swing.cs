@@ -15,6 +15,9 @@ namespace RealmRun
 
         // both hands on it, and where the point of it is when he is wound up: to his right, up and ahead
         public bool Two;
+
+        /// <summary>He is in the air until it lands, as long as the rules keep him there.</summary>
+        public bool Springs;
         public Vec Point;
 
         public Swing(Clip clip, int from, double starts, double wound, double lands, double ends)

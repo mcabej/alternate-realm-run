@@ -6,7 +6,9 @@ namespace RealmRun
     {
         public static readonly PersonRole King = new PersonRole("King", 1, Finish.Bone, new Tint(1, 0.30f, 0.16f));
 
-        public override PersonRole Role => King;
+        public KingBody()
+            : base(King) { }
+
         protected override HeldModel Right => Parts.KingSword;
         protected override bool TwoHanded => true;
         protected override bool Watchful => true;

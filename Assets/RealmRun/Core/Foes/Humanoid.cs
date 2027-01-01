@@ -6,6 +6,15 @@ namespace RealmRun
     /// <summary>On two legs, with a weapon in his hands.</summary>
     abstract class Humanoid : Body
     {
+        protected Humanoid(PersonRole role)
+            : base(role) { }
+
+        protected abstract HeldModel Right { get; }
+        protected virtual HeldModel Left => null;
+
+        /// <summary>A weapon in each hand.</summary>
+        protected virtual bool Pair => false;
+
         /// <summary>Both hands on one weapon.</summary>
         protected virtual bool TwoHanded => false;
 
@@ -14,7 +23,45 @@ namespace RealmRun
 
         protected virtual void Broken(Person f, double since) => f.Loop(Clips.Dazed, since * 1.2, 0.22);
 
-        public override void Pose(Person f, Foe e, Fighter o, double time)
+        public override double Tall => 2.35;
+        public override Vec Shield => new Vec(0, 1.38, 0.5);
+        public override Downfall Downfall => Downfall.Flat;
+
+        public sealed override void Arm(Figure f)
+        {
+            var person = (Person)f;
+            person.Right = Right;
+            person.Left = Left;
+        }
+
+        public sealed override void Lock(Figure f, Fighter o, Vec at)
+        {
+            var person = (Person)f;
+            person.Through = at;
+            person.Aimed = 1;
+            person.Other = Pair && o.Hand < 0;
+        }
+
+        public sealed override void Streak(Figure f, Fighter o, bool cuts, bool red)
+        {
+            var person = (Person)f;
+            bool lefty = person.Lefty || Pair && o.Hand < 0;
+            person.TrailRight = cuts && (!lefty || Pair && red);
+            person.TrailLeft = cuts && (lefty || Pair && red);
+            person.Trail = red && o.Moves.Act != Act.Clash ? Palette.Fire : Palette.Steel;
+        }
+
+        public sealed override void Pose(Figure f, Foe e, Fighter o, double time)
+        {
+            var person = (Person)f;
+            person.Planted = !person.Aloft;
+            Move(person, e, o, time);
+            person.Bow -= o.Jolt * 0.35;
+            person.Twist += o.Jolt * o.JoltSide * -0.35;
+            person.Nod -= o.Jolt * 0.3;
+        }
+
+        void Move(Person f, Foe e, Fighter o, double time)
         {
             var m = o.Moves;
             double t = time * (TwoHanded ? 0.8 : 1) + e.HomeX * 2;

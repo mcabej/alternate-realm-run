@@ -6,7 +6,9 @@ namespace RealmRun
     {
         public static readonly PersonRole Brute = new PersonRole("Brute", 2);
 
-        public override PersonRole Role => Brute;
+        public BruteBody()
+            : base(Brute) { }
+
         protected override HeldModel Right => Parts.Greatsword;
         protected override bool TwoHanded => true;
 
