@@ -142,7 +142,7 @@ namespace RealmRun
             if (session.Run == null)
             {
                 Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
-                room.Draw((int)session.Save.Weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt);
+                room.Draw((int)session.Save.Weapon, session.Choice.Shown, session.Choice.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {
                     room.See(view);

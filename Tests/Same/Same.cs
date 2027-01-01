@@ -234,19 +234,20 @@ static class SameTest
         ulong h = Mix(Mix(Mix(5, s.Hint?.Words), s.Pace), s.RedFlash);
         if (s.Run == null) // most of them are about a run
             return h;
+        var end = new EndWords(s.Run, s.Gain, s.Save);
         var said = new List<string>
         {
-            s.HunterTitle,
-            s.NextGoal,
-            s.XpWords,
-            s.PointWords,
-            s.GainWords,
+            s.Sheet.Title,
+            s.Sheet.NextGoal,
+            s.Sheet.XpWords,
+            s.Sheet.PointWords,
+            end.Gained,
             s.Call,
-            s.GateWords,
-            s.FirstStrikeWords,
+            s.Choice.Words,
+            s.Run.FirstStrikeWords,
         };
         if (s.Page == Page.End)
-            said.AddRange(new[] { s.EndTitle, s.EndPay, s.EndWords });
+            said.AddRange(new[] { end.Title, end.Pay, end.Story });
         foreach (string words in said)
             h = Mix(h, words);
         var gate = s.NextGate();

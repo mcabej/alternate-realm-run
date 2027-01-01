@@ -276,7 +276,7 @@ static class Replay
                     var said = JsonSerializer.Deserialize<string[]>(rest);
                     string hint = game.Hint?.Words ?? "",
                         call = game.Run != null ? game.Call ?? "" : "",
-                        first = game.Run != null ? game.FirstStrikeWords : "";
+                        first = game.Run != null ? game.Run.FirstStrikeWords : "";
                     if (
                         hint != said[0]
                         || call != said[1]
@@ -291,10 +291,11 @@ static class Replay
                     break;
                 case "E":
                     var end = JsonSerializer.Deserialize<string[]>(rest);
-                    if (!ended || game.EndTitle != end[0] || game.EndPay != end[1] || game.EndWords != end[2])
+                    var words = new EndWords(game.Run, game.Gain, game.Save);
+                    if (!ended || words.Title != end[0] || words.Pay != end[1] || words.Story != end[2])
                     {
                         Console.WriteLine(
-                            $"{file}: ends with [{game.EndTitle}|{game.EndPay}|{game.EndWords}], the prototype with [{string.Join("|", end)}]"
+                            $"{file}: ends with [{words.Title}|{words.Pay}|{words.Story}], the prototype with [{string.Join("|", end)}]"
                         );
                         return false;
                     }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static RealmRun.Tuning;
 
 namespace RealmRun
 {
@@ -15,14 +14,16 @@ namespace RealmRun
     }
 
     /// <summary>
-    /// Everything between the player and the rules: which screen is up, the slow motion, the hints and the words. Tell it about
-    /// fingers and keys, call Frame once a frame, then show its state. Session.Touch.cs has the fingers and Session.Words.cs the words.
+    /// Everything between the player and the rules: which screen is up, how you get from one to another, and what goes on in one frame of it.
+    /// Tell it and its Controls what the player does, call Frame once a frame, then show its state.
     /// </summary>
-    public sealed partial class Session
+    public sealed class Session
     {
         public readonly SaveData Save;
         public readonly Look Look;
         public readonly Controls Controls;
+        public readonly GateChoice Choice;
+        public readonly HunterSheet Sheet;
         public readonly Home Home;
 
         // nothing while the menu is up
@@ -31,6 +32,9 @@ namespace RealmRun
 
         /// <summary>The room you are in, or nothing.</summary>
         public Room Room { get; private set; }
+
+        /// <summary>What the last gate you finished left you with.</summary>
+        public Gain Gain { get; private set; } = new Gain();
 
         // the hall that rolls by behind the menu
         public Run Demo { get; private set; }
@@ -58,6 +62,8 @@ namespace RealmRun
             this.newSeed = newSeed;
             Controls = new Controls(() => Playing ? Run : null, () => CountDown > 0);
             save.Repair();
+            Choice = new GateChoice(save);
+            Sheet = new HunterSheet(save, Changed);
             Home = new Home(save, Changed, clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
             ShowMenu();
         }
@@ -108,7 +114,7 @@ namespace RealmRun
             Run = null;
             Room = null;
             Paused = false;
-            locked = -1;
+            Choice.LookAway();
             Demo = new Run(0, Save.Weapon, 7);
             Demo.Course.Pits.Clear();
             Demo.Course.Decks.Clear();
@@ -118,35 +124,26 @@ namespace RealmRun
             PageChanged?.Invoke();
         }
 
-        public void PickGate(int gate)
+        /// <summary>The menu moves one gate up or down the ranks.</summary>
+        public void TurnGate(int way)
         {
-            locked = Save.Open(gate) ? -1 : gate;
-            if (locked < 0)
-            {
-                Save.Gate = gate;
-                Saved?.Invoke();
-            }
+            if (!Choice.Turn(way))
+                return;
+            if (!Choice.Shut)
+                Keep();
             PageChanged?.Invoke();
         }
 
-        /// <summary>One gate up or down the ranks. You can look at a closed one, but not run it.</summary>
-        public void TurnGate(int way)
+        /// <summary>The realm behind the gate the menu stands in front of.</summary>
+        public Realm Behind => OnlyRealm ?? Realms.Behind(Choice.Shown);
+        public int Locked => Choice.Locked;
+
+        public void ShowHunter()
         {
-            int to = Shown + way;
-            if (to >= 0 && to < Gates.Length)
-                PickGate(to);
+            Room = null;
+            Page = Page.Hunter;
+            PageChanged?.Invoke();
         }
-
-        /// <summary>The gate the menu stands in front of.</summary>
-        public int Shown => locked >= 0 ? locked : Save.Gate;
-
-        /// <summary>The realm behind it.</summary>
-        public Realm Behind => OnlyRealm ?? Realms.Behind(Shown);
-        public bool Shut => locked >= 0;
-
-        // a gate you are looking at that is not open yet, or -1
-        int locked = -1;
-        public int Locked => locked;
 
         /// <summary>After a win: run a harder gate with the pot at stake.</summary>
         public void GoDeeper()
@@ -181,7 +178,10 @@ namespace RealmRun
 
         void ShowEnd()
         {
-            Learn();
+            var report = new Report(Run, felled, !Save.Beaten(Run.Tier));
+            Gain = new Gain(report, Save);
+            Home.Hear(report);
+            Keep();
             Page = Page.End;
             PageChanged?.Invoke();
         }

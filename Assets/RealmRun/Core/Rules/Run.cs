@@ -189,9 +189,13 @@ namespace RealmRun
         }
 
         // ---------- Fights ----------
+        // How much of their guard the next ones you meet have lost already, 0 to 1
+        double FirstStrike => Tally.Charge / FullCharge * Gate.First;
+        public string FirstStrikeWords => Fight != null ? "" : $"First strike {Math.Floor(FirstStrike * 100 + 0.5)}%";
+
         internal void StartFight(Arena arena)
         {
-            double share = Tally.Charge / FullCharge * Gate.First;
+            double share = FirstStrike;
             Tally.Charge = 0;
             arena.Done = true;
             You.Halt(arena.D);

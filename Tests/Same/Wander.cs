@@ -167,9 +167,9 @@ sealed class Wander
     void AtHunter()
     {
         if (Chance(0.1))
-            session.Raise(Any<Stat>());
+            session.Sheet.Raise(Any<Stat>());
         if (Chance(0.01))
-            session.TakeBack();
+            session.Sheet.TakeBack();
         if (Chance(0.02))
             session.ShowMenu();
     }
@@ -278,24 +278,25 @@ sealed class Wander
     // ---------- What the screens show ----------
     ulong Screen()
     {
+        var end = new EndWords(session.Run, session.Gain, save);
         var said = new List<object>
         {
             session.Page,
             session.Paused,
             session.CountDown,
-            session.Shown,
+            session.Choice.Shown,
             session.Locked,
-            session.Shut,
+            session.Choice.Shut,
             session.Behind.GetType().Name,
-            session.GateWords,
-            session.HunterTitle,
-            session.NextGoal,
-            session.LevelPart,
-            session.XpWords,
-            session.PointWords,
-            session.StatWords(Stat.Strength),
-            session.StatWords(Stat.Vitality),
-            session.StatWords(Stat.Senses),
+            session.Choice.Words,
+            session.Sheet.Title,
+            session.Sheet.NextGoal,
+            session.Sheet.LevelPart,
+            session.Sheet.XpWords,
+            session.Sheet.PointWords,
+            session.Sheet.StatWords(Stat.Strength),
+            session.Sheet.StatWords(Stat.Vitality),
+            session.Sheet.StatWords(Stat.Senses),
             session.Room == session.Home.Forge,
             session.Home.Forge.Refused,
             session.Hint?.Words,
@@ -310,12 +311,12 @@ sealed class Wander
             session.Gain.Levels,
             session.Gain.Rank,
             session.Gain.Opened,
-            session.GainWords,
+            end.Gained,
         };
         if (session.Run != null)
-            said.AddRange(new object[] { session.FirstStrikeWords, session.NextPayTimes, session.NextGate()?.D, session.Run.You.TargetX });
+            said.AddRange(new object[] { session.Run.FirstStrikeWords, end.NextPayTimes, session.NextGate()?.D, session.Run.You.TargetX });
         if (session.Page == Page.End)
-            said.AddRange(new object[] { session.EndTitle, session.EndPay, session.EndWords });
+            said.AddRange(new object[] { end.Title, end.Pay, end.Story });
         return said.Aggregate(7ul, (h, thing) => SameTest.Mix(h, FormattableString.Invariant($"{thing}|")));
     }
 }

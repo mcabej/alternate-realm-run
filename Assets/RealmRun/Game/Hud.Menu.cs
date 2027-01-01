@@ -77,10 +77,10 @@ namespace RealmRun
         void ShowMenuPage()
         {
             var save = session.Save;
-            bool shut = session.Shut;
-            gateWords.text = session.GateWords;
-            On(turns[0], session.Shown > 0);
-            On(turns[1], session.Shown < Tuning.Gates.Length - 1);
+            bool shut = session.Choice.Shut;
+            gateWords.text = session.Choice.Words;
+            On(turns[0], session.Choice.Shown > 0);
+            On(turns[1], session.Choice.Shown < Tuning.Gates.Length - 1);
             start.Kind = shut ? Forged.Shape.Plate : Forged.Shape.Gate;
             start.color = shut ? Ui.Stone : Ui.White;
             start.Bright = shut ? 0 : 0.9f;
