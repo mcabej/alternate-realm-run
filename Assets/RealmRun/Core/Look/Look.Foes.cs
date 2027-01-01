@@ -217,12 +217,12 @@ namespace RealmRun
                 gapD = Math.Max(0.4, D - hd),
                 apart = Hypot(gapX, gapD);
             if (act == Act.Clash)
-                o.Step = Ease(o.Step, Clamp(apart - 1 - 0.6 * k, -0.5, 0.9), 60, beat);
+                o.Step = Ease(o.Step, Clamp(apart - 1 - body.Locks(k), -0.5, 0.9), 60, beat);
             else
                 o.Step =
                     act == Act.Strike
-                        ? Math.Max(o.Step, go * 0.35)
-                        : Ease(o.Step, act == Act.Follow ? 0.35 : 0, act == Act.Stagger ? 14 : 7, dt);
+                        ? Math.Max(o.Step, go * o.Swing.Reach)
+                        : Ease(o.Step, act == Act.Follow ? o.Swing.Reach : 0, act == Act.Stagger ? 14 : 7, dt);
             o.Shove = Ease(
                 o.Shove,
                 act == Act.Stagger || act == Act.Broken && e.Open == 0 && m.Since < 0.3 ? throwsBack[o.Clean ? 1 : 0] : 0,

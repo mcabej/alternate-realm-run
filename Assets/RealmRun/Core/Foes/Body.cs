@@ -16,6 +16,9 @@ namespace RealmRun
         /// <summary>Where your cut stops when he holds it off: to his left, up and ahead of him, when his Size is 1.</summary>
         public abstract Vec Shield { get; }
 
+        /// <summary>Metres he keeps from your locked blades. You are another metre away.</summary>
+        public virtual double Locks(double size) => 0.6 * size;
+
         /// <summary>How he goes down for good.</summary>
         public abstract Downfall Downfall { get; }
 

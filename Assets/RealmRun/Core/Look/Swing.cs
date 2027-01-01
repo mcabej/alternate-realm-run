@@ -18,6 +18,9 @@ namespace RealmRun
 
         /// <summary>He is in the air until it lands, as long as the rules keep him there.</summary>
         public bool Springs;
+
+        /// <summary>Metres he throws himself at you with it, when his Size is 1 or more.</summary>
+        public double Reach = 0.35;
         public Vec Point;
 
         public Swing(Clip clip, int from, double starts, double wound, double lands, double ends)
