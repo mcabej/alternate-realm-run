@@ -1,0 +1,89 @@
+namespace RealmRun
+{
+    /// <summary>What the alpha of a picture says, in the order of _Alpha in Figure.shader.</summary>
+    public enum Alpha
+    {
+        Cuts,
+        Glows,
+        Nothing,
+    }
+
+    /// <summary>How a surface takes the light.</summary>
+    public sealed class Finish
+    {
+        static readonly Tint dusk = new Tint(0.60f, 0.64f, 0.84f);
+
+        public static readonly Finish Stone = new Finish
+            {
+                Rim = 0.35f,
+                Shade = dusk,
+                Fire = 1,
+            },
+            Brick = new Finish
+            {
+                Alpha = Alpha.Nothing,
+                Rim = 0,
+                Shade = dusk,
+                Fire = 1,
+            },
+            Trim = new Finish
+            {
+                Alpha = Alpha.Nothing,
+                Rim = 0.2f,
+                Shade = dusk,
+                Fire = 1,
+            },
+            Steel = new Finish { Edge = new Tint(0.55f, 0.66f, 0.80f), Lift = 2 },
+            Charged = new Finish { Shade = new Tint(0.8f, 1.7f, 2.3f) };
+
+        /// <summary>What is in your way.</summary>
+        public static readonly Finish Threat = new Finish
+        {
+            Rim = 0.35f,
+            Shade = dusk,
+            Fire = 1,
+            Edge = new Tint(0.75f, 0.20f, 0.14f, 0.6f),
+            Lift = 2.2f,
+            Beacon = 0.9f,
+        };
+
+        /// <summary>Where the floor stops.</summary>
+        public static readonly Finish Brink = new Finish
+        {
+            Alpha = Alpha.Nothing,
+            Rim = 0.2f,
+            Shade = dusk,
+            Fire = 1,
+            Edge = new Tint(0.16f, 0.26f, 0.38f, 0),
+            Lift = 2,
+        };
+
+        /// <summary>The top of a plain block.</summary>
+        public static readonly Finish Flat = new Finish
+        {
+            Alpha = Alpha.Cuts,
+            Rim = 0,
+            Shade = dusk,
+            Fire = 1,
+        };
+
+        /// <summary>It glows by itself.</summary>
+        public static readonly Finish Spark = new Finish { Rim = 0 };
+
+        public Alpha Alpha = Alpha.Glows;
+
+        /// <summary>Multiplies its own colours.</summary>
+        public Tint Shade = new Tint(1, 1, 1);
+
+        /// <summary>Rim: how much its outline shines. Fire: how much the torches light it.</summary>
+        public float Rim = 1,
+            Fire = 0.5f;
+
+        /// <summary>By night: the light along its edges, and in the alpha how much the mist spares it.</summary>
+        public Tint Edge;
+
+        /// <summary>By night. Lift: how much brighter than the place round it. Beacon: how much it smoulders where the dark would hide it.</summary>
+        public float Lift = 1,
+            Beacon;
+    }
+}

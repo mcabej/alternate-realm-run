@@ -178,11 +178,14 @@ static class SameTest
 
     static readonly FieldInfo[] figure = typeof(Figure).GetFields().Where(f => f.FieldType != typeof(object)).ToArray();
 
+    // By name, so it does not matter in which order they are, or what kind of thing a part is
+    static string Name(object part) => part?.ToString() ?? "None";
+
     static ulong Picture(Look look)
     {
         ulong h = 2;
         foreach (var m in look.Pen.Models)
-            h = Mix(Mix(Mix(Mix(h, (ulong)m.Part), m.Color), m.Glow), m.Place);
+            h = Mix(Mix(Mix(Mix(h, Name(m.Part)), m.Color), m.Glow), m.Place);
         foreach (var f in look.Cast)
         foreach (var field in figure)
             h = field.GetValue(f) switch
@@ -191,6 +194,7 @@ static class SameTest
                 Vec v => Mix(h, v),
                 Mat v => Mix(h, v),
                 bool v => Mix(h, v ? 1 : 0),
+                var v when field.Name == "Left" || field.Name == "Right" => Mix(h, Name(v)),
                 var v => Mix(h, Convert.ToUInt64(v)),
             };
         var s = look.Shot;

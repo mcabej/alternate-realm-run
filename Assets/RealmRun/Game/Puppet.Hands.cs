@@ -104,7 +104,7 @@ namespace RealmRun
 
         void Hands(Figure f)
         {
-            apart = f.Right == Part.Hammer ? 0.28f : 0.17f;
+            apart = f.Right == Parts.Hammer ? 0.28f : 0.17f;
             float let = Mathf.Clamp((float)f.Ease, 0.05f, 0.13f); // a cut takes its hand back as fast as it takes the rest of him
             if (f.Rest > 0)
             {
@@ -249,13 +249,13 @@ namespace RealmRun
 
         static float Eased(float k) => k * k * (3 - 2 * k);
 
-        void Held(Hand h, Figure f, Part part, bool cuts, ModelDrawer models, Vector3 home)
+        void Held(Hand h, Figure f, HeldModel part, bool cuts, ModelDrawer models, Vector3 home)
         {
             if (h == handL && f.Lefty)
                 part = f.Right;
             else if (h == handR && f.Lefty)
-                part = Part.None;
-            if (part == Part.None)
+                part = null;
+            if (part == null)
             {
                 h.Trail.Clear();
                 return;

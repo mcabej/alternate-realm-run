@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 
 namespace RealmRun
@@ -17,6 +18,8 @@ namespace RealmRun
         public override Kit Kit => kit;
 
         internal override Scenery Dress(Course course) => new StoneScenery(course);
+
+        public override IReadOnlyList<Part> MadeOf => StoneParts.All;
 
         public override Lighting Light(int tier) => StoneLights.ByTier[tier];
     }

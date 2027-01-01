@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using RealmRun;
 
@@ -19,6 +20,8 @@ sealed class OnePiece : Realm
     public override Kit Kit => realm.Kit;
 
     internal override Scenery Dress(Course course) => realm.Dress(course);
+
+    public override IReadOnlyList<Part> MadeOf => realm.MadeOf;
 
     public override Lighting Light(int tier) => realm.Light(tier);
 

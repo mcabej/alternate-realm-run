@@ -13,57 +13,6 @@ namespace RealmRun
         King,
     }
 
-    public enum Part
-    {
-        None,
-        Sword,
-        Hammer,
-        Hook,
-        Saber,
-        Lance,
-        Greatsword,
-        TwinBlade,
-        Cleaver,
-        KingSword,
-        Shield,
-        Chain, // held
-        Wall,
-        Pillar,
-        Cornice,
-        Skirting,
-        Torch,
-        Flame,
-        Statue,
-        Beast,
-        Banner,
-        Crystals,
-        Archway,
-        Lip,
-        Portal, // the hall
-        Barrier,
-        Beam,
-        Post,
-        MonolithFace,
-        Saw,
-        Track, // in the way
-        Ground,
-        Dressed,
-        Void, // plain blocks of stone, cut to size. Their pattern follows the hall, so it never stretches
-        Slash,
-        Wave,
-        Glint,
-        Burst,
-        Ring,
-        Reticle,
-        Sigil,
-        Strip,
-        Alert,
-        Bar,
-        Puff,
-        Gem,
-        Veil, // light: flat pictures the shader draws
-    }
-
     /// <summary>A model in a spot. Glow means something else for each: how full a Bar is, how far a Slash has come, how bright a Wave burns.</summary>
     public struct Placed
     {
@@ -109,7 +58,7 @@ namespace RealmRun
             Gaze; // on top of the clip: the chest turned to his left, forward and to his right, the head down, and how much he keeps looking ahead
 
         // what is in each hand. Lefty: the clip is a mirror, so his left hand leads on a weapon for two
-        public Part Left,
+        public HeldModel Left,
             Right;
         public bool Lefty;
         public double Grip; // 1: both hands are on it

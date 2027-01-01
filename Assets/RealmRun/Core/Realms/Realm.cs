@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace RealmRun
 {
     /// <summary>A place a gate can lead to.</summary>
@@ -17,6 +19,9 @@ namespace RealmRun
 
         /// <summary>What that course looks like.</summary>
         internal abstract Scenery Dress(Course course);
+
+        /// <summary>Every part of its own, so that they can be got ready before the run.</summary>
+        public abstract IReadOnlyList<Part> MadeOf { get; }
 
         /// <summary>How it is lit behind this gate.</summary>
         public abstract Lighting Light(int tier);

@@ -9,11 +9,11 @@ namespace RealmRun
         {
             pen.Home();
             Edges.Sides(beam.From, beam.To, out double w, out double x);
-            pen.Row(Part.Beam, x, w, 0, -beam.D);
+            pen.Row(StoneParts.Beam, x, w, 0, -beam.D);
             if (Math.Abs(beam.From) < Edges.Room - 0.1)
-                pen.Put(Part.Post, beam.From, 0, -beam.D);
+                pen.Put(StoneParts.Post, beam.From, 0, -beam.D);
             if (Math.Abs(beam.To) < Edges.Room - 0.1)
-                pen.Put(Part.Post, beam.To, 0, -beam.D);
+                pen.Put(StoneParts.Post, beam.To, 0, -beam.D);
         }
     }
 }

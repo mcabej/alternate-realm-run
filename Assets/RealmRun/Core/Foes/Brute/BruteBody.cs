@@ -5,7 +5,7 @@ namespace RealmRun
     sealed class BruteBody : Humanoid
     {
         public override Role Role => Role.Brute;
-        protected override Part Right => Part.Greatsword;
+        protected override HeldModel Right => Parts.Greatsword;
         protected override bool TwoHanded => true;
 
         public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
