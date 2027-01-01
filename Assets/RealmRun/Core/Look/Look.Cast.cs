@@ -40,6 +40,7 @@ namespace RealmRun
                 f.Sink =
                 f.Rise =
                 f.Aimed =
+                f.Raised =
                 f.HoldLeft =
                 f.HoldRight =
                     0;

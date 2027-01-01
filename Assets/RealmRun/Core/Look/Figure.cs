@@ -126,6 +126,7 @@ namespace RealmRun
         // 1: his blade passes through this spot, wherever the clip has it. Other: the one in his left hand
         public Vec Through;
         public double Aimed;
+        public double Raised; // how far he points what is in his right hand at the sky, as far as his wrist goes. The clip he cheers with has an empty hand
         public bool Other;
         public double Long = 1; // stretches what he holds
 

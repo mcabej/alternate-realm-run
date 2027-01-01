@@ -33,7 +33,7 @@ namespace RealmRun
             foreach (var who in Said("-who", "Hero,Cast/Ivory,Cast/Knight,Cast/Giant,Cast/Frost,Cast/Ember,Cast/Night").Split(','))
             foreach (var w in Said("-arms", "Sword").Split(','))
                 if (who != "-")
-                    using (var p = new Studio(who, Path.Combine(folder, who.Split('/').Last() + " holds " + w + ".png"), 24))
+                    using (var p = new Studio(who, Path.Combine(folder, who.Split('/').Last() + " holds " + w + ".png"), 26))
                         Hero(p, (Weapon)Enum.Parse(typeof(Weapon), w));
             foreach (var kind in Said("-foes", "-").Split(','))
                 if (kind != "-")
@@ -152,6 +152,20 @@ namespace RealmRun
                     Go(0.6);
                 }
             }
+            // and once he has won
+            s.Fight.Boss = true;
+            for (int n = 0; n < 3000 && s.Mode != Mode.Win; n++)
+            {
+                s.Safe = 1;
+                foreach (var e in s.Fight.Foes)
+                    (e.Hp, e.Guard) = (Math.Min(e.Hp, 0.01), Math.Min(e.Guard, 0.01));
+                if (n % 20 == 0)
+                    s.Tap();
+                if (n % 20 == 10)
+                    s.Flick('l');
+                Go(Dt);
+            }
+            Shots(2, 0.9);
         }
 
         static void Foe(Studio p, FoeKind kind)
@@ -277,6 +291,13 @@ namespace RealmRun
             void Weigh(Figure f, float dt)
             {
                 cost += watch.Elapsed.TotalMilliseconds;
+                if (f.Aimed > 0)
+                {
+                    if (!meeting)
+                        gaps.Add("|");
+                    gaps.Add(GapOf(f).ToString("0"));
+                }
+                meeting = f.Aimed > 0;
                 var main = puppet.FistOf(false);
                 var other = puppet.FistOf(true);
                 bool two = f.Grip > 0.99;
@@ -311,8 +332,19 @@ namespace RealmRun
                 }
             }
 
+            // how far his blade is from where it meets theirs, in cm, for each frame of that as the player sees it
+            readonly List<string> gaps = new List<string>();
+            bool meeting;
+
+            float GapOf(Figure f)
+            {
+                var (fist, blade, _, _, _) = puppet.FistOf(f.Other);
+                return Vector3.Cross(new Vector3((float)f.Through.X, (float)f.Through.Y, -(float)f.Through.Z) - fist, blade).magnitude
+                    * 100;
+            }
+
             string Sums =>
-                $"\n[Frames]   {frames} frames: wrist at most {thumb:0} sideways {palm:0} to the palm ({worst}), hands apart at most {off * 100:0} cm, blade turns at most {turn:0} a frame, a standing foot slides {(standing > 0 ? slid / standing : 0):0.000} m/s, ball {low * 100:0.0} to {high * 100:0.0} cm over the floor, paused it moves {still * 1000:0.000} mm, {cost / Math.Max(1, frames - 20):0.000} ms each";
+                $"\n[Frames]   {frames} frames: wrist at most {thumb:0} sideways {palm:0} to the palm ({worst}), hands apart at most {off * 100:0} cm, blade turns at most {turn:0} a frame, a standing foot slides {(standing > 0 ? slid / standing : 0):0.000} m/s, ball {low * 100:0.0} to {high * 100:0.0} cm over the floor, paused it moves {still * 1000:0.000} mm, {cost / Math.Max(1, frames - 20):0.000} ms each, blades apart when they meet {string.Join(" ", gaps)}";
 
             public void Take(Figure f)
             {
@@ -334,11 +366,7 @@ namespace RealmRun
                 var (fist, blade, knuckles, toThumb, toPalm) = puppet.FistOf(false);
                 var other = puppet.FistOf(true);
                 bent.Add(
-                    (
-                        f.Aimed > 0
-                            ? $"[meets within {Vector3.Cross(new Vector3((float)f.Through.X, (float)f.Through.Y, -(float)f.Through.Z) - fist, blade).magnitude * 100:0} cm] "
-                            : ""
-                    )
+                    (f.Aimed > 0 ? $"[meets within {GapOf(f):0} cm] " : "")
                         + $"{toThumb:0}/{toPalm:0}"
                         + (f.Grip > 0 ? $"({other.thumb:0}/{other.palm:0}, {Vector3.Distance(fist, other.at) * 100:0}cm)" : "")
                 );

@@ -118,6 +118,9 @@ namespace RealmRun
                     earlier = Mathf.Repeat(earlier + Mathf.PI, 2 * Mathf.PI) - Mathf.PI;
                     settles[i] = Settle.Begin(axis, angle, earlier, lastStep, (float)(i >= Upper && f.ArmsEase > 0 ? f.ArmsEase : f.Ease));
                 }
+                if (f.Aimed > 0) // to another blade his arms go by themselves, see Steadied. To blend the clip under that as well would move the spot they are on the way to
+                    foreach (int i in armBones)
+                        settles[i] = default;
                 Vector3 gap = hipsLast - hipsPose,
                     way = gap.normalized;
                 hipsSettle = Settle.Begin(way, gap.magnitude, Vector3.Dot(hipsBefore - hipsPose, way), lastStep, (float)f.Ease);

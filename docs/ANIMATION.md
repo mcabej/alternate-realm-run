@@ -24,11 +24,17 @@ A clip on its own is fine: a person did it. What breaks a joint is what we do to
 | Joint | How far it goes | Where |
 | --- | --- | --- |
 | Knee, elbow | A hinge. It folds one way, at most 150 degrees, and points no further than 30 degrees aside. The side comes from the hinge in the bone itself (`Limb.Hinge`) and never from where the kneecap happens to be: with the thigh level that says nothing | `Reach` |
-| Forearm | Turns about 85 degrees either way. What is left the elbow takes, by swinging out | `Put`, `Turns` |
+| Forearm | Turns about 85 degrees either way, spread along its whole length so the sleeve does not wring. What is left the elbow takes, by swinging out | `Put`, `Turns`, `Share` |
+| Upper arm | Rolls about 85 degrees either way in its shoulder | `Elbow`, `Pain` |
 | Wrist | About 20 degrees to the thumb, 40 to the little finger, 60 to the palm and to the back ([what people use](https://pmc.ncbi.nlm.nih.gov/articles/PMC3016043)) | `Bounds` |
-| Back | 48 degrees of turn and 70 of bend between hips and chest | `Back` |
-| Hip | 38 degrees back and 128 up | `Hip` |
-| Ankle | 32 degrees up, 62 down, 35 aside. Past that the heel comes off the floor | `Ankle`, `Stand` |
+| Back | 48 degrees of turn, 70 of bend forward and 38 back between hips and chest | `Back` |
+| Neck | 50 degrees | `Neck` |
+| Hip | 34 degrees back and 124 up | `Hip` |
+| Ankle | 32 degrees up, 62 down, 35 aside, 28 of roll. Past that the heel comes off the floor | `Ankle`, `Stand` |
+
+**Arms go round his own body.** A recording knows the body of the person in it, and nearly everybody here is stouter. Two fists that close on a hilt in front of a slim swordsman end up inside a giant. So every model is measured at four heights when it is imported, and arms and hilt are pushed out to where that person ends (`Girth`, `WayOut`). Cloth near a hand gives way to it, but only near it: pushed further up, a skirt folds in on itself.
+
+**Push the arms once, not in every step.** Pushing them out again while the hilt was still looking for its place made the upper arm go over the top in single frames, with the long hammer above all. It is done once, last, and by no more than 35 degrees in a frame.
 
 A limit is soft: it gives way more and more, so nothing sticks. If an arm still has to go from one answer to quite another, it goes over in about a tenth of a second (`Steadied`) and not in one frame. Where two blades meet, there are many ways to hold one across that spot, and `Search` takes the one that hurts his arms least.
 

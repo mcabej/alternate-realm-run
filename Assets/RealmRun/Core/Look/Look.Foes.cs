@@ -149,6 +149,7 @@ namespace RealmRun
             {
                 blocker = null;
                 o.Caught = Snap + HoldFor(false);
+                o.After = 0;
                 o.Rang = false;
             }
             if (parried)
@@ -253,7 +254,7 @@ namespace RealmRun
                 : Act.Guard;
             if (act != m.Act || blow != o.Blow && (act == Act.Wind || act == Act.Strike))
             {
-                bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow || act == Act.Clash; // the same clip goes on
+                bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow; // the same clip goes on
                 if (blow != null && blow != o.Blow)
                 {
                     o.Swing = SwingOf(e.Kind, blow.Kind, nth, blow.Far);
@@ -264,8 +265,6 @@ namespace RealmRun
                 {
                     m.Act = act;
                     m.Since = 0;
-                    if (act == Act.Clash)
-                        m.Cue++;
                 }
                 else
                     m.Start(act);
@@ -368,10 +367,9 @@ namespace RealmRun
             var tip = who.Body.Apply(-o.Swing.Point.X, o.Swing.Point.Y, o.Swing.Point.Z);
             bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3,
                 both = o.Blow != null && o.Blow.Kind != BlowKind.Cut,
-                twin = e.Kind == FoeKind.Twin,
-                lefty = twin && o.Hand < 0;
-            who.TrailRight = cuts && (!lefty || twin && both);
-            who.TrailLeft = cuts && (lefty || twin && both);
+                lefty = e.Kind == FoeKind.Twin && o.Hand < 0;
+            who.TrailRight = cuts && (!lefty || o.Swing == cross);
+            who.TrailLeft = cuts && (lefty || o.Swing == cross);
             who.Trail = both && act != Act.Clash ? Palette.Fire : Palette.Steel;
             if (act == Act.Clash && !o.Rang && o.Clash >= Snap - 0.002)
             {
@@ -501,9 +499,14 @@ namespace RealmRun
 
         static void GoTo(Stance o, double x, double d, double k, double dt, out double movedX, out double movedD)
         {
-            movedX = double.IsNaN(o.LastX) ? 0 : x - o.LastX;
-            movedD = double.IsNaN(o.LastD) ? 0 : d - o.LastD;
-            if (dt <= 0)
+            if (dt > 0)
+            {
+                o.MovedX = double.IsNaN(o.LastX) ? 0 : x - o.LastX;
+                o.MovedD = double.IsNaN(o.LastD) ? 0 : d - o.LastD;
+            }
+            movedX = o.MovedX;
+            movedD = o.MovedD;
+            if (dt <= 0) // everything stands still for a hit, and he goes on the same way after it
                 return;
             double far = Hypot(movedX, movedD);
             o.Pace = Ease(o.Pace, Math.Min(12, far / dt), 16, dt);

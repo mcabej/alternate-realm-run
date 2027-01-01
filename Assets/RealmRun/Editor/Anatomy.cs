@@ -42,6 +42,14 @@ namespace RealmRun
                     notes,
                     who == (first ?? (first = who)) && Said("-foes", "yes") != "no"
                 ); // the enemies do the same whoever he is, so once is enough for them
+            foreach (var who in Said("-who", "Hero").Split(','))
+                Play(who, Weapon.Sword, 0, models, notes, false, true);
+            string unseen = string.Join(
+                ", ",
+                Enum.GetNames(typeof(Role)).Where(r => r != "Hero" && !notes.Keys.Any(k => k.StartsWith(r + " ", StringComparison.Ordinal)))
+            );
+            if (unseen != "" && Said("-foes", "yes") != "no")
+                Debug.Log("[Joints] never came by: " + unseen);
             // the frames that led to the worst one
             foreach (var j in Said("-trace", "").Replace('_', ' ').Split(';'))
                 if (notes.TryGetValue(j, out var n) && n.Around != null)
@@ -78,7 +86,16 @@ namespace RealmRun
             public string Where = "";
         }
 
-        static void Play(string hero, Weapon w, int gate, ModelDrawer models, SortedDictionary<string, Note> notes, bool foes)
+        // falls: he does nothing at all, until he falls
+        static void Play(
+            string hero,
+            Weapon w,
+            int gate,
+            ModelDrawer models,
+            SortedDictionary<string, Note> notes,
+            bool foes,
+            bool falls = false
+        )
         {
             var s = new Run(gate, w, 7);
             var look = new Look(() => 0.5);
@@ -89,18 +106,38 @@ namespace RealmRun
             Blow seen = null;
             double clock = 0,
                 flick = 0,
-                tap = 0;
+                tap = 0,
+                after = 0,
+                wall = 0;
             string keys = "";
             Combo combo = null;
+            int combos = 0,
+                side = 1;
             bool wrong = false;
-            while (s.Active && clock < 150)
+            while (after < 4 && clock < 400) // and the seconds after it, while he cheers or lies there
             {
-                s.Lives = 50;
+                if (!s.Active)
+                    after += Dt;
+                if (!falls)
+                    s.Lives = 50;
                 var fight = s.Fight; // somebody who does everything there is to do, and not all of it well
-                if (fight == null)
+                if (falls || !s.Active) { }
+                else if (fight == null)
                 {
                     var next = s.Items.Skip(s.First).FirstOrDefault(i => !i.Done && i.D > s.D + 1 && i.D < s.D + 14 && !(i is Arena));
-                    if (next != null)
+                    if (wall <= 0 && dice.NextDouble() < 0.006) // now and then along the wall, on this side or that
+                    {
+                        wall = 1.4;
+                        side = -side;
+                    }
+                    wall -= Dt;
+                    if (wall > 0)
+                    {
+                        s.TargetX = side * (Tuning.HalfWidth + 0.6);
+                        if (s.Grounded && Math.Abs(s.X) > Tuning.HalfWidth - 0.4)
+                            s.Jump();
+                    }
+                    else if (next != null)
                         s.TargetX += Math.Max(-0.2, Math.Min(0.2, next.X - s.TargetX));
                     if (s.Incoming != null && s.Incoming.Due < 0.05 && dice.NextDouble() < 0.3)
                         s.Tap();
@@ -116,7 +153,7 @@ namespace RealmRun
                     if (fight.Combo != combo)
                     {
                         combo = fight.Combo;
-                        keys = "ddullr";
+                        keys = new[] { "ddullr", "lrlrlr", "rludlr", "uuddrl" }[combos++ % 4];
                         flick = clock + 0.5;
                     }
                     if (combo != null)
@@ -185,8 +222,7 @@ namespace RealmRun
                         on[f.Who] = p;
                     }
                     p.puppet.Pose(f, (float)Dt, models);
-                    if (!(f.Role == Role.Hero && s.Mode == Mode.Lose))
-                        p.bones.Measure(p.puppet, f, model.Replace("Cast/", ""), notes);
+                    p.bones.Measure(p.puppet, f, model.Replace("Cast/", ""), notes);
                 }
                 foreach (var gone in on.Keys.Where(k => !here.Contains(k)).ToList())
                 {
@@ -252,11 +288,18 @@ namespace RealmRun
                 left.Normalize();
                 ahead = Vector3.Cross(Vector3.up, left);
                 UnityEngine.Object.DestroyImmediate(made);
+                strips = b
+                    .Keys.Where(k => (k.StartsWith("tail") || k.StartsWith("gown")) && k.EndsWith("0"))
+                    .Select(k => k.TrimEnd('0'))
+                    .ToArray();
             }
+
+            readonly string[] strips;
 
             public void Fresh()
             {
                 last.Clear();
+                rows.Clear();
                 did = "";
                 was = "";
             }
@@ -274,6 +317,8 @@ namespace RealmRun
 
             static float Twist(Quaternion q, Vector3 axis) =>
                 Mathf.DeltaAngle(0, 2 * Mathf.Atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w) * Mathf.Rad2Deg);
+
+            static float Bends(Vector3 up, Vector3 to) => Mathf.Atan2(Vector3.Dot(up, to), up.y) * Mathf.Rad2Deg; // and not the sine of it: that turns back at a right angle
 
             static float Lean(Vector3 v, Vector3 to) => Mathf.Asin(Mathf.Clamp(Vector3.Dot(v.normalized, to), -1, 1)) * Mathf.Rad2Deg;
 
@@ -352,45 +397,64 @@ namespace RealmRun
                     Vector3 pit = Vector3.ProjectOnPlane(ahead, a0),
                         goes = Vector3.ProjectOnPlane(now, a0);
                     float aside = Vector3.SignedAngle(pit, goes, a0) * (side == "L" ? 1 : -1);
+                    Say("elbow opens too far", -Lean(now, pit.normalized), -999, 8);
                     if (folds > 25)
-                        Say("elbow folds aside", aside, -60, 60);
+                        Say("elbow folds aside", aside, -45, 45);
+                    else // it has no side yet, but it may not lean over either
+                        Say("elbow leans aside", Lean(now, Vector3.Cross(a0, pit).normalized), -18, 18);
                     float turned = Twist(Quaternion.Inverse(Quaternion.FromToRotation(f0, now)) * bend, f0) + Twist(From(fore, hand), f0);
-                    Say("forearm turns", Mathf.DeltaAngle(0, turned) * (side == "L" ? 1 : -1), -110, 110);
+                    Say("forearm turns", turned * (side == "L" ? 1 : -1), -100, 100);
                     // Shoulder: where the upper arm points, seen from his chest, and how it is rolled
                     Vector3 up = Quaternion.Inverse(Turned("chest")) * (b[fore].T.position - b[arm].T.position);
                     float behind = -Lean(up, ahead),
                         across = -Lean(up, outward);
                     Say("upper arm behind him", behind, -91, 70);
                     Say("upper arm across him", across, -91, behind > 15 ? 30 : 60);
-                    Say(
-                        "upper arm rolls",
-                        Twist(Quaternion.Inverse(Quaternion.FromToRotation(a0, up)) * From("chest", arm), a0) * (side == "L" ? 1 : -1),
-                        -110,
-                        110
-                    );
-                    var (_, _, _, thumb, palm) = p.FistOf(side == "L");
-                    Say("wrist to the thumb", thumb, -50, 30);
-                    Say("wrist to the palm", palm, -75, 80);
+                    if (Vector3.Angle(a0, up) < 120) // nearly straight up over his head there is no saying how it is rolled
+                        Say(
+                            "upper arm rolls",
+                            Twist(Quaternion.Inverse(Quaternion.FromToRotation(a0, up)) * From("chest", arm), a0) * (side == "L" ? 1 : -1),
+                            -110,
+                            110
+                        );
+                    // Wrist: his forearm seen from his hand. A hilt lies in the palm and points to the thumb, so that is where those two are
+                    Vector3 h0 = Way(hand, "grip" + side),
+                        palm = Vector3.ProjectOnPlane(Way(hand, "hilt" + side), h0).normalized,
+                        thumb = Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(Way("hilt" + side, "tip" + side), h0), palm).normalized,
+                        seen = Quaternion.Inverse(From(fore, hand)) * f0;
+                    Say("wrist folds", Vector3.Angle(seen, h0), -1, 85);
+                    Say("wrist to the palm", -Lean(seen, palm), -75, 80);
+                    Say("wrist to the thumb", -Lean(seen, thumb), -50, 30);
+                    Say("collar bone", Quaternion.Angle(Quaternion.identity, From("chest", "clav" + side)), -1, 45);
                     // Hip, knee and ankle
                     Vector3 t0 = Way(thigh, shin),
                         s0 = Way(shin, foot),
                         leg = Quaternion.Inverse(Turned("hips")) * (b[shin].T.position - b[thigh].T.position);
                     float raised = Mathf.Atan2(Vector3.Dot(leg, ahead), -leg.y) * Mathf.Rad2Deg;
                     if (Mathf.Abs(Lean(leg, outward)) < 60)
-                        Say("thigh raised", raised, -50, 145);
-                    Say("thigh out to the side", Lean(leg, outward), -40, 70);
+                        Say("thigh raised", raised, -45, 140);
+                    Say("thigh out to the side", Lean(leg, outward), -40, 65);
+                    Say(
+                        "thigh rolls",
+                        Twist(Quaternion.Inverse(Quaternion.FromToRotation(t0, leg)) * From("hips", thigh), t0) * (side == "L" ? 1 : -1),
+                        -75,
+                        75
+                    );
                     var knee = From(thigh, shin);
                     now = knee * s0;
                     folds = Vector3.Angle(t0, now);
                     Say("knee folds", folds, -1, 155);
+                    Say("knee opens too far", Lean(now, Vector3.ProjectOnPlane(ahead, t0).normalized), -999, 8);
                     if (folds > 25)
                         Say(
                             "knee folds aside",
                             Vector3.SignedAngle(Vector3.ProjectOnPlane(-ahead, t0), Vector3.ProjectOnPlane(now, t0), t0)
                                 * (side == "L" ? 1 : -1),
-                            -45,
-                            45
+                            -40,
+                            40
                         );
+                    else
+                        Say("knee leans aside", Lean(now, Vector3.Cross(t0, ahead).normalized), -18, 18);
                     var toes = From(shin, foot) * ahead;
                     Say("toes up", 90 - Vector3.Angle(toes, -s0), -75, 45);
                     if (Mathf.Abs(Mathf.DeltaAngle(0, 90 - Vector3.Angle(toes, -s0))) < 60)
@@ -400,13 +464,44 @@ namespace RealmRun
                             -50,
                             50
                         );
+                    if (Mathf.Abs(90 - Vector3.Angle(toes, -s0)) < 50) // on tiptoe it is the shin that turns
+                        Say(
+                            "foot rolls over",
+                            Vector3.SignedAngle(Vector3.ProjectOnPlane(-s0, toes), From(shin, foot) * Vector3.up, toes),
+                            -45,
+                            45
+                        );
                 }
+                half = "";
+                foreach (var side in new[] { "L", "R" })
+                {
+                    half = side;
+                    Vector3 elbow = b["fore" + side].T.position,
+                        wrist = b["hand" + side].T.position,
+                        fist = b["hilt" + side].T.position;
+                    Say("arm in his chest, cm", Enumerable.Range(0, 7).Max(i => p.Within(Vector3.Lerp(elbow, wrist, i / 6f))) * 100, -1, 4);
+                    var skull = b["head"].T.position + Turned("head") * (Vector3.up * 0.10f + ahead * 0.02f) * (float)f.Size;
+                    Say("fist in his head, cm", (0.14f - Vector3.Distance(skull, fist) / (float)f.Size) * 100, -999, 2);
+                }
+                foreach (var name in strips) // a skirt or a coat that is turned inside out or rides up to his waist
+                {
+                    half = name;
+                    var way = b[name + "2"].T.position - b[name + "0"].T.position;
+                    var outward = Vector3.ProjectOnPlane(b[name + "1"].At - b["hips"].At, Vector3.up).normalized;
+                    var mine = Quaternion.Inverse(Turned("hips")) * way;
+                    if ((Turned("hips") * Vector3.up).y > 0.8f)
+                        Say("cloth rides up", Vector3.Angle(Vector3.down, way), -1, 100);
+                    Say("cloth hangs through him", -Bends(new Vector3(mine.x, -mine.y, mine.z), outward), -999, 50);
+                }
+                half = "";
                 var neck = From("chest", "head");
-                Say("head turns", Twist(neck, Vector3.up), -90, 90);
-                Say("head bends", Vector3.Angle(Vector3.up, neck * Vector3.up), -1, 75);
+                Say("head turns", Twist(neck, Vector3.up), -85, 85);
+                Say("head nods", Bends(neck * Vector3.up, ahead), -65, 65);
+                Say("head tilts", Bends(neck * Vector3.up, left), -50, 50);
                 var back = From("hips", "chest");
-                Say("back turns", Twist(back, Vector3.up), -65, 65);
-                Say("back bends", Vector3.Angle(Vector3.up, back * Vector3.up), -1, 85);
+                Say("back turns", Twist(back, Vector3.up), -60, 60);
+                Say("back bends forward", Bends(back * Vector3.up, ahead), -45, 85);
+                Say("back leans aside", Bends(back * Vector3.up, left), -45, 45);
                 foreach (
                     var (above, n) in new[]
                     {
@@ -422,6 +517,10 @@ namespace RealmRun
                         ("thighR", "shinR"),
                         ("hips", "chest"),
                         ("chest", "head"),
+                        ("chest", "clavL"),
+                        ("chest", "clavR"),
+                        ("shinL", "footL"),
+                        ("shinR", "footR"),
                     }
                 )
                 {

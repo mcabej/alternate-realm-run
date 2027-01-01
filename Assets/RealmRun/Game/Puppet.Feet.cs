@@ -11,6 +11,7 @@ namespace RealmRun
             public Limb Limb;
             public Vector3 Ball,
                 Heel,
+                Top,
                 Was,
                 Held,
                 Off;
@@ -105,8 +106,13 @@ namespace RealmRun
                 sole.rotation = Quaternion.AngleAxis(-over, Vector3.Cross(toes, shin).normalized) * sole.rotation;
                 Reach(l.Limb, stays - sole.rotation * l.Ball * size);
             }
-            if (!l.On)
+            Vector3 on = l.Limb.C.position + l.Limb.C.rotation * l.Ball * size;
+            Ankle(l);
+            for (int i = 0; l.On && i < 2; i++) // he turns on the ball of it, and then his shin stands otherwise
+            {
+                Reach(l.Limb, on - l.Limb.C.rotation * l.Ball * size);
                 Ankle(l);
+            }
         }
     }
 }

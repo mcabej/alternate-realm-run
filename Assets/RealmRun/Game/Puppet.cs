@@ -75,6 +75,7 @@ namespace RealmRun
             legR;
         readonly Hand handL,
             handR;
+        readonly Hand[] fists;
         readonly List<Cloth> cloths = new List<Cloth>();
         readonly List<(Cloth a, Cloth b)> panels = new List<(Cloth, Cloth)>(); /* the cloth between two strips that hang beside each other */
         readonly Quaternion facing,
@@ -84,6 +85,7 @@ namespace RealmRun
             headTurn,
             chestTurn;
         readonly Vector3 hipsAt;
+        readonly Girth girth;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         readonly Dictionary<Clip, int> inputs = new Dictionary<Clip, int>();
@@ -150,6 +152,7 @@ namespace RealmRun
             hipsRest = Quaternion.Inverse(hipsTurn);
             chestRest = Quaternion.Inverse(chestTurn);
             hipsAt = hips.position;
+            girth = new Girth(named, facing);
 
             Limb Bend(string a, string b, string c, Vector3 end)
             {
@@ -176,6 +179,7 @@ namespace RealmRun
                     Limb = Bend("thigh" + s, "shin" + s, "foot" + s, foot.position),
                     Ball = undo * (forward * (up * 1.3f) + Vector3.down * up),
                     Heel = undo * (forward * (up * -0.5f) + Vector3.down * up),
+                    Top = undo * Vector3.up,
                 };
             }
             // grip: the end of his hand. hilt and tip: where a hilt lies in it, and a spot further up the blade, so a fist can hold it slanted the way a real one does
@@ -197,12 +201,14 @@ namespace RealmRun
                     RestB = Quaternion.Inverse(named["fore" + s].rotation),
                     RestC = undo,
                     Fore = (h.position - named["fore" + s].position).normalized,
+                    Hangs = (named["fore" + s].position - named["arm" + s].position).normalized,
                 };
             }
             legL = Step("L");
             legR = Step("R");
             handL = Fist("L");
             handR = Fist("R");
+            fists = new[] { handL, handR };
             foreach (
                 var name in new[]
                 {
@@ -321,6 +327,9 @@ namespace RealmRun
             return (GripOf(h), BladeOf(h), h.Limb.C.rotation * h.Knuckles, thumb, left ? palm : -palm);
         }
 
+        /// <summary>How far a spot is inside his body. Only for the tools that measure.</summary>
+        public float Within(Vector3 at) => girth.WayOut(at, 0, size).magnitude / size;
+
         /// <summary>How the weapon he is drawn with is turned, seen from him. Only for the tools that measure.</summary>
         public Quaternion Drawn => held;
 
@@ -356,6 +365,35 @@ namespace RealmRun
             root.SetPositionAndRotation(m.GetColumn(3), Quaternion.LookRotation(ahead, up));
             float floor = (float)f.Floor;
 
+            var now = (f.Move, f.At, f.Arms, f.ArmsAt, f.Grip, f.Right, f.Left);
+            if (!still || fresh || !now.Equals(asked))
+                Work(f, floor, up, ahead, across);
+            asked = now; // paused he stays exactly as he is. What keeps his arms from jumping remembers the frame before, so working it all out again would creep
+            var turn = hips.rotation * Quaternion.Inverse(hipsTurn);
+            var hip = hips.position;
+            Held(handR, f, f.Right, f.TrailRight, models, hip);
+            Held(handL, f, f.Left, f.TrailLeft, models, hip);
+            if (Night.Now != null && Role != Role.Hero && !f.Hidden && f.Gone <= 0 && f.Move != Clip.Fall && f.Move != Clip.Crumple)
+                Eyes(f, models);
+            Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor);
+            fresh = false;
+            lastHip = hip;
+            Color wash = ShapeDrawer.ToColor(f.Tint);
+            wash.a = (float)f.Tinted;
+            block.SetVector(tint, Vector4.one);
+            block.SetVector(over, wash);
+            block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone));
+            block.SetFloat(floorAt, floor < -9 || f.Gone > 0.5 ? -99 : floor);
+            skin.SetPropertyBlock(block);
+            if (skin.enabled == f.Hidden)
+                skin.enabled = !f.Hidden;
+        }
+
+        (Clip, double, Clip, double, double, Part, Part) asked; // what the game last wanted of him
+
+        // His body, from the clip to the last finger
+        void Work(Figure f, float floor, Vector3 up, Vector3 ahead, Vector3 across)
+        {
             Sample(f.Move, f.At, pose, out hipsPose);
             if (f.Arms != Clip.None) // his legs do one thing and the rest of him another. The back goes by how it stands in the room, not by how the hips swing under it
             {
@@ -370,7 +408,6 @@ namespace RealmRun
             hips.localPosition = hipsPose;
             for (int i = 0; i < bones.Length; i++)
                 bones[i].localRotation = pose[i];
-            Back();
             Hip(legL.Limb, -1);
             Hip(legR.Limb, 1);
             Joint(legL.Limb);
@@ -393,6 +430,7 @@ namespace RealmRun
                 spine.rotation = half * spine.rotation;
                 chest.rotation = half * chest.rotation;
             }
+            Back();
             if (f.Gaze > 0)
             {
                 var level = Vector3.ProjectOnPlane(ahead, Vector3.up);
@@ -404,9 +442,9 @@ namespace RealmRun
                     head.rotation = Quaternion.Slerp(head.rotation, to, g * 0.7f);
                 }
             }
-            Neck();
             if (f.Nod != 0)
                 head.rotation = Quaternion.AngleAxis((float)f.Nod * 57.3f, across) * head.rotation;
+            Neck();
 
             if (!f.Aloft && floor > -9)
             {
@@ -416,28 +454,11 @@ namespace RealmRun
             }
             Stand(legL, legR, f, floor);
             Stand(legR, legL, f, floor);
+            Strides();
             for (int i = 1; i < Upper; i++)
                 seen[i] = bones[i].localRotation;
             Hands(f);
-            Steadied();
-            var turn = hips.rotation * Quaternion.Inverse(hipsTurn);
-            var hip = hips.position;
-            Held(handR, f, f.Right, f.TrailRight, models, hip);
-            Held(handL, f, f.Left, f.TrailLeft, models, hip);
-            if (Night.Now != null && Role != Role.Hero && !f.Hidden && f.Gone <= 0 && f.Move != Clip.Fall && f.Move != Clip.Crumple)
-                Eyes(f, models);
-            Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor);
-            fresh = false;
-            lastHip = hip;
-            Color wash = ShapeDrawer.ToColor(f.Tint);
-            wash.a = (float)f.Tinted;
-            block.SetVector(tint, Vector4.one);
-            block.SetVector(over, wash);
-            block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone));
-            block.SetFloat(floorAt, floor < -9 || f.Gone > 0.5 ? -99 : floor);
-            skin.SetPropertyBlock(block);
-            if (skin.enabled == f.Hidden)
-                skin.enabled = !f.Hidden;
+            Steadied(f);
         }
 
         void Eyes(Figure f, ModelDrawer models)
@@ -482,8 +503,11 @@ namespace RealmRun
             way.Normalize();
             Vector3 line = (end - from).normalized,
                 juts = Vector3.ProjectOnPlane(joint - from, line),
-                own = Vector3.Cross(l.A.rotation * l.Hinge, line).normalized;
-            float aside = Mathf.Clamp(Vector3.SignedAngle(own, juts, line), -Aside, Aside) * Mathf.Clamp01(juts.magnitude / (0.15f * a));
+                own = Vector3.Cross(l.A.rotation * l.Hinge, line);
+            // with his heel up against his seat the line between them may point anywhere, and then the knee itself knows best
+            float most = Mathf.Lerp(180, Aside, own.magnitude * 5 - 3.5f);
+            own.Normalize();
+            float aside = Mathf.Clamp(Vector3.SignedAngle(own, juts, line), -most, most) * Mathf.Clamp01(juts.magnitude / (0.15f * a));
             var pole = Quaternion.FromToRotation(line, way) * Quaternion.AngleAxis(aside, line) * own;
             pole = Vector3.ProjectOnPlane(pole, way);
             if (elbow != Vector3.zero)
@@ -520,7 +544,9 @@ namespace RealmRun
                 bend = 360 - bend;
                 axis = -axis;
             }
-            float bent = Over(bend, 0, 70);
+            Vector3 leans = swing * Vector3.up;
+            leans.y = 0;
+            float bent = Over(bend, 0, Mathf.Lerp(38, 70, Vector3.Dot(leans.normalized, facing * Vector3.forward))); // forward it bends nearly twice as far as to the side or backwards
             if (over == 0 && bent <= 0)
                 return;
             var to = Quaternion.AngleAxis(bend - bent, axis) * Quaternion.AngleAxis(turn - over, Vector3.up);
@@ -532,8 +558,13 @@ namespace RealmRun
         {
             var q = Quaternion.Inverse(chest.rotation * chestRest) * (head.rotation * Quaternion.Inverse(headTurn));
             float over = Over(Twist(q, Vector3.up), -68, 68);
+            Vector3 up = chest.rotation * chestRest * Vector3.up;
             if (over != 0)
-                head.rotation = Quaternion.AngleAxis(-over, chest.rotation * chestRest * Vector3.up) * head.rotation;
+                head.rotation = Quaternion.AngleAxis(-over, up) * head.rotation;
+            Vector3 crown = head.rotation * Quaternion.Inverse(headTurn) * Vector3.up;
+            over = Over(Vector3.Angle(up, crown), 0, 50);
+            if (over != 0)
+                head.rotation = Quaternion.AngleAxis(-over, Vector3.Cross(up, crown).normalized) * head.rotation;
         }
 
         void Hip(Limb l, float side)
@@ -541,11 +572,21 @@ namespace RealmRun
             var body = hips.rotation * hipsRest * facing;
             Vector3 way = Quaternion.Inverse(body) * (l.B.position - l.A.position);
             float raised = Mathf.Atan2(way.z, -way.y) * Mathf.Rad2Deg,
-                over = Over(raised, -38, 128) * Mathf.Clamp01(new Vector2(way.y, way.z).magnitude / way.magnitude * 3 - 1); /* a leg that is out to the side is neither ahead nor behind */
+                over = Over(raised, -34, 124) * Mathf.Clamp01(new Vector2(way.y, way.z).magnitude / way.magnitude * 3 - 1); /* a leg that is out to the side is neither ahead nor behind */
             if (over != 0)
             {
                 var keep = l.C.rotation;
                 l.A.rotation = Quaternion.AngleAxis(over, body * Vector3.right) * l.A.rotation;
+                l.C.rotation = keep;
+            }
+            way = l.B.position - l.A.position;
+            Vector3 outward = body * Vector3.right * side;
+            over = Over(Mathf.Asin(Mathf.Clamp(Vector3.Dot(way.normalized, outward), -1, 1)) * Mathf.Rad2Deg, -26, 54);
+            // and it does not cross far over the other one
+            if (over != 0)
+            {
+                var keep = l.C.rotation;
+                l.A.rotation = Quaternion.AngleAxis(-over, Vector3.Cross(way, outward).normalized) * l.A.rotation;
                 l.C.rotation = keep;
             }
         }
@@ -567,6 +608,12 @@ namespace RealmRun
                 * Mathf.Clamp01(Vector3.ProjectOnPlane(toes, shin).magnitude * 2);
             if (over != 0)
                 foot.rotation = Quaternion.AngleAxis(-over, shin) * foot.rotation;
+            // nor does it roll far onto its side: in a wide stance the edge of it comes off the floor
+            toes = foot.rotation * (l.Ball - l.Heel).normalized;
+            Vector3 upright = Vector3.ProjectOnPlane(shin, toes);
+            over = Over(Vector3.SignedAngle(upright, foot.rotation * l.Top, toes), -28, 28) * Mathf.Clamp01(upright.magnitude * 2);
+            if (over != 0)
+                foot.rotation = Quaternion.AngleAxis(-over, toes) * foot.rotation;
         }
 
         const float Aside = 30;

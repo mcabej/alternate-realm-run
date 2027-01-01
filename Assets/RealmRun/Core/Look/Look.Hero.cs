@@ -51,6 +51,8 @@ namespace RealmRun
         {
             public double LastX = double.NaN,
                 LastD = double.NaN,
+                MovedX,
+                MovedD,
                 Sway,
                 Pace,
                 Steps;
@@ -105,7 +107,7 @@ namespace RealmRun
         {
             var m = me ?? (me = new Body(s.X));
             bool run = s.Mode == Mode.Run,
-                fight = s.Fight != null,
+                fight = s.Fight != null && s.Mode != Mode.Win,
                 onWall = s.Wall != 0,
                 lifted = s.Carry != 0,
                 air = !s.Grounded && !onWall && !lifted;
@@ -202,7 +204,7 @@ namespace RealmRun
                 Pen.At(x, s.Mode == Mode.Lose ? Math.Max(y, 0) : y, d, m.Pitch, m.Yaw, m.Roll);
             var f = Enter(this, Role.Hero, Pen.Base);
             f.Floor = floor;
-            f.Aloft = onWall;
+            f.Aloft = onWall || lifted; // what he is pulled up onto is above his feet for a while
             f.Rise = SlopeAt(s, floor);
             f.Hidden = s.Safe > 0 && s.Time * 16 % 2 < 0.8 && s.Active; // blinks after a hit
             f.Right = InHand(s);
@@ -253,6 +255,7 @@ namespace RealmRun
                 if (m.Won < 1.9)
                 {
                     Play(f, Clip.Cheer, m.Won, 0.25);
+                    f.Raised = Clamp(Math.Min(m.Won, 1.3 - m.Won) / 0.3, 0, 1);
                     if (m.Won > 1.1)
                     {
                         f.Arms = Clip.AtEase;
@@ -455,7 +458,7 @@ namespace RealmRun
                                             : s.Mode == Mode.Win
                                                 ? Act.Wait
                                                 : Act.Run;
-            bool parried = m.Parry >= 0 && m.Parry <= beat;
+            bool parried = m.Parry >= 0 && m.Parry <= beat && (beat > 0 || v.Act != Act.Clash);
             // he meets a blow with one from the same side, and throws it out wide
             if (parried)
                 v.Swing =
