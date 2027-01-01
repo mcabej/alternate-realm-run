@@ -134,7 +134,7 @@ static class SoundTest
         var lands = new List<(double at, bool red)>();
         Blow blow = null;
         double left = 9;
-        Item duel = null;
+        Mob duel = null;
         double due = 9;
 
         void Frame()

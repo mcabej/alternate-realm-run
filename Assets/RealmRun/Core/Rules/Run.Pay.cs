@@ -29,7 +29,7 @@ namespace RealmRun
         /// <summary>What this gate has taught you. Falling still teaches you something, more the further you got.</summary>
         public int Xp => (int)(Gate.Xp * (Mode == Mode.Win ? 0.6 + Score * 0.004 : 0.4 * Math.Min(1, D / End)));
 
-        void Cut(Item i, bool free = false)
+        internal void Cut(Mob i, bool free = false)
         {
             i.Done = true;
             i.Coming = false;
@@ -47,7 +47,7 @@ namespace RealmRun
                     X = i.X,
                     Y = i.Y,
                     Z = i.D,
-                    Item = i.Kind,
+                    Mob = i,
                     Flag = i.Swung > 0,
                 }
             );
@@ -59,14 +59,26 @@ namespace RealmRun
             if (free || !Has(Power.Bounce) || ++ricochet % 3 != 0)
                 return;
             foreach (var o in Items)
-                if (!o.Done && o.Cuttable && o.D > D + 1 && o.D < D + 16)
+                if (o is Mob m && !m.Done && m.D > D + 1 && m.D < D + 16)
                 {
-                    Cut(o, true);
+                    Cut(m, true);
                     break;
                 }
         }
 
-        bool Hurt(HurtBy why)
+        // in the order of BlowKind
+        static readonly string[] byBlow =
+        {
+            "You were cut. Tap just as the blow lands to parry it.",
+            "A low red blow caught you. Flick up to jump it.",
+            "A high red blow caught you. Flick down to slide under it.",
+            "A slam caught you. Drag off the red floor.",
+        };
+
+        bool Hurt(BlowKind blow) => Hurt(byBlow[(int)blow]);
+
+        /// <summary>You lose a life, unless you have only just lost one. why: what the end screen says if it was the last.</summary>
+        internal bool Hurt(string why)
         {
             if (Safe > 0 || Carry != 0)
                 return false;

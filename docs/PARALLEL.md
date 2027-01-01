@@ -9,7 +9,9 @@ Give each agent one row. Two agents never share a row at the same time, except w
 | Lane | Owns | Runs on | Proves it with |
 | --- | --- | --- | --- |
 | A room of the base (one agent for each room) | its own `Core/Home/<Room>.cs`, `Game/<Room>Page.cs`, its test. The one for the blacksmith has `Forge.cs` and `ForgePage.cs` | rules anywhere, the page on the PC | `Tests/check.sh save` |
-| Halls | `Core/Rules/Piece.cs`, `Layer.cs`, `Run.Hall.cs`, `Item.cs`, `Look.Things.cs` | anywhere | `gates`, `parity` |
+| A piece of hall (one agent for each piece) | its own `Core/Hall/Piece.<Name>.cs`, and its line in `Piece.cs` | anywhere | `hall`, `gates` |
+| A thing in the hall, such as an enemy or a trap (one agent for each thing) | its own `Core/Hall/<Thing>.cs` and `Core/Look/Things/<Thing>Look.cs`, and its line in `Look.Things.cs` | rules anywhere, the look on the PC | `hall`, `gates`, pictures |
+| What halls stand on (one agent) | `Item.cs`, `Span.cs`, `Mob.cs`, `Floor.cs`, `Layer.cs`, `Piece.cs`, `Run.Hall.cs`, `ItemLook.cs`, `Look.Things.cs` | anywhere | `hall`, `gates`, `parity`, `same.sh` |
 | Gates and progression | `Tuning*.cs`, `Hunter.cs`, `Run.Pay.cs`, `Session.Growing.cs` | anywhere | `gates` |
 | The run and the crowd | `Run.Step.cs`, `Run.Mobs.cs`, `Run.Duels.cs`, `Session.Touch.cs`, `Session.Hints.cs`, `Fingers.cs`, `Haptics.cs`, `Look.Mobs.cs`, `Look.Crowd.cs` | rules anywhere, the look on the PC | `gates`, `parity` |
 | Fights and the king | `Fight.cs`, `Run.Fight.cs`, `Run.Enemies.cs`, `Run.Combos.cs`, `Run.Bosses.cs`, `FightTuning*.cs`, `Look.Foes.cs`, `Look.Clash.cs`, `Look.Felled.cs`, `Look.Fallen.cs` | rules anywhere, the look on the PC | `bosspace`, `gates` |
@@ -27,6 +29,7 @@ These still bring lanes together, so expect to merge by hand there, and keep wha
 - `Game/Dev.cs`, the dev menu: one file, and every lane wants a button in it.
 - A new kind of event: `GameEvent.cs`, `Look.Events.cs` and `Ears.Events.cs` all name it.
 - A new room: `SaveData.cs`, `Session.Home.cs`, `Pile.cs` and `Hud.cs` each get a line.
+- A new piece of hall or a new thing in it: one line in a list, by the alphabet. When two meet, keep both. A thing with a hint, a sound or a model of its own also gets a line in `Session.Hints.cs`, `Ears.Events.cs`, or `Pen.cs` and `Figure.cs`.
 - New art, sound or clips: a row in `Resources/Credits.md`.
 
 The split by subject keeps two changes out of each other's lines. It does not make the parts independent: the `Look` files are one class, so a change in one can still break another, and the checks matter as much as before.
@@ -56,7 +59,7 @@ Deliver: a branch from the latest origin/master and a small pull request. Do not
 
 ## When to use very many
 
-A swarm pays off when a script can throw out the bad results: a hundred pieces of hall, played by the made-up players in `Tests/Gates`, and only the best three are played by a person. It does not for how a fight feels, how somebody moves or what looks good. There the one who judges is the limit.
+A swarm pays off when a script can throw out the bad results: a hundred pieces of hall, played by the made-up players in `Tests/Hall` and `Tests/Gates`, and only the best three are played by a person. It does not for how a fight feels, how somebody moves or what looks good. There the one who judges is the limit.
 
 ## How many on which machine
 

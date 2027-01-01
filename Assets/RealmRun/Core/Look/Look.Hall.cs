@@ -109,8 +109,8 @@ namespace RealmRun
         }
 
         // ---------- What makes it a place: walls, pillars, fire and trims ----------
-        const int Bright = 0xffffff,
-            Side = 0x9aa0b4;
+        const int Bright = 0xffffff;
+        internal const int Side = 0x9aa0b4;
 
         static double Every(double from, double step) => Math.Ceiling(from / step) * step;
 
@@ -190,7 +190,7 @@ namespace RealmRun
         const double FlameOut = 0.318,
             FlameUp = 0.44;
 
-        void Row(Part part, double x, double w, double y, double z) // tiles side by side, stretched a little so they fill the span
+        internal void Row(Part part, double x, double w, double y, double z) // tiles side by side, stretched a little so they fill the span
         {
             int n = Math.Max(1, (int)Math.Round(w));
             double one = w / n;

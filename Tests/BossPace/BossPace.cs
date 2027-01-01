@@ -93,7 +93,7 @@ static class BossPace
         var dice = new Random((int)seed);
         double Norm() => Math.Sqrt(-2 * Math.Log(1 - dice.NextDouble())) * Math.Cos(6.283 * dice.NextDouble());
         var s = new Run(gate, weapon, seed);
-        var stop = s.Items.Last(i => i.Kind == ItemKind.Arena && i.Boss == king);
+        var stop = s.Items.OfType<Arena>().Last(a => a.Boss == king);
         if (!king)
         {
             stop.Foes = new List<Foe> { new Foe(FoeKind.Brute, 0, 3.3, s.Gate.Tough) };

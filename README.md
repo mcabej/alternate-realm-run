@@ -21,7 +21,8 @@ To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` file
 | Folder | What it is |
 | --- | --- |
 | `Assets/RealmRun/Core` | The game with no Unity in it, so it can be checked on any machine in seconds |
-| `Core/Rules` | What happens. Numbers are in `Tuning*.cs` and `FightTuning*.cs`, the pieces halls are built from in `Piece.cs` |
+| `Core/Rules` | What happens. Numbers are in `Tuning*.cs` and `FightTuning*.cs`, how a run goes in `Run*.cs` |
+| `Core/Hall` | What stands in the halls, one file for each thing, and the pieces halls are built from. `docs/HALLS.md` says how to add one |
 | `Core/Play` | Everything between the player and the rules: touch, hints, words, pages, levels and the save |
 | `Core/Home` | The base: its rooms, what you can hold, and who works there |
 | `Core/Sound` | What you hear and when |

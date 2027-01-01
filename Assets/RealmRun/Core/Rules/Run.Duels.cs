@@ -16,18 +16,18 @@ namespace RealmRun
             calm; // lateTap: he has only just hit you. calm: a second tap right after a parry is a nervous thumb
 
         /// <summary>Whose blow lands next, or nothing.</summary>
-        public Item Incoming
+        public Mob Incoming
         {
             get
             {
-                Item best = null;
+                Mob best = null;
                 for (int n = First; n < Items.Count; n++)
                 {
                     var i = Items[n];
                     if (i.D - D > 60)
                         break;
-                    if (!i.Done && i.Coming && (best == null || i.Due < best.Due))
-                        best = i;
+                    if (i is Mob m && !m.Done && m.Coming && (best == null || m.Due < best.Due))
+                        best = m;
                 }
                 return best;
             }
@@ -41,8 +41,8 @@ namespace RealmRun
                 var i = Items[n];
                 if (i.D - D > 60)
                     break;
-                if (!i.Done && i.Coming)
-                    last = Math.Max(last, i.Due);
+                if (i is Mob m && !m.Done && m.Coming)
+                    last = Math.Max(last, m.Due);
             }
             return last;
         }
@@ -63,37 +63,14 @@ namespace RealmRun
                 var i = Items[n];
                 if (i.D > to + 12)
                     break;
-                if (i.Done)
-                    continue;
-                bool there = i.D < to && i.D + i.Len > from;
-                switch (i.Kind)
-                {
-                    case ItemKind.Enemy:
-                        if (there && i.Mood == Mood.Strike && Math.Abs(i.X - X) < 2.4)
-                            return false;
-                        break;
-                    case ItemKind.Shield:
-                        if (there && Math.Abs(i.X - X) < 1.8)
-                            return false;
-                        break;
-                    case ItemKind.Lancer:
-                        // he comes to meet you
-                        if (i.D > from && i.D < to + 12)
-                            return false;
-                        break;
-                    case ItemKind.Climber:
-                        break;
-                    default:
-                        if (there)
-                            return false;
-                        break;
-                }
+                if (!i.Done && i.Busy(this, from, to))
+                    return false;
             }
             return true;
         }
 
         // He picks his moment. If the road is not clear by then he is only one of the crowd
-        void Engage(Item i, double away)
+        void Engage(Mob i, double away)
         {
             double due = (away - 1) / (Speed + 6);
             if (due > 1.3 || away < 3)
@@ -111,7 +88,7 @@ namespace RealmRun
         }
 
         // Steel on steel. He is thrown back ahead of you and comes again
-        bool Clash(Item i)
+        internal bool Clash(Mob i)
         {
             double due = Math.Max(Gate.Rebound, LastDue() + Gate.Every);
             if (i.Bounced || Safe > 0 || !Open(D + 2, D + Speed * (due + 0.35) + 5))
@@ -134,7 +111,7 @@ namespace RealmRun
             return true;
         }
 
-        void StepDuel(Item i, double dt)
+        void StepDuel(Mob i, double dt)
         {
             if (i.Beaten > 0) // parried: he reels in front of you, and your blade comes round
             {
@@ -164,7 +141,7 @@ namespace RealmRun
             i.Coming = false;
             i.Swung = 1;
             i.Past = true; // it lands, and he is behind you
-            if (Math.Abs(i.X - X) < 1.4 && Math.Abs(Y - i.Y) < 1.3 && Hurt(HurtBy.CutBlow))
+            if (Math.Abs(i.X - X) < 1.4 && Math.Abs(Y - i.Y) < 1.3 && Hurt(BlowKind.Cut))
             {
                 Blows++;
                 lateTap = 0.2;

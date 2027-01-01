@@ -1,0 +1,48 @@
+using System;
+using static RealmRun.Maths;
+
+namespace RealmRun
+{
+    /// <summary>He marks a line at where you are, then charges down it. Slip past him close enough and you cut him.</summary>
+    public sealed class Lancer : Mob
+    {
+        // 0 waiting, 1 aiming, 2 charging
+        public int Charge;
+        public double Aimed,
+            Aim; // seconds spent aiming, and the line he charges down
+
+        internal override void Come(Run run, double away, double soon, double dt) { }
+
+        internal override void Meet(Run run, double away, double gap, double dt)
+        {
+            if (Charge == 0 && away < run.Speed * 1.35)
+            {
+                Charge = 1;
+                Aimed = 0;
+                Aim = Clamp(run.X, -2.9, 2.9);
+                run.Say(EventKind.Aim);
+            }
+            if (Charge == 1)
+            {
+                Aimed += dt;
+                X = Lerp(X, Aim, 1 - Math.Exp(-12 * dt));
+                if (Aimed > 0.5)
+                    Charge = 2;
+            }
+            if (Charge == 2)
+                D -= 11 * dt;
+            double a = D - run.D;
+            if (a >= 1.2 || a <= -1)
+                return;
+            if (gap < 0.75 && run.Y < 1.15 && a < 0.9)
+            {
+                if (run.Hurt("A lancer ran you down. Get off the red line."))
+                    Done = true;
+            }
+            else if (gap < Math.Max(1.75, run.Reach) && a < 0.35)
+                run.Cut(this);
+        }
+
+        internal override bool Busy(Run run, double from, double to) => D > from && D < to + 12; // he comes to meet you
+    }
+}

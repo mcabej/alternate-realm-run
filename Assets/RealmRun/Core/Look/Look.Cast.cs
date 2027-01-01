@@ -11,7 +11,7 @@ namespace RealmRun
         readonly List<Figure> spare = new List<Figure>();
         int used;
 
-        Figure Enter(object who, Role role, Mat body, double size = 1)
+        internal Figure Enter(object who, Role role, Mat body, double size = 1)
         {
             if (used == spare.Count)
                 spare.Add(new Figure());
@@ -61,7 +61,7 @@ namespace RealmRun
             f.Ease = ease;
         }
 
-        static void Loop(Figure f, Clip clip, double time, double ease) => Play(f, clip, time % Clips.LengthOf(clip), ease);
+        internal static void Loop(Figure f, Clip clip, double time, double ease) => Play(f, clip, time % Clips.LengthOf(clip), ease);
 
         static Vec Turned(Mat m, Vec v)
         {

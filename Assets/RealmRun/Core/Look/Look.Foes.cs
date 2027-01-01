@@ -127,7 +127,7 @@ namespace RealmRun
             returned;
         Foe blocker;
 
-        void DrawFoe(Run s, Fight f, Foe e, double d) // no fight yet if he is still waiting down the hall
+        internal void DrawFoe(Run s, Fight f, Foe e, double d) // no fight yet if he is still waiting down the hall
         {
             double k = Of(e.Kind).Size,
                 lead = s.Gate.Lead,

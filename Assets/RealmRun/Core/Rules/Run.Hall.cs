@@ -33,7 +33,7 @@ namespace RealmRun
             for (int k = 0; k < Sections; k++)
             {
                 double level = Math.Min(Lively ? Nastiest : 3, gate.Level + k * 0.5 + (Depth - 1) * 0.3);
-                var fit = Piece.All.Where(p => p.Level <= level && p.Level > level - 3).ToList(); // the gentle ones drop out of the hard halls
+                var fit = (Lively ? Piece.All : Piece.Old).Where(p => p.Level <= level && p.Level > level - 3).ToList(); // the gentle ones drop out of the hard halls
                 for (int i = 0; i < Pieces; i++)
                 {
                     var piece = Choose(fit);
@@ -76,7 +76,7 @@ namespace RealmRun
                 at += 12;
                 var left = new List<Power>();
                 for (var p = (Power)0; (int)p < PowerCount; p++)
-                    if (!Has(p) && !(p == Power.Smash && Hand.Smash) && !Items.Any(i => i.Kind == ItemKind.Gate && i.Power == p))
+                    if (!Has(p) && !(p == Power.Smash && Hand.Smash) && !Items.Any(i => i is PowerGate g && g.Power == p))
                         left.Add(p);
                 if (left.Count < 2)
                 {
@@ -88,18 +88,16 @@ namespace RealmRun
                 left.Remove(a);
                 var b = Choose(left);
                 Items.Add(
-                    new Item
+                    new PowerGate
                     {
-                        Kind = ItemKind.Gate,
                         D = at + 14,
                         Side = -1,
                         Power = a,
                     }
                 );
                 Items.Add(
-                    new Item
+                    new PowerGate
                     {
-                        Kind = ItemKind.Gate,
                         D = at + 14,
                         Side = 1,
                         Power = b,
@@ -107,7 +105,7 @@ namespace RealmRun
                 );
                 at += 30;
             }
-            Total = Items.Count(i => i.Cuttable);
+            Total = Items.Count(i => i is Mob);
             Items = Items.OrderBy(i => i.D).ToList();
             First = 0;
         }

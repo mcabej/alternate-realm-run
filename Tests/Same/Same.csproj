@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>SameTest</StartupObject>
+    <!-- The copy of the game to play: this one, or an older one that same.sh has put somewhere -->
+    <Game Condition="'$(Game)' == ''">../..</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Same.cs" />
+    <Compile Include="$(Game)/Tests/Gates/Gates.cs" />
+    <Compile Include="$(Game)/Assets/RealmRun/Core/**/*.cs" />
+  </ItemGroup>
+</Project>
