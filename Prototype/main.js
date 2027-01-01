@@ -44,7 +44,7 @@ const TEACH = [
   ['pit', () => g.pits.some((p) => p.r[1] - p.r[0] > 6 && p.len < 10 && soon(p.d)), 'Jump the gap'],
   ['wall', () => g.pits.some((p) => p.r[1] - p.r[0] > 6 && p.len > 10 && soon(p.d)), 'Too wide. Jump, then push into a side wall to run on it'],
   ['lancer', () => g.items.some((i) => i.t === 'lancer' && i.st > 0 && !i.done), 'Get off the red line'],
-  ['hit', () => g.fight && g.fight.t > 0.3 && !g.fight.atk && !combo(), 'Tap to hit the one in front. The pale ones are waiting.'],
+  ['hit', () => g.fight && g.fight.t > 0.3 && !g.fight.atk && !combo(), 'Tap to hit the one in front. The others wait their turn.'],
   ['open', () => g.fight && !combo() && !g.fight.atk && g.fight.foes.some((e) => !e.dead && e.open > 0.4), 'He’s open. Hit him now!'],
   ['side', () => blow('cut', 0.6) && g.fight.atk.foe !== g.fight.front, 'One cuts in from the side. Tap as it lands', true], ['parry', () => blow('cut', 0.5), 'Tap as the blow lands to parry', true], ['by-low', () => blow('low', 0.75), 'Red can’t be parried. Flick up!', true], ['by-high', () => blow('high', 0.75), 'Red can’t be parried. Flick down!', true], ['by-slam', () => blow('slam', 0.9), 'Drag off the red floor', true]
 ];
