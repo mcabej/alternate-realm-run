@@ -111,7 +111,7 @@ namespace RealmRun
                         i.Strains(this);
                     }
                     if (!t.Swung)
-                        t.Swung = Ahead(i.Swish, left, dt, 1, i.X - run.You.X);
+                        t.Swung = Ahead(Cues.WindLight, left, dt, 1, i.X - run.You.X);
                 }
                 else if (i.Swung > 0 && i.Beaten <= 0 && !i.Past && (t == null || !t.Swung))
                 {

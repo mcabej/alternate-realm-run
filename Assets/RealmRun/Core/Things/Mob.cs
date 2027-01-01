@@ -48,12 +48,6 @@ namespace RealmRun
         /// <summary>He may be given any Mood, a duel among them, and knows what to do in it.</summary>
         internal virtual bool Moody => false;
 
-        /// <summary>In a duel a blow of his gets through to you. False if nothing can hurt you just now.</summary>
-        internal virtual bool Harm(Health health, Runner you) => BlowKind.Cut.Harm(health, you);
-
-        /// <summary>His weapon through the air as that blow comes.</summary>
-        internal virtual Cue Swish => Cues.WindLight;
-
         /// <summary>For the dev menu: he lets go of whatever he was about to do to you.</summary>
         public virtual void Calm() { }
 

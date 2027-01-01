@@ -157,13 +157,12 @@ namespace RealmRun
                     break;
                 case EventKind.Parry: // Ring makes the sparks, once the blades have met
                     Meet(e.Flag, false);
-                    met = e.Blow;
                     returned = e.Far;
                     if (!returned)
                         break;
                     clashHand = s.Moment.SwingSide;
                     clashAt = new Vec(s.You.X + (me?.Ox ?? 0), s.You.Y + 1.2, -(s.You.D + (me?.Oz ?? 0) + 0.8));
-                    met.Look.Meet(this, e.Flag); // only his wave met your blade, and it flies back at him
+                    Ring(e.Flag, 0); // only his wave met your blade, and it flies back at him
                     for (int i = -3; i < 4; i++)
                         bits.Add(
                             new Bit

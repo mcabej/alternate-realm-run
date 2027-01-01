@@ -10,7 +10,7 @@ namespace RealmRun
         // ---------- The moment two blades meet ----------
         double sparkAlong; // how fast it goes down the hall, to keep up with you on the run
 
-        internal void Ring(bool good, double along)
+        void Ring(bool good, double along)
         {
             sparkOn = true;
             sparkAge = 0;

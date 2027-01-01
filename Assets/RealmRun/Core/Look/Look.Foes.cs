@@ -46,7 +46,6 @@ namespace RealmRun
         // returned: you sent his wave back, so no blades met. blocker: who has just knocked your cut aside
         Vec clashAt;
         int clashHand = 1;
-        BlowKind met; // what you have just parried
         bool clean,
             returned;
         Foe blocker;
@@ -79,7 +78,6 @@ namespace RealmRun
                 o.Clash = 0;
                 o.Rang = false;
                 o.Clean = clean;
-                o.Met = met;
                 o.Reel = o.After = o.Struck = 0;
                 m.Start(Act.Clash);
             }
@@ -288,7 +286,7 @@ namespace RealmRun
             if (act == Act.Clash && !o.Rang && o.Clash >= Snap - 0.002)
             {
                 o.Rang = true;
-                o.Met.Look.Meet(this, o.Clean);
+                Ring(o.Clean, 0);
             }
             if (warn != null && !red && s.Gate.Glint && warnLeft < lead + 0.02 && warnLeft > lead - 0.11 && o.Clash < 0)
                 Pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.12, 1.1, 1.1, 1, 0, 0, 0, 0xffffff, 1);

@@ -174,7 +174,6 @@ namespace RealmRun
                     X = e.X,
                     Z = e.Z,
                     Flag = perfect,
-                    Blow = a.Now.Kind,
                     Far = a.Now.IsWave,
                 }
             );

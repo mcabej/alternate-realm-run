@@ -9,9 +9,6 @@ namespace RealmRun
         /// <summary>He threw it from down the hall. left: seconds until it lands.</summary>
         public abstract void Come(Look look, Attack a, double d, double left);
 
-        /// <summary>You parried it. clean: just in time.</summary>
-        public virtual void Meet(Look look, bool clean) => look.Ring(clean, 0);
-
         /// <summary>It has come down. leapt: he flew in with it.</summary>
         public virtual void Land(Look look, Run s, bool leapt) { }
 
