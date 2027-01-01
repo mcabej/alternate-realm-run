@@ -171,7 +171,7 @@ namespace RealmRun
                     stood.transform.localScale = skin.transform.lossyScale;
                     skin.GetPropertyBlock(block);
                     stood.GetComponent<MeshRenderer>().SetPropertyBlock(block);
-                    var at = (Vector3)ShapeDrawer.Flip(f.Body).GetColumn(3) + Vector3.up * 1.06f;
+                    var at = (Vector3)ToUnity.Place(f.Body).GetColumn(3) + Vector3.up * 1.06f;
                     float way = act.Turned ? -1 : 1;
                     for (int v = 0; v < views.Length; v++)
                     {

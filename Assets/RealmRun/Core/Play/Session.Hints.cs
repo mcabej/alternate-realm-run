@@ -40,35 +40,35 @@ namespace RealmRun
             new Lesson("low", s => s.Ahead<Barrier>(), "Flick up to jump"),
             new Lesson("high", s => s.Ahead<Beam>(), "Flick down to slide"),
             new Lesson("shield", s => s.Ahead<Shieldman>(), "Shield: slide under it, or jump on it"),
-            new Lesson("pit", s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
+            new Lesson("pit", s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
             new Lesson(
                 "wall",
-                s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)),
+                s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)),
                 "Too wide. Jump, then push into a side wall to run on it"
             ),
-            new Lesson("lancer", s => s.Run.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done), "Get off the red line"),
+            new Lesson("lancer", s => s.Run.Course.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done), "Get off the red line"),
             new Lesson(
                 "striker",
                 s =>
-                    s.Run.Items.Exists(i =>
+                    s.Run.Course.Items.Exists(i =>
                         i is Grunt g
                         && g.Mood == Mood.Strike
                         && g.Alert
                         && !i.Done
-                        && i.D > s.Run.D
-                        && i.D - s.Run.D < s.Run.Speed
-                        && Math.Abs(i.X - s.Run.X) < 1.6
+                        && i.D > s.Run.You.D
+                        && i.D - s.Run.You.D < s.Run.You.Speed
+                        && Math.Abs(i.X - s.Run.You.X) < 1.6
                     ),
                 "Red swing: pass just beside him to cut him"
             ),
             new Lesson(
                 "clash",
-                s => s.Run.Incoming != null && s.Run.Incoming.Bounced && s.Run.Incoming.Due < 0.8,
+                s => s.Run.Duels.Incoming != null && s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8,
                 "He blocked you. Tap as he strikes back"
             ),
             new Lesson(
                 "duel",
-                s => s.Run.Incoming != null && !s.Run.Incoming.Bounced && s.Run.Incoming.Due < 0.8,
+                s => s.Run.Duels.Incoming != null && !s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8,
                 "He strikes back. Tap as his blade lands to parry"
             ),
             new Lesson(
@@ -87,7 +87,7 @@ namespace RealmRun
             ),
             new Lesson(
                 "press",
-                s => s.Run.Fight != null && s.Combo == null && s.Run.CanPress(s.Run.Fight.Front) && s.Run.Fight.Attack.Left > 0.75,
+                s => s.Run.Fight != null && s.Combo == null && s.Run.Fight.CanPress(s.Run.Fight.Front) && s.Run.Fight.Attack.Left > 0.75,
                 "He’s winding up. Get a hit in, then get ready"
             ),
             new Lesson(
@@ -114,11 +114,11 @@ namespace RealmRun
             return a != null && a.Now.Kind == kind && a.Left < within && Combo == null;
         }
 
-        bool Soon(double d) => d - Run.D > 2 && d - Run.D < Run.Speed * 1.7;
+        bool Soon(double d) => d - Run.You.D > 2 && d - Run.You.D < Run.You.Speed * 1.7;
 
         // one of these is next, and it is you it stands in front of
         bool Ahead<T>()
-            where T : Item => Run.Items.Exists(i => i is T && !i.Done && Soon(i.D) && i.Faces(Run));
+            where T : Item => Run.Course.Items.Exists(i => i is T && !i.Done && Soon(i.D) && i.Faces(Run));
 
         double Teach(double dt) // gives back how fast time should go while a new hint is up
         {

@@ -119,12 +119,14 @@ namespace RealmRun
                 if (!s.Active)
                     after += Dt;
                 if (!falls)
-                    s.Lives = 50;
+                    s.Health.Lives = 50;
                 var fight = s.Fight; // somebody who does everything there is to do, and not all of it well
                 if (falls || !s.Active) { }
                 else if (fight == null)
                 {
-                    var next = s.Items.Skip(s.First).FirstOrDefault(i => !i.Done && i.D > s.D + 1 && i.D < s.D + 14 && !(i is Arena));
+                    var next = s
+                        .Course.Items.Skip(s.Course.First)
+                        .FirstOrDefault(i => !i.Done && i.D > s.You.D + 1 && i.D < s.You.D + 14 && !(i is Arena));
                     if (wall <= 0 && dice.NextDouble() < 0.006) // now and then along the wall, on this side or that
                     {
                         wall = 1.4;
@@ -133,13 +135,13 @@ namespace RealmRun
                     wall -= Dt;
                     if (wall > 0)
                     {
-                        s.TargetX = side * (Tuning.HalfWidth + 0.6);
-                        if (s.Grounded && Math.Abs(s.X) > Tuning.HalfWidth - 0.4)
+                        s.You.TargetX = side * (Tuning.HalfWidth + 0.6);
+                        if (s.You.Grounded && Math.Abs(s.You.X) > Tuning.HalfWidth - 0.4)
                             s.Jump();
                     }
                     else if (next != null)
-                        s.TargetX += Math.Max(-0.2, Math.Min(0.2, next.X - s.TargetX));
-                    if (s.Incoming != null && s.Incoming.Due < 0.05 && dice.NextDouble() < 0.3)
+                        s.You.TargetX += Math.Max(-0.2, Math.Min(0.2, next.X - s.You.TargetX));
+                    if (s.Duels.Incoming != null && s.Duels.Incoming.Due < 0.05 && dice.NextDouble() < 0.3)
                         s.Tap();
                     if (dice.NextDouble() < 0.012)
                         s.Jump();
@@ -187,12 +189,12 @@ namespace RealmRun
                             else if (b.Kind == BlowKind.High)
                                 s.Slide();
                             else
-                                s.TargetX = a.Aim + (a.Aim > 0 ? -1.7 : 1.7);
+                                s.You.TargetX = a.Aim + (a.Aim > 0 ? -1.7 : 1.7);
                         }
                     }
                     else if (b == null)
                     {
-                        s.TargetX = 0;
+                        s.You.TargetX = 0;
                         if (clock > tap)
                         {
                             tap = clock + 0.3 + dice.NextDouble() * 0.5;
@@ -202,9 +204,9 @@ namespace RealmRun
                 }
                 s.Step(Dt);
                 clock += Dt;
-                foreach (var e in s.Events)
+                foreach (var e in s.Moment.Events)
                     look.Seen(s, e);
-                s.Events.Clear();
+                s.Moment.Events.Clear();
                 look.Draw(s, Dt);
                 models.Forget();
                 var here = new HashSet<object>();

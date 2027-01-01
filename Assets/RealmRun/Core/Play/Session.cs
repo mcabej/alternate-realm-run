@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using static RealmRun.Tuning;
 
@@ -47,6 +48,9 @@ namespace RealmRun
         public event Action<Feel> Buzz;
         public event Action<GameEvent> Happened;
 
+        /// <summary>Every gate leads here instead of to its own realm.</summary>
+        public Realm OnlyRealm;
+
         readonly Func<uint> newSeed;
         double wait,
             slow,
@@ -77,7 +81,7 @@ namespace RealmRun
         {
             Run = run;
             Room = null;
-            Array.Clear(felled, 0, felled.Length);
+            felled.Clear();
             told.Clear();
             Hint = null;
             callTime = slow = 0;
@@ -89,7 +93,7 @@ namespace RealmRun
             PageChanged?.Invoke();
         }
 
-        public void StartRun() => Begin(new Run(Save.Gate, Save.Weapon, newSeed(), Save.MakeHunter()));
+        public void StartRun() => Begin(new Run(Save.Gate, Save.Weapon, newSeed(), Save.MakeHunter(), OnlyRealm));
 
         public void ShowMenu()
         {
@@ -99,9 +103,9 @@ namespace RealmRun
             Paused = false;
             locked = -1;
             Demo = new Run(0, Save.Weapon, 7);
-            Demo.Pits.Clear();
-            Demo.Decks.Clear();
-            Demo.Items = Demo.Items.Where(i => i is Grunt && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
+            Demo.Course.Pits.Clear();
+            Demo.Course.Decks.Clear();
+            Demo.Course.Items.RemoveAll(i => !(i is Grunt) || i.Y >= 1.5 || Math.Abs(i.X) <= 1.5);
             Look.Clear();
             Page = Page.Menu;
             PageChanged?.Invoke();
@@ -208,17 +212,16 @@ namespace RealmRun
             else
             {
                 Demo.Time += dt;
-                Demo.D = 20 + Demo.Time * 3 % 260;
-                Demo.First = 0;
+                Demo.You.D = 20 + Demo.Time * 3 % 260;
             }
             red = Math.Max(0, red - dt);
             RedFlash = red / 0.35;
             Look.Draw(Run ?? Demo, dt, Playing ? pace : 1);
         }
 
-        // felled: in the fights of this gate, by kind
+        // felled: in the fights of this gate
         double red;
-        readonly int[] felled = new int[Enum.GetValues(typeof(FoeKind)).Length];
+        readonly List<Foe> felled = new List<Foe>();
 
         void Tick(double dt)
         {
@@ -230,14 +233,14 @@ namespace RealmRun
             for (int i = 0; i < n; i++)
                 Run.Step(dt / n * pace);
             callTime -= dt;
-            bool flurry = Run.Events.Any(e => e.Kind == EventKind.Flurry);
+            bool flurry = Run.Moment.Events.Any(e => e.Kind == EventKind.Flurry);
             Feel? felt = null;
             void Want(Feel f)
             {
                 if (felt == null || f > felt.Value)
                     felt = f;
             }
-            foreach (var e in Run.Events)
+            foreach (var e in Run.Moment.Events)
             {
                 Look.Seen(Run, e);
                 Announce(e, flurry);
@@ -261,11 +264,11 @@ namespace RealmRun
                         Want(Feel.Boss);
                         break;
                     case EventKind.Kill:
-                        if (e.Foe == FoeKind.King)
+                        if (e.Foe == Run.Fight?.Boss)
                             Want(Feel.Boss);
-                        felled[(int)e.Foe]++;
+                        felled.Add(e.Foe);
                         // the last one falls in slow motion
-                        if (e.Foe == FoeKind.King)
+                        if (e.Foe == Run.Fight?.Boss)
                             slow = 0.9;
                         else if (Run.Fight != null && Run.Fight.Done != 0)
                             slow = 0.4;
@@ -280,16 +283,17 @@ namespace RealmRun
             }
             if (felt != null)
                 Buzz?.Invoke(felt.Value);
-            Run.Events.Clear();
+            Run.Moment.Events.Clear();
         }
 
         /// <summary>The next pair of powers to choose between, once it is close enough to read.</summary>
         public PowerGate NextGate() =>
             Run == null || Run.Fight != null
                 ? null
-                : (PowerGate)Run.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
+                : (PowerGate)
+                    Run.Course.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.You.D < Run.You.Speed * 2.6 && i.D > Run.You.D);
 
         public Power PowerOn(int side, PowerGate gate) =>
-            ((PowerGate)Run.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;
+            ((PowerGate)Run.Course.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;
     }
 }

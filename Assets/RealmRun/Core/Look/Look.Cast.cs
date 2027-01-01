@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using static RealmRun.Maths;
 
 namespace RealmRun
 {
@@ -54,15 +53,6 @@ namespace RealmRun
             Cast.Add(f);
             return f;
         }
-
-        static void Play(Figure f, Clip clip, double at, double ease)
-        {
-            f.Move = clip;
-            f.At = Clamp(at, 0, Clips.LengthOf(clip));
-            f.Ease = ease;
-        }
-
-        internal static void Loop(Figure f, Clip clip, double time, double ease) => Play(f, clip, time % Clips.LengthOf(clip), ease);
 
         static Vec Turned(Mat m, Vec v)
         {

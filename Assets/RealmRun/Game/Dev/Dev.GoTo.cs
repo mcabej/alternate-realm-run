@@ -46,22 +46,21 @@ namespace RealmRun
             Close();
             if (stop < 0)
                 return;
-            var at = Run.Items.FindAll(i => i is Arena)[stop];
-            Run.D = at.D - 12;
+            var at = Run.Course.Items.FindAll(i => i is Arena)[stop];
+            Run.You.D = at.D - 12;
             // there is nothing in the last stretch before a fight
-            foreach (var i in Run.Items)
+            foreach (var i in Run.Course.Items)
                 if (i.D < at.D)
                     i.Done = true;
         }
 
-        void ToStage(Fight f, int stage)
+        void ToStage(Foe boss, int stage)
         {
-            var king = f.Foes.Find(e => e.Kind == FoeKind.King);
-            if (king == null)
+            if (stage >= boss.Stages)
                 return;
-            f.Stage = stage;
-            king.Hp = king.MaxHp * (3 - stage) / 3;
-            Run.Events.Add(new GameEvent { Kind = EventKind.Stage, Number = stage });
+            boss.Stage = stage;
+            boss.Hp = boss.MaxHp * (boss.Stages - stage) / boss.Stages;
+            Run.Moment.Events.Add(new GameEvent { Kind = EventKind.Stage, Foe = boss });
         }
     }
 }

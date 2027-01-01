@@ -260,12 +260,12 @@ namespace RealmRun
             if (undying)
             {
                 cushioned = true;
-                Run.Lives += Cushion;
-                Run.Hunter.Vitality += Cushion * 4;
+                Run.Health.Lives += Cushion;
+                Run.Gear.Hunter.Vitality += Cushion * 4;
             }
-            if (kingStage > 0 && Run.Fight != null && Run.Fight.Boss)
+            if (kingStage > 0 && Run.Fight?.Boss != null)
             {
-                ToStage(Run.Fight, kingStage);
+                ToStage(Run.Fight.Boss, kingStage);
                 kingStage = 0;
             }
             if (weak && Run.Fight != null)
@@ -276,12 +276,11 @@ namespace RealmRun
 
         public void After()
         {
-            Tuning.Lively = true;
             if (!cushioned)
                 return;
             cushioned = false;
-            last.Hunter.Vitality -= Cushion * 4;
-            last.Lives = Math.Max(1, last.Lives - Cushion);
+            last.Gear.Hunter.Vitality -= Cushion * 4;
+            last.Health.Lives = Math.Max(1, last.Health.Lives - Cushion);
         }
     }
 }

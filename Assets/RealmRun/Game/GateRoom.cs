@@ -13,7 +13,7 @@ namespace RealmRun
         static readonly int[] ranks = { 0x7fc4ff, 0x35e0b4, 0x4d8bff, 0xa866ff, 0xff4a3c, 0xffb52e, 0xff5ad0 };
 
         /// <summary>The colour of a gate, from ice for D to blood for S.</summary>
-        public static Color ColorOf(int gate) => ShapeDrawer.ToColor(ranks[Mathf.Clamp(gate, 0, ranks.Length - 1)]);
+        public static Color ColorOf(int gate) => ToUnity.Color(ranks[Mathf.Clamp(gate, 0, ranks.Length - 1)]);
 
         // metres behind him, how far he is turned, and seconds to go in
         const double Gate = 10.5,
@@ -140,7 +140,7 @@ namespace RealmRun
         {
             int light = Hex(Light);
             double pulse = 1 + 0.08 * Math.Sin(time * 2.1) + (1 - flare) * 0.9;
-            const double wide = Look.Room;
+            const double wide = Edges.Room;
             Pen.Put(Part.Ground, 0, -1.5, -8, wide * 2, 3, 40);
             for (int side = -1; side < 2; side += 2)
             {

@@ -1,0 +1,17 @@
+using static RealmRun.Swings;
+
+namespace RealmRun
+{
+    sealed class BladeBody : Humanoid
+    {
+        public override Role Role => Role.Blade;
+        protected override Part Right => Part.Saber;
+
+        public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
+            blow == BlowKind.Low ? Rising
+            : blow == BlowKind.High ? SlashLeft
+            : blow == BlowKind.Slam ? Pounce
+            : nth % 2 == 1 ? Sweep
+            : Overhead;
+    }
+}

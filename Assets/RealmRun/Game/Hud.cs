@@ -269,7 +269,7 @@ namespace RealmRun
             On(play, running);
             On(stopper, playing);
             On(shade, running);
-            bool last = running && session.Run.Active && session.Run.Lives == 1;
+            bool last = running && session.Run.Active && session.Run.Health.Lives == 1;
             flash.color = Ui.Hex(0xf0463a, Mathf.Max((float)session.RedFlash * 0.9f, last ? 0.24f + 0.06f * Mathf.Sin(beat * 5) : 0));
             hint.Show(playing ? session.Hint?.Words : null, 20, Points - 40, dt);
             call.Show(playing ? session.Call : null, session.CallBig ? 32 : 24, Points - 32, dt);
@@ -289,49 +289,49 @@ namespace RealmRun
 
             var r = session.Run;
             var f = r.Fight;
-            var king = f != null && f.Boss ? f.Foes[0] : null;
-            if (r.Lives != shownLives || r.MaxLives != shownMax)
-                ShowLives(r.Lives, r.MaxLives);
+            var king = f?.Boss;
+            if (r.Health.Lives != shownLives || r.Health.Max != shownMax)
+                ShowLives(r.Health.Lives, r.Health.Max);
             PopLives(dt);
-            if (r.Charge != shownCharge || (f != null) != shownFight)
+            if (r.Tally.Charge != shownCharge || (f != null) != shownFight)
             {
-                shownCharge = r.Charge;
+                shownCharge = r.Tally.Charge;
                 shownFight = f != null;
                 firstStrike.text = session.FirstStrikeWords;
-                firstStrike.color = r.Charge > 0 ? Ui.Ink : Ui.Soft;
-                charge.Part = (float)(r.Charge / Tuning.FullCharge);
+                firstStrike.color = r.Tally.Charge > 0 ? Ui.Ink : Ui.Soft;
+                charge.Part = (float)(r.Tally.Charge / Tuning.FullCharge);
                 charge.Bright = 1;
             }
             On(strike, f == null);
             On(runBars, king == null);
             On(bossBars, king != null);
             if (king != null)
-                ShowKing(king, f.Stage + 1, dt);
+                ShowKing(king, king.Stage + 1, dt);
             else
             {
                 was = 1;
-                far.Part = (float)(r.D / r.End);
+                far.Part = (float)(r.You.D / r.Course.End);
                 foreach (var m in marks)
                     m.Stone.color =
-                        r.D > m.At - 0.5 ? Ui.Blade
-                        : m.At >= r.End ? Ui.Red
+                        r.You.D > m.At - 0.5 ? Ui.Blade
+                        : m.At >= r.Course.End ? Ui.Red
                         : Ui.Ink;
             }
-            bool chained = r.Chain > 0 && f == null;
+            bool chained = r.Tally.Chain > 0 && f == null;
             On(chain, chained);
             if (!chained)
                 return;
-            if (r.Chain != shownChain)
+            if (r.Tally.Chain != shownChain)
             {
-                if (r.Chain > shownChain && shownChain >= 0)
+                if (r.Tally.Chain > shownChain && shownChain >= 0)
                     grew = 1;
-                shownChain = r.Chain;
-                count.text = r.Chain.ToString();
+                shownChain = r.Tally.Chain;
+                count.text = r.Tally.Chain.ToString();
                 chainWord.Put(count.preferredWidth + 12, 26, 80, 27);
             }
             grew = Mathf.Max(0, grew - dt * 6);
             count.transform.localScale = Vector3.one * (1 + grew * 0.22f);
-            float left = (float)(r.ChainLeft / r.ChainTime);
+            float left = (float)(r.Tally.ChainLeft / r.Tally.ChainTime);
             hold.Part = left;
             hold.Light = left < 0.3f ? Ui.Red : Ui.Blade;
         }

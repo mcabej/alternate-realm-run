@@ -35,7 +35,7 @@ namespace RealmRun
         readonly List<Spot> trail = new List<Spot>();
         Stroke stroke;
 
-        void Steer(double by) => Run.TargetX = Clamp(Run.TargetX + by, -4.5, 4.5);
+        void Steer(double by) => Run.You.TargetX = Clamp(Run.You.TargetX + by, -4.5, 4.5);
 
         /// <summary>
         /// A finger lands. Y goes down the screen and ms is a clock. On the run and in a fight every touch is a tap the moment it lands, so parries
@@ -180,7 +180,7 @@ namespace RealmRun
                 if (key != 'x')
                     Run.Flick(key);
             }
-            else if (key == 'u' || key == 'x' && Run.Mode == Mode.Run && !(Run.Incoming?.Due < 0.8))
+            else if (key == 'u' || key == 'x' && Run.Mode == Mode.Run && !(Run.Duels.Incoming?.Due < 0.8))
                 Run.Jump(); // space jumps, unless somebody is about to strike
             else if (key == 'd')
                 Run.Slide();

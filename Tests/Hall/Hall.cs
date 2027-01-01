@@ -1,22 +1,20 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using RealmRun;
 
 /// <summary>
-/// Looks over everything a hall is made of, then has a made-up good player run through each piece by itself, both ways round and at every gate
+/// Looks over everything each realm is made of, then has a made-up good player run through each piece by itself, both ways round and at every gate
 /// it can turn up in. It fails if a kind of thing has no drawing, a piece does not fit its length, or a piece hurts a good player too often.
 /// dotnet run -c Release              every piece
 /// dotnet run -c Release saws fork    only these
+/// dotnet run -c Release StoneHall    only this realm
 /// It says whether a piece is fair. Whether it is any fun is for somebody to play.
 /// </summary>
 static class HallTest
 {
     const double dt = 1 / 60.0,
-        Start = 40,
         Wall = 3.5, // where the hall ends, near enough
         TooMany = 0.5; // times hurt on one way through, for a good player
     const int tries = 24;
@@ -30,86 +28,120 @@ static class HallTest
 
     static int Main(string[] only)
     {
+        var realms = Realms
+            .All.Where(r => only.Length == 0 || only.Contains(r.GetType().Name) || Pieces(r).Any(p => only.Contains(p.Name)))
+            .ToList();
+        foreach (string name in only.Where(n => !Realms.All.Any(r => r.GetType().Name == n || Pieces(r).Any(p => p.Name == n))))
+            Wrong($"there is no realm or piece called {name}");
+        Listed();
         Kinds();
-        var pieces = Piece.All.Concat(Piece.Fights).ToList();
-        foreach (var twice in pieces.GroupBy(p => p.Name).Where(g => g.Count() > 1))
-            Wrong($"two pieces are called {twice.Key}");
-        foreach (string name in only.Where(n => pieces.All(p => p.Name != n)))
-            Wrong($"there is no piece called {name}");
-        Console.WriteLine("piece        level  metres  cut   hurt a run, at each gate it can turn up in");
-        foreach (var piece in pieces.Where(p => only.Length == 0 || only.Contains(p.Name)))
-        {
-            Fits(piece);
-            Play(piece);
-        }
+        foreach (var realm in realms)
+            Check(realm, only.Contains(realm.GetType().Name) ? new string[0] : only);
         Console.WriteLine(wrong == 0 ? "all well" : $"{wrong} things are wrong");
         return wrong == 0 ? 0 : 1;
     }
 
-    // Every kind of thing can be drawn
-    static void Kinds()
+    static IEnumerable<Piece> Pieces(Realm realm) => realm.Kit.Pieces.Concat(realm.Kit.Duels);
+
+    static void Check(Realm realm, string[] only)
     {
-        var drawn = (IDictionary)typeof(Look).GetField("things", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-        foreach (var kind in typeof(Item).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Item)) && !t.IsAbstract))
-            if (!drawn.Contains(kind))
-                Wrong($"{kind.Name} is not in the list in Look.Things.cs, so the game would stop as it came into sight");
+        string called = realm.GetType().Name;
+        Lit(realm);
+        foreach (var twice in Pieces(realm).GroupBy(p => p.Name).Where(g => g.Count() > 1))
+            Wrong($"two pieces of {called} are called {twice.Key}");
+        for (int tier = 0; tier < Tuning.Gates.Length; tier++)
+        for (uint seed = 1; seed <= 20; seed++)
+            Drawn(new Run(tier, Weapon.Sword, seed, null, realm));
+        Console.WriteLine($"{called}\npiece        level  metres  cut   hurt a run, at each gate it can turn up in");
+        foreach (var piece in Pieces(realm).Where(p => only.Length == 0 || only.Contains(p.Name)))
+        {
+            Fits(realm, piece);
+            Play(realm, piece);
+        }
     }
 
-    static Run Lay(Piece piece, int gate, Weapon weapon, uint seed, bool mirrored)
+    static IEnumerable<Type> Real<T>() => typeof(T).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(T)) && !t.IsAbstract);
+
+    // A realm that is not in the list would never be checked
+    static void Listed()
     {
-        var run = new Run(gate, weapon, seed);
-        run.Items.Clear();
-        run.Pits.Clear();
-        run.Decks.Clear();
-        // the fights are stretched to the gate's speed, as Run.Hall.cs does
-        double stretch = Piece.Fights.Contains(piece) ? Math.Max(0.8, run.Gate.Speed * 1.12 / 20) : 1;
-        piece.Make(new Layer(run, mirrored, Start, stretch));
-        run.Items = run.Items.OrderBy(i => i.D).ToList();
-        run.First = 0;
-        run.End = Start + piece.Length * stretch;
+        foreach (var realm in Real<Realm>().Where(t => t != typeof(OnePiece) && Realms.All.All(r => r.GetType() != t)))
+            Wrong($"{realm.Name} is not in Realms.All");
+        for (int tier = 0; tier < Tuning.Gates.Length; tier++)
+            if (!Realms.All.Contains(Realms.Behind(tier)))
+                Wrong($"gate {Tuning.Gates[tier].Name} leads to a realm that is not in Realms.All");
+    }
+
+    // Every kind of thing can be drawn somewhere
+    static void Kinds()
+    {
+        var sceneries = Realms.All.Select(r => r.Dress(new Course())).ToList();
+        foreach (var kind in Real<Item>())
+            if (sceneries.All(s => Look.LookOf(s, kind) == null))
+                Wrong($"no realm can draw a {kind.Name}");
+    }
+
+    static void Drawn(Run run)
+    {
+        var scenery = run.Realm.Dress(run.Course);
+        foreach (var kind in run.Course.Items.Select(i => i.GetType()).Distinct().Where(k => Look.LookOf(scenery, k) == null))
+            Once($"{scenery.GetType().Name} cannot draw a {kind.Name}, so the game would stop as it came into sight");
+    }
+
+    static void Lit(Realm realm)
+    {
+        for (int tier = 0; tier < Tuning.Gates.Length; tier++)
+            if (realm.Light(tier) == null)
+                Wrong($"{realm.GetType().Name} has no light for gate {Tuning.Gates[tier].Name}");
+    }
+
+    static Run Lay(Realm realm, Piece piece, int gate, Weapon weapon, uint seed, bool mirrored)
+    {
+        var run = new Run(gate, weapon, seed, null, new OnePiece(realm, piece, mirrored));
         return run;
     }
 
-    static void Fits(Piece piece)
+    static void Fits(Realm realm, Piece piece)
     {
         foreach (bool mirrored in new[] { false, true })
-            Fits(piece, mirrored);
+            Fits(realm, piece, mirrored);
     }
 
     static bool Across(double from, double to) => from < to && from >= -Wall && to <= Wall;
 
-    static void Fits(Piece piece, bool mirrored)
+    static void Fits(Realm realm, Piece piece, bool mirrored)
     {
-        var run = Lay(piece, 0, Weapon.Sword, 1, mirrored);
+        var run = Lay(realm, piece, 0, Weapon.Sword, 1, mirrored);
+        Drawn(run);
         string way = mirrored ? " when it is mirrored" : "";
-        foreach (var i in run.Items)
+        foreach (var i in run.Course.Items)
         {
-            string what = $"{piece.Name}: the {i.GetType().Name} at {i.D - Start:0.#}";
-            if (i.D < Start || i.D + i.Len > run.End)
+            string what = $"{piece.Name}: the {i.GetType().Name} at {i.D - OnePiece.Start:0.#}";
+            if (i.D < OnePiece.Start || i.D + i.Len > run.Course.End)
                 Wrong($"{what} is outside the piece, which is {piece.Length} long");
             if (
                 Math.Abs(i.X) > Tuning.HalfWidth
                 || i is Span s && !Across(s.From, s.To)
                 || i is Saw w && (w.Swing < 0 || Math.Abs(w.Middle) + w.Swing > Wall)
             )
-                Wrong($"{what} sticks out of the hall{way}");
+                Wrong($"{what} sticks out of the course{way}");
         }
         foreach (
             var (what, d, len, from, to) in run
-                .Pits.Select(p => ("pit", p.D, p.Len, p.From, p.To))
-                .Concat(run.Decks.Select(k => ("deck", k.D, k.Len, k.From, k.To)))
+                .Course.Pits.Select(p => ("pit", p.D, p.Len, p.From, p.To))
+                .Concat(run.Course.Decks.Select(k => ("deck", k.D, k.Len, k.From, k.To)))
         )
         {
-            if (d < Start || d + len > run.End)
-                Wrong($"{piece.Name}: the {what} at {d - Start:0.#} reaches outside the piece");
+            if (d < OnePiece.Start || d + len > run.Course.End)
+                Wrong($"{piece.Name}: the {what} at {d - OnePiece.Start:0.#} reaches outside the piece");
             if (!Across(from, to))
-                Wrong($"{piece.Name}: the {what} at {d - Start:0.#} sticks out of the hall{way}");
+                Wrong($"{piece.Name}: the {what} at {d - OnePiece.Start:0.#} sticks out of the course{way}");
         }
-        if (!run.Items.Exists(i => i is Mob))
+        if (!run.Course.Items.Exists(i => i is Mob))
             Wrong($"{piece.Name}: there is nobody to cut");
     }
 
-    static void Play(Piece piece)
+    static void Play(Realm realm, Piece piece)
     {
         var good = new GateTest.Player
         {
@@ -118,7 +150,7 @@ static class HallTest
             Off = 0.03,
             Wrong = 0.05,
         };
-        var gates = Enumerable.Range(0, Tuning.Gates.Length).Where(g => Turns(piece, Tuning.Gates[g].Level)).ToList();
+        var gates = Enumerable.Range(0, Tuning.Gates.Length).Where(g => CourseBuilder.Meets(realm.Kit, piece, Tuning.Gates[g])).ToList();
         if (gates.Count == 0)
         {
             Wrong($"{piece.Name}: no gate is the right level for it, so nobody would ever see it");
@@ -134,27 +166,27 @@ static class HallTest
             {
                 int at = n / tries,
                     k = n % tries;
-                var run = Lay(piece, gates[at], (Weapon)(k % 3), (uint)(k * 7919 + 13), k % 2 == 1);
-                int most = run.Items.Count(i => i is Mob);
+                var run = Lay(realm, piece, gates[at], (Weapon)(k % 3), (uint)(k * 7919 + 13), k % 2 == 1);
+                int most = run.Course.Items.Count(i => i is Mob);
                 var look = k < 4 ? new Look(new Random(k).NextDouble) : null; // drawing is slow, and it is the same every time
                 var runner = new GateTest.Runner(good, k + 1);
-                for (double clock = 0; run.D < run.End + 4 && clock < 60; clock += dt)
+                for (double clock = 0; run.You.D < run.Course.End + 4 && clock < 60; clock += dt)
                 {
                     runner.Play(run, clock);
                     run.Step(dt);
                     if (look != null)
                         Draw(piece, look, run);
                     // stone does not stop a lancer
-                    foreach (var m in run.Items)
-                        if (m is Mob && !(m is Lancer) && !m.Done && run.Items.Exists(i => i.Solid(m.X, m.D)))
+                    foreach (var m in run.Course.Items)
+                        if (m is Mob && !(m is Lancer) && !m.Done && run.Course.Items.Exists(i => i.Solid(m.X, m.D)))
                             Once($"{piece.Name}: a {m.GetType().Name} got inside a wall");
-                    run.Events.Clear();
-                    run.Lives = run.MaxLives;
+                    run.Moment.Events.Clear();
+                    run.Health.Lives = run.Health.Max;
                 }
                 lock (hurt)
                 {
-                    hurt[at] += run.Hits;
-                    cut += run.Cuts;
+                    hurt[at] += run.Tally.Hits;
+                    cut += run.Tally.Cuts;
                     all += most;
                 }
             }
@@ -187,11 +219,4 @@ static class HallTest
             if (told.Add(what))
                 Wrong(what);
     }
-
-    // As in Run.Hall.cs: three stretches, each half a level harder
-    static bool Turns(Piece piece, double gate) =>
-        Enumerable
-            .Range(0, 3)
-            .Select(k => Math.Min(Tuning.Nastiest, gate + k * 0.5))
-            .Any(level => piece.Level <= level && (Piece.Fights.Contains(piece) || piece.Level > level - 3));
 }

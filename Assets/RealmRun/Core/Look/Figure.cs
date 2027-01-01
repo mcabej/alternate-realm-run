@@ -64,7 +64,7 @@ namespace RealmRun
         Veil, // light: flat pictures the shader draws
     }
 
-    /// <summary>A model in a spot, placed the way a box is. Glow means something else for each: how full a Bar is, how far a Slash has come, how bright a Wave burns.</summary>
+    /// <summary>A model in a spot. Glow means something else for each: how full a Bar is, how far a Slash has come, how bright a Wave burns.</summary>
     public struct Placed
     {
         public Part Part;
@@ -142,5 +142,14 @@ namespace RealmRun
             Heat,
             Gone;
         public bool Hidden; // he is there, but not to be seen this frame
+
+        internal void Play(Clip clip, double at, double ease)
+        {
+            Move = clip;
+            At = Maths.Clamp(at, 0, Clips.LengthOf(clip));
+            Ease = ease;
+        }
+
+        internal void Loop(Clip clip, double time, double ease) => Play(clip, time % Clips.LengthOf(clip), ease);
     }
 }

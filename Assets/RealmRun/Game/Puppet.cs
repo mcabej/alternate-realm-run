@@ -357,7 +357,7 @@ namespace RealmRun
             still = dt <= 0;
             beat = still ? 0 : (float)f.Beat;
             size = (float)f.Size;
-            var m = ShapeDrawer.Flip(f.Body);
+            var m = ToUnity.Place(f.Body);
             Vector3 up = ((Vector3)m.GetColumn(1)).normalized,
                 ahead = ((Vector3)m.GetColumn(2)).normalized * (f.Away ? 1 : -1),
                 across = Vector3.Cross(up, ahead);
@@ -373,12 +373,12 @@ namespace RealmRun
             var hip = hips.position;
             Held(handR, f, f.Right, f.TrailRight, models, hip);
             Held(handL, f, f.Left, f.TrailLeft, models, hip);
-            if (Night.Now != null && Role != Role.Hero && !f.Hidden && f.Gone <= 0 && f.Move != Clip.Fall && f.Move != Clip.Crumple)
+            if (Night.On && Role != Role.Hero && !f.Hidden && f.Gone <= 0 && f.Move != Clip.Fall && f.Move != Clip.Crumple)
                 Eyes(f, models);
             Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor);
             fresh = false;
             lastHip = hip;
-            Color wash = ShapeDrawer.ToColor(f.Tint);
+            Color wash = ToUnity.Color(f.Tint);
             wash.a = (float)f.Tinted;
             block.SetVector(tint, Vector4.one);
             block.SetVector(over, wash);

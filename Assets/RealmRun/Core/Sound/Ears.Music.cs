@@ -17,7 +17,7 @@ namespace RealmRun
             for (int b = 0; b < Buses.Length; b++)
                 Buses[b] = sound * Cues.Gain(Cues.Master + Cues.Mix[b] + duck * Cues.Gives[b]);
             bool menu = run == null;
-            double fast = live && f == null && run.Active ? Clamp((run.Speed - 9) / 13, 0, 1) : 0;
+            double fast = live && f == null && run.Active ? Clamp((run.You.Speed - 9) / 13, 0, 1) : 0;
             Ease(
                 Loop.Hall,
                 live
@@ -30,7 +30,7 @@ namespace RealmRun
                 0.5,
                 dt
             );
-            Ease(Loop.Wind, live && f == null ? (0.15 + 0.85 * fast * fast) * (run.Grounded ? 1 : 1.25) : 0, 0.3, dt);
+            Ease(Loop.Wind, live && f == null ? (0.15 + 0.85 * fast * fast) * (run.You.Grounded ? 1 : 1.25) : 0, 0.3, dt);
             Ease(Loop.Saw, live ? sawNear : 0, 0.08, dt);
             Ease(
                 Loop.Portal,
@@ -42,7 +42,7 @@ namespace RealmRun
                 0.4,
                 dt
             );
-            Ease(Loop.Heart, live && run.Active && run.Lives == 1 && run.MaxLives > 1 ? 1 : 0, 0.3, dt);
+            Ease(Loop.Heart, live && run.Active && run.Health.Lives == 1 && run.Health.Max > 1 ? 1 : 0, 0.3, dt);
             for (int l = 0; l < loops.Length; l++)
                 Loops[l] = sound * loops[l] * Cues.Gain(Cues.Master + Cues.LoopMix + duck * Cues.LoopsGive);
             hush = session.Paused ? Math.Max(-10, hush - dt * 50) : Math.Min(0, hush + dt * 25);
@@ -64,14 +64,14 @@ namespace RealmRun
             over = run != null && !run.Active ? over + dt : 0;
             if (run != null && run.Active)
             {
-                drums += (Clamp(run.Chain / 14.0, 0, 1) - drums) * (1 - Math.Exp(-dt / 1.5)); // the drums come in with your chain
-                if (f != null && f.Boss)
+                drums += (Clamp(run.Tally.Chain / 14.0, 0, 1) - drums) * (1 - Math.Exp(-dt / 1.5)); // the drums come in with your chain
+                if (f?.Boss != null)
                 {
-                    bool final = f.Stage >= 2;
+                    bool final = f.Boss.LastStage;
                     want = final ? Song.Last : Song.King;
                     fade = 0.25;
-                    first = final ? 1 : Cues.Gain(f.Stage == 0 ? -4 : 0);
-                    second = Cues.Gain(f.Stage == 0 ? -2.5 : 0);
+                    first = final ? 1 : Cues.Gain(f.Boss.Stage == 0 ? -4 : 0);
+                    second = Cues.Gain(f.Boss.Stage == 0 ? -2.5 : 0);
                     if (f.Done != 0)
                     {
                         want = Song.None;
@@ -123,15 +123,15 @@ namespace RealmRun
             if (Band.IsOn(s))
                 return true;
             var run = session.Run;
-            double far = run != null && run.End > 0 ? run.D / run.End : 0;
+            double far = run != null && run.Course.End > 0 ? run.You.D / run.Course.End : 0;
             switch (s)
             {
                 case Song.Menu:
                     return run == null || !run.Active;
                 case Song.Run:
-                    return run == null || !(run.Fight?.Boss ?? false);
+                    return run == null || run.Fight?.Boss == null;
                 case Song.King:
-                    return run != null && run.Active && far > 0.4 && (run.Fight?.Stage ?? 0) < 2;
+                    return run != null && run.Active && far > 0.4 && run.Fight?.Boss?.LastStage != true;
                 case Song.Last:
                     return run != null && run.Active && far > 0.9;
                 case Song.Win:

@@ -7,14 +7,14 @@ namespace RealmRun
     {
         // ---------- What just happened ----------
         Cue Swing =>
-            session.Run.Weapon == Weapon.Hammer ? Cue.SwingHammer
-            : session.Run.Weapon == Weapon.Hook ? Cue.SwingHook
+            session.Run.Gear.Weapon == Weapon.Hammer ? Cue.SwingHammer
+            : session.Run.Gear.Weapon == Weapon.Hook ? Cue.SwingHook
             : Cue.SwingSword;
 
         // a hammer hits lower
-        double Heft =>
-            session.Run.Weapon == Weapon.Hammer ? -2.5
-            : session.Run.Weapon == Weapon.Hook ? 1
+        internal double Heft =>
+            session.Run.Gear.Weapon == Weapon.Hammer ? -2.5
+            : session.Run.Gear.Weapon == Weapon.Hook ? 1
             : 0;
 
         void Heard(GameEvent e)
@@ -33,10 +33,10 @@ namespace RealmRun
                     Say(Cue.Slide);
                     break;
                 case EventKind.Wall:
-                    Say(Cue.Wall, x: run.X);
+                    Say(Cue.Wall, x: run.You.X);
                     break;
                 case EventKind.Kick:
-                    Say(Cue.Kick, x: run.X);
+                    Say(Cue.Kick, x: run.You.X);
                     break;
                 case EventKind.Land:
                     if (e.Y < -3)
@@ -59,7 +59,7 @@ namespace RealmRun
                     break;
                 case EventKind.Hurt:
                     Say(Cue.Struck);
-                    if (run.Lives > 0)
+                    if (run.Health.Lives > 0)
                         Say(Cue.HeroHurt, delay: 0.04);
                     break;
                 case EventKind.Lose:
@@ -68,20 +68,15 @@ namespace RealmRun
 
                 // The fights
                 case EventKind.Fight:
-                    if (e.Flag)
-                    {
-                        Say(Cue.KingComes);
-                        Say(Cue.KingRoar, delay: 0.5);
-                    }
-                    else
-                    {
-                        Say(Cue.Fight);
-                        if (run.Fight.Foes.Exists(o => o.Kind == FoeKind.Brute))
-                            Say(Cue.BruteEffort, 1, delay: 0.45);
-                    }
+                    if (f.Boss != null && f.Boss.Voice.Comes(this))
+                        break;
+                    Say(Cue.Fight);
+                    foreach (var foe in f.Foes)
+                        if (foe != f.Boss && foe.Voice.Comes(this))
+                            break;
                     break;
                 case EventKind.Join:
-                    Say(Cue.MinionHiss, -4);
+                    e.Foe.Voice.Joins(this);
                     break;
                 case EventKind.Hit:
                     Say(Swing, -5, e.X);
@@ -98,7 +93,7 @@ namespace RealmRun
                             Say(Cue.Guard, -5, e.X, Heft);
                     }
                     if (e.Flag && Chance(0.4))
-                        Hurt(run.Lunge?.Foe, -3);
+                        Hurt(run.Fight?.Lunge?.Foe, -3);
                     break;
                 case EventKind.Parry:
                     Hush = true;
@@ -108,8 +103,7 @@ namespace RealmRun
                     break;
                 case EventKind.Clash:
                     Say(Cue.Clash, 0, e.X);
-                    if (f != null)
-                        Effort(e.Foe, e.X, 1);
+                    e.Foe?.Voice.Strains(this, e.X); // nobody in a duel on the run
                     break;
                 case EventKind.Dodge:
                     Say(Cue.Dodge);
@@ -148,10 +142,10 @@ namespace RealmRun
                         Hurt(f.Foes.Find(o => !o.Dead && o.X == e.X && o.Z == e.Z), 0);
                     break;
                 case EventKind.Stage:
-                    Say(Cue.KingRoar, delay: 0.3);
+                    e.Foe.Voice.Rages(this);
                     break;
                 case EventKind.Kill:
-                    Died(e);
+                    e.Foe.Voice.Dies(this, e.X);
                     break;
             }
         }
@@ -182,75 +176,10 @@ namespace RealmRun
             }
         }
 
-        void Died(GameEvent e)
-        {
-            switch (e.Foe)
-            {
-                case FoeKind.Goon:
-                    Say(Cue.Cut, 1, e.X, Heft);
-                    Say(Cue.GruntDie, 2, e.X, delay: 0.03);
-                    break;
-                case FoeKind.Blade:
-                    Say(Cue.BladeDie, 1, e.X, delay: 0.05);
-                    break;
-                case FoeKind.Twin:
-                    Say(Cue.TwinDie, 1, e.X, delay: 0.05);
-                    break;
-                case FoeKind.Brute:
-                    Say(Cue.BruteDie, 0, e.X, delay: 0.08);
-                    break;
-                case FoeKind.King:
-                    Hush = true;
-                    Say(Cue.KingDie, delay: 0.1);
-                    break;
-            }
-        }
-
-        // The big two have one throat each: no grunt over a cry, and nothing over a roar
-        bool Busy(FoeKind foe, bool cry) =>
-            foe == FoeKind.King
-                ? clock - last[(int)Cue.KingRoar] < 1 || !cry && clock - last[(int)Cue.KingHurt] < 0.5
-                : foe == FoeKind.Brute && !cry && clock - last[(int)Cue.BruteHurt] < 0.5;
-
         void Hurt(Foe foe, double louder)
         {
-            if (foe == null || foe.Dead || Busy(foe.Kind, true))
-                return;
-            if (foe.Kind == FoeKind.Brute)
-                Say(Cue.BruteHurt, louder, foe.X);
-            else if (foe.Kind == FoeKind.King)
-                Say(Cue.KingHurt, louder, foe.X);
-            else if (foe.Kind == FoeKind.Blade)
-                Say(Cue.BladeEffort, louder, foe.X, 1);
-        }
-
-        void Effort(FoeKind foe, double x, double often)
-        {
-            if (Busy(foe, false))
-                return;
-            switch (foe)
-            {
-                case FoeKind.Goon:
-                    if (Chance(0.4 * often))
-                        Say(Cue.GruntEffort, 0, x);
-                    break;
-                case FoeKind.Blade:
-                    if (Chance(0.7 * often))
-                        Say(Cue.BladeEffort, 0, x);
-                    break;
-                case FoeKind.Twin:
-                    if (Chance(0.6 * often))
-                        Say(Cue.TwinEffort, 0, x);
-                    break;
-                case FoeKind.Brute:
-                    if (Chance(0.8 * often))
-                        Say(Cue.BruteEffort, 0, x);
-                    break;
-                case FoeKind.King:
-                    if (Chance(0.75 * often))
-                        Say(Cue.KingEffort, 0, x);
-                    break;
-            }
+            if (foe != null && !foe.Dead)
+                foe.Voice.Hurts(this, foe.X, louder);
         }
     }
 }

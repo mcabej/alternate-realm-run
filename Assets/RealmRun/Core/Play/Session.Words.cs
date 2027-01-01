@@ -19,6 +19,8 @@ namespace RealmRun
             CallBig = big;
         }
 
+        static readonly string[] numbers = { "none", "one", "two", "three", "four", "five", "six", "seven", "eight" };
+
         void Announce(GameEvent e, bool flurry)
         {
             switch (e.Kind)
@@ -46,11 +48,11 @@ namespace RealmRun
                     Say("Too slow");
                     break;
                 case EventKind.Stage:
-                    Say(e.Number == 1 ? "Stage 2: he jumps away" : "Last stage: he goes wild", 1.5, true);
+                    Say(e.Foe.StageWords, 1.5, true);
                     break;
                 case EventKind.Wind:
                     if (e.IsFlurry)
-                        Say("Parry all five", 1.1, true);
+                        Say($"Parry all {numbers[e.Number]}", 1.1, true);
                     break;
                 case EventKind.Flurry:
                     Say("Parried them all", 1.1, true);
@@ -61,7 +63,7 @@ namespace RealmRun
                 case EventKind.Fight:
                     Say(
                         e.Number > 5 ? $"First strike: {e.Number}% off their guard"
-                            : e.Flag ? "The king"
+                            : e.Flag ? $"The {Run.Fight.Boss.Name.ToLowerInvariant()}"
                             : "Fight",
                         1.2,
                         true
@@ -88,27 +90,27 @@ namespace RealmRun
             }
         }
         public string FirstStrikeWords =>
-            Run.Fight != null ? "" : $"First strike {Math.Floor(Run.Charge / FullCharge * Run.Gate.First * 100 + 0.5)}%";
+            Run.Fight != null ? "" : $"First strike {Math.Floor(Run.Tally.Charge / FullCharge * Run.Gate.First * 100 + 0.5)}%";
         public double NextPayTimes => PayTimes[Math.Min(PayTimes.Length, Run.Depth + 1) - 1];
         public string EndTitle =>
             Run.Mode != Mode.Win ? "You fell"
             : Gain.Rank >= 0 ? RankName(Gain.Rank)
-            : "King down";
+            : $"{Run.Fight.Boss.Name} down";
         public string EndPay
         {
             get
             {
                 if (Run.Mode == Mode.Win)
                     return $"{Run.BasePay} of {Run.Gate.Worth} coins";
-                var f = Run.Fight;
-                return f != null && f.Boss
-                    ? $"King at {Math.Ceiling(f.Foes[0].Hp / f.Foes[0].MaxHp * 100)}%"
-                    : $"{Math.Min(100, Math.Floor(Run.D / Run.End * 100 + 0.5))}% of the way";
+                var boss = Run.Fight?.Boss;
+                return boss != null
+                    ? $"{boss.Name} at {Math.Ceiling(boss.Hp / boss.MaxHp * 100)}%"
+                    : $"{Math.Min(100, Math.Floor(Run.You.D / Run.Course.End * 100 + 0.5))}% of the way";
             }
         }
         public string EndWords =>
             Run.Mode == Mode.Win
                 ? $"{(Run.Pot != Run.BasePay ? $"That makes {Run.Pot} so far. " : "")}{(Gain.Opened >= 0 ? $"{Gates[Gain.Opened].Title} is open. " : "")}Take the coins now, or run {In(Math.Min(Gates.Length - 1, Run.Tier + 1))} for {NextPayTimes}× pay. Fall there and you lose the coins."
-                : Run.Why + (Run.Pot > 0 ? $" You lost {Run.Pot} coins." : "");
+                : Run.Health.Why + (Run.Pot > 0 ? $" You lost {Run.Pot} coins." : "");
     }
 }

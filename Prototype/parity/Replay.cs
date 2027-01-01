@@ -161,7 +161,6 @@ static class Replay
 
     static int Main(string[] files)
     {
-        Tuning.Lively = false; // the prototype's crowd stands still, so everything else is compared with that
         Array.Copy(oldGates, Tuning.Gates, oldGates.Length);
         Array.Copy(oldPay, Tuning.PayTimes, oldPay.Length);
         int bad = 0;
@@ -189,6 +188,7 @@ static class Replay
                     game = new Session(Everything(int.Parse(a[1]), int.Parse(a[2])), new Look(Chance) { Aspect = 390.0 / 844 }, () => next)
                     {
                         Width = 390,
+                        OnlyRealm = new PrototypeHall(),
                     };
                     game.PageChanged += () => ended = game.Page == Page.End;
                     seed = 5;
@@ -204,7 +204,7 @@ static class Replay
                     game.Bank();
                     break;
                 case "L":
-                    game.Run.Lives = int.Parse(a[1]);
+                    game.Run.Health.Lives = int.Parse(a[1]);
                     break;
                 case "P":
                     game.Press(int.Parse(a[1]), N(a[2]), N(a[3]), N(a[4]));
@@ -227,33 +227,33 @@ static class Replay
                     frame++;
                     var s = game.Run ?? game.Demo;
                     // The brute and the king no longer fight the way they did in the prototype, so nothing can match from there on
-                    if (s.Fight != null && s.Fight.Foes.Any(e => e.Kind == FoeKind.Brute || e.Kind == FoeKind.King))
+                    if (s.Fight != null && s.Fight.Foes.Any(e => e.Presses))
                     {
                         Console.WriteLine(
-                            $"{Path.GetFileName(file)}: {frame} frames match up to the first {(s.Fight.Boss ? "king" : "brute")}, largest difference {worst:0.0e0}"
+                            $"{Path.GetFileName(file)}: {frame} frames match up to the first {(s.Fight.Boss != null ? "king" : "brute")}, largest difference {worst:0.0e0}"
                         );
                         return true;
                     }
                     var mine = new double[]
                     {
                         (int)s.Mode,
-                        s.D,
-                        s.X,
-                        s.Y,
-                        s.TargetX,
-                        s.Speed,
-                        s.UpSpeed,
-                        s.Charge,
-                        s.ChainLeft,
-                        s.Freeze,
-                        s.Safe,
-                        s.Lives,
-                        s.Chain,
-                        s.Cuts,
-                        s.Hits,
-                        s.Blows,
-                        s.Answered,
-                        s.Combos,
+                        s.You.D,
+                        s.You.X,
+                        s.You.Y,
+                        s.You.TargetX,
+                        s.You.Speed,
+                        s.You.UpSpeed,
+                        s.Tally.Charge,
+                        s.Tally.ChainLeft,
+                        s.Moment.Freeze,
+                        s.Health.Safe,
+                        s.Health.Lives,
+                        s.Tally.Chain,
+                        s.Tally.Cuts,
+                        s.Tally.Hits,
+                        s.Tally.Blows,
+                        s.Tally.Answered,
+                        s.Tally.Combos,
                         s.Pot,
                         game.RedFlash * 0.35,
                     };
@@ -266,7 +266,7 @@ static class Replay
                         if (off > 1e-6)
                         {
                             Console.WriteLine(
-                                $"{file}: frame {frame} (at {s.D:0.0} m, {s.Mode}), value {i} is {mine[i]}, the prototype has {want}"
+                                $"{file}: frame {frame} (at {s.You.D:0.0} m, {s.Mode}), value {i} is {mine[i]}, the prototype has {want}"
                             );
                             return false;
                         }

@@ -11,7 +11,7 @@ using RealmRun;
 /// what is written. Two copies of the game that give the same numbers are the same game. Tests/same.sh plays both and holds them together.
 /// Same write file     plays this copy and writes the numbers down
 /// Same hold old new   says where two of those files first differ
-/// It uses only what both copies have, so keep it to Session, Run, Look and Ears.
+/// Each copy writes with its own Same.cs, so a change to what is written shows up as a difference and never hides one.
 /// </summary>
 static class SameTest
 {
@@ -116,7 +116,7 @@ static class SameTest
                 else
                 {
                     if (dice.NextDouble() < 0.03)
-                        run.TargetX = dice.NextDouble() * 9 - 4.5;
+                        run.You.TargetX = dice.NextDouble() * 9 - 4.5;
                     double act = dice.NextDouble();
                     if (act < 0.02)
                         run.Jump();
@@ -125,8 +125,8 @@ static class SameTest
                     else if (act < 0.08)
                         run.Tap();
                 }
-                if (run.Lives < 2)
-                    run.Lives = run.MaxLives;
+                if (run.Health.Lives < 2)
+                    run.Health.Lives = run.Health.Max;
             }
             Frame();
         }
@@ -163,11 +163,11 @@ static class SameTest
     static ulong Rules(Session s)
     {
         var r = s.Run ?? s.Demo;
-        ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.D), r.X), r.Y), r.Speed), r.Time), r.Charge);
-        h = Mix(Mix(Mix(Mix(Mix(Mix(h, r.Lives), r.Cuts), r.Hits), r.Chain), (ulong)r.Mode), r.Powers.Count);
-        for (int n = r.First; n < r.Items.Count && r.Items[n].D < r.D + 90; n++)
+        ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.You.D), r.You.X), r.You.Y), r.You.Speed), r.Time), r.Tally.Charge);
+        h = Mix(Mix(Mix(Mix(Mix(Mix(h, r.Health.Lives), r.Tally.Cuts), r.Tally.Hits), r.Tally.Chain), (ulong)r.Mode), r.Gear.Powers.Count);
+        for (int n = r.Course.First; n < r.Course.Items.Count && r.Course.Items[n].D < r.You.D + 90; n++)
         {
-            var i = r.Items[n];
+            var i = r.Course.Items[n];
             h = Mix(Mix(Mix(Mix(h, i.D), i.X), i.Y), i.Done ? 1 : 0);
         }
         if (r.Fight != null)
@@ -181,9 +181,6 @@ static class SameTest
     static ulong Picture(Look look)
     {
         ulong h = 2;
-        foreach (var list in new[] { look.Pen.Boxes, look.Pen.Discs })
-        foreach (var b in list)
-            h = Mix(Mix(Mix(h, b.Color), b.Plain ? 1 : 0), b.Place);
         foreach (var m in look.Pen.Models)
             h = Mix(Mix(Mix(Mix(h, (ulong)m.Part), m.Color), m.Glow), m.Place);
         foreach (var f in look.Cast)

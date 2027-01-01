@@ -93,22 +93,22 @@ static class BossPace
         var dice = new Random((int)seed);
         double Norm() => Math.Sqrt(-2 * Math.Log(1 - dice.NextDouble())) * Math.Cos(6.283 * dice.NextDouble());
         var s = new Run(gate, weapon, seed);
-        var stop = s.Items.OfType<Arena>().Last(a => a.Boss == king);
+        var stop = s.Course.Items.OfType<Arena>().Last(a => a.Boss == king);
         if (!king)
         {
-            stop.Foes = new List<Foe> { new Foe(FoeKind.Brute, 0, 3.3, s.Gate.Tough) };
-            stop.More = new List<FoeKind>();
+            stop.Foes = new List<Foe> { new Brute(0, 3.3, s.Gate.Tough) };
+            stop.More = new List<FoeMaker>();
             if (who != "BRUTE")
                 foreach (int q in new[] { -1, 1 })
-                    stop.Foes.Add(new Foe(gate < 4 ? FoeKind.Goon : FoeKind.Blade, q * 1.95, 2.9, s.Gate.Tough));
+                    stop.Foes.Add(gate < 4 ? new Goon(q * 1.95, 2.9, s.Gate.Tough) : new Blade(q * 1.95, 2.9, s.Gate.Tough));
         }
-        foreach (var i in s.Items)
+        foreach (var i in s.Course.Items)
             if (i != stop)
                 i.Done = true;
-        s.Pits.Clear();
-        s.Decks.Clear();
-        s.D = stop.D - 0.05;
-        s.Charge = 50;
+        s.Course.Pits.Clear();
+        s.Course.Decks.Clear();
+        s.You.D = stop.D - 0.05;
+        s.Tally.Charge = 50;
         const double dt = 1 / 60.0;
         double clock = 0,
             next = 0,
@@ -120,7 +120,7 @@ static class BossPace
         string keys = "";
         bool did = false,
             wrong = false;
-        int hits = s.Hits;
+        int hits = s.Tally.Hits;
         while (s.Fight == null)
             s.Step(dt);
         var f = s.Fight;
@@ -130,7 +130,7 @@ static class BossPace
             var b = a?.Now;
             var c = f.Combo;
             double left = b != null ? a.Left : 9;
-            var foe = s.Target() ?? f.Foes[0];
+            var foe = s.Fight.Target() ?? f.Foes[0];
             if (c != null)
             {
                 if (c != combo)
@@ -181,14 +181,14 @@ static class BossPace
                     else if (b.Kind == BlowKind.High)
                         s.Slide();
                     else
-                        s.TargetX = a.Aim + (a.Aim > 0 ? -1.7 : 1.7);
+                        s.You.TargetX = a.Aim + (a.Aim > 0 ? -1.7 : 1.7);
                 }
                 if (b == null)
-                    s.TargetX = 0;
-                bool free = p.Greedy || left > FightTuning.Spoil + 0.12 && (!p.Passive || foe.Open > 0) && s.SlideLeft <= 0;
+                    s.You.TargetX = 0;
+                bool free = p.Greedy || left > FightTuning.Spoil + 0.12 && (!p.Passive || foe.Open > 0) && s.You.SlideLeft <= 0;
                 if (free && clock >= next)
                 {
-                    next = clock + s.Hand.Beat + 0.04 + dice.NextDouble() * 0.12;
+                    next = clock + s.Gear.Hand.Beat + 0.04 + dice.NextDouble() * 0.12;
                     s.Tap();
                 }
             }
@@ -197,7 +197,7 @@ static class BossPace
             since += c != null ? 0 : dt;
             if (c == null && foe.Open <= 0 && left > 0.5)
                 t.Dead += dt;
-            foreach (var e in s.Events)
+            foreach (var e in s.Moment.Events)
                 if (e.Kind == EventKind.Swing)
                 {
                     t.Lulls.Add(since);
@@ -205,11 +205,11 @@ static class BossPace
                 }
                 else if (e.Kind == EventKind.Break)
                     since = 0;
-            s.Events.Clear();
+            s.Moment.Events.Clear();
         }
         t.Fights++;
         t.Time += clock;
-        t.Hits += s.Hits - hits;
+        t.Hits += s.Tally.Hits - hits;
         if (s.Mode != Mode.Lose && f.Done != 0)
             t.Wins++;
     }

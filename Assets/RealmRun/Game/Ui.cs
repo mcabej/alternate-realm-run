@@ -29,7 +29,7 @@ namespace RealmRun
 
         public static Color Hex(int hex, float alpha = 1)
         {
-            var c = ShapeDrawer.ToColor(hex);
+            var c = ToUnity.Color(hex);
             c.a = alpha;
             return c;
         }

@@ -7,6 +7,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="PrototypeHall.cs" />
     <Compile Include="Replay.cs" />
     <Compile Include="../../Assets/RealmRun/Core/**/*.cs" />
   </ItemGroup>

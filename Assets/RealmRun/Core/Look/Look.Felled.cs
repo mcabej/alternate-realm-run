@@ -1,5 +1,4 @@
 using System;
-using static RealmRun.FightTuning;
 using static RealmRun.Maths;
 
 namespace RealmRun
@@ -13,22 +12,18 @@ namespace RealmRun
             o.Down = 0;
             o.X = e.X;
             o.D = D + o.Shove - o.Step;
-            o.Drift = e.Kind == FoeKind.King ? 1 : 4.5;
+            o.Drift = e.Body.Downfall.Drift;
         }
 
-        // Knocked flat on his back, then he crumbles into light. The king goes down slowly
         void DrawFallen(Foe e, Fighter o)
         {
-            bool king = e.Kind == FoeKind.King;
-            double k = Of(e.Kind).Size,
+            var fall = e.Body.Downfall;
+            double k = e.Size,
                 dt = tick,
-                t = o.Down += dt,
-                lands = king ? 1.5 : 0.42,
-                stays = king ? 1.9 : 0.75,
-                fades = king ? 1.3 : 0.6;
+                t = o.Down += dt;
             o.D += o.Drift * dt;
             o.Drift *= Math.Exp(-5 * dt);
-            if (t > stays + fades)
+            if (t > fall.Stays + fall.Fades)
             {
                 gone.Add(e);
                 return;
@@ -38,23 +33,20 @@ namespace RealmRun
                 o.Moves.Start(Act.None);
                 o.After = 0;
             }
-            if (t >= lands && o.After >= 0)
+            if (t >= fall.Lands && o.After >= 0)
             {
                 o.After = -1;
-                Dust(o.X, 0, o.D + 0.6 * k, king ? 26 : 9, king ? 4 : 2.5, 1, king ? 0.22 : 0.14);
-                if (king)
+                Dust(o.X, 0, o.D + 0.6 * k, fall.Heavy ? 26 : 9, fall.Heavy ? 4 : 2.5, 1, fall.Heavy ? 0.22 : 0.14);
+                if (fall.Heavy)
                     Shake(0.25);
             }
             Pen.At(o.X, 0, o.D, 0, o.Face, 0, k);
-            var who = Enter(e, roles[(int)e.Kind], Pen.Base, k);
-            Carried(who, e.Kind);
+            var who = Enter(e, e.Body.Role, Pen.Base, k);
+            e.Body.Arm(who);
             who.Cue = o.Moves.Cue;
             who.Floor = 0;
-            if (king)
-                Play(who, Clip.Crumple, t, 0.25);
-            else
-                Play(who, Clip.Fall, 0.1 + t * 1.25, 0.08);
-            who.Gone = Clamp((t - stays) / fades, 0, 1);
+            who.Play(fall.Clip, fall.From + t * fall.Pace, fall.Ease);
+            who.Gone = Clamp((t - fall.Stays) / fall.Fades, 0, 1);
         }
 
         void DrawTheFallen()

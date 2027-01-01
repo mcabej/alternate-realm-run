@@ -38,20 +38,21 @@ namespace RealmRun
             foreach (var kind in Said("-foes", "-").Split(','))
                 if (kind != "-")
                     using (var p = new Studio(kind == "Goon" ? "Grunt" : kind, Path.Combine(folder, kind + " holds.png"), 22))
-                        Foe(p, (FoeKind)Enum.Parse(typeof(FoeKind), kind));
+                        Foe(p, foes[kind]);
         }
 
         static Run Empty(Weapon w, out Arena stop)
         {
             var s = new Run(0, w, 7);
-            stop = s.Items.OfType<Arena>().Last();
-            stop.Foes = new List<Foe> { new Foe(FoeKind.Blade, 0, 3, 500) };
-            stop.More = new List<FoeKind>();
-            foreach (var i in s.Items)
+            stop = s.Course.Items.OfType<Arena>().Last();
+            stop.Foes = new List<Foe> { new Blade(0, 3, 500) };
+            stop.Boss = true; // with him down he has won
+            stop.More = new List<FoeMaker>();
+            foreach (var i in s.Course.Items)
                 if (i != stop)
                     i.Done = true;
-            s.Pits.Clear();
-            s.Decks.Clear();
+            s.Course.Pits.Clear();
+            s.Course.Decks.Clear();
             return s;
         }
 
@@ -67,9 +68,9 @@ namespace RealmRun
                     if (rules)
                     {
                         s.Step(Dt);
-                        foreach (var e in s.Events)
+                        foreach (var e in s.Moment.Events)
                             look.Seen(s, e);
-                        s.Events.Clear();
+                        s.Moment.Events.Clear();
                     }
                     look.Draw(s, Dt);
                     p.Pose(Me(), (float)Dt);
@@ -98,8 +99,8 @@ namespace RealmRun
                 new GameEvent
                 {
                     Kind = EventKind.Cut,
-                    X = s.X + 0.5,
-                    Z = s.D + 1,
+                    X = s.You.X + 0.5,
+                    Z = s.You.D + 1,
                 }
             );
             Shots(2, 0.083);
@@ -109,13 +110,13 @@ namespace RealmRun
                 new GameEvent
                 {
                     Kind = EventKind.Cut,
-                    X = s.X - 0.5,
-                    Z = s.D + 1,
+                    X = s.You.X - 0.5,
+                    Z = s.You.D + 1,
                 }
             );
             Shots(2, 0.083);
             Go(0.5);
-            s.D = stop.D - 0.05;
+            s.You.D = stop.D - 0.05;
             for (int i = 0; i < 90 && (s.Fight == null || i < 50); i++)
                 Go(Dt);
             Go(0.1, false);
@@ -128,7 +129,7 @@ namespace RealmRun
                     {
                         Kind = EventKind.Slash,
                         Way = way,
-                        X = s.X,
+                        X = s.You.X,
                         Y = 1.2,
                         Z = 1,
                     }
@@ -140,11 +141,11 @@ namespace RealmRun
             for (int n = 0, met = 0; n < 3000 && met < 2; n++)
             {
                 var a = s.Fight?.Attack;
-                s.Safe = 1;
+                s.Health.Lives = 50;
                 if (a != null && a.Now.Kind == BlowKind.Cut && a.Left < 0.03)
                     s.Tap();
                 Go(Dt);
-                if (s.Events.Count == 0 && Me().Aimed > 0)
+                if (s.Moment.Events.Count == 0 && Me().Aimed > 0)
                 {
                     met++;
                     Shots(1, 0.034);
@@ -153,10 +154,9 @@ namespace RealmRun
                 }
             }
             // and once he has won
-            s.Fight.Boss = true;
             for (int n = 0; n < 3000 && s.Mode != Mode.Win; n++)
             {
-                s.Safe = 1;
+                s.Health.Lives = 50;
                 foreach (var e in s.Fight.Foes)
                     (e.Hp, e.Guard) = (Math.Min(e.Hp, 0.01), Math.Min(e.Guard, 0.01));
                 if (n % 20 == 0)
@@ -168,21 +168,30 @@ namespace RealmRun
             Shots(2, 0.9);
         }
 
-        static void Foe(Studio p, FoeKind kind)
+        static readonly Dictionary<string, FoeMaker> foes = new Dictionary<string, FoeMaker>
+        {
+            [nameof(Goon)] = (x, z, tough, hardy) => new Goon(x, z, tough, hardy),
+            [nameof(Blade)] = (x, z, tough, hardy) => new Blade(x, z, tough, hardy),
+            [nameof(Twin)] = (x, z, tough, hardy) => new Twin(x, z, tough, hardy),
+            [nameof(Brute)] = (x, z, tough, hardy) => new Brute(x, z, tough, hardy),
+            [nameof(King)] = (x, z, tough, hardy) => new King(x, z, tough, hardy),
+        };
+
+        static void Foe(Studio p, FoeMaker made)
         {
             var s = Empty(Weapon.Sword, out var stop);
-            stop.Foes = new List<Foe> { new Foe(kind, 0, 3, 50) };
-            stop.More = new List<FoeKind>();
-            s.D = stop.D - 0.05;
+            stop.Foes = new List<Foe> { made(0, 3, 50) };
+            stop.More = new List<FoeMaker>();
+            s.You.D = stop.D - 0.05;
             var look = new Look(() => 0.5);
             int shot = 0;
             for (int n = 0; shot < 22 && n < 3000; n++)
             {
-                s.Safe = 1;
+                s.Health.Lives = 50;
                 s.Step(Dt);
-                foreach (var e in s.Events)
+                foreach (var e in s.Moment.Events)
                     look.Seen(s, e);
-                s.Events.Clear();
+                s.Moment.Events.Clear();
                 look.Draw(s, Dt);
                 var f = look.Cast.FirstOrDefault(c => c.Role != Role.Hero);
                 if (f == null)
@@ -360,7 +369,7 @@ namespace RealmRun
                 stood.transform.localScale = skin.transform.lossyScale;
                 skin.GetPropertyBlock(block);
                 stood.GetComponent<MeshRenderer>().SetPropertyBlock(block);
-                var body = ShapeDrawer.Flip(f.Body);
+                var body = ToUnity.Place(f.Body);
                 var at = (Vector3)body.GetColumn(3) + Vector3.up * (1.05f * (float)f.Size);
                 var ahead = f.Away ? Vector3.forward : Vector3.back;
                 var (fist, blade, knuckles, toThumb, toPalm) = puppet.FistOf(false);
