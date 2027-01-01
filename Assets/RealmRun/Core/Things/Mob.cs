@@ -39,8 +39,6 @@ namespace RealmRun
         public double Beaten;
         public int Early;
 
-        internal sealed override void Placed(Run run) => run.Rouse(this);
-
         /// <summary>He has seen you and you are still ahead of him. away: metres until you reach him. soon: seconds.</summary>
         internal abstract void Come(Run run, double away, double soon, double dt);
 

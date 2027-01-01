@@ -224,7 +224,7 @@ static class GateTest
             t.Groups += groups;
             t.King += king;
             t.Cuts += s.Cuts;
-            t.All += s.Total;
+            t.All += s.Course.Crowd;
             t.Pay += s.BasePay;
             t.Time += clock;
             if (s.Mode == Mode.Win && s.Hits < lives + won)
@@ -240,7 +240,9 @@ static class GateTest
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         static readonly MethodInfo clone = typeof(object).GetMethod("MemberwiseClone", Any);
         static readonly FieldInfo events = typeof(Run).GetField("Events", Any),
-            powers = typeof(Run).GetField("Powers", Any);
+            powers = typeof(Run).GetField("Powers", Any),
+            chance = typeof(Run).GetField("chance", Any);
+        static readonly PropertyInfo course = typeof(Run).GetProperty("Course", Any);
         static readonly double[] lines = { -4.4, -2.7, -1.9, -1, -0.5, 0, 0.5, 1, 1.9, 2.7, 4.4 };
         readonly Player p;
         readonly Random dice;
@@ -264,16 +266,19 @@ static class GateTest
             var c = (Run)clone.Invoke(s, null);
             events.SetValue(c, new List<GameEvent>());
             powers.SetValue(c, new List<Power>(s.Powers));
-            var near = new List<Item>();
-            for (int n = s.First; n < s.Items.Count; n++)
+            chance.SetValue(c, ((Chance)chance.GetValue(s)).Copy());
+            var near = new Course { End = s.Course.End, Asleep = s.Course.Asleep };
+            near.Pits.AddRange(s.Course.Pits);
+            near.Decks.AddRange(s.Course.Decks);
+            for (int n = s.First; n < s.Course.Items.Count; n++)
             {
-                var i = s.Items[n];
+                var i = s.Course.Items[n];
                 if (i.D > s.D + s.Speed * 1.7 + 6)
                     break;
                 if (!i.Done && !(i is Arena))
-                    near.Add((Item)clone.Invoke(i, null));
+                    near.Items.Add((Item)clone.Invoke(i, null));
             }
-            c.Items = near;
+            course.SetValue(c, near);
             c.First = 0;
             return c;
         }

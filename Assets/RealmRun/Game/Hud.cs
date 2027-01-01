@@ -302,11 +302,11 @@ namespace RealmRun
             else
             {
                 was = 1;
-                far.Part = (float)(r.D / r.End);
+                far.Part = (float)(r.D / r.Course.End);
                 foreach (var m in marks)
                     m.Stone.color =
                         r.D > m.At - 0.5 ? Ui.Blade
-                        : m.At >= r.End ? Ui.Red
+                        : m.At >= r.Course.End ? Ui.Red
                         : Ui.Ink;
             }
             bool chained = r.Chain > 0 && f == null;

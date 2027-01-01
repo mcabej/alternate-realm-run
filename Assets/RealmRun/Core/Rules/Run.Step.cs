@@ -8,32 +8,6 @@ namespace RealmRun
     public sealed partial class Run
     {
         // ---------- One tick ----------
-        public const double Bottomless = -99;
-
-        /// <summary>How high the floor is at a spot, or Bottomless over a pit.</summary>
-        public double FloorAt(double x, double d)
-        {
-            double f = 0;
-            foreach (var p in Pits)
-                if (d > p.D && d < p.D + p.Len && x > p.From && x < p.To)
-                {
-                    f = Bottomless;
-                    break;
-                }
-            foreach (var k in Decks)
-                if (d > k.D && d < k.D + k.Len && x > k.From - 0.15 && x < k.To + 0.15)
-                    f = Math.Max(f, k.Ramp > 0 ? k.Height * Clamp((d - k.D) / k.Ramp, 0, 1) : k.Height);
-            return f;
-        }
-
-        bool Solid(double x, double d)
-        {
-            foreach (var i in Items)
-                if (i.Solid(x, d))
-                    return true;
-            return false;
-        }
-
         public void Step(double dt)
         {
             if (Freeze > 0)
@@ -74,7 +48,7 @@ namespace RealmRun
             double next = X + Math.Sign(gap) * Math.Min(Math.Abs(gap), quick * dt);
             if (!run || Carry != 0)
                 X = next;
-            else if (Wall == 0 && !(Solid(next, D) && !Solid(X, D)) && !(FloorAt(next, D) - Y > 0.55))
+            else if (Wall == 0 && !(Course.Solid(next, D) && !Course.Solid(X, D)) && !(Course.FloorAt(next, D) - Y > 0.55))
                 X = next;
         }
 
@@ -114,7 +88,7 @@ namespace RealmRun
                 }
                 return;
             }
-            double f = FloorAt(X, D);
+            double f = Course.FloorAt(X, D);
             UpSpeed -= (UpSpeed > 0 ? Rise : Fall) * dt;
             Y += UpSpeed * dt;
             bool near = Grounded && f > -9 && Y - f < 0.6 && UpSpeed <= 0; // stay on the floor down a ramp
@@ -160,7 +134,7 @@ namespace RealmRun
             if (Y >= -1.3)
                 return;
             double far = D;
-            foreach (var p in Pits)
+            foreach (var p in Course.Pits)
                 if (D > p.D - 1 && D < p.D + p.Len + 1)
                 {
                     far = p.D + p.Len;
@@ -175,16 +149,16 @@ namespace RealmRun
 
         void Meet(double dt)
         {
-            while (First < Items.Count && Items[First].D + Items[First].Len < D - 6)
+            while (First < Course.Items.Count && Course.Items[First].D + Course.Items[First].Len < D - 6)
                 First++;
-            for (int n = First; n < Items.Count; n++)
+            for (int n = First; n < Course.Items.Count; n++)
             {
-                var i = Items[n];
+                var i = Course.Items[n];
                 if (i.D - D > 60)
                     break;
                 if (i.Done)
                     continue;
-                if (Lively && i is Mob m)
+                if (!Course.Asleep && i is Mob m)
                 {
                     Act(m, dt);
                     if (m.Done || m.Coming || m.Beaten > 0 || m.Past)

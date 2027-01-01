@@ -8,8 +8,7 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 commit=$(git rev-parse --verify --quiet "${1:-origin/master}^{commit}") || { echo "There is no commit '${1:-origin/master}'." >&2; exit 2; }
 old=$(mktemp -d) || exit 1
 trap 'rm -rf "$old"' EXIT
-git archive "$commit" Assets/RealmRun/Core Tests/Gates | tar -x -C "$old" || exit 1
-mkdir -p "$old/Tests/Same" && cp Tests/Same/Same.cs Tests/Same/Same.csproj "$old/Tests/Same" || exit 1
+git archive "$commit" Assets/RealmRun/Core Tests/Gates Tests/Same | tar -x -C "$old" || exit 1
 
 # play <folder> <name>
 play() { (cd "$1/Tests/Same" && dotnet run -c Release -- write "$old/$2.txt") > "$old/$2.log" 2>&1 || { echo "The $2 copy does not build or play:"; cat "$old/$2.log"; exit 1; }; }

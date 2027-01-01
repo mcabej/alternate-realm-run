@@ -15,7 +15,7 @@ namespace RealmRun
         {
             if (away >= 0 || (run.X < 0 ? -1 : 1) != Side)
                 return;
-            foreach (var o in run.Items) // this one and the one beside it
+            foreach (var o in run.Course.Items) // this one and the one beside it
                 if (o is PowerGate && Math.Abs(o.D - D) < 1)
                     o.Done = true;
             run.Gain(Power);

@@ -108,10 +108,10 @@ namespace RealmRun
             endPay.color = won ? Ui.Gold : Ui.Ink;
             endWords.text = session.EndWords;
             endPart.Light = won ? Ui.Gold : Ui.Red;
-            endPart.Part = won ? r.BasePay / (float)r.Gate.Worth : (float)(r.D / r.End);
+            endPart.Part = won ? r.BasePay / (float)r.Gate.Worth : (float)(r.D / r.Course.End);
             endGain.text = session.GainWords;
             endBar.Part = (float)session.LevelPart;
-            scores[0].text = $"{r.Cuts} of {r.Total}";
+            scores[0].text = $"{r.Cuts} of {r.Course.Crowd}";
             scores[1].text = $"{r.Answered} of {r.Blows}";
             scores[2].text = r.Combos.ToString();
             scores[3].text = r.Hits.ToString();

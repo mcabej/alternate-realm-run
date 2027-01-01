@@ -35,10 +35,10 @@ namespace RealmRun
 
         void Quieten()
         {
-            Tuning.Lively = false; // the crowd only stands there. After() wakes it, so the next hall is still built with a crowd in it
-            for (int n = Run.First; n < Run.Items.Count; n++)
+            Run.Course.Asleep = true;
+            for (int n = Run.First; n < Run.Course.Items.Count; n++)
             {
-                var i = Run.Items[n];
+                var i = Run.Course.Items[n];
                 if (i.D - Run.D > 60)
                     break;
                 // he aims and aims
@@ -74,6 +74,8 @@ namespace RealmRun
             foreach (var e in calmed)
                 e.Patience = e.Kind >= FoeKind.Brute ? 3 : 5;
             calmed.Clear();
+            if (Run != null)
+                Run.Course.Asleep = false;
         }
     }
 }

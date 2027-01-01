@@ -25,7 +25,7 @@ namespace RealmRun
             Gate = run.Tier;
             Depth = run.Depth;
             Cuts = run.Cuts;
-            Crowd = (int)run.Total;
+            Crowd = run.Course.Crowd;
             Hits = run.Hits;
             Blows = run.Blows;
             Answered = run.Answered;

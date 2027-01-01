@@ -110,7 +110,7 @@ namespace RealmRun
                 air = !s.Grounded && !onWall && !lifted;
             bool sliding = s.SlideLeft > 0 && s.Grounded && run,
                 duck = s.SlideLeft > 0 && s.Grounded && fight;
-            double floor = s.FloorAt(s.X, s.D);
+            double floor = s.Course.FloorAt(s.X, s.D);
             if (dt > 0)
             {
                 m.Vx = Ease(m.Vx, Clamp((s.X - m.WasX) / dt, -SideSpeed, SideSpeed), 28, dt);
@@ -297,8 +297,8 @@ namespace RealmRun
         // On a ramp one foot stands higher than the other. Where the floor steps up or drops away there is no slope to follow
         static double SlopeAt(Run s, double floor)
         {
-            double rise = s.FloorAt(s.X, s.D + 0.3) - floor,
-                fell = floor - s.FloorAt(s.X, s.D - 0.3);
+            double rise = s.Course.FloorAt(s.X, s.D + 0.3) - floor,
+                fell = floor - s.Course.FloorAt(s.X, s.D - 0.3);
             return Math.Abs(rise) < 0.3 && Math.Abs(fell) < 0.3 ? (rise + fell) / 0.6 : 0;
         }
 

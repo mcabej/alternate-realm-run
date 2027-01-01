@@ -24,27 +24,6 @@ namespace RealmRun
             late;
 
         // ---------- Starting and finishing ----------
-        Arena MakeArena(double d, int section, double level)
-        {
-            var i = new Arena { D = d, Boss = section == Sections - 1 };
-            if (section == 2)
-            {
-                i.Foes = new List<Foe> { new Foe(FoeKind.King, 0, 3.3, Gate.Tough, Gate.KingHp * (1 + (Depth - 1) * 0.12)) };
-                i.More = new List<FoeKind>();
-                return i;
-            }
-            int tier =
-                level < 1.3 ? 0
-                : level < 2.1 ? 1
-                : level < 2.9 ? 2
-                : level < 3.7 ? 3
-                : level < 4.7 ? 4
-                : 5;
-            i.Foes = Choose(Groups[tier][section]).Select((k, n) => new Foe(k, (n - 1) * 1.95, n == 1 ? 3.3 : 2.9, Gate.Tough)).ToList();
-            i.More = FightTuning.More[tier][section].ToList();
-            return i;
-        }
-
         internal void StartFight(Arena stop)
         {
             double share = Charge / FullCharge * Gate.First;
@@ -284,7 +263,7 @@ namespace RealmRun
             // hammer on a closed guard and he swings back. Heavy hits provoke him sooner
             if (e.Heat >= e.Patience)
             {
-                e.Patience = 3 + Math.Floor(Rand() * 3);
+                e.Patience = 3 + Math.Floor(chance.Next() * 3);
                 StartAttack(e, 0.8);
             }
         }

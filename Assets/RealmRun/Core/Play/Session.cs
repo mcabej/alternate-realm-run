@@ -47,6 +47,9 @@ namespace RealmRun
         public event Action<Feel> Buzz;
         public event Action<GameEvent> Happened;
 
+        /// <summary>Every gate leads here instead of to its own realm.</summary>
+        public Realm OnlyRealm;
+
         readonly Func<uint> newSeed;
         double wait,
             slow,
@@ -89,7 +92,7 @@ namespace RealmRun
             PageChanged?.Invoke();
         }
 
-        public void StartRun() => Begin(new Run(Save.Gate, Save.Weapon, newSeed(), Save.MakeHunter()));
+        public void StartRun() => Begin(new Run(Save.Gate, Save.Weapon, newSeed(), Save.MakeHunter(), OnlyRealm));
 
         public void ShowMenu()
         {
@@ -99,9 +102,9 @@ namespace RealmRun
             Paused = false;
             locked = -1;
             Demo = new Run(0, Save.Weapon, 7);
-            Demo.Pits.Clear();
-            Demo.Decks.Clear();
-            Demo.Items = Demo.Items.Where(i => i is Grunt && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
+            Demo.Course.Pits.Clear();
+            Demo.Course.Decks.Clear();
+            Demo.Course.Items.RemoveAll(i => !(i is Grunt) || i.Y >= 1.5 || Math.Abs(i.X) <= 1.5);
             Look.Clear();
             Page = Page.Menu;
             PageChanged?.Invoke();
@@ -287,9 +290,9 @@ namespace RealmRun
         public PowerGate NextGate() =>
             Run == null || Run.Fight != null
                 ? null
-                : (PowerGate)Run.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
+                : (PowerGate)Run.Course.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
 
         public Power PowerOn(int side, PowerGate gate) =>
-            ((PowerGate)Run.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;
+            ((PowerGate)Run.Course.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;
     }
 }

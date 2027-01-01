@@ -180,7 +180,7 @@ namespace RealmRun
         {
             var r = session.Run;
             int n = 0;
-            foreach (var i in r.Items)
+            foreach (var i in r.Course.Items)
                 if (i is Arena arena)
                 {
                     if (n == marks.Count)
@@ -194,7 +194,7 @@ namespace RealmRun
                     m.At = i.D;
                     float size = arena.Boss ? 14 : 9;
                     var t = m.Stone.rectTransform;
-                    t.anchorMin = t.anchorMax = new Vector2(Mathf.Lerp(0.02f, 0.98f, (float)(i.D / r.End)), 0.5f);
+                    t.anchorMin = t.anchorMax = new Vector2(Mathf.Lerp(0.02f, 0.98f, (float)(i.D / r.Course.End)), 0.5f);
                     t.sizeDelta = new Vector2(size, size);
                     t.anchoredPosition = arena.Boss ? new Vector2(-9, 0) : Vector2.zero;
                 }

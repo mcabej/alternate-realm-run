@@ -21,9 +21,9 @@ namespace RealmRun
             get
             {
                 Mob best = null;
-                for (int n = First; n < Items.Count; n++)
+                for (int n = First; n < Course.Items.Count; n++)
                 {
-                    var i = Items[n];
+                    var i = Course.Items[n];
                     if (i.D - D > 60)
                         break;
                     if (i is Mob m && !m.Done && m.Coming && (best == null || m.Due < best.Due))
@@ -36,9 +36,9 @@ namespace RealmRun
         double LastDue()
         {
             double last = -9;
-            for (int n = First; n < Items.Count; n++)
+            for (int n = First; n < Course.Items.Count; n++)
             {
-                var i = Items[n];
+                var i = Course.Items[n];
                 if (i.D - D > 60)
                     break;
                 if (i is Mob m && !m.Done && m.Coming)
@@ -52,15 +52,15 @@ namespace RealmRun
         {
             if (Y > 0.3 && Grounded || Wall != 0 || Carry != 0)
                 return false;
-            foreach (var p in Pits)
+            foreach (var p in Course.Pits)
                 if (p.D < to && p.D + p.Len > from)
                     return false;
-            foreach (var k in Decks)
+            foreach (var k in Course.Decks)
                 if (k.D < to && k.D + k.Len > from)
                     return false;
-            for (int n = First; n < Items.Count; n++)
+            for (int n = First; n < Course.Items.Count; n++)
             {
-                var i = Items[n];
+                var i = Course.Items[n];
                 if (i.D > to + 12)
                     break;
                 if (!i.Done && i.Busy(this, from, to))
@@ -154,7 +154,7 @@ namespace RealmRun
         // A tap on the run. With nobody striking it does nothing, so putting your thumb down to steer is always safe
         void TapOnRun()
         {
-            if (!Lively || calm > 0)
+            if (Course.Asleep || calm > 0)
                 return;
             var i = Incoming;
             if (i == null || i.Due > Spoil)

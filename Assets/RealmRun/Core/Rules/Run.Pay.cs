@@ -8,7 +8,9 @@ namespace RealmRun
     {
         // ---------- Pay: up to what the gate is worth, for cutting the crowd, answering blows and staying unhurt ----------
         double Score =>
-            40 * Math.Min(1, Cuts / (Total * 0.65)) + 35 * (Blows > 0 ? (double)Answered / Blows : 1) + 25 * Math.Max(0, 1 - Hits / 4.0);
+            40 * Math.Min(1, Cuts / Math.Max(1, Course.Crowd * 0.65))
+            + 35 * (Blows > 0 ? (double)Answered / Blows : 1)
+            + 25 * Math.Max(0, 1 - Hits / 4.0);
 
         int WorkOutPay()
         {
@@ -27,7 +29,7 @@ namespace RealmRun
         }
 
         /// <summary>What this gate has taught you. Falling still teaches you something, more the further you got.</summary>
-        public int Xp => (int)(Gate.Xp * (Mode == Mode.Win ? 0.6 + Score * 0.004 : 0.4 * Math.Min(1, D / End)));
+        public int Xp => (int)(Gate.Xp * (Mode == Mode.Win ? 0.6 + Score * 0.004 : 0.4 * Math.Min(1, D / Course.End)));
 
         internal void Cut(Mob i, bool free = false)
         {
@@ -58,7 +60,7 @@ namespace RealmRun
             }
             if (free || !Has(Power.Bounce) || ++ricochet % 3 != 0)
                 return;
-            foreach (var o in Items)
+            foreach (var o in Course.Items)
                 if (o is Mob m && !m.Done && m.D > D + 1 && m.D < D + 16)
                 {
                     Cut(m, true);

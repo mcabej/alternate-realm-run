@@ -27,10 +27,10 @@ namespace RealmRun
             if (Fight.Attack != null && e.Kind == FoeKind.King)
                 Fight.KingStep = Math.Max(0, Fight.KingStep - 1);
             e.Heat = 0;
-            e.Patience = 2 + Math.Floor(Rand() * 2);
+            e.Patience = 2 + Math.Floor(chance.Next() * 2);
             SwingSide = -SwingSide;
             Freeze = Math.Max(Freeze, 0.05);
-            StartAttack(e, 1, Choose(Ripostes));
+            StartAttack(e, 1, chance.Pick(Ripostes));
             Events.Add(
                 new GameEvent
                 {
@@ -42,7 +42,7 @@ namespace RealmRun
             );
         }
 
-        double BigRest(bool beaten) => beaten ? Between(0.2, 0.35) : Between(0.05, 0.25); // after an attack. The wind-up of the next one comes on top
+        double BigRest(bool beaten) => beaten ? chance.Between(0.2, 0.35) : chance.Between(0.05, 0.25); // after an attack. The wind-up of the next one comes on top
 
         // Thrown back by a combo, then straight at you again
         void ThrowBack(Foe e)

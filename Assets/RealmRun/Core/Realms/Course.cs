@@ -1,0 +1,57 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static RealmRun.Maths;
+
+namespace RealmRun
+{
+    /// <summary>What you run through at one gate: the floor, and everything on it.</summary>
+    public sealed class Course
+    {
+        public const double Bottomless = -99;
+
+        public readonly List<Item> Items = new List<Item>();
+        public readonly List<Pit> Pits = new List<Pit>();
+        public readonly List<Deck> Decks = new List<Deck>();
+        public double End;
+
+        /// <summary>The crowd only stands there.</summary>
+        public bool Asleep;
+
+        /// <summary>How many of the crowd there are to cut, dead or alive.</summary>
+        public int Crowd => Items.Count(i => i is Mob);
+
+        /// <summary>Puts everything in the order you meet it.</summary>
+        internal void Sort()
+        {
+            var met = Items.OrderBy(i => i.D).ToList();
+            Items.Clear();
+            Items.AddRange(met);
+        }
+
+        /// <summary>How high the floor is at a spot, or Bottomless over a pit.</summary>
+        public double FloorAt(double x, double d)
+        {
+            double f = 0;
+            foreach (var p in Pits)
+                if (d > p.D && d < p.D + p.Len && x > p.From && x < p.To)
+                {
+                    f = Bottomless;
+                    break;
+                }
+            foreach (var k in Decks)
+                if (d > k.D && d < k.D + k.Len && x > k.From - 0.15 && x < k.To + 0.15)
+                    f = Math.Max(f, k.Ramp > 0 ? k.Height * Clamp((d - k.D) / k.Ramp, 0, 1) : k.Height);
+            return f;
+        }
+
+        /// <summary>There is a wall at this spot that nobody can steer into.</summary>
+        public bool Solid(double x, double d)
+        {
+            foreach (var i in Items)
+                if (i.Solid(x, d))
+                    return true;
+            return false;
+        }
+    }
+}

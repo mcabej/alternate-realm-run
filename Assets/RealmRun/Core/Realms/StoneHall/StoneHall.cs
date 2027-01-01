@@ -1,0 +1,19 @@
+using System.Linq;
+
+namespace RealmRun
+{
+    /// <summary>A hall of stone with a wall on either side.</summary>
+    public sealed class StoneHall : Realm
+    {
+        public static readonly Kit Kit = new Kit(
+            pieces: GentlePieces.All.Concat(MiddlingPieces.All).Concat(HardPieces.All).ToArray(),
+            garrisons: StoneGarrisons.All,
+            king: FoeKind.King,
+            nastiest: 6,
+            opening: new[] { "pack", "hurdles", "leap" }.Select(name => GentlePieces.All.First(p => p.Name == name)).ToArray(),
+            duels: DuelPieces.All
+        );
+
+        protected override Course Build(Visit visit, Chance chance) => new CourseBuilder(Kit, visit, chance).Build();
+    }
+}

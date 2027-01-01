@@ -123,7 +123,7 @@ namespace RealmRun
             if (Band.IsOn(s))
                 return true;
             var run = session.Run;
-            double far = run != null && run.End > 0 ? run.D / run.End : 0;
+            double far = run != null && run.Course.End > 0 ? run.D / run.Course.End : 0;
             switch (s)
             {
                 case Song.Menu:

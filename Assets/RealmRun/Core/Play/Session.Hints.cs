@@ -40,17 +40,17 @@ namespace RealmRun
             new Lesson("low", s => s.Ahead<Barrier>(), "Flick up to jump"),
             new Lesson("high", s => s.Ahead<Beam>(), "Flick down to slide"),
             new Lesson("shield", s => s.Ahead<Shieldman>(), "Shield: slide under it, or jump on it"),
-            new Lesson("pit", s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
+            new Lesson("pit", s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
             new Lesson(
                 "wall",
-                s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)),
+                s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)),
                 "Too wide. Jump, then push into a side wall to run on it"
             ),
-            new Lesson("lancer", s => s.Run.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done), "Get off the red line"),
+            new Lesson("lancer", s => s.Run.Course.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done), "Get off the red line"),
             new Lesson(
                 "striker",
                 s =>
-                    s.Run.Items.Exists(i =>
+                    s.Run.Course.Items.Exists(i =>
                         i is Grunt g
                         && g.Mood == Mood.Strike
                         && g.Alert
@@ -118,7 +118,7 @@ namespace RealmRun
 
         // one of these is next, and it is you it stands in front of
         bool Ahead<T>()
-            where T : Item => Run.Items.Exists(i => i is T && !i.Done && Soon(i.D) && i.Faces(Run));
+            where T : Item => Run.Course.Items.Exists(i => i is T && !i.Done && Soon(i.D) && i.Faces(Run));
 
         double Teach(double dt) // gives back how fast time should go while a new hint is up
         {

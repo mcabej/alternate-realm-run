@@ -11,7 +11,7 @@ using RealmRun;
 /// what is written. Two copies of the game that give the same numbers are the same game. Tests/same.sh plays both and holds them together.
 /// Same write file     plays this copy and writes the numbers down
 /// Same hold old new   says where two of those files first differ
-/// It uses only what both copies have, so keep it to Session, Run, Look and Ears.
+/// Each copy writes with its own Same.cs, so a change to what is written shows up as a difference and never hides one.
 /// </summary>
 static class SameTest
 {
@@ -165,9 +165,9 @@ static class SameTest
         var r = s.Run ?? s.Demo;
         ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.D), r.X), r.Y), r.Speed), r.Time), r.Charge);
         h = Mix(Mix(Mix(Mix(Mix(Mix(h, r.Lives), r.Cuts), r.Hits), r.Chain), (ulong)r.Mode), r.Powers.Count);
-        for (int n = r.First; n < r.Items.Count && r.Items[n].D < r.D + 90; n++)
+        for (int n = r.First; n < r.Course.Items.Count && r.Course.Items[n].D < r.D + 90; n++)
         {
-            var i = r.Items[n];
+            var i = r.Course.Items[n];
             h = Mix(Mix(Mix(Mix(h, i.D), i.X), i.Y), i.Done ? 1 : 0);
         }
         if (r.Fight != null)

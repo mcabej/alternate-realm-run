@@ -16,7 +16,6 @@ using RealmRun;
 static class HallTest
 {
     const double dt = 1 / 60.0,
-        Start = 40,
         Wall = 3.5, // where the hall ends, near enough
         TooMany = 0.5; // times hurt on one way through, for a good player
     const int tries = 24;
@@ -31,7 +30,7 @@ static class HallTest
     static int Main(string[] only)
     {
         Kinds();
-        var pieces = Piece.All.Concat(Piece.Fights).ToList();
+        var pieces = StoneHall.Kit.Pieces.Concat(StoneHall.Kit.Duels).ToList();
         foreach (var twice in pieces.GroupBy(p => p.Name).Where(g => g.Count() > 1))
             Wrong($"two pieces are called {twice.Key}");
         foreach (string name in only.Where(n => pieces.All(p => p.Name != n)))
@@ -57,16 +56,7 @@ static class HallTest
 
     static Run Lay(Piece piece, int gate, Weapon weapon, uint seed, bool mirrored)
     {
-        var run = new Run(gate, weapon, seed);
-        run.Items.Clear();
-        run.Pits.Clear();
-        run.Decks.Clear();
-        // the fights are stretched to the gate's speed, as Run.Hall.cs does
-        double stretch = Piece.Fights.Contains(piece) ? Math.Max(0.8, run.Gate.Speed * 1.12 / 20) : 1;
-        piece.Make(new Layer(run, mirrored, Start, stretch));
-        run.Items = run.Items.OrderBy(i => i.D).ToList();
-        run.First = 0;
-        run.End = Start + piece.Length * stretch;
+        var run = new Run(gate, weapon, seed, null, new OnePiece(piece, mirrored));
         return run;
     }
 
@@ -82,10 +72,10 @@ static class HallTest
     {
         var run = Lay(piece, 0, Weapon.Sword, 1, mirrored);
         string way = mirrored ? " when it is mirrored" : "";
-        foreach (var i in run.Items)
+        foreach (var i in run.Course.Items)
         {
-            string what = $"{piece.Name}: the {i.GetType().Name} at {i.D - Start:0.#}";
-            if (i.D < Start || i.D + i.Len > run.End)
+            string what = $"{piece.Name}: the {i.GetType().Name} at {i.D - OnePiece.Start:0.#}";
+            if (i.D < OnePiece.Start || i.D + i.Len > run.Course.End)
                 Wrong($"{what} is outside the piece, which is {piece.Length} long");
             if (
                 Math.Abs(i.X) > Tuning.HalfWidth
@@ -96,16 +86,16 @@ static class HallTest
         }
         foreach (
             var (what, d, len, from, to) in run
-                .Pits.Select(p => ("pit", p.D, p.Len, p.From, p.To))
-                .Concat(run.Decks.Select(k => ("deck", k.D, k.Len, k.From, k.To)))
+                .Course.Pits.Select(p => ("pit", p.D, p.Len, p.From, p.To))
+                .Concat(run.Course.Decks.Select(k => ("deck", k.D, k.Len, k.From, k.To)))
         )
         {
-            if (d < Start || d + len > run.End)
-                Wrong($"{piece.Name}: the {what} at {d - Start:0.#} reaches outside the piece");
+            if (d < OnePiece.Start || d + len > run.Course.End)
+                Wrong($"{piece.Name}: the {what} at {d - OnePiece.Start:0.#} reaches outside the piece");
             if (!Across(from, to))
-                Wrong($"{piece.Name}: the {what} at {d - Start:0.#} sticks out of the hall{way}");
+                Wrong($"{piece.Name}: the {what} at {d - OnePiece.Start:0.#} sticks out of the hall{way}");
         }
-        if (!run.Items.Exists(i => i is Mob))
+        if (!run.Course.Items.Exists(i => i is Mob))
             Wrong($"{piece.Name}: there is nobody to cut");
     }
 
@@ -118,7 +108,10 @@ static class HallTest
             Off = 0.03,
             Wrong = 0.05,
         };
-        var gates = Enumerable.Range(0, Tuning.Gates.Length).Where(g => Turns(piece, Tuning.Gates[g].Level)).ToList();
+        var gates = Enumerable
+            .Range(0, Tuning.Gates.Length)
+            .Where(g => CourseBuilder.Meets(StoneHall.Kit, piece, Tuning.Gates[g]))
+            .ToList();
         if (gates.Count == 0)
         {
             Wrong($"{piece.Name}: no gate is the right level for it, so nobody would ever see it");
@@ -135,18 +128,18 @@ static class HallTest
                 int at = n / tries,
                     k = n % tries;
                 var run = Lay(piece, gates[at], (Weapon)(k % 3), (uint)(k * 7919 + 13), k % 2 == 1);
-                int most = run.Items.Count(i => i is Mob);
+                int most = run.Course.Items.Count(i => i is Mob);
                 var look = k < 4 ? new Look(new Random(k).NextDouble) : null; // drawing is slow, and it is the same every time
                 var runner = new GateTest.Runner(good, k + 1);
-                for (double clock = 0; run.D < run.End + 4 && clock < 60; clock += dt)
+                for (double clock = 0; run.D < run.Course.End + 4 && clock < 60; clock += dt)
                 {
                     runner.Play(run, clock);
                     run.Step(dt);
                     if (look != null)
                         Draw(piece, look, run);
                     // stone does not stop a lancer
-                    foreach (var m in run.Items)
-                        if (m is Mob && !(m is Lancer) && !m.Done && run.Items.Exists(i => i.Solid(m.X, m.D)))
+                    foreach (var m in run.Course.Items)
+                        if (m is Mob && !(m is Lancer) && !m.Done && run.Course.Items.Exists(i => i.Solid(m.X, m.D)))
                             Once($"{piece.Name}: a {m.GetType().Name} got inside a wall");
                     run.Events.Clear();
                     run.Lives = run.MaxLives;
@@ -187,11 +180,4 @@ static class HallTest
             if (told.Add(what))
                 Wrong(what);
     }
-
-    // As in Run.Hall.cs: three stretches, each half a level harder
-    static bool Turns(Piece piece, double gate) =>
-        Enumerable
-            .Range(0, 3)
-            .Select(k => Math.Min(Tuning.Nastiest, gate + k * 0.5))
-            .Any(level => piece.Level <= level && (Piece.Fights.Contains(piece) || piece.Level > level - 3));
 }
