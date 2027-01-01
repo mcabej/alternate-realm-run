@@ -23,11 +23,11 @@ namespace RealmRun
         readonly Ears ears;
         readonly Transform home;
         readonly Voice[] voices = new Voice[Voices];
-        readonly Dictionary<Cue, AudioClip[]> takes = new Dictionary<Cue, AudioClip[]>();
+        readonly SoundShelf shelf = new SoundShelf();
         readonly AudioSource[] loops = new AudioSource[5];
         readonly Dictionary<Song, AudioSource[,]> songs = new Dictionary<Song, AudioSource[,]>();
         readonly Func<Song, bool> ready;
-        Realm realm; // the one whose sounds are ready
+        readonly Predicate<AudioClip> heard;
         string around;
         static readonly Song[] allSongs = (Song[])Enum.GetValues(typeof(Song));
 
@@ -36,12 +36,11 @@ namespace RealmRun
             this.session = session;
             ears = new Ears(session, Environment.TickCount);
             ready = Ready;
+            heard = Heard;
             home = new GameObject("Sounds", typeof(AudioListener)).transform;
             home.SetParent(parent, false);
             for (int i = 0; i < Voices; i++)
                 voices[i] = new Voice { Source = Source("Voice") };
-            foreach (var c in Cues.All)
-                TakesOf(c);
             for (int l = 0; l < loops.Length; l++)
             {
                 var s = loops[l] = Source("Loop");
@@ -53,27 +52,6 @@ namespace RealmRun
             Surround();
         }
 
-        AudioClip[] TakesOf(Cue c)
-        {
-            if (takes.TryGetValue(c, out var t))
-                return t;
-            t = takes[c] = new AudioClip[c.Takes];
-            for (int i = 0; i < t.Length; i++)
-                t[i] = Load("Sounds/" + c.File(i));
-            return t;
-        }
-
-        // The sounds of the realm he runs through, got ready before they are needed
-        void Enter(Realm into)
-        {
-            if (into == null || into == realm)
-                return;
-            realm = into;
-            TakesOf(realm.Sound.Step);
-            foreach (var c in realm.Sound.Own)
-                TakesOf(c);
-        }
-
         void Surround()
         {
             if (ears.Around == around)
@@ -81,7 +59,15 @@ namespace RealmRun
             around = ears.Around;
             var s = loops[(int)Loop.Around];
             s.Stop();
-            s.clip = Load("Sounds/" + around);
+            s.clip = shelf.Air(around);
+        }
+
+        bool Heard(AudioClip clip)
+        {
+            foreach (var v in voices)
+                if (v.Source.clip == clip)
+                    return true;
+            return loops[(int)Loop.Around].clip == clip;
         }
 
         static AudioClip Load(string path)
@@ -119,7 +105,8 @@ namespace RealmRun
         public void Frame(double dt, double going)
         {
             double now = AudioSettings.dspTime;
-            Enter(session.Run?.Realm);
+            if (session.Run != null)
+                shelf.Enter(session.Run.Realm);
             if (!Audible())
             {
                 ears.Plays.Clear();
@@ -155,6 +142,7 @@ namespace RealmRun
                     v.Source.volume = v.Volume * v.Fade * (float)ears.Buses[(int)v.Bus];
                 }
             Surround();
+            shelf.Tidy(heard);
             for (int l = 0; l < loops.Length; l++)
             {
                 var s = loops[l];
@@ -162,7 +150,7 @@ namespace RealmRun
                 if (s.clip == null)
                     continue;
                 s.volume = to;
-                if (to > 0.003f && !s.isPlaying)
+                if (to > 0.003f && !s.isPlaying && s.clip.loadState == AudioDataLoadState.Loaded)
                     s.Play();
                 else if (to <= 0.003f && s.isPlaying)
                     s.Pause();
@@ -174,7 +162,7 @@ namespace RealmRun
 
         void Play(Ears.Play p, double now)
         {
-            var clip = TakesOf(p.Cue)[p.Take];
+            var clip = shelf.Take(p.Cue, p.Take);
             if (clip == null || p.Skip >= clip.length - 0.02)
                 return;
             Voice best = null;

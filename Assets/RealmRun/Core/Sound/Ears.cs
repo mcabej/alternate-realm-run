@@ -30,7 +30,7 @@ namespace RealmRun
             Loops = new double[5]; // how loud each is, as a factor
         public double SawPan { get; private set; }
 
-        const string Menu = "loop_hall"; // the air where the gate stands
+        public const string Menu = "loop_hall"; // the air where the gate stands
 
         /// <summary>The file Loop.Around plays.</summary>
         public string Around { get; private set; } = Menu;

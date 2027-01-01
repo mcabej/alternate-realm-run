@@ -176,11 +176,18 @@ static class SoundTest
         Mob duel = null;
         double due = 9;
 
+        string around = null;
+
         void Frame()
         {
             session.Frame(dt);
             clock += dt;
             ears.Frame(dt, going, clock, s => true);
+            if (around != ears.Around)
+            {
+                around = ears.Around;
+                to?.WriteLine($"around {N(clock)} {around}");
+            }
             foreach (var p in ears.Plays)
             {
                 t.Plays++;
