@@ -58,12 +58,7 @@ namespace RealmRun
         // The same Who, so he falls from however he stood
         static Figure Lying(Figure was)
         {
-            Figure f = was is Person ? new Person() : new Figure();
-            f.Who = was.Who;
-            f.Role = was.Role;
-            f.Size = was.Size;
-            f.Body = was.Body;
-            f.Follow(was);
+            var f = was.Copy();
             f.Tinted *= 0.4;
             return f;
         }

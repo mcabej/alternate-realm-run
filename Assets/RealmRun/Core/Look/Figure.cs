@@ -49,7 +49,9 @@ namespace RealmRun
             Away = Aloft = Hidden = false;
         }
 
-        /// <summary>He goes down the way he was a moment ago: on the same floor, in the same colours and with the same things in his hands.</summary>
+        internal Figure Copy() => (Figure)MemberwiseClone();
+
+        /// <summary>He goes down the way he was a moment ago: on the same floor and in the same colours.</summary>
         internal virtual void Follow(Figure was)
         {
             Floor = was.Floor;

@@ -101,7 +101,7 @@ static class ArtTest
             {
                 if (!cast.Contains(f.Role))
                     Wrong($"{realm.GetType().Name} has a {f.Role} in it, who is not in its Cast");
-                moves.UnionWith(new[] { f.Move, f.Arms }.Where(c => c != null));
+                moves.UnionWith(new[] { f.Move, (f as Person)?.Arms }.Where(c => c != null));
             }
         }
         lock (played)
