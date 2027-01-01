@@ -143,7 +143,7 @@ namespace RealmRun
                     Away = false,
                     Move = act.Move,
                     Arms = act.Arms,
-                    Right = act.Turned ? Part.None : Part.Sword,
+                    Right = act.Turned ? null : Parts.Sword,
                     Planted = act.Speed == 0,
                     Beat = Dt,
                     Gaze = act.Speed > 0 ? 0.5 : 0,

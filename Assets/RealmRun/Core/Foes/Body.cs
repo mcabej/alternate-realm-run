@@ -4,8 +4,8 @@ namespace RealmRun
     abstract class Body
     {
         public abstract Role Role { get; }
-        protected abstract Part Right { get; }
-        protected virtual Part Left => Part.None;
+        protected abstract HeldModel Right { get; }
+        protected virtual HeldModel Left => null;
 
         /// <summary>A weapon in each hand.</summary>
         public virtual bool Pair => false;

@@ -59,7 +59,7 @@ namespace RealmRun
                 m.SetFloat("_Fire", 0.45f);
                 m.SetColor("_Edge", r == Role.Hero ? new Color(0.30f, 0.78f, 1.05f) : new Color(1.45f, 1.15f, 0.95f));
                 m.SetFloat("_Lift", r == Role.Hero ? 1.3f : 2.4f); /* by night he is edged in ice and everybody else in bone */
-                ModelDrawer.Air(m);
+                PartMaker.Air(m);
                 dress[model] = set = new[] { m, shadow };
             }
             return new Puppet(r, model, set, parent);

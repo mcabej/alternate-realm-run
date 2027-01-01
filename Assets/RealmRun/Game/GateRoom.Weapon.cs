@@ -14,10 +14,10 @@ namespace RealmRun
             Hangs = 1.27; // seconds a new one falls, when on his way in he has hold of it, the spot where it is, how high the chain comes from and how high the hook is
         double Side => OnChain ? 0.69 : 0.66;
         bool OnChain => (Weapon)weapon == Weapon.Hook;
-        Part InHand =>
-            (Weapon)weapon == Weapon.Hammer ? Part.Hammer
-            : OnChain ? Part.Hook
-            : Part.Sword;
+        HeldModel InHand =>
+            (Weapon)weapon == Weapon.Hammer ? Parts.Hammer
+            : OnChain ? Parts.Hook
+            : Parts.Sword;
 
         // Where its grip is and which way it points from there. lean: how far from straight down
         (Vec grip, Vec way, double lean, double turn) Waits()
@@ -59,7 +59,7 @@ namespace RealmRun
             for (double n = link / 2; from.Y + n < Top; n += link)
             {
                 var at = from + way * n;
-                Pen.Put(Part.Chain, at.X, at.Y + up, at.Z, 0.75, 0.75, link, -Math.Asin(way.Y), Math.Atan2(way.X, way.Z), 0, Hex(Light));
+                Pen.Put(Parts.Chain, at.X, at.Y + up, at.Z, 0.75, 0.75, link, -Math.Asin(way.Y), Math.Atan2(way.X, way.Z), 0, Hex(Light));
             }
         }
 
@@ -78,7 +78,7 @@ namespace RealmRun
                     far = heavy ? 0.27 + 0.10 * Drift(i, 5.1) : 0.055 + 0.055 * Drift(i, 5.1),
                     s = (heavy ? 0.12 : 0.065) * (0.6 + 0.8 * Drift(i, 7.9)) * up;
                 Pen.Put(
-                    Part.Ground,
+                    StoneParts.Ground,
                     hit.X + Math.Sin(a) * far,
                     s * 0.05,
                     hit.Z + Math.Cos(a) * far,
@@ -108,14 +108,14 @@ namespace RealmRun
             double k = landed / 0.55,
                 wide = 1 - (1 - k) * (1 - k) * (1 - k),
                 rest = (1 - k) * (1 - k); // a ring and dust where it hit
-            Pen.Put(Part.Ring, Side, 0.04, Back, 0.4 + wide * 2.4, 0.4 + wide * 2.4, 1, -Math.PI / 2, 0, 0, light, rest * 0.16);
+            Pen.Put(Parts.Ring, Side, 0.04, Back, 0.4 + wide * 2.4, 0.4 + wide * 2.4, 1, -Math.PI / 2, 0, 0, light, rest * 0.16);
             for (int n = 0; n < 14; n++)
             {
                 double a = n * 0.45 + Drift(n, 2.7),
                     go = wide * (0.30 + 0.60 * Drift(n, 4.1)),
                     s = (0.5 + 0.7 * Drift(n, 8.3)) * (0.5 + wide);
                 Pen.Put(
-                    Part.Puff,
+                    Parts.Puff,
                     Side + Math.Cos(a) * go,
                     0.08 + wide * 0.40 * Drift(n, 6.1),
                     Back + Math.Sin(a) * go,
@@ -151,7 +151,7 @@ namespace RealmRun
             f.HoldRight = 0;
             f.Stuck = false;
             f.EdgeRight = default;
-            f.Right = Part.None;
+            f.Right = null;
             f.Gaze = 0.4;
             f.Planted = going < 0;
             if (going < 0)

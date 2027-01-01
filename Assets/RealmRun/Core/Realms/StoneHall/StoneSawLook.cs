@@ -11,9 +11,9 @@ namespace RealmRun
             double rail = saw.Swing * 2 + 0.5;
             int n = Math.Max(1, (int)Math.Round(rail));
             for (int k = 0; k < n; k++)
-                pen.Put(Part.Track, saw.Middle - rail / 2 + (k + 0.5) * rail / n, saw.Y, -saw.D, rail / n);
+                pen.Put(StoneParts.Track, saw.Middle - rail / 2 + (k + 0.5) * rail / n, saw.Y, -saw.D, rail / n);
             pen.At(saw.X, saw.Y + 0.55, saw.D, 0, 0, s.Time * 9);
-            pen.Put(Part.Saw, 0, 0, 0);
+            pen.Put(StoneParts.Saw, 0, 0, 0);
         }
     }
 }

@@ -5,7 +5,7 @@ namespace RealmRun
     sealed class KingBody : Humanoid
     {
         public override Role Role => Role.King;
-        protected override Part Right => Part.KingSword;
+        protected override HeldModel Right => Parts.KingSword;
         protected override bool TwoHanded => true;
         protected override bool Watchful => true;
         public override Downfall Downfall { get; } =

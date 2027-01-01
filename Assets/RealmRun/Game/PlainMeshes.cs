@@ -3,11 +3,10 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>The plain meshes: a block, a flat square and a shard.</summary>
-    public sealed partial class ModelDrawer
+    /// <summary>The plain meshes: a block, a flat square and a cut stone.</summary>
+    static class PlainMeshes
     {
-        // ---------- The plain meshes: a block, a flat square and a shard ----------
-        Mesh Done(string name, List<Vector3> points, List<Vector3> normals, List<Vector2> uvs, List<int> triangles)
+        static Mesh Done(string name, List<Vector3> points, List<Vector3> normals, List<Vector2> uvs, List<int> triangles)
         {
             var m = new Mesh { name = name };
             m.SetVertices(points);
@@ -19,11 +18,10 @@ namespace RealmRun
             m.colors32 = white;
             m.SetTriangles(triangles, 0);
             m.RecalculateBounds();
-            made.Add(m);
             return m;
         }
 
-        Mesh MakeCube()
+        public static Mesh Cube()
         {
             var p = new List<Vector3>();
             var ns = new List<Vector3>();
@@ -45,7 +43,7 @@ namespace RealmRun
             return Done("Block", p, ns, uv, t);
         }
 
-        Mesh MakeCard()
+        public static Mesh Card()
         {
             const float half = 0.5f;
             return Done(
@@ -63,7 +61,7 @@ namespace RealmRun
             );
         }
 
-        Mesh MakeGem()
+        public static Mesh Gem()
         {
             var p = new List<Vector3>();
             var ns = new List<Vector3>();

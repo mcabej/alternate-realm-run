@@ -389,7 +389,7 @@ namespace RealmRun
                 skin.enabled = !f.Hidden;
         }
 
-        (Clip, double, Clip, double, double, Part, Part) asked; // what the game last wanted of him
+        (Clip, double, Clip, double, double, HeldModel, HeldModel) asked; // what the game last wanted of him
 
         // His body, from the clip to the last finger
         void Work(Figure f, float floor, Vector3 up, Vector3 ahead, Vector3 across)

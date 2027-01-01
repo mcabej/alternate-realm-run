@@ -12,6 +12,7 @@ namespace RealmRun
         Session session;
         Camera view;
         ModelDrawer models;
+        Realm realm; // the one that is ready to be drawn
         Troupe troupe;
         GateRoom room;
         Fingers fingers;
@@ -153,6 +154,11 @@ namespace RealmRun
                 }
             }
             room.Show(false);
+            if (session.Run.Realm != realm)
+            {
+                realm = session.Run.Realm;
+                models.Ready(realm.MadeOf);
+            }
             if (session.Paused || held)
                 dt = 0;
             var look = session.Look;

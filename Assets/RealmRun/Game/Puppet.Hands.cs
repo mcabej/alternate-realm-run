@@ -212,8 +212,8 @@ namespace RealmRun
                     h.Sits = -9999;
             }
             apart =
-                f.Right == Part.Hammer ? 0.22f
-                : f.Right == Part.Sword ? 0.14f
+                f.Right == Parts.Hammer ? 0.22f
+                : f.Right == Parts.Sword ? 0.14f
                 : 0.17f;
             float let = Mathf.Clamp((float)f.Ease, 0.05f, 0.13f); // a cut takes its hand back as fast as it takes the rest of him
             Keep(
@@ -247,11 +247,11 @@ namespace RealmRun
                         Free(h);
                     }
             }
-            if (f.Right != Part.None && (f.Right != Part.Lance || f.HoldRight <= 0) && !f.Stuck)
+            if (f.Right != null && (f.Right != Parts.Lance || f.HoldRight <= 0) && !f.Stuck)
                 Bounds(handR);
-            if (f.Left != Part.Shield)
+            if (f.Left != Parts.Shield)
                 Bounds(handL);
-            if (f.Right == Part.None)
+            if (f.Right == null)
                 Bounds(handR);
             gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.16f);
             Hand main = f.Other ? handL : handR,
@@ -758,9 +758,9 @@ namespace RealmRun
 
         static float Eased(float k) => k * k * (3 - 2 * k);
 
-        void Held(Hand h, Figure f, Part part, bool cuts, ModelDrawer models, Vector3 home)
+        void Held(Hand h, Figure f, HeldModel part, bool cuts, ModelDrawer models, Vector3 home)
         {
-            if (part == Part.None)
+            if (part == null)
             {
                 h.Trail.Clear();
                 return;
@@ -770,7 +770,7 @@ namespace RealmRun
             if (h == handR)
                 held = Quaternion.Inverse(root.rotation) * way;
             Vector3 aim = way * Vector3.back;
-            if (part == Part.Sword)
+            if (part == Parts.Sword)
                 grip -= aim * (Under * size);
             float far = size * (float)f.Long;
             Color wash = ToUnity.Color(f.Tint);

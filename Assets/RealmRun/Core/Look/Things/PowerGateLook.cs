@@ -6,9 +6,9 @@ namespace RealmRun
         protected override void Draw(Look look, Pen pen, Run s, PowerGate gate)
         {
             pen.Home();
-            pen.Put(Part.Archway, gate.Side * Edges.Room / 2, 0, -gate.D);
+            pen.Put(Parts.Archway, gate.Side * Edges.Room / 2, 0, -gate.D);
             pen.Put(
-                Part.Veil,
+                Parts.Veil,
                 gate.Side * Edges.Room / 2,
                 1.9,
                 -gate.D,

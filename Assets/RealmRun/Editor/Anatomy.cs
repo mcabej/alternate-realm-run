@@ -330,7 +330,7 @@ namespace RealmRun
                     $"{f.Move}@{f.At:0.00}"
                     + (f.Arms != Clip.None ? $"+{f.Arms}@{f.ArmsAt:0.00}" : "")
                     + (f.Aimed > 0 ? " meeting" : "")
-                    + (f.Right != Part.None ? " " + f.Right : "");
+                    + (f.Right != null ? " " + f.Right : "");
                 string does = f.Move + (f.Arms != Clip.None ? "+" + f.Arms : "");
                 if (does != did)
                 {

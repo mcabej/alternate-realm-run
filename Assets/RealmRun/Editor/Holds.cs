@@ -312,7 +312,7 @@ namespace RealmRun
                 bool two = f.Grip > 0.99;
                 if (two)
                     off = Mathf.Max(off, Mathf.Abs(Vector3.Distance(main.at, other.at)));
-                if (f.Right != Part.None || f.Left != Part.None)
+                if (f.Right != null || f.Left != null)
                 {
                     float t = Mathf.Max(Mathf.Abs(main.thumb), two ? Mathf.Abs(other.thumb) : 0),
                         p = Mathf.Max(Mathf.Abs(main.palm), two ? Mathf.Abs(other.palm) : 0);

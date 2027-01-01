@@ -74,15 +74,15 @@ namespace RealmRun
                 double part = Clamp(1 - away / (Math.Max(8, s.You.Speed) * 1.3), 0, 1),
                     len = StrikeLong,
                     mid = i.D - 0.3 - len / 2;
-                Flat(Part.Strip, i.X, i.Y + 0.05, mid, StrikeWide * 2, len, Palette.Pale, 0.7);
+                Flat(Parts.Strip, i.X, i.Y + 0.05, mid, StrikeWide * 2, len, Palette.Pale, 0.7);
                 if (part > 0.02)
-                    Flat(Part.Strip, i.X, i.Y + 0.065, i.D - 0.3 - len * part / 2, StrikeWide * 2, len * part, Palette.Red);
+                    Flat(Parts.Strip, i.X, i.Y + 0.065, i.D - 0.3 - len * part / 2, StrikeWide * 2, len * part, Palette.Red);
             }
 
             o.Face = Ease(o.Face, i.Alert ? Math.Atan2(s.You.X - i.X, Math.Max(-3, away)) : 0, 12, tick);
             Pen.At(i.X, y, i.D, 0, o.Face, -o.Sway);
             var f = Stand(i, shield ? Role.Shieldman : Role.Grunt, i.Y);
-            f.Right = Part.Cleaver;
+            f.Right = Parts.Cleaver;
             f.Gaze = 0.5;
             bool walks = o.Pace > 1.1;
             if (shield) // he keeps behind it, whether he walks or waits
@@ -95,7 +95,7 @@ namespace RealmRun
                 else
                     f.Loop(Clip.ReadyShield, t, 0.2);
                 Hold(f, true, new Vec(0.18, 1.05, 0.34), default);
-                Pen.Put(Part.Shield, 0, 0.92, 0.46);
+                Pen.Put(Parts.Shield, 0, 0.92, 0.46);
                 return;
             }
 
@@ -270,7 +270,7 @@ namespace RealmRun
             var f = Enter(i, twin ? Role.Twin : Role.Blade, Pen.Base, k);
             f.Floor = i.Y;
             f.Aloft = o.Up > 0.05;
-            f.Right = twin ? Part.TwinBlade : Part.Saber;
+            f.Right = twin ? Parts.TwinBlade : Parts.Saber;
             if (twin)
                 f.Left = f.Right;
             f.Cue = m.Cue;
@@ -365,10 +365,10 @@ namespace RealmRun
             var tip = f.Body.Apply(-swing.Point.X, swing.Point.Y, swing.Point.Z);
             double pop = 0.8 + 0.5 * Clamp(1 - u * 6, 0, 1);
             if (left > 0.02)
-                Pen.Put(Part.Alert, x, y + 2.45 * k, -d, pop, pop, 1, 0, 0, 0, 0xffffff, 1);
+                Pen.Put(Parts.Alert, x, y + 2.45 * k, -d, pop, pop, 1, 0, 0, 0, 0xffffff, 1);
             double flash = left < lead + 0.03 ? Clamp((left - lead + 0.13) / 0.16, 0, 1) : 0;
             if (flash > 0)
-                Pen.Put(Part.Glint, tip.X, tip.Y, tip.Z + 0.15, 1.2 + flash, 1.2 + flash, 1, 0, 0, 0, 0xffffff, 1);
+                Pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.15, 1.2 + flash, 1.2 + flash, 1, 0, 0, 0, 0xffffff, 1);
         }
 
         // Behind two crossed blades, which is how you know he will catch your cut

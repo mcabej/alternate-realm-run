@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>ArtTest</StartupObject>
+    <Core Condition="'$(Core)' == ''">../../Assets/RealmRun/Core</Core>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Art.cs" />
+    <Compile Include="EveryFight.cs" />
+    <Compile Include="../Hall/Inside.cs" />
+    <Compile Include="../Hall/OnePiece.cs" />
+    <Compile Include="../Gates/Gates.cs" />
+    <Compile Include="../Gates/Ahead.cs" />
+    <Compile Include="$(Core)/**/*.cs" />
+  </ItemGroup>
+</Project>

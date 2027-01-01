@@ -136,8 +136,8 @@ namespace RealmRun
                 b.R += b.Vr * live;
                 Pen.At(b.X, b.Y, b.D, b.R, b.R * 0.5, b.R * 0.7);
                 double k = Math.Min(1, b.T * 4);
-                if (b.Part == Part.Puff)
-                    Pen.Put(Part.Puff, 0, 0, 0, b.W * 4, b.H * 4, 1, 0, 0, 0, 0xd8dcec, k * 0.55);
+                if (b.Part == Parts.Puff)
+                    Pen.Put(Parts.Puff, 0, 0, 0, b.W * 4, b.H * 4, 1, 0, 0, 0, 0xd8dcec, k * 0.55);
                 else
                     Pen.Put(b.Part, 0, 0, 0, b.W * k * 0.8, b.H * k * 0.8, b.L * k * 0.8, 0, 0, 0, Light(b.Color), 0.4);
             }
