@@ -77,15 +77,15 @@ static class HallTest
     {
         var sceneries = Realms.All.Select(r => r.Dress(new Course())).ToList();
         foreach (var kind in Real<Item>())
-            if (sceneries.All(s => Look.LookOf(s, (Item)Activator.CreateInstance(kind)) == null))
+            if (sceneries.All(s => Look.LookOf(s, kind) == null))
                 Wrong($"no realm can draw a {kind.Name}");
     }
 
     static void Drawn(Run run)
     {
         var scenery = run.Realm.Dress(run.Course);
-        foreach (var kind in run.Course.Items.Where(i => Look.LookOf(scenery, i) == null).Select(i => i.GetType().Name))
-            Once($"{scenery.GetType().Name} cannot draw a {kind}, so the game would stop as it came into sight");
+        foreach (var kind in run.Course.Items.Select(i => i.GetType()).Distinct().Where(k => Look.LookOf(scenery, k) == null))
+            Once($"{scenery.GetType().Name} cannot draw a {kind.Name}, so the game would stop as it came into sight");
     }
 
     static void Lit(Realm realm)

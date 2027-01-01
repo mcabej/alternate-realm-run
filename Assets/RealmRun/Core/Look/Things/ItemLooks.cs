@@ -14,7 +14,7 @@ namespace RealmRun
             this.looks = looks.ToDictionary(l => l.Of);
         }
 
-        /// <summary>How this one is drawn, or null if that is not in here.</summary>
-        public ItemLook For(Item i) => looks.TryGetValue(i.GetType(), out var look) ? look : null;
+        /// <summary>How this kind of Item is drawn, or null if that is not in here.</summary>
+        public ItemLook For(Type kind) => looks.TryGetValue(kind, out var look) ? look : null;
     }
 }
