@@ -90,10 +90,10 @@ static class HallTest
             if (
                 Math.Abs(i.X) > Tuning.HalfWidth
                 || i is Span s && !Across(s.From, s.To)
-                || i is Saw w && !Across(w.Middle - w.Swing, w.Middle + w.Swing)
+                || i is Saw w && Math.Abs(w.Middle) + w.Swing > Wall
             )
                 Wrong($"{what} sticks out of the hall{way}");
-            if (i is Mob m && m.Home != m.X)
+            if (i is Mob m && (m.Home != m.X || m.Nerve == 0))
                 Wrong($"{what} was never woken. If it has a Placed of its own, that has to call base.Placed(run)");
         }
         foreach (
