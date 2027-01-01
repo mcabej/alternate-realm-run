@@ -28,7 +28,7 @@ namespace RealmRun
         /// <summary>Written for 20 metres a second, and stretched to fit the gate's speed.</summary>
         public static readonly Piece[] Fights = MakeFights();
 
-        // Pieces that have a file of their own, one line each, by the alphabet. docs/HALLS.md says how to write one.
+        // Pieces that have a file of their own, one line each, by the alphabet.
         static Piece[] New() =>
             new Piece[]
             {

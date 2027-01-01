@@ -5,7 +5,7 @@ namespace RealmRun
 {
     /// <summary>
     /// Anything met in the hall: what blocks your way, the crowd, the fights and the gates between halls. Each kind is a class of its own, in a
-    /// file of its own in this folder, and that file has all of its rules. How it is drawn is in Look/Things. docs/HALLS.md says how to add one.
+    /// file of its own in this folder, and that file has all of its rules. How it is drawn is in Look/Things.
     /// </summary>
     public abstract class Item
     {

@@ -3,7 +3,7 @@ using static RealmRun.Maths;
 
 namespace RealmRun
 {
-    /// <summary>He marks a line at where you are, then charges down it. Slip past him close enough and you cut him.</summary>
+    /// <summary>He marks a line at where you are, then charges down it. Slip past him close enough and you cut him. Stone does not stop him, as in the prototype.</summary>
     public sealed class Lancer : Mob
     {
         // 0 waiting, 1 aiming, 2 charging

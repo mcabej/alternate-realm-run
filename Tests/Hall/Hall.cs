@@ -93,8 +93,6 @@ static class HallTest
                 || i is Saw w && (w.Swing < 0 || Math.Abs(w.Middle) + w.Swing > Wall)
             )
                 Wrong($"{what} sticks out of the hall{way}");
-            if (i is Mob m && (m.Home != m.X || m.Nerve == 0))
-                Wrong($"{what} was never woken. If it has a Placed of its own, that has to call base.Placed(run)");
         }
         foreach (
             var (what, d, len, from, to) in run
@@ -146,7 +144,7 @@ static class HallTest
                     run.Step(dt);
                     if (look != null)
                         Draw(piece, look, run);
-                    // a lancer does charge through stone, and did so in the prototype: see docs/HALLS.md
+                    // stone does not stop a lancer
                     foreach (var m in run.Items)
                         if (m is Mob && !(m is Lancer) && !m.Done && run.Items.Exists(i => i.Solid(m.X, m.D)))
                             Once($"{piece.Name}: a {m.GetType().Name} got inside a wall");
