@@ -66,6 +66,7 @@ namespace RealmRun
             {
                 blocker = null;
                 o.Caught = Snap + Clash.HoldFor(false);
+                o.After = 0;
                 o.Rang = false;
             }
             if (parried)
@@ -170,7 +171,7 @@ namespace RealmRun
                 : Act.Guard;
             if (act != m.Act || blow != o.Blow && (act == Act.Wind || act == Act.Strike))
             {
-                bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow || act == Act.Clash; // the same clip goes on
+                bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow; // the same clip goes on
                 if (blow != null && blow != o.Blow)
                 {
                     o.Swing = body.SwingOf(blow.Kind, nth, blow.Leaps);
@@ -181,8 +182,6 @@ namespace RealmRun
                 {
                     m.Act = act;
                     m.Since = 0;
-                    if (act == Act.Clash)
-                        m.Cue++;
                 }
                 else
                     m.Start(act);
@@ -255,6 +254,7 @@ namespace RealmRun
             if (o.Caught > 0)
             {
                 clash.Meet(who.Body.Apply(body.Shield.X, body.Shield.Y, body.Shield.Z));
+                body.Ward(who, clash.At);
                 who.Beat = cast.Time.Beat;
                 if (!o.Rang && m.Since >= Snap - 0.002)
                 {
