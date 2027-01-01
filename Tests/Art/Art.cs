@@ -28,8 +28,15 @@ static class ArtTest
         foreach (var part in Parts.All)
             There("Parts", part);
         foreach (var realm in Realms.All)
-        foreach (var part in realm.MadeOf)
-            There(realm.GetType().Name, part);
+        {
+            foreach (var part in realm.MadeOf)
+                There(realm.GetType().Name, part);
+            var king = realm.Kit.King(0, 0, 1);
+            if (king.Name == "")
+                Wrong($"the king of {realm.GetType().Name} has no Name for the game to call him");
+            if (!File.Exists(Path.Combine(resources, "Icons", king.Face + " face.png")))
+                Wrong($"there is no Icons/{king.Face} face.png for the king of {realm.GetType().Name}");
+        }
 
         var ready = Parts.All.Concat(Realms.All.SelectMany(r => r.MadeOf)).ToHashSet();
         foreach (var (name, part) in Named<Part>())

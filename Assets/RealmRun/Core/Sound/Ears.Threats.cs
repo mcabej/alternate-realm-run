@@ -107,8 +107,7 @@ namespace RealmRun
                     if (left < 0.4 && !t.Called)
                     {
                         t.Called = true;
-                        if (i is Grunt && Chance(0.2))
-                            Say(Cues.GruntEffort, 0, i.X);
+                        i.Strains(this);
                     }
                     if (!t.Swung)
                         t.Swung = Ahead(Cues.WindLight, left, dt, 1, i.X - run.You.X);
@@ -119,12 +118,7 @@ namespace RealmRun
                         threats[i] = t = new Threat();
                     t.Swung = true;
                     if (Math.Abs(i.X - run.You.X) < 2.6)
-                    {
-                        if (i is Climber)
-                            Say(Cues.MinionHiss, 0, i.X);
-                        else
-                            Say(Cues.WindLight, -2, i.X - run.You.X, -2);
-                    }
+                        i.Swings(this, i.X - run.You.X);
                 }
                 else if (i.Beaten <= 0 && !i.Past && i.Cry != t?.Cried)
                 {

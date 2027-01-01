@@ -9,6 +9,8 @@ namespace RealmRun
                 D -= 2.5 * dt;
         }
 
+        internal override void Swings(Ears ears, double aside) => ears.Say(Cues.MinionHiss, 0, X);
+
         internal override void Dies(Ears ears, double x)
         {
             ears.Say(Cues.Cut, 0, x, ears.Heft + 1.5);

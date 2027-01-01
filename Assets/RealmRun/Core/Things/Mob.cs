@@ -51,6 +51,12 @@ namespace RealmRun
         /// <summary>What he lets out at this moment, as he comes for you. Heard as it changes. Null if nothing.</summary>
         internal virtual Cue Cry => null;
 
+        /// <summary>What you hear as he swings at you. aside: how far beside you he is.</summary>
+        internal virtual void Swings(Ears ears, double aside) => ears.Say(Cues.WindLight, -2, aside, -2);
+
+        /// <summary>What you hear of him just before a blow of his lands that you can parry.</summary>
+        internal virtual void Strains(Ears ears) { }
+
         /// <summary>What you hear as he is cut down. x: where he is across the hall.</summary>
         internal abstract void Dies(Ears ears, double x);
 
