@@ -10,6 +10,7 @@ namespace RealmRun
         public void Hear(Run run, GameEvent e)
         {
             var fight = run.Fight; // null in a duel on the run
+            var weapon = WeaponSound.Of(run.Gear.Weapon);
             switch (e.Kind)
             {
                 case EventKind.Fight:
@@ -19,8 +20,8 @@ namespace RealmRun
                     e.Foe.Voice.Joins(ears);
                     break;
                 case EventKind.Hit:
-                    ears.Say(WeaponSound.Of(run.Gear.Weapon).Swing, -5, e.X);
-                    Hit(e);
+                    ears.Say(weapon.Swing, -5, e.X);
+                    Hit(e, weapon.Heft);
                     if (e.Flag && ears.Chance(0.4))
                         Hurt(fight?.Lunge?.Foe, -3);
                     break;
@@ -54,7 +55,7 @@ namespace RealmRun
                         e.Way == 'r' ? 1
                             : e.Way == 'l' ? -1
                             : 0,
-                        ears.Heft
+                        weapon.Heft
                     );
                     if (e.Flag)
                         ears.Say(Cues.Beat);
@@ -65,7 +66,7 @@ namespace RealmRun
                         ears.Say(Cues.Miss);
                         break;
                     }
-                    ears.Say(e.Flag ? Cues.ComboSharp : Cues.Combo, -1, e.X, ears.Heft / 2);
+                    ears.Say(e.Flag ? Cues.ComboSharp : Cues.Combo, -1, e.X, weapon.Heft / 2);
                     Hurt(fight?.Foes.Find(o => !o.Dead && o.X == e.X && o.Z == e.Z), 0);
                     break;
                 case EventKind.Stage:
@@ -88,15 +89,15 @@ namespace RealmRun
                     return;
         }
 
-        void Hit(GameEvent e)
+        void Hit(GameEvent e, double higher)
         {
             bool open = e.Flag;
             if (open || e.Pressed)
-                ears.Say(Cues.Open, open ? 0 : -2.5, e.X, ears.Heft);
+                ears.Say(Cues.Open, open ? 0 : -2.5, e.X, higher);
             if (e.Pressed)
-                ears.Say(Cues.Guard, -5, e.X, ears.Heft);
+                ears.Say(Cues.Guard, -5, e.X, higher);
             else if (!open)
-                ears.Say(Cues.Guard, 0, e.X, ears.Heft);
+                ears.Say(Cues.Guard, 0, e.X, higher);
         }
 
         void Hurt(Foe foe, double louder)

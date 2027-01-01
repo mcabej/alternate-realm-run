@@ -17,7 +17,11 @@ static class Newcomers
             Peak = 0.25,
         };
 
-        internal override Cue Swing => Flap;
+        public readonly Cue Chirp = new Cue("Chirp") { Bus = Bus.Threats, Takes = 1 };
+
+        internal override Cue Swish => Flap;
+
+        internal override void Aims(Ears ears) => ears.Say(Chirp);
 
         internal override void Come(Crowd crowd, double away, double soon, double dt) { }
 
@@ -83,6 +87,8 @@ static class Newcomers
         }
         Expect(landed > 0, "the bat never struck");
         Expect(peaks.Any(p => Math.Abs(p - landed) < 0.035), "the bat's own swing is not loudest as its blow lands");
+        new RunSounds(ears).Hear(run, new GameEvent { Kind = EventKind.Aim, Mob = bat });
+        Expect(ears.Plays.Select(p => p.Cue).SequenceEqual(new[] { bat.Chirp }), "the bat is not heard as it aims, or not alone");
         Expect(before == 0, "the mill is heard from further than it says");
         Expect(near > 0.5 && hums.Pan(Loop.Saw) > 0, "the mill is not heard as you pass it, or not from its side");
         return wrong;

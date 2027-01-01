@@ -52,7 +52,7 @@ namespace RealmRun
                     mob.Strains(ears);
                 }
                 if (!t.Swung)
-                    t.Swung = ears.SayAhead(mob.Swing, left, 1, aside);
+                    t.Swung = ears.SayAhead(mob.Swish, left, 1, aside);
                 return;
             }
             if (mob.Beaten > 0 || mob.Past)

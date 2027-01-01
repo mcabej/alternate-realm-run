@@ -66,13 +66,13 @@ namespace RealmRun
         internal virtual Cue Cry => null;
 
         /// <summary>His weapon through the air. You parry by it: its peak is the moment his blow lands.</summary>
-        internal virtual Cue Swing => Cues.WindLight;
+        internal virtual Cue Swish => Cues.WindLight;
 
         /// <summary>What you hear as he picks the line he will charge down.</summary>
         internal virtual void Aims(Ears ears) { }
 
         /// <summary>What you hear as he swings at you. aside: how far beside you he is.</summary>
-        internal virtual void Swings(Ears ears, double aside) => ears.Say(Swing, -2, aside, -2);
+        internal virtual void Swings(Ears ears, double aside) => ears.Say(Swish, -2, aside, -2);
 
         /// <summary>What you hear of him just before a blow of his lands that you can parry.</summary>
         internal virtual void Strains(Ears ears) { }
