@@ -25,9 +25,10 @@ namespace RealmRun
             transition = new Transition(bones.Length);
             head = doll.Bones["head"];
             var eye = new Vector3((float)role.Eye.X, (float)role.Eye.Y, (float)role.Eye.Z);
-            right = head.InverseTransformPoint(eye);
-            left = head.InverseTransformPoint(Vector3.Scale(eye, new Vector3(-1, 1, 1)));
-            ahead = head.InverseTransformDirection(Vector3.forward);
+            var modelled = doll.Modelled(head);
+            right = modelled.MultiplyPoint3x4(eye);
+            left = modelled.MultiplyPoint3x4(Vector3.Scale(eye, new Vector3(-1, 1, 1)));
+            ahead = modelled.MultiplyVector(Vector3.forward).normalized;
             player = new ClipPlayer(doll.Animator);
         }
 
