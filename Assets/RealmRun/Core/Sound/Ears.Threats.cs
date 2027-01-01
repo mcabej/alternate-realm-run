@@ -113,9 +113,11 @@ namespace RealmRun
                     if (!t.Swung)
                         t.Swung = Ahead(Cues.WindLight, left, dt, 1, i.X - run.You.X);
                 }
-                else if (i.Swung > 0 && i.Beaten <= 0 && !i.Past && t == null)
+                else if (i.Swung > 0 && i.Beaten <= 0 && !i.Past && (t == null || !t.Swung))
                 {
-                    threats[i] = new Threat { Swung = true };
+                    if (t == null)
+                        threats[i] = t = new Threat();
+                    t.Swung = true;
                     if (Math.Abs(i.X - run.You.X) < 2.6)
                     {
                         if (i is Climber)

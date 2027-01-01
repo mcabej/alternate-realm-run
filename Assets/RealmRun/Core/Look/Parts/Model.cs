@@ -2,7 +2,7 @@ using System;
 
 namespace RealmRun
 {
-    /// <summary>A mesh out of a file in Resources/Models, with a picture from Resources/Textures on it.</summary>
+    /// <summary>A mesh out of a file in Resources/Models/Parts, with a picture from Resources/Textures on it.</summary>
     public class Model : Part
     {
         public readonly string File,
