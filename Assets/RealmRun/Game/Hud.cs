@@ -125,6 +125,9 @@ namespace RealmRun
         /// <summary>A button that glows in the colour of the gate.</summary>
         internal void Lit(Forged button) => lit.Add(button);
 
+        /// <summary>The hero can look like somebody else. who: the same as Troupe.Hero.</summary>
+        internal void Wear(string who) { var picture = Resources.Load<Sprite>("Icons/" + who + " face"); if (picture != null) face.transform.Find("Hole/Face").GetComponent<Image>().sprite = toHunter.Picture.sprite = picture; }
+
         // Somebody's face in a frame, a little larger than the frame
         static Forged Portrait(string icon, Transform parent, float size)
         {

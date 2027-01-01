@@ -18,6 +18,7 @@ namespace RealmRun
         partial void Before(ref double dt) => dev.Before(ref dt, ref held);
         partial void After() => dev.After();
         partial void Light(ref Run run) { if (dev.OldLight) run = null; }
+        partial void Dress(Troupe troupe) { if (troupe.Hero == dev.Who) return; troupe.Hero = dev.Who; hud.Wear(dev.Who); }
     }
 
     /// <summary>
@@ -35,6 +36,10 @@ namespace RealmRun
         bool open, undying, weak, quiet, frozen, bare, counting, sure; double pace = 1; int gate = -1, lives, kingStage, steps; Run last; bool cushioned; readonly HashSet<Foe> calmed = new HashSet<Foe>();
         /// <summary>The hall in the plain light it had before Night.cs.</summary>
         public bool OldLight { get; private set; }
+
+        /// <summary>Who runs: the hero, or one of the line-up in Models/Cast.</summary>
+        public string Who { get; private set; } = nameof(Role.Hero);
+        static readonly string[] cast = { "Ivory", "Knight", "Giant", "Frost", "Ember", "Night" };
 
         Run Run => session.Run;
         bool Playing => session.Page == Page.Playing && Run != null;
@@ -71,6 +76,9 @@ namespace RealmRun
             var gates = Row(50); for (int i = 0; i < Tuning.Gates.Length; i++) { int n = i; var c = Ui.Choice("Gate " + Tuning.Gates[i].Name, gates, Tuning.Gates[i].Name, 26, GateRoom.ColorOf(i), null, () => { gate = n; Show(); }); rows.Add(() => c.Mark(n == gate)); }
             var first = Row(50); Chip(first, "The start", () => Go(-1)); Chip(first, "Fight 1", () => Go(0)); Chip(first, "Fight 2", () => Go(1));
             var king = Row(50); Chip(king, "King", () => Go(2)); Chip(king, "King stage 2", () => Go(2, 1)); Chip(king, "King stage 3", () => Go(2, 2));
+
+            Head("Who you are");
+            var people = new List<string>(cast); people.Insert(0, nameof(Role.Hero)); for (int i = 0; i < people.Count; i += 4) { var row = Row(46); for (int k = i; k < Math.Min(i + 4, people.Count); k++) { string n = people[k], model = k == 0 ? n : "Cast/" + n; Chip(row, n, () => Who = model, () => Who == model); } }
 
             Head("You");
             Switch("Can’t die", "You still get hit, but the last life stays", () => undying, on => undying = on);
@@ -222,7 +230,7 @@ namespace RealmRun
 
         void Wipe()
         {
-            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new SaveData()), Save); Save.Repair(); undying = weak = quiet = OldLight = false; Rouse(); lives = 0; pace = 1; Close(); session.ShowMenu();
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new SaveData()), Save); Save.Repair(); undying = weak = quiet = OldLight = false; Who = nameof(Role.Hero); Rouse(); lives = 0; pace = 1; Close(); session.ShowMenu();
         }
 
         // ---------- Enemies ----------

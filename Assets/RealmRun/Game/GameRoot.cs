@@ -11,7 +11,7 @@ namespace RealmRun
         Session session; Camera view; ShapeDrawer shapes; ModelDrawer models; Troupe troupe; GateRoom room; Fingers fingers; Hud hud; Sounds sounds; Rect area; int width, height; Rect safe; bool held; // held: the game stands still, but is still drawn
 
         // For the dev menu (Dev.cs). In the game people play nobody answers these, so the calls are left out
-        partial void Made(); partial void Fitted(); partial void Cover(Vector2 at, ref bool yes); partial void Return(ref bool done); partial void Before(ref double dt); partial void After(); partial void Light(ref Run run);
+        partial void Made(); partial void Fitted(); partial void Cover(Vector2 at, ref bool yes); partial void Return(ref bool done); partial void Before(ref double dt); partial void After(); partial void Light(ref Run run); partial void Dress(Troupe troupe);
 
         void Awake()
         {
@@ -49,7 +49,7 @@ namespace RealmRun
         {
             if (width != UnityEngine.Screen.width || height != UnityEngine.Screen.height || safe != UnityEngine.Screen.safeArea) FitScreen();
             fingers.Read(height); if (fingers.Back) { bool done = false; Return(ref done); if (!done) hud.Back(); }
-            double dt = Math.Min(0.05, Time.unscaledDeltaTime); Before(ref dt); Step(dt); After();
+            double dt = Math.Min(0.05, Time.unscaledDeltaTime); Before(ref dt); Dress(troupe); Step(dt); After();
             sounds.Frame(Math.Min(0.05, Time.unscaledDeltaTime), room.Going); hud.Show(Time.unscaledDeltaTime);
         }
 

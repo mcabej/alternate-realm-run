@@ -11,7 +11,7 @@ How things move in this game, and the standard every new movement has to meet. R
 3. **What the moment adds.** A lean, a jolt, his eyes on where he goes. Small, and on top.
 4. **Feet.** The ball of a foot that is down stays where it is. When he has moved too far for it, he takes a step.
 5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm. The same goes for what somebody carries while his clip has empty hands: the sword that trails behind on the run, the sword pointed at whoever he fights, a lance. Only that hand is placed, never the rest of him. What lies on a shoulder goes by the shoulder itself (`Rest`), and what he holds ready in a fight by his chest (`Near`), so it moves along with him. For a hand that is not told which way the edge faces, `Puppet` keeps the roll from jumping: no faster than 540° a second.
-6. **Cloth**, last, since it hangs from all of the above.
+6. **Cloth**, last, since it hangs from all of the above. Three links to a chain. `tail…` is a coat or a tabard: it hangs from the hips, is open at the front and falls to either side of a raised thigh. `gown…` is a skirt that is closed all round: it hangs from the waist and lies over the thigh. `cape…` and `scarf…` hang from the chest, `hair…` from the head, and stay off the back.
 
 `Puppet.cs` does them in that order. The order matters: each one works on what the one before it left behind.
 
@@ -39,6 +39,8 @@ What goes wrong:
 
 - **Unity measures every clip against the first frame of the first take.** That has to be the T-pose, which is why `moves.py` puts one in front. Without it all feet point down by 20 degrees and float a few centimetres, on every character and in every clip, and the arms are off as well.
 - **Our own models were made with their arms down.** `Human.cs` works out how each would stand in a T-pose. A new model needs the same bone names, and nothing else.
+- **A chain of cloth needs three links of the same length.** If two joints sit on the same spot the cloth is stiff, and the leg comes through it. On a black coat nobody sees that; on a white one everybody does.
+- **A new person has to be seen in every move.** A cape or a skirt that looks fine standing can have a knee through it on the run.
 - **The clips stay in place.** Where somebody goes is up to the rules. Nothing may come out of a clip.
 - **A weapon for two changes hands after a mirrored swing.** The game only says which hand leads (`Lefty`); `Puppet` passes the hilt over. Never move it in one frame.
 - **Say which way the edge faces** (`EdgeRight`), or the wrist flips over halfway through a stride, and a hook spins around its own handle. Measure a few directions and take the one his wrist has to turn least for. The sword's came out at 30 degrees instead of 170.
@@ -50,7 +52,7 @@ What goes wrong:
 
 ## Before it is done
 
-Look at it. Take pictures of every second or third frame, from the side and from the front, and go through them one by one. A still from the game's own camera hides nearly everything. Then measure, because the eye forgives what the player will feel:
+Look at it. Take pictures of every second or third frame, from the side and from the front, and go through them one by one. **Realm Run > Lay out how the cast moves** (`Editor/Frames.cs`) makes such sheets from the back, the side and the front, with the game's own `Puppet`, and puts them in `Temp/Frames`. A still from the game's own camera hides nearly everything. Then measure, because the eye forgives what the player will feel:
 
 | What | Good enough |
 | --- | --- |

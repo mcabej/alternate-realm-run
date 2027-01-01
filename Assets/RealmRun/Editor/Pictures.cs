@@ -14,7 +14,7 @@ namespace RealmRun
         [MenuItem("Realm Run/Take the pictures again")]
         public static void TakeAll()
         {
-            Weapon("Sword", 1); Weapon("Hammer", 1); Weapon("Hook", 1); Face(Role.Hero, 0.52f, -24); Face(Role.King, 0.56f, 24); Letters(); AssetDatabase.Refresh();
+            Weapon("Sword", 1); Weapon("Hammer", 1); Weapon("Hook", 1); Face("Hero", 0.52f, -24); Face("King", 0.56f, 24); foreach (var m in Resources.LoadAll<GameObject>("Models/Cast")) Face("Cast/" + m.name, 0.50f, -24); Letters(); AssetDatabase.Refresh();
         }
 
         // The gates' letters side by side. How see-through a dot is says how far it is from the letter's edge, so Whirl.shader can make it glow
@@ -57,11 +57,12 @@ namespace RealmRun
         static Vector2 Seen(Mesh mesh, Quaternion turn, Vector3 middle) { var far = Vector2.zero; foreach (var p in Points(mesh)) { var q = turn * (p - middle); far = Vector2.Max(far, new Vector2(Mathf.Abs(q.x), Mathf.Abs(q.y))); } return far; }
         static Vector3[] Points(Mesh mesh) { using var data = MeshUtility.AcquireReadOnlyMeshData(mesh); using var points = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp); data[0].GetVertices(points); return points.ToArray(); }
 
-        static void Face(Role role, float high, float side)
+        // who: the file in Models, and in Textures
+        static void Face(string who, float high, float side)
         {
-            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role)); var skin = body.GetComponentInChildren<SkinnedMeshRenderer>(); skin.sharedMaterial = Dress(role.ToString(), 0, Color.white); body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + who)); var skin = body.GetComponentInChildren<SkinnedMeshRenderer>(); skin.sharedMaterial = Dress(who, 0, Color.white); body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             Transform Bone(string n) => body.GetComponentsInChildren<Transform>().First(t => t.name == n); var left = Bone("thighL").position - Bone("thighR").position; left.y = 0; var ahead = Vector3.Cross(Vector3.up, left.normalized); // the same way Puppet finds it
-            var eye = Quaternion.Euler(0, side, 0) * ahead; Take(body, role + " face", 320, 320, Bone("head").position + Vector3.up * high * 0.12f + eye * 5, Quaternion.LookRotation(-eye), high / 2);
+            var eye = Quaternion.Euler(0, side, 0) * ahead; Directory.CreateDirectory(Folder + "Cast"); Take(body, who + " face", 320, 320, Bone("head").position + Vector3.up * high * 0.12f + eye * 5, Quaternion.LookRotation(-eye), high / 2);
         }
 
         // Once on black and once on white: what differs between the two is how much you see through it

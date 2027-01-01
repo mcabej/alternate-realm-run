@@ -9,7 +9,7 @@ namespace RealmRun
     /// </summary>
     public static class Human
     {
-        static readonly Dictionary<Role, Avatar> known = new Dictionary<Role, Avatar>();
+        static readonly Dictionary<string, Avatar> known = new Dictionary<string, Avatar>();
         static readonly (string ours, string theirs)[] parts =
         {
             ("hips", "Hips"), ("spine", "Spine"), ("chest", "Chest"), ("neck", "Neck"), ("head", "Head"),
@@ -18,9 +18,9 @@ namespace RealmRun
         };
 
         /// <summary>The body has to be fresh from its model: standing in the middle, unturned and at size 1.</summary>
-        public static Avatar Of(Role role, GameObject body, Dictionary<string, Transform> bones, Quaternion facing)
+        public static Avatar Of(string model, GameObject body, Dictionary<string, Transform> bones, Quaternion facing)
         {
-            if (known.TryGetValue(role, out var avatar) && avatar != null) return avatar;
+            if (known.TryGetValue(model, out var avatar) && avatar != null) return avatar;
             var all = body.GetComponentsInChildren<Transform>(true); var was = new (Vector3 at, Quaternion turn)[all.Length]; for (int i = 0; i < all.Length; i++) was[i] = (all[i].localPosition, all[i].localRotation);
 
             bones["hips"].rotation = Quaternion.Inverse(facing) * bones["hips"].rotation; // he has to look along +Z
@@ -32,8 +32,8 @@ namespace RealmRun
 
             var skeleton = new SkeletonBone[all.Length]; for (int i = 0; i < all.Length; i++) skeleton[i] = new SkeletonBone { name = all[i].name, position = all[i].localPosition, rotation = all[i].localRotation, scale = all[i].localScale };
             var human = new HumanBone[parts.Length]; for (int i = 0; i < parts.Length; i++) human[i] = new HumanBone { boneName = parts[i].ours, humanName = parts[i].theirs, limit = new HumanLimit { useDefaultValues = true } };
-            avatar = AvatarBuilder.BuildHumanAvatar(body, new HumanDescription { skeleton = skeleton, human = human, upperArmTwist = 0.5f, lowerArmTwist = 0.5f, upperLegTwist = 0.5f, lowerLegTwist = 0.5f, armStretch = 0.05f, legStretch = 0.05f }); avatar.name = role.ToString();
-            for (int i = 0; i < all.Length; i++) all[i].SetLocalPositionAndRotation(was[i].at, was[i].turn); return known[role] = avatar;
+            avatar = AvatarBuilder.BuildHumanAvatar(body, new HumanDescription { skeleton = skeleton, human = human, upperArmTwist = 0.5f, lowerArmTwist = 0.5f, upperLegTwist = 0.5f, lowerLegTwist = 0.5f, armStretch = 0.05f, legStretch = 0.05f }); avatar.name = model;
+            for (int i = 0; i < all.Length; i++) all[i].SetLocalPositionAndRotation(was[i].at, was[i].turn); return known[model] = avatar;
         }
 
         // Points a bone somewhere, and keeps the side of it that looked forward looking forward

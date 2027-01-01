@@ -21,18 +21,19 @@ namespace RealmRun
         sealed class Limb { public Transform A, B, C; public float Up, Low; }
         sealed class Leg { public Limb Limb; public Vector3 Ball, Heel, Was, Held, Off; public bool On, Down; public float Go, Late; } // Ball and Heel: from his ankle, in the foot's own space. Held: the spot he stands on. Off: how far from the clip his foot still is while it steps, Go: how much of that step is left, and Late: how long he has stood on a spot that is not quite right
         sealed class Hand { public Limb Limb; public Vector3 Grip, Thumb, Knuckles, Tip; public Trail Trail = new Trail(); public Vector3 At, Aim, Edge, FromAt, FromAim, FromEdge; public float Hold, Left, Roll, Over; public int Kind; public Quaternion Was; public bool Known; } // in the hand's own space: where the grip is, which way a blade leaves the fist, and which way its edge faces. At, Aim, Edge and Hold: where the game last wanted it, in his space, and how much of that is left. From and Left: the hold before this one, and how much is left of that. Roll and Over: how far his forearm turned along, and what is left of a turn the other way round. Was: how it was turned a frame ago
-        sealed class Cloth { public Transform[] Bones; public Quaternion[] Turn; public Vector3[] Rest, Now, Was; public float Step; public Vector3 Out; }
+        sealed class Cloth { public Transform On; public Quaternion OnTurn; public Vector3 OnAt; public bool Body, Round; public float Room; public Transform[] Bones; public Quaternion[] Turn; public Vector3[] Rest, Now, Was; public float Step; public Vector3 Out; }
 
-        public readonly Role Role; public bool Seen;
+        public readonly Role Role; public readonly string Model; public bool Seen;
         readonly GameObject body; readonly Transform root, hips, spine, chest, neck, head; readonly SkinnedMeshRenderer skin; readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly Leg legL, legR; readonly Hand handL, handR; readonly List<Cloth> cloths = new List<Cloth>(); readonly Quaternion facing, hipsTurn, headTurn, chestTurn; readonly Vector3 hipsAt;
         PlayableGraph graph; AnimationMixerPlayable mixer; readonly Dictionary<Clip, int> inputs = new Dictionary<Clip, int>(); int playing = -1;
         readonly Transform[] bones; readonly Quaternion[] pose, arms; readonly Settle[] settles; readonly Quaternion[] last, before; Vector3 hipsPose, hipsLast, hipsBefore; Settle hipsSettle; float lastStep; Clip move, upper; int cue;
         Vector3 lastHip; bool fresh = true, still; float size = 1, beat, aimed, gripped, pass; Vector3 through, passAt; Quaternion passTurn, held; Vector3 heldAt; bool aims, leads; // aims, leads: whether it is his left hand that meets a blade, and that leads on the hilt. pass: how much is left of handing it from one to the other, from passAt
 
-        public Puppet(Role role, Material[] materials, Transform parent)
+        /// <summary>model: the file in Models and the picture in Textures. It is the same as the role for everybody but the hero, who can look like anyone.</summary>
+        public Puppet(Role role, string model, Material[] materials, Transform parent)
         {
-            Role = role; body = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Models/" + role), parent); body.name = role.ToString(); root = body.transform; root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            Role = role; Model = model; body = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Models/" + model), parent); body.name = model; root = body.transform; root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             skin = body.GetComponentInChildren<SkinnedMeshRenderer>(); skin.sharedMaterials = materials; skin.shadowCastingMode = ShadowCastingMode.Off; skin.receiveShadows = false; skin.lightProbeUsage = LightProbeUsage.Off; skin.reflectionProbeUsage = ReflectionProbeUsage.Off; skin.quality = SkinQuality.Bone4; skin.updateWhenOffscreen = true;
             var named = new Dictionary<string, Transform>(); foreach (var t in body.GetComponentsInChildren<Transform>()) named[t.name] = t; Vector3 left = named["thighL"].position - named["thighR"].position; left.y = 0; var forward = Vector3.Cross(Vector3.up, left.normalized); facing = Quaternion.LookRotation(forward, Vector3.up);
             hips = named["hips"]; spine = named["spine"]; chest = named["chest"]; neck = named["neck"]; head = named["head"]; hipsTurn = hips.rotation; chestTurn = chest.rotation; headTurn = head.rotation; hipsAt = hips.position;
@@ -41,14 +42,14 @@ namespace RealmRun
             Leg Step(string s) { var foot = named["foot" + s]; float up = foot.position.y; var undo = Quaternion.Inverse(foot.rotation); return new Leg { Limb = Bend("thigh" + s, "shin" + s, "foot" + s, foot.position), Ball = undo * (forward * (up * 1.3f) + Vector3.down * up), Heel = undo * (forward * (up * -0.5f) + Vector3.down * up) }; }
             Hand Fist(string s) { var h = named["hand" + s]; Vector3 grip = named["grip" + s].position - h.position, along = grip.normalized, thumb = Vector3.ProjectOnPlane(forward, along).normalized; var undo = Quaternion.Inverse(h.rotation); return new Hand { Limb = Bend("arm" + s, "fore" + s, "hand" + s, h.position), Grip = undo * grip, Thumb = undo * thumb, Knuckles = undo * along }; }
             legL = Step("L"); legR = Step("R"); handL = Fist("L"); handR = Fist("R");
-            foreach (var name in new[] { "F", "B", "L", "R", "FL", "FR", "SL", "SR", "BL", "BR" })
+            foreach (var name in new[] { "tailF", "tailB", "tailL", "tailR", "tailFL", "tailFR", "tailSL", "tailSR", "tailBL", "tailBR", "gownFL", "gownFR", "gownOL", "gownOR", "gownSL", "gownSR", "gownBL", "gownBR", "capeL", "capeB", "capeR", "scarfL", "scarfR", "hairB", "hairL", "hairR" }) // tails and gowns hang from the hips, capes and scarves from the chest, hair from the head
             {
-                if (!named.ContainsKey("tail" + name + "0")) continue; var links = new[] { named[$"tail{name}0"], named[$"tail{name}1"], named[$"tail{name}2"] }; var c = new Cloth { Bones = links, Turn = Array.ConvertAll(links, b => b.rotation), Now = new Vector3[4], Was = new Vector3[4] };
-                c.Rest = new[] { links[0].position, links[1].position, links[2].position, links[2].position * 2 - links[1].position }; c.Step = Vector3.Distance(c.Rest[0], c.Rest[1]); c.Out = c.Rest[1] - hips.position; c.Out.y = 0; c.Out.Normalize(); cloths.Add(c);
+                if (!named.ContainsKey(name + "0")) continue; var links = new[] { named[name + "0"], named[name + "1"], named[name + "2"] }; var on = name[0] == 't' || name[0] == 'g' ? hips : name[0] == 'h' ? head : chest; var c = new Cloth { On = on, OnTurn = on.rotation, OnAt = on.position, Body = on != hips, Round = name[0] == 'g', Room = name.Length > 5 ? 0.165f : 0.13f /* between two tails beside each other the cloth goes straight, and so closer to the leg */, Bones = links, Turn = Array.ConvertAll(links, b => b.rotation), Now = new Vector3[4], Was = new Vector3[4] };
+                c.Rest = new[] { links[0].position, links[1].position, links[2].position, links[2].position * 2 - links[1].position }; c.Step = Vector3.Distance(c.Rest[0], c.Rest[1]); c.Out = c.Rest[1] - hips.position; c.Out.y = 0; c.Out.Normalize(); if (c.Body) { c.Out = -forward; c.Room = 9; for (int i = 1; i < 4; i++) c.Room = Mathf.Min(c.Room, Off(c.Rest[i], hips.position, neck.position)); c.Room *= 0.92f; } cloths.Add(c);
             }
 
             // The clips play on a Humanoid made from this very skeleton. The game says at what moment, so nothing here has a clock of its own
-            var animator = body.GetComponent<Animator>(); if (animator == null) animator = body.AddComponent<Animator>(); animator.avatar = Human.Of(role, body, named, facing); animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var animator = body.GetComponent<Animator>(); if (animator == null) animator = body.AddComponent<Animator>(); animator.avatar = Human.Of(model, body, named, facing); animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             graph = PlayableGraph.Create("Puppet"); graph.SetTimeUpdateMode(DirectorUpdateMode.Manual); mixer = AnimationMixerPlayable.Create(graph, 0); AnimationPlayableOutput.Create(graph, "Body", animator).SetSourcePlayable(mixer); graph.Play();
             bones = Array.ConvertAll(joints, n => named[n]); pose = new Quaternion[bones.Length]; arms = new Quaternion[bones.Length]; last = new Quaternion[bones.Length]; before = new Quaternion[bones.Length]; settles = new Settle[bones.Length];
         }
@@ -255,7 +256,8 @@ namespace RealmRun
             if (cloths.Count == 0) return; Vector3 moved = fresh ? Vector3.zero : hip - lastHip; if (moved.magnitude > 3) moved = Vector3.zero; float h = Mathf.Clamp(dt, 0, 0.034f); Vector3 wind = dt > 0 ? Vector3.ClampMagnitude(-moved / dt, 30) * 0.75f : Vector3.zero;
             foreach (var c in cloths)
             {
-                Vector3 At(int i) => hip + q * (c.Rest[i] - hipsAt) * size; Vector3 outward = q * c.Out; float step = c.Step * size;
+                // Tails go by the hips as the clip left them. What hangs higher up goes by the head or the chest it hangs from
+                var was = c.Body ? c.On.rotation * Quaternion.Inverse(c.OnTurn) : q; Vector3 from = c.Body ? c.On.position : hip, at = c.Body ? c.OnAt : hipsAt; Vector3 At(int i) => from + was * (c.Rest[i] - at) * size; Vector3 outward = (c.Body ? chest.rotation * Quaternion.Inverse(chestTurn) : q) * c.Out; float step = c.Step * size;
                 if (fresh) for (int i = 0; i < 4; i++) c.Now[i] = c.Was[i] = At(i);
                 else if (dt > 0) for (int i = 1; i < 4; i++)
                 {
@@ -265,18 +267,20 @@ namespace RealmRun
                 c.Now[0] = At(0);
                 if (dt > 0 || fresh) for (int turns = 0; turns < 2; turns++) for (int i = 1; i < 4; i++)
                 {
-                    var p = c.Now[i]; p = Vector3.Lerp(p, c.Now[i - 1] + (At(i) - At(i - 1)), i == 1 ? 0.30f : 0.10f); p = Clear(p, outward, legL.Limb); p = Clear(p, outward, legR.Limb); p = Vector3.Lerp(p, At(i), lying); if (floor > -9) p.y = Mathf.Max(p.y, floor + 0.03f);
+                    var p = c.Now[i]; p = Vector3.Lerp(p, c.Now[i - 1] + (At(i) - At(i - 1)), i == 1 ? 0.30f : 0.10f); if (c.Body) p = Off(p, outward, hips.position, neck.position, c.Room * size); p = Clear(p, outward, legL.Limb, c); p = Clear(p, outward, legR.Limb, c); p = Vector3.Lerp(p, At(i), lying); if (floor > -9) p.y = Mathf.Max(p.y, floor + 0.03f);
                     c.Now[i] = c.Now[i - 1] + (p - c.Now[i - 1]).normalized * step;
                 }
-                for (int i = 0; i < 3; i++) { Vector3 rest = q * (c.Rest[i + 1] - c.Rest[i]), now = c.Now[i + 1] - c.Now[i]; var b = c.Bones[i]; b.rotation = Quaternion.FromToRotation(rest, now) * q * c.Turn[i]; if (i > 0) b.position = c.Now[i]; }
+                for (int i = 0; i < 3; i++) { Vector3 rest = was * (c.Rest[i + 1] - c.Rest[i]), now = c.Now[i + 1] - c.Now[i]; var b = c.Bones[i]; b.rotation = Quaternion.FromToRotation(rest, now) * was * c.Turn[i]; if (i > 0) b.position = c.Now[i]; }
             }
         }
 
-        Vector3 Clear(Vector3 p, Vector3 outward, Limb leg)
+        Vector3 Clear(Vector3 p, Vector3 outward, Limb leg, Cloth c)
         {
-            Vector3 a = leg.A.position, k = leg.B.position, f = leg.C.position; return Off(Off(p, outward, a, k), outward, k, f);
+            Vector3 a = leg.A.position, k = leg.B.position, f = leg.C.position; float room = (c.Body ? 0.13f : c.Room) * size; if (c.Round) { var thigh = (k - a).normalized; var across = (legL.Limb.A.position - legR.Limb.A.position).normalized; if (Mathf.Abs(Vector3.Dot(outward, across)) < 0.95f) outward = Vector3.ProjectOnPlane(outward, across); /* or the front slides off to the outside of the leg */ var over = Vector3.ProjectOnPlane(outward, thigh); if (over.sqrMagnitude > 0.01f) outward = over.normalized; room *= 0.85f; } // a skirt that is closed lies over a thigh that comes up; an open coat falls to either side of it
+            return Off(Off(p, outward, a, k, room), outward, k, f, room);
         }
-        Vector3 Off(Vector3 p, Vector3 outward, Vector3 s, Vector3 e) { float room = 0.13f * size; var d = e - s; var gap = p - (s + d * Mathf.Clamp01(Vector3.Dot(p - s, d) / d.sqrMagnitude)); float along = Vector3.Dot(gap, outward); return gap.magnitude < room || along < 0 && Vector3.ProjectOnPlane(gap, outward).magnitude < room ? p + outward * (room - along) : p; }
+        static float Off(Vector3 p, Vector3 s, Vector3 e) { var d = e - s; return (p - (s + d * Mathf.Clamp01(Vector3.Dot(p - s, d) / d.sqrMagnitude))).magnitude; } // how far it is from a line
+        Vector3 Off(Vector3 p, Vector3 outward, Vector3 s, Vector3 e, float room) { var d = e - s; var gap = p - (s + d * Mathf.Clamp01(Vector3.Dot(p - s, d) / d.sqrMagnitude)); float along = Vector3.Dot(gap, outward); return gap.magnitude < room || along < 0 && Vector3.ProjectOnPlane(gap, outward).magnitude < room ? p + outward * (room - along) : p; }
     }
 
     /// <summary>The streak a blade leaves in the air. It is kept from the body it belongs to, so it moves along with him.</summary>
@@ -309,31 +313,35 @@ namespace RealmRun
     /// <summary>Hands out puppets to whoever is in sight, and takes them back.</summary>
     public sealed class Troupe : IDisposable
     {
-        readonly Transform parent; readonly ModelDrawer models; readonly Dictionary<object, Puppet> on = new Dictionary<object, Puppet>(); readonly Dictionary<Role, Stack<Puppet>> resting = new Dictionary<Role, Stack<Puppet>>(); readonly Dictionary<Role, Material[]> dress = new Dictionary<Role, Material[]>(); readonly List<object> gone = new List<object>(); readonly Material shadow;
+        readonly Transform parent; readonly ModelDrawer models; readonly Dictionary<object, Puppet> on = new Dictionary<object, Puppet>(); readonly Dictionary<string, Stack<Puppet>> resting = new Dictionary<string, Stack<Puppet>>(); readonly Dictionary<string, Material[]> dress = new Dictionary<string, Material[]>(); readonly List<object> gone = new List<object>(); readonly Material shadow;
+
+        /// <summary>Whose model the hero wears, from Resources/Models.</summary>
+        public string Hero = nameof(Role.Hero);
+        string ModelOf(Role r) => r == Role.Hero ? Hero : r.ToString();
 
         public Troupe(Transform parent, ModelDrawer models)
         {
             this.parent = parent; this.models = models; shadow = new Material(Resources.Load<Shader>("Shadow")); shadow.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            foreach (Role r in Enum.GetValues(typeof(Role))) { resting[r] = new Stack<Puppet>(); for (int i = 0; i < (r == Role.Grunt ? 8 : r == Role.Blade ? 4 : r == Role.Twin ? 3 : r == Role.Hero || r == Role.King ? 1 : 2); i++) Rest(Make(r)); } // ready before the run, so nothing stutters
+            foreach (Role r in Enum.GetValues(typeof(Role))) { for (int i = 0; i < (r == Role.Grunt ? 8 : r == Role.Blade ? 4 : r == Role.Twin ? 3 : r == Role.Hero || r == Role.King ? 1 : 2); i++) Rest(Make(r)); } // ready before the run, so nothing stutters
         }
 
         Puppet Make(Role r)
         {
-            if (!dress.TryGetValue(r, out var set))
+            string model = ModelOf(r); if (!dress.TryGetValue(model, out var set))
             {
-                var m = new Material(Resources.Load<Material>("Figure")) { mainTexture = Resources.Load<Texture2D>("Textures/" + r), enableInstancing = false }; m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f)); m.SetFloat("_Fire", 0.45f); m.SetColor("_Edge", r == Role.Hero ? new Color(0.30f, 0.78f, 1.05f) : new Color(1.45f, 1.15f, 0.95f)); m.SetFloat("_Lift", r == Role.Hero ? 1.3f : 2.4f); /* by night he is edged in ice and everybody else in bone */ ModelDrawer.Air(m); dress[r] = set = new[] { m, shadow };
+                var m = new Material(Resources.Load<Material>("Figure")) { mainTexture = Resources.Load<Texture2D>("Textures/" + model), enableInstancing = false }; m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f)); m.SetFloat("_Fire", 0.45f); m.SetColor("_Edge", r == Role.Hero ? new Color(0.30f, 0.78f, 1.05f) : new Color(1.45f, 1.15f, 0.95f)); m.SetFloat("_Lift", r == Role.Hero ? 1.3f : 2.4f); /* by night he is edged in ice and everybody else in bone */ ModelDrawer.Air(m); dress[model] = set = new[] { m, shadow };
             }
-            return new Puppet(r, set, parent);
+            return new Puppet(r, model, set, parent);
         }
-        void Rest(Puppet p) { p.Show(false); resting[p.Role].Push(p); }
+        void Rest(Puppet p) { p.Show(false); if (!resting.TryGetValue(p.Model, out var pile)) resting[p.Model] = pile = new Stack<Puppet>(); pile.Push(p); }
 
         public void Draw(List<Figure> cast, float dt)
         {
             foreach (var p in on.Values) p.Seen = false;
             foreach (var f in cast)
             {
-                if (on.TryGetValue(f.Who, out var p) && p.Role != f.Role) { Rest(p); on.Remove(f.Who); p = null; }
-                if (p == null) { p = resting[f.Role].Count > 0 ? resting[f.Role].Pop() : Make(f.Role); on[f.Who] = p; p.Show(true); }
+                if (on.TryGetValue(f.Who, out var p) && p.Model != ModelOf(f.Role)) { Rest(p); on.Remove(f.Who); p = null; }
+                if (p == null) { p = resting.TryGetValue(ModelOf(f.Role), out var pile) && pile.Count > 0 ? pile.Pop() : Make(f.Role); on[f.Who] = p; p.Show(true); }
                 p.Seen = true; p.Pose(f, dt, models);
             }
             gone.Clear(); foreach (var pair in on) if (!pair.Value.Seen) gone.Add(pair.Key); foreach (var who in gone) { Rest(on[who]); on.Remove(who); }

@@ -57,7 +57,7 @@ The Android build is signed with Unity's debug key, so it installs from the file
 | `Assets/RealmRun/Core/Look` | Who does what and when, the camera, and which model goes where. `Clips.cs` lists every movement and when each cut lands. The hall's grey shapes are still laid out here, unseen |
 | `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` plays the characters' clips, `ModelDrawer.cs` draws the rest. `Night.cs` says how a gate is lit. `Dev.cs` is the menu for testing. `Hud.cs`, `Growing.cs`, `ForgePage.cs` and `Credits.cs` are the screens, `Storage.cs` keeps the save, `Ui.cs` and `Forged.cs` the pieces they are made of, `Sounds.cs` plays the sound, and `GateRoom.cs` is the gate you stand in front of on the menu |
 | `Assets/RealmRun/Resources` | The models, their movements, their textures, the shaders, the fonts, the music, the sounds and the credits. The pictures in `Icons` are taken from the models, and `Textures/Ranks.png` holds the gates' letters: after changing a model, the font or the gates, choose Realm Run > Take the pictures again |
-| `Art` | The same models as Blender files, the clips in `Moves` with the script that packs them, the title as a drawing, and the raw sounds with the scripts that build them |
+| `Art` | The same models as Blender files, the clips in `Moves` with the script that packs them, the line-up in `Cast` with the script that builds it (`bash Art/Cast/build.sh`), the title as a drawing, and the raw sounds with the scripts that build them |
 | `docs/ANIMATION.md` | How things move, and the standard for anything new that does |
 | `Prototype` | The web version, kept to compare against |
 | `docs/AUDIO.md` | How the sound works, and the rules to keep |

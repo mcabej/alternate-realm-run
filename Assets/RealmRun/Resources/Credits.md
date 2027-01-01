@@ -15,6 +15,20 @@ His coat, armour, boots and gloves were made for this game.
 | Hero's head and hair | HairSample_Male | pixiv (VRoid Studio) | CC0 |
 | Hero's body | Human Base Meshes | Blender Studio | CC0 |
 
+## The line-up
+
+Six people the hero could look like, tried out on staging. Their capes, scarf and beard were made for this game. Their faces and hair come from samples that pixiv gives away as CC0, not from the presets inside VRoid Studio, which have terms of their own.
+
+| In the game | Model | By | Licence |
+| --- | --- | --- | --- |
+| Faces and hair | HairSample_Female, HairSample_Male, Sendagaya Shibu | pixiv (VRoid Studio) | CC0 |
+| Faces and hair | Sendagaya Shino, Sakurada Fumiriya | pixiv (VRoid Studio) | CC0 |
+| Ember's hoodie | HairSample_Male | pixiv (VRoid Studio) | CC0 |
+| Night's gown | Sendagaya Shibu, Darkness version | pixiv (VRoid Studio) | CC0 |
+| Knight's armour | [Armored Guard Knight Rig](https://sketchfab.com/3d-models/b7bba7eddb13470b88eb8b24531cb6b3) | SuperKapoo913 (DM-913) | CC BY 4.0 |
+| Giant's armour | [Overlord](https://sketchfab.com/3d-models/4e61da8bb7f3440db3df42ee26c4b797) | bumstrum (DJMaesen) | CC BY 4.0 |
+| Frost's armour | [knight of the blood order](https://sketchfab.com/3d-models/98a655cb943d41d68974848ac2409559) | bumstrum (DJMaesen) | CC BY 4.0 |
+
 ## The enemies
 
 | In the game | Model | By | Licence |
