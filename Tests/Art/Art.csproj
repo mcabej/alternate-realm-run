@@ -14,8 +14,7 @@
     <Compile Include="Fbx.cs" />
     <Compile Include="../Hall/Inside.cs" />
     <Compile Include="../Hall/OnePiece.cs" />
-    <Compile Include="../Gates/Gates.cs" />
-    <Compile Include="../Gates/Ahead.cs" />
+    <Compile Include="../Gates/*.cs" />
     <Compile Include="$(Core)/**/*.cs" />
   </ItemGroup>
 </Project>

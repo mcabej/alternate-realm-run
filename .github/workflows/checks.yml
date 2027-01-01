@@ -17,14 +17,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: echo "names=$(Tests/check.sh --list | jq -Rc 'split(" ")')" >> "$GITHUB_OUTPUT"
+
   check:
     name: ${{ matrix.check }}
+    needs: find
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        check: [format, metas, save, sound, art, hall, bosspace, gates, parity]
+        check: ${{ fromJSON(needs.find.outputs.names) }}
     steps:
       - uses: actions/checkout@v7
 

@@ -219,6 +219,7 @@ static class SoundTest
         // Every swing, by when it peaks, to hold against when the blows land
         var swings = new List<double>();
         var warns = new List<double>();
+        var warnings = new HashSet<Cue>(); // of every kind of blow so far
         var lands = new List<(double at, bool red)>();
         Blow blow = null;
         double left = 9;
@@ -248,6 +249,7 @@ static class SoundTest
                 around = ears.Around;
                 to?.WriteLine($"around {N(clock)} {around}");
             }
+            warnings.Add(session.Run?.Fight?.Attack?.Now.Kind.Sound.Warning);
             foreach (var p in ears.Plays)
             {
                 t.Plays++;
@@ -260,13 +262,13 @@ static class SoundTest
                     recent.Dequeue();
                 t.Most = Math.Max(t.Most, recent.Count);
                 double peak = clock + p.Delay + (p.Cue.Peak - p.Skip);
-                if (p.Cue.Bus == Bus.Threats && p.Cue.Peak > 0 && p.Cue != Cues.Warn)
+                if (p.Cue.Bus == Bus.Threats && p.Cue.Peak > 0 && !warnings.Contains(p.Cue))
                 {
                     swings.Add(peak);
                     if (p.Skip > 0.03)
                         t.Short++;
                 }
-                if (p.Cue == Cues.Warn)
+                if (warnings.Contains(p.Cue))
                     warns.Add(peak);
                 to?.WriteLine(
                     $"play {N(clock + p.Delay)} {p.Cue.File(p.Take)} {N(p.Volume)} {N(p.Pitch)} {N(p.Pan)} {N(p.Skip)} {(int)p.Cue.Bus}"
@@ -349,7 +351,7 @@ static class SoundTest
             var now = a?.Now; // a blow lands as its time runs out, unless it was parried or called off first
             if (blow != null && before == blow && !parried && left > 0 && (now == blow ? a.Left <= 0 && !a.Parried : left < dt))
             {
-                lands.Add((clock + (now == blow ? a.Left : 0) / session.Pace, blow.Kind != BlowKind.Cut));
+                lands.Add((clock + (now == blow ? a.Left : 0) / session.Pace, blow.Kind.Red));
                 blow = null;
             }
             if (duel != null && ahead == duel && due > 0 && duel.Coming && duel.Due <= 0)

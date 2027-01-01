@@ -176,7 +176,7 @@ namespace RealmRun
             i.Coming = false;
             i.Swung = 1;
             i.Past = true; // it lands, and he is behind you
-            if (Math.Abs(i.X - you.X) < 1.4 && Math.Abs(you.Y - i.Y) < 1.3 && health.Hurt(BlowKind.Cut))
+            if (Math.Abs(i.X - you.X) < 1.4 && Math.Abs(you.Y - i.Level) < 1.3 && BlowKind.Cut.Harm(health, you))
             {
                 tally.AddBlow(false);
                 lateTap = 0.2;

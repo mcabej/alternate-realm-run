@@ -81,18 +81,18 @@ namespace RealmRun
             a.Time += dt;
             var b = a.Now;
             // he follows you until he commits
-            if (a.Left > (b.Kind == BlowKind.Slam ? 0.5 : 0.16))
+            if (a.Left > b.Kind.Commits)
                 a.Aim += Clamp(you.X - a.Aim, -8.5 * dt, 8.5 * dt);
             swordplay.ParryIfWanted();
             if (fight.Attack != a)
                 return;
-            if (a.Left < 0.03 && Beats(a, b))
+            if (a.Left < 0.03 && b.Kind.Beaten(a, you))
                 b.Beaten = true;
             if (a.Left > -LateBy)
                 return;
             if (b.Beaten)
                 Dodged(a, b);
-            else if (health.Hurt(b.Kind))
+            else if (b.Kind.Harm(health, you))
             {
                 tally.AddBlow(false);
                 swordplay.Hurt(b.Kind);
@@ -102,32 +102,15 @@ namespace RealmRun
             Next(a, b);
         }
 
-        bool Beats(Attack a, Blow b)
-        {
-            bool inLine = b.Far && b.Kind == BlowKind.Cut || Math.Abs(you.X - a.Aim) < (b.Kind == BlowKind.Slam ? 0.95 : 1.15);
-            return b.Kind == BlowKind.Cut ? a.Parried || !inLine
-                : b.Kind == BlowKind.Low ? you.Y > 0.35
-                : b.Kind == BlowKind.High ? you.SlideLeft > 0
-                : !inLine;
-        }
-
         void Dodged(Attack a, Blow b)
         {
             if (a.Parried)
                 return;
-            bool wave = b.Far && b.Kind != BlowKind.Slam;
             tally.AddBlow(true);
-            moment.Add(
-                new GameEvent
-                {
-                    Kind = EventKind.Dodge,
-                    Blow = b.Kind,
-                    Flag = !wave,
-                }
-            );
-            if (b.Kind == BlowKind.Cut)
+            moment.Add(new GameEvent { Kind = EventKind.Dodge, Flag = b.Kind.Red && !b.IsWave });
+            if (b.Kind.CanParry)
                 return;
-            a.Foe.Open = wave ? 0 : OpenDodge * (b.Far ? 1.6 : 1);
+            a.Foe.Open = b.IsWave ? 0 : OpenDodge * (b.Far ? 1.6 : 1);
             a.Foe.OpenByDodge = true;
             a.Foe.Rest = 1.5;
         }
@@ -144,13 +127,14 @@ namespace RealmRun
                 new GameEvent
                 {
                     Kind = EventKind.Swing,
+                    X = a.Aim,
                     Blow = b.Kind,
-                    Flag = b.Far && b.Kind == BlowKind.Slam,
+                    Flag = b.Leaps,
                 }
             );
             bool over = a.Index == a.Blows.Count;
             if (over || a.Now.Foe != a.Foe)
-                a.Foe.Y = 0;
+                a.Foe.Y = a.Foe.Flies;
             if (!over)
             {
                 a.Foe = a.Now.Foe;

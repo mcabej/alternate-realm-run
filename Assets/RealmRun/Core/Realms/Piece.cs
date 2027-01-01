@@ -17,5 +17,13 @@ namespace RealmRun
             Length = length;
             Make = make;
         }
+
+        /// <summary>At this speed nobody gets through it without a wall to run on, or somebody in it hangs on one.</summary>
+        public bool NeedsWall(double speed)
+        {
+            var course = new Course();
+            Make(new Layer(course, new Chance(1), false, 0, 1));
+            return course.Items.Exists(i => i.NeedsWall) || !Tuning.CanJump(course.WidestGap(), speed);
+        }
     }
 }

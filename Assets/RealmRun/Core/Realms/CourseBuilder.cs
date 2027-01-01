@@ -12,6 +12,9 @@ namespace RealmRun
         const double Gap = 7; // room between pieces at 16 metres a second
 
         readonly Kit kit;
+        readonly IReadOnlyList<Piece> pieces,
+            opening,
+            duels;
         readonly Visit visit;
         readonly GateTuning gate;
         readonly Chance chance,
@@ -23,12 +26,17 @@ namespace RealmRun
         string lastDuel = "";
         double at = 34;
 
-        public CourseBuilder(Kit kit, Visit visit, Chance chance)
+        /// <summary>walled: there are walls along the course. Without them, whatever needs one is left out.</summary>
+        public CourseBuilder(Kit kit, bool walled, Visit visit, Chance chance)
         {
             this.kit = kit;
             this.visit = visit;
             this.chance = chance;
             gate = visit.Gate;
+            IReadOnlyList<Piece> Passable(IReadOnlyList<Piece> all) => all.Where(p => CanPass(p, walled, gate)).ToList();
+            pieces = Passable(kit.Pieces);
+            opening = Passable(kit.Opening);
+            duels = Passable(kit.Duels);
             crowd = chance.Copy();
             tempers = new Tempers(crowd);
             offer = visit.Offer.ToList();
@@ -39,7 +47,7 @@ namespace RealmRun
             for (int stretch = 0; stretch < Stretches; stretch++)
             {
                 double level = Math.Min(kit.Nastiest, LevelOf(gate, stretch) + Deeper);
-                var fit = kit.Pieces.Where(p => Fits(p, level)).ToList();
+                var fit = pieces.Where(p => Fits(p, level)).ToList();
                 for (int n = 0; n < PiecesEach; n++)
                     AddPiece(stretch, n, level, fit);
                 at += 12;
@@ -59,9 +67,12 @@ namespace RealmRun
         /// <summary>The gentle ones drop out as it gets harder.</summary>
         static bool Fits(Piece piece, double level) => piece.Level <= level && piece.Level > level - 3;
 
+        static bool CanPass(Piece piece, bool walled, GateTuning gate) => walled || !piece.NeedsWall(gate.Speed);
+
         /// <summary>Whether a trip that starts at this gate could ever meet the piece in it.</summary>
-        public static bool Meets(Kit kit, Piece piece, GateTuning gate) =>
-            Enumerable
+        public static bool Meets(Kit kit, bool walled, Piece piece, GateTuning gate) =>
+            CanPass(piece, walled, gate)
+            && Enumerable
                 .Range(0, Stretches)
                 .Select(stretch => Math.Min(kit.Nastiest, LevelOf(gate, stretch)))
                 .Any(level => kit.Duels.Contains(piece) ? piece.Level <= level : Fits(piece, level));
@@ -70,10 +81,10 @@ namespace RealmRun
         void AddPiece(int stretch, int n, double level, List<Piece> fit)
         {
             var piece = Choose(fit, level);
-            if (visit.Easiest && stretch == 0 && n < kit.Opening.Count)
-                piece = kit.Opening[n];
+            if (visit.Easiest && stretch == 0 && n < opening.Count)
+                piece = opening[n];
             used.Add(piece.Name);
-            bool duel = kit.Duels.Count > 0 && IsDuel(stretch, n);
+            bool duel = duels.Count > 0 && IsDuel(stretch, n);
             if (duel)
                 piece = ChooseDuel(level);
             double size = duel ? DuelSize(gate) : 1;
@@ -99,8 +110,8 @@ namespace RealmRun
 
         Piece ChooseDuel(double level)
         {
-            var fit = kit.Duels.Where(p => p.Level <= level && p.Name != lastDuel && (level < 2.6 || p.Level > 1)).ToList();
-            var piece = fit.Count > 0 ? crowd.Pick(fit) : crowd.Pick(new[] { kit.Duels[0] });
+            var fit = duels.Where(p => p.Level <= level && p.Name != lastDuel && (level < 2.6 || p.Level > 1)).ToList();
+            var piece = fit.Count > 0 ? crowd.Pick(fit) : crowd.Pick(new[] { duels[0] });
             lastDuel = piece.Name;
             return piece;
         }
