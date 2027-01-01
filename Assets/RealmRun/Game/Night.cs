@@ -8,8 +8,7 @@ namespace RealmRun
     /// </summary>
     public static class Night
     {
-        const float FireReach = 6.9f,
-            AuraReach = 3.2f,
+        const float AuraReach = 3.2f,
             Pierce = 0.7f;
         const float Sight = 1.66f,
             From = 1.26f,
@@ -26,6 +25,7 @@ namespace RealmRun
             glow = Id("Glow"),
             mist = Id("Mist"),
             rift = Id("Rift"),
+            wet = Id("Wet"),
             hero = Id("Hero"),
             aura = Id("Aura"),
             sight = Id("Sight"),
@@ -89,11 +89,12 @@ namespace RealmRun
             Shader.SetGlobalFloat(pierce, Pierce); // vectors, so no colour space gets at them
             Shader.SetGlobalVector(fill, ToUnity.Color(night.Fill) * dusk);
             Shader.SetGlobalVector(moon, ToUnity.Color(night.Moon) * dusk);
-            Shader.SetGlobalVector(fire, With(ToUnity.Color(night.Fire) * burns, FireReach));
+            Shader.SetGlobalVector(fire, With(ToUnity.Color(night.Fire) * burns, night.Torchlight));
             Shader.SetGlobalVector(ember, ToUnity.Color(night.Ember) * burns);
             Shader.SetGlobalVector(glow, Color.Lerp(ToUnity.Color(night.Glow) * dusk, ToUnity.Color(night.Wrath), wrath));
             Shader.SetGlobalVector(mist, ToUnity.Color(night.Mist));
-            Shader.SetGlobalVector(rift, ToUnity.Color(night.Rift));
+            Shader.SetGlobalVector(rift, With(ToUnity.Color(night.Rift), night.Abyss));
+            Shader.SetGlobalFloat(wet, night.Wet);
             Shader.SetGlobalVector(aura, With(ToUnity.Color(night.Aura), AuraReach));
         }
 
