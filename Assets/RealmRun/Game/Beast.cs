@@ -6,11 +6,13 @@ namespace RealmRun
     /// <summary>A creature with a skeleton of its own. It plays the clip its Figure asks for, and goes from one to the next without a jump.</summary>
     sealed class Beast : Actor
     {
+        const float Supple = 85; // degrees its neck turns at most
         readonly Transform[] bones; // the hips, and all that hangs from them
         readonly Quaternion[] pose;
         readonly Transition transition;
         readonly ClipPlayer player;
         readonly Transform head;
+        readonly Transform[] neck; // from the lowest bone up to the head, which share a turn of it
         readonly Vector3 left,
             right,
             ahead; // its eyes, and where they look, as its head has them
@@ -24,6 +26,7 @@ namespace RealmRun
             pose = new Quaternion[bones.Length];
             transition = new Transition(bones.Length);
             head = doll.Bones[BeastRole.Head];
+            neck = new[] { head.parent.parent, head.parent, head };
             var eye = new Vector3((float)role.Eye.X, (float)role.Eye.Y, (float)role.Eye.Z);
             var modelled = doll.Modelled(head);
             right = modelled.MultiplyPoint3x4(eye);
@@ -34,8 +37,9 @@ namespace RealmRun
 
         public override void Dispose() => player.Dispose();
 
-        protected override void Bend(Figure f, float dt, ModelDrawer models)
+        protected override void Bend(Figure figure, float dt, ModelDrawer models)
         {
+            var f = (Animal)figure;
             Doll.Place(f, out _, out _, out _);
             player.Play(f.Move, f.At);
             for (int i = 0; i < bones.Length; i++)
@@ -45,6 +49,7 @@ namespace RealmRun
             for (int i = 0; i < bones.Length; i++)
                 bones[i].localRotation = pose[i];
             bones[0].localPosition = hips;
+            Watch(new Vector3((float)f.Watches.X, 0, -(float)f.Watches.Z));
             move = f.Move;
             cue = f.Cue;
             if (Night.On && Role.Eyes is Tint calm && f.Awake)
@@ -56,6 +61,17 @@ namespace RealmRun
                     calm,
                     f.Heat
                 );
+        }
+
+        void Watch(Vector3 way)
+        {
+            if (way == Vector3.zero)
+                return;
+            var looks = head.TransformDirection(ahead);
+            looks.y = 0;
+            float turn = Mathf.Clamp(Vector3.SignedAngle(looks, way, Vector3.up), -Supple, Supple) * way.magnitude / neck.Length;
+            foreach (var bone in neck)
+                bone.rotation = Quaternion.AngleAxis(turn, Vector3.up) * bone.rotation;
         }
     }
 }
