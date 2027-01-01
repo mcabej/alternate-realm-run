@@ -42,7 +42,7 @@ static class SoundTest
             Listen(args.Length > 2 ? int.Parse(args[2]) : 1, 5, w);
             return 0;
         }
-        int wrong = Files() + Listed() + Shared() + Cut();
+        int wrong = Files() + Listed() + Shared() + Cut() + Newcomers.Check();
         wrong += Realms.All.Sum(Check);
         Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG");
         return wrong;

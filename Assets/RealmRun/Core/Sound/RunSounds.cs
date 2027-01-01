@@ -39,7 +39,7 @@ namespace RealmRun
                     ears.Say(Cues.ChainLost);
                     break;
                 case EventKind.Aim:
-                    ears.Say(Cues.BladeEffort, -4);
+                    e.Mob.Aims(ears);
                     break;
                 case EventKind.Power:
                     ears.Say(Cues.Power);
