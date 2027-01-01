@@ -8,7 +8,7 @@ namespace RealmRun
         static readonly Kit kit = new Kit(
             pieces: ForestPieces.All,
             garrisons: ForestGarrisons.All,
-            king: (x, z, tough, hardy) => new King(x, z, tough, hardy),
+            king: (x, z, tough, hardy) => new AlphaWolf(x, z, tough, hardy),
             nastiest: 6
         );
 
@@ -29,7 +29,7 @@ namespace RealmRun
             Creatures.Blade,
             Creatures.Twin,
             Creatures.Brute,
-            Creatures.King,
+            AlphaBody.Creature,
         };
 
         public override bool LiesBehind(int tier) => false; // still rough: only the dev menu leads here
