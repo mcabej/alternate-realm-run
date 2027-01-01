@@ -31,7 +31,7 @@ From how [Naughty Dog's and BioWare's Jonathan Cooper](https://www.gamedeveloper
 1. Get one that may be used in a game that is sold. All of today's come from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (CC0), which has about 250. Put the `.glb` in `Art/Moves`. Add a row to `Credits.md` if it comes from anywhere else.
 2. `blender -b --factory-startup --python Art/moves.py` packs them all into `Resources/Moves/Moves.fbx`.
 3. In `ArtImport.cs`, make the number in `GetVersion` one higher, or Unity may keep what it read before.
-4. Add it to `Clip` and to the table in `Clips.cs`, in the same place in both.
+4. Add it to `Clips.cs` with the seconds it lasts. `Tests/Art` holds both against the file.
 5. For a cut, add a `Swing` with its four moments, in seconds: where it starts, where he is wound up, where it lands and where the blade has stopped. Read them off the clip, by how fast the point of the blade goes. Do not guess.
 6. For running, read off when the ball of each foot is down and how fast it goes back, and put that in `Clips.RunAt`.
 
