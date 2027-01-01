@@ -23,10 +23,14 @@ namespace RealmRun
         public readonly SaveData Save;
         public readonly Look Look;
         public readonly Controls Controls;
+        public readonly Home Home;
 
         // nothing while the menu is up
         public Run Run { get; private set; }
         public Page Page { get; private set; }
+
+        /// <summary>The room you are in, or nothing.</summary>
+        public Room Room { get; private set; }
 
         // the hall that rolls by behind the menu
         public Run Demo { get; private set; }
@@ -52,15 +56,21 @@ namespace RealmRun
             Save = save;
             Look = look;
             this.newSeed = newSeed;
-            this.clock = clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             Controls = new Controls(() => Playing ? Run : null, () => CountDown > 0);
             save.Repair();
-            MakeRooms();
+            Home = new Home(save, Changed, clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
             ShowMenu();
         }
 
         /// <summary>Writes the save down. For a switch somebody has just flicked.</summary>
         public void Keep() => Saved?.Invoke();
+
+        // Something was bought, chosen or moved: write it down and show it
+        void Changed()
+        {
+            Saved?.Invoke();
+            PageChanged?.Invoke();
+        }
 
         bool Playing => Run != null && Run.Active && !Paused;
 
@@ -94,7 +104,7 @@ namespace RealmRun
 
         public void ShowMenu()
         {
-            PassTime();
+            Home.PassTime();
             Run = null;
             Room = null;
             Paused = false;
@@ -151,6 +161,22 @@ namespace RealmRun
             Save.wallet.Add(Goods.Coins, Run.Pot);
             Saved?.Invoke();
             ShowMenu();
+        }
+
+        public void Visit(Room room)
+        {
+            Home.PassTime();
+            Room = room;
+            room.Enter();
+            Page = Page.Room;
+            PageChanged?.Invoke();
+        }
+
+        /// <summary>Somebody comes back to the game after leaving it open behind something else.</summary>
+        public void Return()
+        {
+            if (Run == null && Home.PassTime())
+                PageChanged?.Invoke();
         }
 
         void ShowEnd()

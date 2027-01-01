@@ -13,7 +13,7 @@ namespace RealmRun
             Opened = -1;
     }
 
-    // Between runs: levels, points and ranks. The rooms of the base are in Core/Home
+    // Between runs: levels, points and ranks.
     public sealed partial class Session
     {
         public Gain Gain { get; private set; } = new Gain();
@@ -40,8 +40,7 @@ namespace RealmRun
                     Save.Gate = t + 1;
                 }
             }
-            foreach (var room in Rooms)
-                room.Hear(r);
+            Home.Hear(r);
             Saved?.Invoke();
         }
 

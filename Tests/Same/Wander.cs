@@ -140,7 +140,7 @@ sealed class Wander
         if (Chance(0.02))
             session.ShowHunter();
         else if (Chance(0.02))
-            session.Visit(session.Forge);
+            session.Visit(session.Home.Forge);
         else if (Chance(0.05))
             Start();
     }
@@ -177,9 +177,9 @@ sealed class Wander
     void InForge()
     {
         if (Chance(0.05))
-            session.Forge.Tap(Any<Weapon>());
+            session.Home.Forge.Tap(Any<Weapon>());
         if (Chance(0.1))
-            session.Forge.Tap(Any<ComboKind>());
+            session.Home.Forge.Tap(Any<ComboKind>());
         if (Chance(0.02))
             session.ShowMenu();
     }
@@ -296,8 +296,8 @@ sealed class Wander
             session.StatWords(Stat.Strength),
             session.StatWords(Stat.Vitality),
             session.StatWords(Stat.Senses),
-            session.Room == session.Forge,
-            session.Forge.Refused,
+            session.Room == session.Home.Forge,
+            session.Home.Forge.Refused,
             session.Hint?.Words,
             session.Call,
             session.CallBig,

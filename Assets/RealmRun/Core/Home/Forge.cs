@@ -1,10 +1,12 @@
+using System;
+
 namespace RealmRun
 {
     /// <summary>Where coins buy weapons and combos, and where you choose what to take along.</summary>
     public sealed class Forge : Room
     {
-        public Forge(Session session)
-            : base(session) { }
+        internal Forge(SaveData save, Action changed)
+            : base(save, changed) { }
 
         /// <summary>Tap a weapon: buy it, or take it in hand if it is yours.</summary>
         public void Tap(Weapon w)
@@ -17,7 +19,7 @@ namespace RealmRun
                 Save.weapons.Add(Names<Weapon>.Of(w));
                 Save.Weapon = w;
             }
-            Session.Changed();
+            Changed();
         }
 
         /// <summary>Tap a combo: buy it, or carry it, or leave it at home.</summary>
@@ -49,7 +51,7 @@ namespace RealmRun
                 Save.carried.Add(n);
             else
                 Refused = $"You can only carry {Hunter.MostMoves}. Leave one here first.";
-            Session.Changed();
+            Changed();
         }
     }
 }
