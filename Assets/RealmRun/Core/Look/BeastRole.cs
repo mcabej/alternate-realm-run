@@ -7,7 +7,7 @@ namespace RealmRun
         public const string Hips = "hips",
             Head = "head";
 
-        /// <summary>Its left eye, as it was modelled: metres across, up and ahead of the spot it stands on.</summary>
+        /// <summary>Its right eye, as it was modelled: metres across, up and ahead of the spot it stands on.</summary>
         public readonly Vec Eye;
 
         internal override Tumble Tumble { get; }

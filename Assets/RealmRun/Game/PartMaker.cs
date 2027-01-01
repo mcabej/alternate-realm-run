@@ -45,7 +45,7 @@ namespace RealmRun
         {
             if (!FileOf(m.File).TryGetValue(m.Name, out var found))
             {
-                Debug.LogError($"There is no {m.Name} in Models/{m.File}, so it is not drawn");
+                Debug.LogError($"There is no {m.Name} in Models/Parts/{m.File}, so it is not drawn");
                 return new Pile();
             }
             return new Pile
@@ -62,7 +62,7 @@ namespace RealmRun
             if (files.TryGetValue(name, out var file))
                 return file;
             files[name] = file = new Dictionary<string, MeshFilter>();
-            var all = Resources.Load<GameObject>("Models/" + name);
+            var all = Resources.Load<GameObject>("Models/Parts/" + name);
             if (all != null)
                 foreach (var mesh in all.GetComponentsInChildren<MeshFilter>(true))
                     file[mesh.name] = mesh;

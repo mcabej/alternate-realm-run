@@ -67,6 +67,7 @@ namespace RealmRun
             if (Hunt >= Hunt.Crouching)
                 Spring(run.Course, dt);
             away = D - run.You.D;
+            gap = Math.Abs(X - run.You.X);
             bool underIt = run.You.SlideLeft > 0;
             if (Hunt == Hunt.Leaping && gap < wide && run.You.Y - Y < high && !underIt)
             {

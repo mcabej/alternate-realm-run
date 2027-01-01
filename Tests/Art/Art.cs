@@ -170,9 +170,9 @@ static class ArtTest
         }
         if (part is Model m)
         {
-            int many = In("Models/" + m.File).Meshes.GetValueOrDefault(m.Name);
+            int many = In("Models/Parts/" + m.File).Meshes.GetValueOrDefault(m.Name);
             if (many != 1)
-                Wrong($"there are {many} meshes called {m.Name} in Models/{m.File}.fbx");
+                Wrong($"there are {many} meshes called {m.Name} in Models/Parts/{m.File}.fbx");
             Picture(m.Name, m.Picture);
             if (m.Finish.Alpha == Alpha.Nothing != m.Picture.StartsWith("Tiles/"))
                 Wrong($"{m.Name}: a picture that repeats has no alpha and is in Tiles, and every other one is neither");
