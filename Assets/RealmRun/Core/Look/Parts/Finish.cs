@@ -86,6 +86,9 @@ namespace RealmRun
         public static readonly Finish Ice = Alive(new Tint(0.30f, 0.78f, 1.05f), 1.3f),
             Bone = Alive(new Tint(1.45f, 1.15f, 0.95f), 2.4f);
 
+        /// <summary>Fur has a pale colour of its own, so it needs less light to stand out, and the moon only frosts it.</summary>
+        public static readonly Finish Fur = Alive(new Tint(0.50f, 0.68f, 0.80f), 1.9f);
+
         static Finish Alive(Tint edge, float lift) =>
             new Finish
             {

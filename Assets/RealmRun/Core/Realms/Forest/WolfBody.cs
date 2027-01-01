@@ -21,7 +21,7 @@ namespace RealmRun
         public static readonly BeastRole Wolf = new BeastRole(
             "Wolf",
             many: 4,
-            Finish.Bone,
+            Finish.Fur,
             eyes: new Tint(1, 0.62f, 0.14f),
             eye: new Vec(0.115, 1.375, 1.235),
             tumble: new Tumble(Die, from: 0.25, pace: 1.6)
