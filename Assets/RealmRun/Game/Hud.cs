@@ -9,7 +9,7 @@ namespace RealmRun
     /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Growing.cs has the hunter and the forge. It only reads the session.</summary>
     public sealed partial class Hud
     {
-        sealed class Switch { public Forged Face; public Image Picture; public GameObject Off; public void Stand(float fromRight, bool bare) { Face.color = bare ? Ui.Clear : Ui.Stone; var r = Face.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(bare && fromRight > 0 ? 0 : 1, 1); r.anchoredPosition = new Vector2(bare ? 0 : -fromRight, 0); } public void Show(bool on) { Picture.color = Ui.Hex(on ? 0xeef2ff : 0x6b7599); Off.SetActive(!on); } }
+        sealed class Switch { public Forged Face; public Image Picture; public GameObject Off; public Held Held; public void Stand(float fromRight, bool bare) { Face.color = bare ? Ui.Clear : Ui.Stone; var r = Face.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(bare && fromRight > 0 ? 0 : 1, 1); r.anchoredPosition = new Vector2(bare ? 0 : -fromRight, 0); } public void Show(bool on) { Picture.color = Ui.Hex(on ? 0xeef2ff : 0x6b7599); Off.SetActive(!on); } }
 
         const float Points = 390, Foot = 116; // the play area is always this many points wide. Foot: how tall the menu's line of words and its buttons are
 
@@ -70,7 +70,7 @@ namespace RealmRun
             toForge = Ui.Choice("To forge", row, "Forge", 14, Ui.Blade, weaponPictures[0], session.ShowForge); toForge.Face.Put(270, 0, 84, 82); start = Ui.Press("Start", row, "", true, 42, 82, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(93, 0, 93); startWord = start.GetComponentInChildren<Text>(); lit.Add(start);
 
             // ---------- The two switches, side by side on a plate each in the pause. On the menu only their pictures, one in each corner, clear of the name ----------
-            switches = Ui.Group("Switches", stage); switchGroup = switches.gameObject.AddComponent<CanvasGroup>(); musicSwitch = MakeSwitch("Music", 46, () => { session.Save.musicOff = !session.Save.musicOff; session.Keep(); ShowPage(); }); soundSwitch = MakeSwitch("Sound", 0, () => { session.Save.soundOff = !session.Save.soundOff; session.Keep(); ShowPage(); });
+            switches = Ui.Group("Switches", stage); switchGroup = switches.gameObject.AddComponent<CanvasGroup>(); musicSwitch = MakeSwitch("Music", 46, () => { if (Woken(musicSwitch)) return; session.Save.musicOff = !session.Save.musicOff; session.Keep(); ShowPage(); }); soundSwitch = MakeSwitch("Sound", 0, () => { if (Woken(soundSwitch)) return; session.Save.soundOff = !session.Save.soundOff; session.Keep(); ShowPage(); });
 
             // ---------- Paused ----------
             pause = MakePanel("Paused", 12); Ui.Title("Title", pause, 50, Ui.White, text: "Paused"); atStake = Ui.Words("At stake", pause, 16, Ui.Soft); lit.Add(Ui.Press("Carry on", pause, "Carry on", true, 28, 62, () => { session.Resume(); ShowPage(); }).GetComponent<Forged>()); Ui.Press("Leave", pause, "Leave the run", false, 16, 48, session.ShowMenu);
@@ -101,8 +101,15 @@ namespace RealmRun
         {
             var s = new Switch { Face = Ui.Plate(icon + " switch", switches, Ui.Stone) }; var r = s.Face.rectTransform; r.anchorMin = r.anchorMax = r.pivot = Vector2.one; r.sizeDelta = new Vector2(40, 40); r.anchoredPosition = new Vector2(-fromRight, 0);
             s.Picture = Ui.Picture("Picture", s.Face.transform, Ui.Ink, Resources.Load<Sprite>("Icons/" + icon)).Fill(9, 9, 9, 9); var dark = s.Picture.gameObject.AddComponent<Shadow>(); dark.effectColor = Ui.Hex(0x080a16, 0.9f); dark.effectDistance = new Vector2(0, -2); var bar = Ui.Block("Off", s.Face.transform, Ui.Red).rectTransform; bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0.5f); bar.sizeDelta = new Vector2(3, 30); bar.localRotation = Quaternion.Euler(0, 0, 45); s.Off = bar.gameObject;
-            Ui.Pressable(s.Face, click); return s;
+            s.Held = s.Face.gameObject.AddComponent<Held>(); Ui.Pressable(s.Face, click); return s;
         }
+
+        // A browser lets no sound out until the first touch, so until then both switches look off: nothing can be heard. If that first touch is
+        // on a switch, it only lets the sound in. Turning it straight off again would leave the game silent with the switch saying it is on
+        bool heard; float heardAt = float.MaxValue;
+        bool Woken(Switch s) { if (!heard) return true; if (heardAt >= s.Held.At - 0.1f) { heardAt = float.MinValue; return true; } return false; }
+        void Listen() { bool now = Sounds.Audible(); if (now == heard) return; heard = now; heardAt = now ? Time.unscaledTime : float.MaxValue; ShowSwitches(); }
+        void ShowSwitches() { musicSwitch.Show(heard && !session.Save.musicOff); soundSwitch.Show(heard && !session.Save.soundOff); }
 
         // Rows stacked up from the bottom of the screen, on the dark the hall fades into
         RectTransform MakePanel(string name, float gap)
@@ -162,7 +169,7 @@ namespace RealmRun
             bool named = credits.gameObject.activeSelf, waiting = session.Paused && session.CountDown == 0;
             On(menu, session.Page == Page.Menu && !named); On(crown, session.Page == Page.Menu && !named); On(pause, waiting); On(end, session.Page == Page.End); On(hunter, session.Page == Page.Hunter && !named); On(forge, session.Page == Page.Forge); shownLives = shownChain = shownStage = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
             for (int i = 0; i < cards.Length; i++) On(cards[i].Group, session.Save.carried.Contains(i)); // only what he carries
-            On(switches, waiting || session.Page == Page.Menu && !named); bool bare = session.Page == Page.Menu; musicSwitch.Stand(46, bare); soundSwitch.Stand(0, bare); musicSwitch.Show(!session.Save.musicOff); soundSwitch.Show(!session.Save.soundOff);
+            On(switches, waiting || session.Page == Page.Menu && !named); bool bare = session.Page == Page.Menu; musicSwitch.Stand(46, bare); soundSwitch.Stand(0, bare); ShowSwitches();
             if (session.Page == Page.Hunter) ShowHunter(); if (session.Page == Page.Forge) ShowForge();
             if (session.Page == Page.Menu)
             {
@@ -195,6 +202,7 @@ namespace RealmRun
         // ---------- Every frame ----------
         public void Show(float dt)
         {
+            Listen();
             bool running = session.Page == Page.Playing, playing = running && !session.Paused; beat += dt; float going = room.Going; blaze = Mathf.Max(0, blaze - dt / 0.6f); var light = session.Run != null ? GateRoom.ColorOf(session.Run.Tier) : room.Light; var glow = Color.Lerp(light, Color.white, 0.45f); glow.a = Mathf.Max(Mathf.InverseLerp(0.75f, 1, going), blaze * blaze); through.color = glow; On(through, glow.a > 0);
             foreach (var piece in lit) piece.Light = light; crownGroup.alpha = switchGroup.alpha = 1 - Mathf.Clamp01(going * 3); if (going > 0) menuGroup.alpha = crownGroup.alpha; menuGroup.interactable = going <= 0; On(play, running); On(stopper, playing); On(shade, running);
             bool last = running && session.Run.Active && session.Run.Lives == 1; flash.color = Ui.Hex(0xf0463a, Mathf.Max((float)session.RedFlash * 0.9f, last ? 0.24f + 0.06f * Mathf.Sin(beat * 5) : 0));
@@ -254,4 +262,7 @@ namespace RealmRun
             }
         }
     }
+
+    /// <summary>When a press on it began.</summary>
+    sealed class Held : MonoBehaviour, IPointerDownHandler { public float At; public void OnPointerDown(PointerEventData e) => At = Time.unscaledTime; }
 }

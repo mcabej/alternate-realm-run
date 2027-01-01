@@ -29,9 +29,10 @@ namespace RealmRun
         // A browser holds all sound back until the first touch, and Unity then skips whatever was started before ahead by the time since the page opened: after a minute, past the end of the music. So start nothing until then
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")] static extern int RealmRunAudible();
-        static bool Audible() => RealmRunAudible() != 0;
+        /// <summary>Whether the browser lets sound out yet. Until then the switches look off, since nothing can be heard.</summary>
+        public static bool Audible() => RealmRunAudible() != 0;
 #else
-        static bool Audible() => true;
+        public static bool Audible() => true;
 #endif
 
         /// <summary>Once a frame, after the session. Going: 0 to 1 while he runs into the gate.</summary>
