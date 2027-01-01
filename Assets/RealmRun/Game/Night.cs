@@ -151,14 +151,14 @@ namespace RealmRun
             if (run != was)
             {
                 was = run;
-                lives = run.Lives;
+                lives = run.Health.Lives;
                 burn = 1;
                 wrath = hurt = 0;
                 sinceFlash = 9;
             }
-            if (run.Lives < lives)
+            if (run.Health.Lives < lives)
                 hurt = 1;
-            lives = run.Lives;
+            lives = run.Health.Lives;
             hurt = Mathf.Max(0, hurt - dt / 0.9f);
             sinceFlash += dt;
             z = (float)run.You.D;

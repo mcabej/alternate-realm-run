@@ -14,7 +14,7 @@ namespace RealmRun
                 && run.You.Y + run.You.Height > 1.1
                 && run.You.Y < 2.3
             )
-                run.Hurt("You hit a high bar. Flick down to slide under it.");
+                run.Health.Hurt("You hit a high bar. Flick down to slide under it.");
         }
     }
 }

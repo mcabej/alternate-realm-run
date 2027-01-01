@@ -251,7 +251,7 @@ namespace RealmRun
             if (undying)
             {
                 cushioned = true;
-                Run.Lives += Cushion;
+                Run.Health.Lives += Cushion;
                 Run.Gear.Hunter.Vitality += Cushion * 4;
             }
             if (kingStage > 0 && Run.Fight != null && Run.Fight.Boss)
@@ -271,7 +271,7 @@ namespace RealmRun
                 return;
             cushioned = false;
             last.Gear.Hunter.Vitality -= Cushion * 4;
-            last.Lives = Math.Max(1, last.Lives - Cushion);
+            last.Health.Lives = Math.Max(1, last.Health.Lives - Cushion);
         }
     }
 }

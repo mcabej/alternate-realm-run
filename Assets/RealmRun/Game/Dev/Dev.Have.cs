@@ -63,10 +63,10 @@ namespace RealmRun
             if (lives > 0)
             {
                 h.Vitality = Math.Max(h.Vitality, (lives - Run.Gate.Lives + (Run.Gear.Has(Power.Greed) ? 1 : 0)) * 4);
-                Run.Lives = lives;
+                Run.Health.Lives = lives;
             }
             else
-                Run.Lives = Math.Min(Run.Lives, Run.MaxLives);
+                Run.Health.Lives = Math.Min(Run.Health.Lives, Run.Health.Max);
         }
 
         void Coins(int more) => Save.wallet.Set(Goods.Coins, (int)Math.Min(9999999L, (long)Save.Coins + more));

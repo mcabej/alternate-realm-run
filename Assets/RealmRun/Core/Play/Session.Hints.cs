@@ -63,12 +63,12 @@ namespace RealmRun
             ),
             new Lesson(
                 "clash",
-                s => s.Run.Incoming != null && s.Run.Incoming.Bounced && s.Run.Incoming.Due < 0.8,
+                s => s.Run.Duels.Incoming != null && s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8,
                 "He blocked you. Tap as he strikes back"
             ),
             new Lesson(
                 "duel",
-                s => s.Run.Incoming != null && !s.Run.Incoming.Bounced && s.Run.Incoming.Due < 0.8,
+                s => s.Run.Duels.Incoming != null && !s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8,
                 "He strikes back. Tap as his blade lands to parry"
             ),
             new Lesson(

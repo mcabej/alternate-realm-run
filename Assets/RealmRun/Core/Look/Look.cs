@@ -114,12 +114,12 @@ namespace RealmRun
             used = 0;
             Cast.Clear();
             beat = dt * pace;
-            double live = tick = s.Freeze > 0 && s.Active ? 0 : beat; // the bodies hold still for the moment a blow lands
+            double live = tick = s.Moment.Freeze > 0 && s.Active ? 0 : beat; // the bodies hold still for the moment a blow lands
             hook = Math.Max(0, hook - dt);
             punch = Math.Max(0, punch - dt);
             shake = Math.Max(0, shake - dt);
             Hall(s);
-            for (int n = s.First; n < s.Course.Items.Count; n++)
+            for (int n = s.Course.First; n < s.Course.Items.Count; n++)
             {
                 var i = s.Course.Items[n];
                 if (i.D - s.You.D > ViewDistance)

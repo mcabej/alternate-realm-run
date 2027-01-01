@@ -24,7 +24,7 @@ namespace RealmRun
         {
             X = Middle + Math.Sin(Phase + run.Time * 2.3) * Swing;
             if (Math.Abs(away) < 0.55 && Math.Abs(X - run.You.X) < 0.95 && run.You.Y - Y < 1.35 && run.You.Y - Y > -1)
-                run.Hurt("You ran into a saw.");
+                run.Health.Hurt("You ran into a saw.");
         }
 
         internal override bool Blocks(Mob who, double x, double d) =>

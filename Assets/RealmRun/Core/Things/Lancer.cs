@@ -11,7 +11,7 @@ namespace RealmRun
         public double Aimed,
             Aim; // seconds spent aiming, and the line he charges down
 
-        internal override void Come(Run run, double away, double soon, double dt) { }
+        internal override void Come(Crowd crowd, double away, double soon, double dt) { }
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {
@@ -20,7 +20,7 @@ namespace RealmRun
                 Charge = 1;
                 Aimed = 0;
                 Aim = Clamp(run.You.X, -2.9, 2.9);
-                run.Say(EventKind.Aim);
+                run.Moment.Say(EventKind.Aim);
             }
             if (Charge == 1)
             {
@@ -36,13 +36,13 @@ namespace RealmRun
                 return;
             if (gap < 0.75 && run.You.Y < 1.15 && a < 0.9)
             {
-                if (run.Hurt("A lancer ran you down. Get off the red line."))
+                if (run.Health.Hurt("A lancer ran you down. Get off the red line."))
                     Done = true;
             }
             else if (gap < Math.Max(1.75, run.Gear.Reach) && a < 0.35)
-                run.Cut(this);
+                run.Cutter.Cut(this);
         }
 
-        internal override bool Busy(Run run, double from, double to) => D > from && D < to + 12; // he comes to meet you
+        internal override bool Busy(Runner you, double from, double to) => D > from && D < to + 12; // he comes to meet you
     }
 }

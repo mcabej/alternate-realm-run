@@ -198,7 +198,7 @@ namespace RealmRun
                 o.Struck = 0.2;
                 o.Guarded = !isOpen && !broken && e.MaxGuard > 0 && !s.CanPress(e);
                 o.Jolt = o.Guarded ? 0.45 : 1;
-                o.JoltSide = s.SwingSide;
+                o.JoltSide = s.Moment.SwingSide;
             }
             if (o.Clash >= 0)
             {

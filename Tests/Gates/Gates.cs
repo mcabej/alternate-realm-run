@@ -106,7 +106,7 @@ static class GateTest
                     Parallel.For(0, tries, i => Play(g, (Weapon)(i % 3), hunter, p, (uint)(i * 7919 + g * 31 + 13), t));
                     double n = t.Tries;
                     Console.WriteLine(
-                        $"{Tuning.Gates[gate].Name, -5} {level, 4}  {new Run(gate, Weapon.Sword, 1, hunter).MaxLives, 4}   {p.Name, -8} {100 * t.Wins / n, 4:0}%      {t.Run / n, 5:0.0}   {t.Groups / n, 5:0.0} {t.King / n, 5:0.0}  {100 * t.Cuts / t.All, 3:0}%  {t.Pay / n, 4:0}   {t.Time / n / 60:0.0}"
+                        $"{Tuning.Gates[gate].Name, -5} {level, 4}  {new Run(gate, Weapon.Sword, 1, hunter).Health.Max, 4}   {p.Name, -8} {100 * t.Wins / n, 4:0}%      {t.Run / n, 5:0.0}   {t.Groups / n, 5:0.0} {t.King / n, 5:0.0}  {100 * t.Cuts / t.All, 3:0}%  {t.Pay / n, 4:0}   {t.Time / n / 60:0.0}"
                     );
                 }
     }
@@ -152,7 +152,7 @@ static class GateTest
                             else
                                 fighter.Play(s, clock);
                             s.Step(1 / 60.0);
-                            s.Events.Clear();
+                            s.Moment.Events.Clear();
                             clock += 1 / 60.0;
                         }
                         minutes += clock / 60;
@@ -183,7 +183,7 @@ static class GateTest
     static void Play(int gate, Weapon weapon, Hunter hunter, Player p, uint seed, Tally t)
     {
         var s = new Run(gate, weapon, seed, hunter);
-        int lives = s.Lives;
+        int lives = s.Health.Lives;
         var runner = new Runner(p, (int)seed);
         var fighter = new Fighter(p, (int)seed);
         double clock = 0,
@@ -194,26 +194,26 @@ static class GateTest
         const double dt = 1 / 60.0;
         while (s.Active && clock < 900)
         {
-            int was = s.Hits;
+            int was = s.Tally.Hits;
             var f = s.Fight;
             if (f == null)
                 runner.Play(s, clock);
             else
                 fighter.Play(s, clock);
-            s.Lives = 50;
+            s.Health.Lives = 50;
             s.Step(dt);
             clock += dt;
-            foreach (var e in s.Events)
+            foreach (var e in s.Moment.Events)
                 if (e.Kind == EventKind.Life)
                     won++;
-            int hurt = s.Hits - was;
+            int hurt = s.Tally.Hits - was;
             if (f == null)
                 run += hurt;
             else if (f.Boss)
                 king += hurt;
             else
                 groups += hurt;
-            s.Events.Clear();
+            s.Moment.Events.Clear();
         }
         if (clock >= 900)
             Console.WriteLine($"stuck: gate {gate}, seed {seed}, {s.Mode} at {s.You.D:0}");
@@ -223,11 +223,11 @@ static class GateTest
             t.Run += run;
             t.Groups += groups;
             t.King += king;
-            t.Cuts += s.Cuts;
+            t.Cuts += s.Tally.Cuts;
             t.All += s.Course.Crowd;
             t.Pay += s.BasePay;
             t.Time += clock;
-            if (s.Mode == Mode.Win && s.Hits < lives + won)
+            if (s.Mode == Mode.Win && s.Tally.Hits < lives + won)
                 t.Wins++;
         }
     }
@@ -258,8 +258,8 @@ static class GateTest
         double Guess(Run s, double x, int act)
         {
             var c = Ahead.Of(s);
-            int hits = c.Hits,
-                cuts = c.Cuts;
+            int hits = c.Tally.Hits,
+                cuts = c.Tally.Cuts;
             c.You.TargetX = x;
             if (act == 1)
                 c.Jump();
@@ -268,13 +268,13 @@ static class GateTest
             for (double t = 0; t < 1.2; )
             {
                 t += 1 / 40.0;
-                if (c.Incoming?.Due < 0.05)
+                if (c.Duels.Incoming?.Due < 0.05)
                     c.Tap(); /* he trusts himself to parry */
                 c.Step(1 / 40.0);
-                if (c.Hits > hits)
+                if (c.Tally.Hits > hits)
                     return -1000 + t * 200;
             }
-            return (c.Cuts - cuts) * 5
+            return (c.Tally.Cuts - cuts) * 5
                 - Math.Abs(x - s.You.TargetX) * 0.15
                 - (act > 0 ? 0.6 : 0)
                 - Math.Abs(x) * 0.05
@@ -283,7 +283,7 @@ static class GateTest
 
         public void Play(Run s, double clock)
         {
-            var i = s.Incoming;
+            var i = s.Duels.Incoming;
             if (i != null && (i != seen || i.Bounced != again))
             {
                 seen = i;

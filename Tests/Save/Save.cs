@@ -312,7 +312,7 @@ static class SaveTest
             Is("gate", r.Gate, 0);
             Is("xp", save.xp, Growth.XpFor(20) + r.Xp);
             Is("first", r.First, r.Won);
-            Is("cuts", r.Cuts, s.Run.Cuts);
+            Is("cuts", r.Cuts, s.Run.Tally.Cuts);
             Is("best pay", save.Paid(0), r.Pay);
             Is("next gate", save.Gate, r.Won ? 1 : 0);
             if (!r.Won)

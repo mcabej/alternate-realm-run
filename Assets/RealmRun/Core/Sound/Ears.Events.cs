@@ -59,7 +59,7 @@ namespace RealmRun
                     break;
                 case EventKind.Hurt:
                     Say(Cue.Struck);
-                    if (run.Lives > 0)
+                    if (run.Health.Lives > 0)
                         Say(Cue.HeroHurt, delay: 0.04);
                     break;
                 case EventKind.Lose:

@@ -36,7 +36,7 @@ namespace RealmRun
         void Quieten()
         {
             Run.Course.Asleep = true;
-            for (int n = Run.First; n < Run.Course.Items.Count; n++)
+            for (int n = Run.Course.First; n < Run.Course.Items.Count; n++)
             {
                 var i = Run.Course.Items[n];
                 if (i.D - Run.You.D > 60)

@@ -212,7 +212,6 @@ namespace RealmRun
             {
                 Demo.Time += dt;
                 Demo.You.D = 20 + Demo.Time * 3 % 260;
-                Demo.First = 0;
             }
             red = Math.Max(0, red - dt);
             RedFlash = red / 0.35;
@@ -233,14 +232,14 @@ namespace RealmRun
             for (int i = 0; i < n; i++)
                 Run.Step(dt / n * pace);
             callTime -= dt;
-            bool flurry = Run.Events.Any(e => e.Kind == EventKind.Flurry);
+            bool flurry = Run.Moment.Events.Any(e => e.Kind == EventKind.Flurry);
             Feel? felt = null;
             void Want(Feel f)
             {
                 if (felt == null || f > felt.Value)
                     felt = f;
             }
-            foreach (var e in Run.Events)
+            foreach (var e in Run.Moment.Events)
             {
                 Look.Seen(Run, e);
                 Announce(e, flurry);
@@ -283,7 +282,7 @@ namespace RealmRun
             }
             if (felt != null)
                 Buzz?.Invoke(felt.Value);
-            Run.Events.Clear();
+            Run.Moment.Events.Clear();
         }
 
         /// <summary>The next pair of powers to choose between, once it is close enough to read.</summary>

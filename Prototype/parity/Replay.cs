@@ -204,7 +204,7 @@ static class Replay
                     game.Bank();
                     break;
                 case "L":
-                    game.Run.Lives = int.Parse(a[1]);
+                    game.Run.Health.Lives = int.Parse(a[1]);
                     break;
                 case "P":
                     game.Press(int.Parse(a[1]), N(a[2]), N(a[3]), N(a[4]));
@@ -243,17 +243,17 @@ static class Replay
                         s.You.TargetX,
                         s.You.Speed,
                         s.You.UpSpeed,
-                        s.Charge,
-                        s.ChainLeft,
-                        s.Freeze,
-                        s.Safe,
-                        s.Lives,
-                        s.Chain,
-                        s.Cuts,
-                        s.Hits,
-                        s.Blows,
-                        s.Answered,
-                        s.Combos,
+                        s.Tally.Charge,
+                        s.Tally.ChainLeft,
+                        s.Moment.Freeze,
+                        s.Health.Safe,
+                        s.Health.Lives,
+                        s.Tally.Chain,
+                        s.Tally.Cuts,
+                        s.Tally.Hits,
+                        s.Tally.Blows,
+                        s.Tally.Answered,
+                        s.Tally.Combos,
                         s.Pot,
                         game.RedFlash * 0.35,
                     };

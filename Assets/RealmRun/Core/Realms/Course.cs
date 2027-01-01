@@ -15,6 +15,9 @@ namespace RealmRun
         public readonly List<Deck> Decks = new List<Deck>();
         public double End;
 
+        /// <summary>Items before this one are behind you.</summary>
+        public int First { get; private set; }
+
         /// <summary>The crowd only stands there.</summary>
         public bool Asleep;
 
@@ -27,6 +30,13 @@ namespace RealmRun
             var met = Items.OrderBy(i => i.D).ToList();
             Items.Clear();
             Items.AddRange(met);
+        }
+
+        /// <summary>You have come as far as d.</summary>
+        internal void Pass(double d)
+        {
+            while (First < Items.Count && Items[First].D + Items[First].Len < d - 6)
+                First++;
         }
 
         /// <summary>How high the floor is at a spot, or Bottomless over a pit.</summary>

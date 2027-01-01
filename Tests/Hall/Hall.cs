@@ -141,13 +141,13 @@ static class HallTest
                     foreach (var m in run.Course.Items)
                         if (m is Mob && !(m is Lancer) && !m.Done && run.Course.Items.Exists(i => i.Solid(m.X, m.D)))
                             Once($"{piece.Name}: a {m.GetType().Name} got inside a wall");
-                    run.Events.Clear();
-                    run.Lives = run.MaxLives;
+                    run.Moment.Events.Clear();
+                    run.Health.Lives = run.Health.Max;
                 }
                 lock (hurt)
                 {
-                    hurt[at] += run.Hits;
-                    cut += run.Cuts;
+                    hurt[at] += run.Tally.Hits;
+                    cut += run.Tally.Cuts;
                     all += most;
                 }
             }

@@ -88,7 +88,7 @@ namespace RealmRun
             }
         }
         public string FirstStrikeWords =>
-            Run.Fight != null ? "" : $"First strike {Math.Floor(Run.Charge / FullCharge * Run.Gate.First * 100 + 0.5)}%";
+            Run.Fight != null ? "" : $"First strike {Math.Floor(Run.Tally.Charge / FullCharge * Run.Gate.First * 100 + 0.5)}%";
         public double NextPayTimes => PayTimes[Math.Min(PayTimes.Length, Run.Depth + 1) - 1];
         public string EndTitle =>
             Run.Mode != Mode.Win ? "You fell"
@@ -109,6 +109,6 @@ namespace RealmRun
         public string EndWords =>
             Run.Mode == Mode.Win
                 ? $"{(Run.Pot != Run.BasePay ? $"That makes {Run.Pot} so far. " : "")}{(Gain.Opened >= 0 ? $"{Gates[Gain.Opened].Title} is open. " : "")}Take the coins now, or run {In(Math.Min(Gates.Length - 1, Run.Tier + 1))} for {NextPayTimes}× pay. Fall there and you lose the coins."
-                : Run.Why + (Run.Pot > 0 ? $" You lost {Run.Pot} coins." : "");
+                : Run.Health.Why + (Run.Pot > 0 ? $" You lost {Run.Pot} coins." : "");
     }
 }

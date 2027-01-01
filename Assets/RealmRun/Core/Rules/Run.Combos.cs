@@ -27,7 +27,7 @@ namespace RealmRun
             {
                 if (c.Time < 0.09)
                     return;
-                if (Math.Abs(c.Time - BeatTime) > Gate.Beat * Gear.Hunter.Eye)
+                if (Math.Abs(c.Time - BeatTime) > Reflexes.Beat)
                     c.Sharp = false;
             }
             bool onBeat = c.Sharp;
@@ -35,10 +35,10 @@ namespace RealmRun
             c.Time = 0;
             c.Left = 1.15;
             c.Foe.Flinch = 0.14;
-            SwingSide = way == 'r' ? 1 : -1;
+            Moment.SwingSide = way == 'r' ? 1 : -1;
             Lunge = new Lunge { Foe = c.Foe, Length = 0.3 };
-            Freeze = 0.04;
-            Events.Add(
+            Moment.Freeze = 0.04;
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Slash,
@@ -75,13 +75,13 @@ namespace RealmRun
             {
                 var t = FightTuning.Of(kind.Value);
                 damage = sharp ? t.Sharp : t.Damage;
-                Combos++;
+                Tally.AddCombo();
             }
             damage *= more * Gear.Hunter.Might;
             f.Combo = null;
             f.Wait = 0.75;
-            Freeze = kind != null ? 0.13 : 0.05;
-            Events.Add(
+            Moment.Freeze = kind != null ? 0.13 : 0.05;
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Combo,
@@ -109,11 +109,8 @@ namespace RealmRun
             if (e.Hp <= 0)
             {
                 Kill(e);
-                if (sharp && !Gate.NoHeal && Lives < MaxLives)
-                {
-                    Lives++;
-                    Say(EventKind.Life);
-                }
+                if (sharp && !Gate.NoHeal)
+                    Health.Heal();
             }
             else
             {
@@ -132,17 +129,13 @@ namespace RealmRun
                 {
                     f.Stage++;
                     f.KingStep = 0;
-                    Events.Add(new GameEvent { Kind = EventKind.Stage, Number = f.Stage });
+                    Moment.Add(new GameEvent { Kind = EventKind.Stage, Number = f.Stage });
                 }
                 if (Big(e))
                     ThrowBack(e);
             }
-            if (kind == ComboKind.Drain && sharp && !f.Drained && Lives < MaxLives)
-            {
-                f.Drained = true;
-                Lives++;
-                Say(EventKind.Life);
-            }
+            if (kind == ComboKind.Drain && sharp && !f.Drained)
+                f.Drained = Health.Heal();
             if (kind != ComboKind.Shove)
                 return;
             var next = others.Where(o => !o.Dead).OrderBy(o => Math.Abs(o.X - e.X)).FirstOrDefault();

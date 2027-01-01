@@ -195,7 +195,7 @@ namespace RealmRun
             f.Floor = floor;
             f.Aloft = onWall;
             f.Rise = SlopeAt(s, floor);
-            f.Hidden = s.Safe > 0 && s.Time * 16 % 2 < 0.8 && s.Active; // blinks after a hit
+            f.Hidden = s.Health.Safe > 0 && s.Time * 16 % 2 < 0.8 && s.Active; // blinks after a hit
             f.Right = InHand(s);
             f.Planted = !run && s.You.Grounded;
             if (s.Gear.Weapon != Weapon.Hook && s.Gear.Has(Power.Reach))

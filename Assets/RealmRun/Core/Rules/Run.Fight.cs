@@ -15,7 +15,6 @@ namespace RealmRun
     {
         public Fight Fight;
         public Lunge Lunge;
-        public int SwingSide = 1;
         double tapLock,
             commit,
             wantParry,
@@ -25,14 +24,13 @@ namespace RealmRun
         // ---------- Starting and finishing ----------
         internal void StartFight(Arena stop)
         {
-            double share = Charge / FullCharge * Gate.First;
+            double share = Tally.Charge / FullCharge * Gate.First;
             stop.Done = true;
-            Mode = Mode.Fight;
             You.Halt(stop.D);
-            Safe = 0.4;
+            Health.Protect(0.4);
             tapLock = 0;
             Lunge = null;
-            Charge = 0;
+            Tally.Charge = 0;
             Fight = new Fight
             {
                 Foes = stop.Foes,
@@ -44,7 +42,7 @@ namespace RealmRun
             };
             foreach (var e in stop.Foes)
                 e.Guard = e.MaxGuard * (1 - share);
-            Events.Add(
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Fight,
@@ -58,18 +56,17 @@ namespace RealmRun
         {
             if (Fight.Boss)
             {
-                Mode = Mode.Win;
+                won = true;
                 Pay = WorkOutPay();
                 Pot += Pay;
-                Say(EventKind.Win);
+                Moment.Say(EventKind.Win);
                 return;
             }
             Fight = null;
-            Mode = Mode.Run;
             You.Speed = 7;
-            Safe = 0.5;
-            ChainLeft = ChainTime;
-            Say(EventKind.Go);
+            Health.Protect(0.5);
+            Tally.KeepChain(1);
+            Moment.Say(EventKind.Go);
         }
 
         void Kill(Foe e)
@@ -77,8 +74,8 @@ namespace RealmRun
             var f = Fight;
             e.Dead = true;
             e.Hp = 0;
-            AddChain();
-            Events.Add(
+            Tally.AddChain();
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Kill,
@@ -98,7 +95,7 @@ namespace RealmRun
                 var n = new Foe(f.More.Dequeue(), (f.Alive.Any(o => o.Side == -1) ? 1 : -1) * 2.5, 3, Gate.Tough) { Z = 9 };
                 n.Guard *= 1 - f.FirstStrike;
                 f.Foes.Add(n);
-                Events.Add(new GameEvent { Kind = EventKind.Join, Foe = n.Kind });
+                Moment.Add(new GameEvent { Kind = EventKind.Join, Foe = n.Kind });
                 if (f.Front == null || f.Front.Dead)
                     StepUp(n);
             }
@@ -107,12 +104,6 @@ namespace RealmRun
                 f.Done = f.Boss ? 0.7 : 0.75;
                 f.Combo = null;
             }
-        }
-
-        void AddChain()
-        {
-            Chain++;
-            BestChain = Math.Max(BestChain, Chain);
         }
 
         // ---------- Who is in front ----------
@@ -138,15 +129,12 @@ namespace RealmRun
                 old.Side = e.Side != 0 ? e.Side : 1;
             e.Side = 0;
             f.Front = e;
-            Events.Add(new GameEvent { Kind = EventKind.Front, Foe = e.Kind });
+            Moment.Add(new GameEvent { Kind = EventKind.Front, Foe = e.Kind });
         }
 
         void NextUp() => StepUp(Fight.Alive.OrderBy(e => Math.Abs(e.X - You.X) + e.Z).FirstOrDefault());
 
         // ---------- Tap: parry if a blow is about to land, otherwise strike ----------
-        public double ParryWindow => Gate.Window * Gear.Hunter.Eye * Gear.Hand.Parry * (Gear.Has(Power.Steady) ? 1.4 : 1);
-        double PerfectWindow => Math.Min(0.075, Gate.Window * 0.38);
-
         const double Never = 9;
 
         double Coming() // seconds until a blow you could parry
@@ -156,7 +144,7 @@ namespace RealmRun
         }
 
         bool InTime() =>
-            Coming() <= ParryWindow * (Fight.Attack != null && Fight.Attack.Early > 0 ? 0.45 : 1)
+            Coming() <= Reflexes.Parry * (Fight.Attack != null && Fight.Attack.Early > 0 ? 0.45 : 1)
             && Fight.Attack != null
             && Fight.Attack.Early < 2;
 
@@ -164,7 +152,7 @@ namespace RealmRun
         {
             if (Mode == Mode.Run)
             {
-                TapOnRun();
+                Duels.Tap();
                 return;
             }
             var f = Fight;
@@ -177,20 +165,20 @@ namespace RealmRun
                 if (commit > 0)
                     wantParry = 0.2;
                 else
-                    Parry(f.Attack, Math.Abs(left) < PerfectWindow);
+                    Parry(f.Attack, Math.Abs(left) < Reflexes.Perfect);
                 return;
             }
             if (late > 0)
             {
                 late = 0;
-                Say(EventKind.Late);
+                Moment.Say(EventKind.Late);
                 return;
             }
             bool press = CanPress(Target());
             if (left < Spoil)
             {
                 f.Attack.Early++;
-                Say(EventKind.Early);
+                Moment.Say(EventKind.Early);
             }
             if (tapLock > 0 || !You.Grounded)
                 return;
@@ -201,10 +189,10 @@ namespace RealmRun
             tapLock = w.Beat;
             commit = w.Commit;
             You.StandUp();
-            SwingSide = -SwingSide;
+            Moment.OtherSide();
             Lunge = new Lunge { Foe = e, Length = w.Beat };
             e.Flinch = 0.12;
-            Events.Add(
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Hit,
@@ -214,7 +202,7 @@ namespace RealmRun
                     Pressed = press && e.Open <= 0,
                 }
             );
-            Freeze = Math.Max(Freeze, e.Open > 0 ? 0.035 : 0.02);
+            Moment.FreezeAtLeast(e.Open > 0 ? 0.035 : 0.02);
             if (e.Kind == FoeKind.Goon)
             {
                 e.Hp -= 1;
@@ -267,12 +255,12 @@ namespace RealmRun
             tapLock = commit = wantParry = 0;
             quiet = 0.16;
             Lunge = null;
-            SwingSide = -SwingSide;
+            Moment.OtherSide();
             e.Recoil = 0.34;
             e.Rest = 2.4;
-            Freeze = perfect ? 0.13 : 0.07;
-            AddChain();
-            Events.Add(
+            Moment.Freeze = perfect ? 0.13 : 0.07;
+            Tally.AddChain();
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Parry,
@@ -282,10 +270,10 @@ namespace RealmRun
                     Far = a.Now.Far,
                 }
             );
-            Answer();
+            Tally.AddBlow(true);
             if (a.Flurry > 0 && ++a.Caught >= a.Flurry)
             {
-                Say(EventKind.Flurry);
+                Moment.Say(EventKind.Flurry);
                 BreakGuard(e);
                 return;
             }
@@ -309,12 +297,6 @@ namespace RealmRun
             Wear(e, perfect ? 5 : 3);
         }
 
-        void Answer()
-        {
-            Blows++;
-            Answered++;
-        }
-
         void Wear(Foe e, double n)
         {
             e.Guard -= n * Gear.Hunter.Might;
@@ -331,9 +313,9 @@ namespace RealmRun
             f.Far = false;
             f.Combo = new Combo { Foe = e, Left = Big(e) ? BigBrokenTime : BrokenTime };
             You.StandUp();
-            Freeze = 0.12;
+            Moment.Freeze = 0.12;
             Lunge = null;
-            Events.Add(
+            Moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Break,
