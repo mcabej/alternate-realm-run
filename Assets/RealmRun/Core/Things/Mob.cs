@@ -35,6 +35,14 @@ namespace RealmRun
             Span,
             Close; // seconds until the blow lands, how long it takes in all, and how fast he closes in
 
+        /// <summary>How many metres over the floor it flies, above whatever Y it is put at. 0: it walks.</summary>
+        public virtual double Flies => 0;
+
+        internal override void Placed(Chance chance) => Y += Flies;
+
+        /// <summary>It can be where the floor is this high. One that flies only needs it to be below.</summary>
+        internal bool CanBeOver(double floor) => Flies > 0 ? floor < Y : Math.Abs(floor - Y) <= 0.05;
+
         /// <summary>You can run into him: he is not dead, in the middle of a duel, or behind you.</summary>
         internal bool InYourWay => !Done && !Coming && Beaten <= 0 && !Past;
 

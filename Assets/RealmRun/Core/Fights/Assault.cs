@@ -150,7 +150,7 @@ namespace RealmRun
             );
             bool over = a.Index == a.Blows.Count;
             if (over || a.Now.Foe != a.Foe)
-                a.Foe.Y = 0;
+                a.Foe.Y = a.Foe.Flies;
             if (!over)
             {
                 a.Foe = a.Now.Foe;

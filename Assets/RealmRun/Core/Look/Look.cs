@@ -123,10 +123,10 @@ namespace RealmRun
                 foreach (var e in s.Fight.Foes)
                     DrawFoe(s, s.Fight, e, s.You.D);
             }
-            DrawTheFallen();
+            DrawTheFallen(s.Course);
             DrawSpark(dt, live);
             DrawHero(s, live);
-            DrawCrumbling(live);
+            DrawCrumbling(s, live);
             bits.RemoveAll(b => (b.T -= live) <= 0);
             foreach (var b in bits)
             {

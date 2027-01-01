@@ -94,7 +94,7 @@ namespace RealmRun
             switch (e.Kind)
             {
                 case EventKind.Cut:
-                    Fell(e.X, e.Z, (e.X - s.You.X) * 1.6 + (e.X < s.You.X ? -1.2 : 1.2), 4.5, s.You.Speed * 0.75, 0.75);
+                    Fell(e.Mob, (e.X - s.You.X) * 1.6 + (e.X < s.You.X ? -1.2 : 1.2), 4.5, s.You.Speed * 0.75, 0.75);
                     // sparks, if you caught him mid-swing
                     if (e.Flag)
                         Chips(s, 6, e.X, e.Z - s.You.D, Palette.White, 6, 0.18);
