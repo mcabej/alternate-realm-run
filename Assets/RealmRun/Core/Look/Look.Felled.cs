@@ -13,7 +13,7 @@ namespace RealmRun
             o.X = e.X;
             o.D = D + o.Shove - o.Step;
             o.Drift = e.Body.Downfall.Drift;
-            o.Drop = new Drop(e.Y);
+            o.Drop = new Drop(e.Flies > 0 ? e.Y : 0); // one that walks is down at once, in the middle of a leap as well
         }
 
         void DrawFallen(Course course, Foe e, Fighter o)
@@ -24,7 +24,7 @@ namespace RealmRun
                 t = o.Down += dt;
             o.D += o.Drift * dt;
             o.Drift *= Math.Exp(-5 * dt);
-            o.Drop.Step(course.FloorAt(o.X, o.D), dt);
+            o.Drop.Step(new[] { course.FloorAt(o.X, o.D) }, dt);
             if (!o.Drop.Over)
                 o.Falling += dt;
             double lain = t - o.Falling;

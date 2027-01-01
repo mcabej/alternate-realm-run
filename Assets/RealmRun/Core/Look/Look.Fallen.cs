@@ -66,10 +66,12 @@ namespace RealmRun
             fallen.RemoveAll(f => f.T <= 0);
             foreach (var f in fallen)
             {
+                double x = f.X,
+                    d = f.D;
                 f.X += f.Vx * dt;
                 f.D += f.Vd * dt;
                 bool fell = !f.Drop.Over;
-                f.Drop.Step(Under(s, f), dt);
+                f.Drop.Step(Passed(s, f, x, d), dt);
                 if (f.Flew && f.Drop.Over)
                 {
                     f.Vx *= Math.Exp(-7 * dt);
@@ -90,12 +92,20 @@ namespace RealmRun
             }
         }
 
-        // How high it is under him. Whoever walked stays as high as he stood
-        static double Under(Run s, Fallen f)
+        // The floors on his way from x, d to where he is now
+        static IEnumerable<double> Passed(Run s, Fallen f, double x, double d)
         {
-            double x = f.From.X + f.X;
+            double spots = Math.Max(1, Math.Ceiling(Hypot(f.X - x, f.D - d) / Drop.Apart));
+            for (int n = 1; n <= spots; n++)
+                yield return Under(s, f, Lerp(x, f.X, n / spots), Lerp(d, f.D, n / spots));
+        }
+
+        // How high it is under him when he has come so far. Whoever walked stays as high as he stood
+        static double Under(Run s, Fallen f, double x, double d)
+        {
+            x += f.From.X;
             return PastTheEdge(s, x) ? Course.Bottomless
-                : f.Flew ? s.Course.FloorWithin(x, -f.From.Z + f.D)
+                : f.Flew ? s.Course.FloorWithin(x, -f.From.Z + d)
                 : f.From.Y;
         }
     }

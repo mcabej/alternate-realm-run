@@ -7,6 +7,9 @@ static class LedgePieces
     /// <summary>How high its platform is, with a gull above it.</summary>
     public const double Terrace = 1.9;
 
+    /// <summary>And the stones in a gap, with one above them.</summary>
+    public const double Low = 0.2;
+
     static Piece Flock(string name, double level) =>
         new Piece(
             name,
@@ -49,8 +52,9 @@ static class LedgePieces
             {
                 p.Enemy(3, 0);
                 p.Pit(8, -H, H, 24);
-                p.Deck(14.5, -1.5, 1.5, 6, 0.2, true);
-                p.Deck(26.5, -1.5, 1.5, 6, 0.2, true);
+                p.Deck(14.5, -1.5, 1.5, 6, Low, true);
+                p.Deck(26.5, -1.5, 1.5, 6, Low, true);
+                p.Put(31, new Gull { X = 0, Y = Low });
             }
         ),
         Flock("flock", 1),

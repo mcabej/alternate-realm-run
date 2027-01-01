@@ -7,11 +7,14 @@ using RealmRun;
 sealed class Corpses
 {
     const double pull = 16,
-        lost = -1;
+        lost = -1,
+        longest = 1.2, // seconds anybody lies there, with the time it takes him to crumble
+        still = 0.5; // seconds until he has slid to a stop
 
     sealed class Corpse
     {
         public Role Role;
+        public Vec At;
         public double Y,
             Floor,
             Speed,
@@ -48,7 +51,12 @@ sealed class Corpses
     {
         if (!down.TryGetValue(f.Who, out var c))
         {
-            down[f.Who] = c = new Corpse { Role = f.Role, Y = alive.GetValueOrDefault(f.Who, at.Y) };
+            down[f.Who] = c = new Corpse
+            {
+                Role = f.Role,
+                At = at,
+                Y = alive.GetValueOrDefault(f.Who, at.Y),
+            };
             if (Math.Abs(c.Y - at.Y) > 0.25)
                 findings.Wrong($"a {f.Role} is beaten at {c.Y:0.0} high and begins to fall at {at.Y:0.0}");
         }
@@ -67,19 +75,26 @@ sealed class Corpses
                 findings.Saw("walker thrown over the edge");
             c.Speed = speed;
         }
+        c.At = at;
         c.Y = at.Y;
         c.Floor = floor;
     }
 
     void Flyer(Figure f, Corpse c, Vec at, double floor, double speed, double dt)
     {
-        bool lies = speed > -0.001 && Math.Abs(at.Y - floor) < 0.01;
+        bool lies = Math.Abs(at.Y - floor) < 0.01;
         if (speed > 0.01 && !lies) // he may slide up a ramp
             findings.Wrong($"a beaten {f.Role} goes up");
         if (speed < 0)
             c.Fell = true;
         if (lies)
+        {
             c.Lay += dt;
+            if (c.Lay > longest)
+                findings.Wrong($"a beaten {f.Role} does not go away");
+            if (c.Lay > still && Math.Sqrt(Math.Pow(at.X - c.At.X, 2) + Math.Pow(at.Z - c.At.Z, 2)) > 1.5 * dt)
+                findings.Wrong($"a beaten {f.Role} slides on and on");
+        }
         else if (speed > -0.001 && at.Y > lost)
             findings.Wrong($"a beaten {f.Role} hangs in the air");
         if (!lies && at.Y > lost && f.Gone > 0 && c.Lay == 0)

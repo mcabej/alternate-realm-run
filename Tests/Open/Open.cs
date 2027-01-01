@@ -13,15 +13,24 @@ using RealmRun;
 static class OpenTest
 {
     const double dt = 1 / 60.0;
-    const int most = 60 * 200; // frames of a run
+    const int most = 200; // seconds of a run
+    static readonly int[] rates = { 30, 60, 120 }; // frames a second
     static readonly Findings findings = new Findings();
     static readonly Ledge ledge = new Ledge();
 
     static int Main()
     {
         Parallel.For(0, Tuning.Gates.Length, Courses);
-        var plays = from gate in Enumerable.Range(0, Tuning.Gates.Length) from seed in Enumerable.Range(1, 4) select (gate, seed);
-        Parallel.ForEach(plays, p => Play(p.gate, (uint)p.seed, p.seed > 2));
+        var plays =
+            from gate in Enumerable.Range(0, Tuning.Gates.Length)
+            from seed in Enumerable.Range(1, 4)
+            from rate in rates
+            select (gate, seed, rate);
+        Parallel.ForEach(plays, p => Play(p.gate, (uint)p.seed, p.seed > 2, 1.0 / p.rate));
+        var falls = new Falls(findings, ledge);
+        var cuts = from gate in Enumerable.Range(0, Tuning.Gates.Length) from rate in rates select (gate, rate);
+        Parallel.ForEach(cuts, c => falls.Play(c.gate, 1.0 / c.rate));
+        MidLeap.Check(findings);
         Parallel.For(0, Tuning.Gates.Length, gate => LikeWalls(gate));
         Grabs();
         findings.Expect(
@@ -31,6 +40,8 @@ static class OpenTest
             "gull cried",
             "gull hit you",
             "gull hint",
+            "gull cut where the floor changes",
+            "king killed in his leap",
             "you fell in a gap",
             "Harpy beaten",
             "Roc beaten",
@@ -67,18 +78,13 @@ static class OpenTest
     }
 
     // ---------- Whole runs ----------
-    static void Play(int gate, uint seed, bool wild)
+    static void Play(int gate, uint seed, bool wild, double dt)
     {
-        var save = new SaveData();
-        for (int i = 0; i < gate; i++)
-            save.Pays(i, 1);
-        save.Gate = gate;
-        var look = new Look(new Random((int)seed).NextDouble);
-        var session = new Session(save, look, () => seed * 7919 + (uint)gate, () => 1000) { Width = 390, OnlyRealm = ledge };
+        var session = Stage.Set(gate, ledge, seed);
+        var look = session.Look;
         var ears = new Ears(session, (int)seed);
         var happened = new List<GameEvent>();
         session.Happened += happened.Add;
-        session.StartRun();
         var run = session.Run;
         var player = new GateTest.Player
         {
@@ -93,7 +99,7 @@ static class OpenTest
         var corpses = new Corpses(findings);
         var gulls = new Dictionary<Gull, double>();
         double clock = 0;
-        for (int n = 0; n < most && session.Page == Page.Playing; n++)
+        while (clock < most && session.Page == Page.Playing)
         {
             foreach (var g in run.Course.Items.OfType<Gull>().Where(g => !g.Done))
                 gulls[g] = g.D;
@@ -102,7 +108,7 @@ static class OpenTest
             else if (run.Active && !wild)
                 runner.Play(run, clock);
             else if (run.Active)
-                Thumbs(run, dice);
+                Thumbs(run, dice, dt * 60);
             run.Health.Lives = 50;
             happened.Clear();
             session.Frame(dt);
@@ -128,11 +134,12 @@ static class OpenTest
             findings.Wrong($"nobody got to the end of gate {run.Gate.Name}, seed {seed}: {run.Mode} at {run.You.D:0}");
     }
 
-    static void Thumbs(Run run, Random dice)
+    // often: how many sixtieths of a second it is since the last time
+    static void Thumbs(Run run, Random dice, double often)
     {
-        if (dice.NextDouble() < 0.03)
+        if (dice.NextDouble() < 0.03 * often)
             run.You.TargetX = dice.NextDouble() * 12 - 6;
-        double act = dice.NextDouble();
+        double act = dice.NextDouble() / often;
         if (act < 0.03)
             run.Jump();
         else if (act < 0.04)
@@ -182,7 +189,7 @@ static class OpenTest
                 was.Remove(g);
                 continue;
             }
-            if (g.Since == 0 && Math.Abs(g.Y - Gull.High) > 1e-9 && Math.Abs(g.Y - Gull.High - LedgePieces.Terrace) > 1e-9)
+            if (g.Since == 0 && !new[] { 0, LedgePieces.Low, LedgePieces.Terrace }.Any(y => Math.Abs(g.Y - Gull.High - y) < 1e-9))
                 findings.Wrong($"a gull flies {g.Y:0.0} high before it swoops");
             if (floor > g.Y)
                 findings.Wrong("a gull flies through the side of a platform");
@@ -207,7 +214,7 @@ static class OpenTest
             var two = new[] { ledge, (Realm)new WalledIn(ledge) }.Select(r => new Run(gate, Weapon.Sword, seed, null, r)).ToArray();
             var dice = new Random((int)seed + gate);
             var fighters = two.Select(_ => new GateTest.Fighter(new GateTest.Player { Off = 0.03, Wrong = 0.05 }, 5)).ToArray();
-            for (int n = 0; n < most && two[0].Active; n++)
+            for (int n = 0; n * dt < most && two[0].Active; n++)
             {
                 double x = dice.NextDouble() * 6.6 - 3.3,
                     act = dice.NextDouble(),

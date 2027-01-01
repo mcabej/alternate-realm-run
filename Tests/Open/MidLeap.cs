@@ -1,0 +1,52 @@
+using System;
+using System.Linq;
+using RealmRun;
+
+/// <summary>The king of the stone hall, killed in the middle of his leap. He does not fly, so he is on the floor from the first moment he is dead.</summary>
+static class MidLeap
+{
+    const double dt = 1 / 60.0;
+
+    public static void Check(Findings findings)
+    {
+        var session = Stage.Set(0, new StoneHall());
+        var run = session.Run;
+        run.Course.Items.RemoveAll(i => !(i is Arena a && a.Boss));
+        run.Course.Pits.Clear();
+        run.Course.Decks.Clear();
+        run.You.D = run.Course.Items[0].D - 20;
+        var king = ((Arena)run.Course.Items[0]).Foes[0];
+        king.Stage = king.Stages - 1;
+        double diedAt = 0;
+        for (int n = 0; n < 60 * 60 && session.Page == Page.Playing; n++)
+        {
+            run.Health.Lives = 50;
+            bool lived = !king.Dead;
+            if (lived)
+                Fight(run, king, n);
+            session.Frame(dt);
+            if (lived && king.Dead)
+                diedAt = king.Y;
+            foreach (var f in session.Look.Cast.Where(f => f.Who == king && f.Beaten))
+                if (f.Body.Apply(0, 0, 0).Y != 0 || f.Aloft)
+                    findings.Wrong("a king killed in his leap is still in the air when he is dead");
+        }
+        if (diedAt > 1)
+            findings.Saw("king killed in his leap");
+    }
+
+    static void Fight(Run run, Foe king, int n)
+    {
+        if (run.Fight?.Combo != null)
+        {
+            if (n % 20 == 0)
+                run.Flick('u');
+        }
+        else if (run.Fight != null && king.Y > 1.5 && king.Z < 5)
+        {
+            king.Hp = Math.Min(king.Hp, 0.5);
+            king.Guard = 0.01;
+            run.Tap();
+        }
+    }
+}

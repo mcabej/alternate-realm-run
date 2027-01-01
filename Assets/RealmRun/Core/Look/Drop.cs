@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace RealmRun
 {
@@ -6,7 +7,11 @@ namespace RealmRun
     sealed class Drop
     {
         const double Pull = 16,
-            Lost = -1; // this far down a gap nobody gets to lie on anything any more
+            Lost = -1, // this far down a gap nobody gets to lie on anything any more
+            Rise = 0.1; // a floor that goes up more than this from one spot to the next is the side of something
+
+        /// <summary>Metres from one spot to the next. On the steepest ramp that is far less than Rise.</summary>
+        public const double Apart = 0.1;
 
         readonly double from;
         double speed;
@@ -25,20 +30,23 @@ namespace RealmRun
         /// <summary>The floor he will land on.</summary>
         public double Floor { get; private set; }
 
-        /// <summary>He has come down, or is lost in a gap.</summary>
+        /// <summary>He lies on a floor, or is lost in a gap. Whoever slides off the floor again is on his way down once more.</summary>
         public bool Over { get; private set; }
 
-        /// <summary>floor: how high it is where he is now. One that is above him is the side of something, and he falls past it.</summary>
-        public void Step(double floor, double dt)
+        /// <summary>floors: how high it is at every spot he comes over in this time, no more than Apart from each other. He goes up a ramp, and falls past the side of anything.</summary>
+        public void Step(IEnumerable<double> floors, double dt)
         {
-            if (floor < Height + 0.1)
-                Floor = floor;
+            foreach (double floor in floors)
+                if (floor < Math.Max(Height, Floor) + Rise)
+                    Floor = floor;
             speed -= Pull * dt;
-            Moved = Math.Max(Floor - from, Moved + speed * dt);
-            bool lies = speed <= 0 && Height <= Floor;
+            double low = Floor - from,
+                next = Moved + speed * dt;
+            bool lies = speed <= 0 && next <= low;
+            Moved = Math.Max(low, next);
             if (lies)
                 speed = 0;
-            Over |= lies || Height < Lost;
+            Over = lies || Height < Lost;
         }
     }
 }
