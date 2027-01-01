@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using RealmRun;
+
+/// <summary>One play of the game, kept as a line for each frame: which play it is, which frame, and a number for each of the Sides.</summary>
+sealed class Film
+{
+    public static readonly string[] Sides = { "rules", "picture", "sound", "words", "music" };
+
+    static readonly Song[] songs = new[] { Songs.Menu, Songs.Win, Songs.Lose }
+        .Concat(Realms.All.SelectMany(r => new[] { r.Sound.Run, r.Sound.King, r.Sound.Last }))
+        .Distinct()
+        .ToArray();
+
+    public readonly List<string> Lines = new List<string>();
+
+    /// <summary>What happened and which sounds of the screens were heard, and how often.</summary>
+    public readonly Dictionary<string, int> Seen = new Dictionary<string, int>();
+
+    public double Clock { get; private set; }
+
+    readonly string play;
+    readonly Session session;
+    readonly Ears ears;
+    ulong happened;
+
+    /// <summary>play: two words that no other play has.</summary>
+    public Film(string play, Session session, int seed)
+    {
+        this.play = play;
+        this.session = session;
+        ears = new Ears(session, seed);
+        session.Happened += e =>
+        {
+            Saw(e.Kind == EventKind.Hurt ? "Hurt" + e.Why : e.Kind.ToString());
+            happened = Mix(Mix(Mix(Mix(Mix(happened, (ulong)e.Kind), e.X), e.Y), e.Z), e.Why);
+        };
+    }
+
+    void Saw(string what) => Seen[what] = Seen.GetValueOrDefault(what) + 1;
+
+    public void Tapped() => ears.Tapped();
+
+    /// <summary>The songs to get ready now.</summary>
+    public HashSet<Song> Coming()
+    {
+        var coming = new HashSet<Song>();
+        ears.Coming(coming);
+        return coming;
+    }
+
+    /// <summary>going: 0 to 1 while he runs into the gate on the menu.</summary>
+    public void Frame(double dt, double going, Func<Song, bool> ready)
+    {
+        session.Frame(dt);
+        Clock += dt;
+        ears.Frame(dt, going, Clock, ready);
+        foreach (var p in ears.Plays.Where(p => p.Cue.Bus == Bus.Screens))
+            Saw(p.Cue.Name);
+        Lines.Add(
+            $"{play} {Lines.Count} {Mix(Rules(session), happened):x} {Picture(session.Look):x} {Sound():x} {Words(session):x} {Music():x}"
+        );
+        ears.Hush = false;
+        ears.Plays.Clear();
+        ears.Band.Starts.Clear();
+    }
+
+    static ulong Mix(ulong h, ulong v)
+    {
+        h = (h ^ v) * 0x9E3779B97F4A7C15;
+        return h ^ (h >> 29);
+    }
+
+    static ulong Mix(ulong h, double v) => Mix(h, (ulong)BitConverter.DoubleToInt64Bits(v));
+
+    static ulong Mix(ulong h, string s)
+    {
+        foreach (char c in s ?? "-")
+            h = Mix(h, c);
+        return h;
+    }
+
+    static ulong Mix(ulong h, Mat m)
+    {
+        h = Mix(Mix(Mix(Mix(h, m.M00), m.M01), m.M02), m.M03);
+        h = Mix(Mix(Mix(Mix(h, m.M10), m.M11), m.M12), m.M13);
+        return Mix(Mix(Mix(Mix(h, m.M20), m.M21), m.M22), m.M23);
+    }
+
+    static ulong Mix(ulong h, Vec v) => Mix(Mix(Mix(h, v.X), v.Y), v.Z);
+
+    static ulong Rules(Session s)
+    {
+        var r = s.Run ?? s.Demo;
+        ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.You.D), r.You.X), r.You.Y), r.You.Speed), r.Time), r.Tally.Charge);
+        h = Mix(Mix(Mix(Mix(Mix(Mix(h, r.Health.Lives), r.Tally.Cuts), r.Tally.Hits), r.Tally.Chain), (ulong)r.Mode), r.Gear.Powers.Count);
+        for (int n = r.Course.First; n < r.Course.Items.Count && r.Course.Items[n].D < r.You.D + 90; n++)
+        {
+            var i = r.Course.Items[n];
+            h = Mix(Mix(Mix(Mix(h, i.D), i.X), i.Y), i.Done ? 1 : 0);
+        }
+        if (r.Fight != null)
+            foreach (var f in r.Fight.Foes)
+                h = Mix(Mix(Mix(Mix(Mix(h, f.X), f.Y), f.Z), f.Hp), f.Guard);
+        return h;
+    }
+
+    static readonly ConcurrentDictionary<Type, FieldInfo[]> fields = new ConcurrentDictionary<Type, FieldInfo[]>();
+
+    // By name, so it does not matter in which order they are
+    static FieldInfo[] FieldsOf(Type type) =>
+        type.GetFields().Where(f => f.FieldType != typeof(object)).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
+
+    // By name, so it does not matter what kind of thing one is
+    static string Name(object thing) => thing?.ToString() ?? "None";
+
+    static ulong Picture(Look look)
+    {
+        ulong h = 2;
+        foreach (var m in look.Pen.Models)
+            h = Mix(Mix(Mix(Mix(h, Name(m.Part)), m.Color), m.Glow), m.Place);
+        foreach (var f in look.Cast)
+        foreach (var field in fields.GetOrAdd(f.GetType(), FieldsOf))
+            h = field.GetValue(f) switch
+            {
+                double v => Mix(h, v),
+                Vec v => Mix(h, v),
+                Mat v => Mix(h, v),
+                bool v => Mix(h, v ? 1 : 0),
+                int v => Mix(h, (ulong)v),
+                var v => Mix(h, Name(v)),
+            };
+        var s = look.Shot;
+        return Mix(Mix(Mix(Mix(Mix(h, s.Position), s.Right), s.Up), s.Back), s.Fov);
+    }
+
+    ulong Sound()
+    {
+        ulong h = ears.Hush ? 4u : 3u;
+        foreach (var p in ears.Plays)
+            h = Mix(Mix(Mix(Mix(Mix(Mix(Mix(h, Name(p.Cue)), p.Take), p.Volume), p.Pitch), p.Pan), p.Delay), p.Skip);
+        foreach (double v in ears.Buses.Concat(ears.Loops))
+            h = Mix(h, v);
+        h = Mix(Mix(h, ears.SawPan), ears.Music);
+        foreach (var s in ears.Band.Starts)
+            h = Mix(Mix(Mix(h, Name(s.Song.Parts[s.Part])), s.At), s.From);
+        return h;
+    }
+
+    ulong Music()
+    {
+        ulong h = Mix(Mix(6, ears.Around), Name(ears.Band.Now));
+        var coming = Coming();
+        foreach (var s in songs)
+        {
+            h = Mix(h, coming.Contains(s) ? 1 : 0);
+            for (int part = 0; part < s.Parts.Count; part++)
+                h = Mix(h, ears.Band.Level(s, part));
+        }
+        return h;
+    }
+
+    static readonly PropertyInfo[] words = typeof(Session).GetProperties().Where(p => p.PropertyType == typeof(string)).ToArray();
+
+    static ulong Words(Session s)
+    {
+        ulong h = Mix(Mix(Mix(5, s.Hint?.Words), s.Pace), s.RedFlash);
+        if (s.Run == null) // most of them are about a run
+            return h;
+        foreach (var w in words)
+            if (s.Page == Page.End || !w.Name.StartsWith("End")) // those are only for the end screen
+                h = Mix(h, (string)w.GetValue(s));
+        var gate = s.NextGate();
+        return gate == null ? h : Mix(Mix(h, (ulong)s.PowerOn(-1, gate)), (ulong)s.PowerOn(1, gate));
+    }
+}
