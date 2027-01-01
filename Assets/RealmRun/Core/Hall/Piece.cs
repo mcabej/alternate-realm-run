@@ -28,11 +28,17 @@ namespace RealmRun
         /// <summary>Written for 20 metres a second, and stretched to fit the gate's speed.</summary>
         public static readonly Piece[] Fights = MakeFights();
 
-        // Pieces that have a file of their own, one line each. New ones go at the end: the order is part of chance, so the same seed gives
-        // the same hall only while it stays. docs/HALLS.md says how to write one.
-        static Piece[] New() => new Piece[] { };
+        // Pieces that have a file of their own, one line each, by the alphabet. docs/HALLS.md says how to write one.
+        static Piece[] New() =>
+            new Piece[]
+            {
+                // SawAlley(),
+            };
 
-        public static readonly Piece[] All = Gentle().Concat(Middling()).Concat(Hard()).Concat(New()).ToArray();
+        /// <summary>The ones the prototype has too. Prototype/parity plays halls made of these, so nothing new goes in here.</summary>
+        public static readonly Piece[] Old = Gentle().Concat(Middling()).Concat(Hard()).ToArray();
+
+        public static readonly Piece[] All = Old.Concat(New()).ToArray();
 
         public static Piece Named(string name) => All.First(p => p.Name == name);
     }
