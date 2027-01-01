@@ -161,7 +161,6 @@ static class Replay
 
     static int Main(string[] files)
     {
-        Tuning.Lively = false; // the prototype's crowd stands still, so everything else is compared with that
         Array.Copy(oldGates, Tuning.Gates, oldGates.Length);
         Array.Copy(oldPay, Tuning.PayTimes, oldPay.Length);
         int bad = 0;
@@ -189,6 +188,7 @@ static class Replay
                     game = new Session(Everything(int.Parse(a[1]), int.Parse(a[2])), new Look(Chance) { Aspect = 390.0 / 844 }, () => next)
                     {
                         Width = 390,
+                        OnlyRealm = new PrototypeHall(),
                     };
                     game.PageChanged += () => ended = game.Page == Page.End;
                     seed = 5;

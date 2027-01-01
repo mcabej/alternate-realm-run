@@ -17,7 +17,7 @@ namespace RealmRun
         {
             open.Clear();
             open.Add((-Room, Room));
-            foreach (var p in s.Pits)
+            foreach (var p in s.Course.Pits)
                 if (d > p.D && d < p.D + p.Len)
                 {
                     double from = ToWall(p.From),
@@ -49,7 +49,7 @@ namespace RealmRun
             joins.Clear();
             joins.Add(a);
             joins.Add(b);
-            foreach (var p in s.Pits)
+            foreach (var p in s.Course.Pits)
             {
                 if (p.D > a && p.D < b)
                     joins.Add(p.D);
@@ -87,7 +87,7 @@ namespace RealmRun
                 Pen.Box(Palette.Wall, k * (Room + 0.4), 1.4, middle, 0.8, 8.6, all);
                 Pen.Box(Palette.Seam, k * (Room + 0.4), 5.75, middle, 0.95, 0.14, all);
             }
-            foreach (var k in s.Decks)
+            foreach (var k in s.Course.Decks)
                 if (k.D < b && k.D + k.Len > a)
                 {
                     Sides(k.From, k.To, out double w, out double x);
@@ -154,7 +154,7 @@ namespace RealmRun
                         Pen.Put(Part.Beast, k * (Room + 0.42), 5.9, -d, 0.75, 0.75, 0.75, 0, k * -0.5);
                 }
             }
-            foreach (var p in s.Pits)
+            foreach (var p in s.Course.Pits)
                 if (p.D < b && p.D + p.Len > a) // the broken edges of a pit
                 {
                     double from = ToWall(p.From),
@@ -169,7 +169,7 @@ namespace RealmRun
                         Pen.Put(Part.Lip, x, 0.02, -p.D, one, 1, 1, 0, Math.PI);
                     }
                 }
-            foreach (var k in s.Decks)
+            foreach (var k in s.Course.Decks)
                 if (k.D < b && k.D + k.Len > a) // trims along the sides of a platform
                 {
                     double from = k.D + k.Ramp,

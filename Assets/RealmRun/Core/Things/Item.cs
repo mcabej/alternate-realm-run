@@ -23,7 +23,7 @@ namespace RealmRun
         internal virtual void Mirror() => X = -X;
 
         /// <summary>It has just been put in the hall. For anything left to chance.</summary>
-        internal virtual void Placed(Run run) { }
+        internal virtual void Placed(Chance chance) { }
 
         /// <summary>Every tick while it is less than 60 metres ahead. away: metres until you reach it, less than 0 once you are past. gap: how far to the side of you it is.</summary>
         internal abstract void Meet(Run run, double away, double gap, double dt);

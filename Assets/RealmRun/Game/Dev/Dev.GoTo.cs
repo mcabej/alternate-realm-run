@@ -46,10 +46,10 @@ namespace RealmRun
             Close();
             if (stop < 0)
                 return;
-            var at = Run.Items.FindAll(i => i is Arena)[stop];
+            var at = Run.Course.Items.FindAll(i => i is Arena)[stop];
             Run.D = at.D - 12;
             // there is nothing in the last stretch before a fight
-            foreach (var i in Run.Items)
+            foreach (var i in Run.Course.Items)
                 if (i.D < at.D)
                     i.Done = true;
         }

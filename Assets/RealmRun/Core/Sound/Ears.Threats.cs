@@ -82,9 +82,9 @@ namespace RealmRun
         {
             double saw = 0,
                 pan = 0;
-            for (int n = run.First; n < run.Items.Count; n++)
+            for (int n = run.First; n < run.Course.Items.Count; n++)
             {
-                var it = run.Items[n];
+                var it = run.Course.Items[n];
                 double away = it.D - run.D;
                 if (away > 60)
                     break;

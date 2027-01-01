@@ -267,7 +267,6 @@ namespace RealmRun
 
         public void After()
         {
-            Tuning.Lively = true;
             if (!cushioned)
                 return;
             cushioned = false;

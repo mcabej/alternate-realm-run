@@ -93,7 +93,7 @@ static class BossPace
         var dice = new Random((int)seed);
         double Norm() => Math.Sqrt(-2 * Math.Log(1 - dice.NextDouble())) * Math.Cos(6.283 * dice.NextDouble());
         var s = new Run(gate, weapon, seed);
-        var stop = s.Items.OfType<Arena>().Last(a => a.Boss == king);
+        var stop = s.Course.Items.OfType<Arena>().Last(a => a.Boss == king);
         if (!king)
         {
             stop.Foes = new List<Foe> { new Foe(FoeKind.Brute, 0, 3.3, s.Gate.Tough) };
@@ -102,11 +102,11 @@ static class BossPace
                 foreach (int q in new[] { -1, 1 })
                     stop.Foes.Add(new Foe(gate < 4 ? FoeKind.Goon : FoeKind.Blade, q * 1.95, 2.9, s.Gate.Tough));
         }
-        foreach (var i in s.Items)
+        foreach (var i in s.Course.Items)
             if (i != stop)
                 i.Done = true;
-        s.Pits.Clear();
-        s.Decks.Clear();
+        s.Course.Pits.Clear();
+        s.Course.Decks.Clear();
         s.D = stop.D - 0.05;
         s.Charge = 50;
         const double dt = 1 / 60.0;

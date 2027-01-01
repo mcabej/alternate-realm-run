@@ -14,7 +14,7 @@ namespace RealmRun
         {
             var f = Fight;
             double pace = Gate.Pace * (1 - Math.Min(0.2, Again * 0.05));
-            double Vary() => 1 + (Rand() - 0.35) * Gate.Twist;
+            double Vary() => 1 + (chance.Next() - 0.35) * Gate.Twist;
             KingMove plan = null;
             BlowPlan[] moves;
             if (set != null)
@@ -26,7 +26,7 @@ namespace RealmRun
                 moves = plan.Blows;
             }
             else
-                moves = e == f.Front ? Choose(Gate.Level < 1.5 && e.Kind == FoeKind.Blade ? EasyBlade : MovesOf(e.Kind)) : FromTheSide;
+                moves = e == f.Front ? chance.Pick(Gate.Level < 1.5 && e.Kind == FoeKind.Blade ? EasyBlade : MovesOf(e.Kind)) : FromTheSide;
             bool far = plan != null && plan.Far,
                 flurry = plan != null && plan.Flurry;
             var blows = new List<Blow>();
@@ -42,14 +42,14 @@ namespace RealmRun
                 );
             if (plan == null && set == null)
                 for (double joint = Gate.Joint; joint > 0 || joint == Gate.Joint; joint--)
-                    if (Rand() < joint) // sometimes others follow straight on
+                    if (chance.Next() < joint) // sometimes others follow straight on
                     {
                         var mates = f.Alive.Where(o => o != e && o.Z < 5.8).ToList();
                         if (mates.Count == 0)
-                            Rand();
+                            chance.Next();
                         else
                         {
-                            var mate = Choose(mates);
+                            var mate = chance.Pick(mates);
                             blows.Add(
                                 new Blow
                                 {
@@ -235,7 +235,7 @@ namespace RealmRun
             f.Turn++;
             if (f.Front.Z > 4.4 && near.Count == 0)
                 return;
-            StartAttack(near.Count > 0 && (f.Turn % often == 0 || f.Front.Z > 4.4) ? Choose(near) : f.Front);
+            StartAttack(near.Count > 0 && (f.Turn % often == 0 || f.Front.Z > 4.4) ? chance.Pick(near) : f.Front);
         }
 
         void StepAttack(Fight f, Attack a, double dt)
@@ -321,7 +321,7 @@ namespace RealmRun
                 f.Wait = BigRest(b.Beaten);
                 return;
             }
-            f.Wait = Math.Max(Between(0.3, 0.8) * Gate.Rest, b.Beaten ? 0.5 * Gate.Rest + 0.3 : 0);
+            f.Wait = Math.Max(chance.Between(0.3, 0.8) * Gate.Rest, b.Beaten ? 0.5 * Gate.Rest + 0.3 : 0);
         }
     }
 }

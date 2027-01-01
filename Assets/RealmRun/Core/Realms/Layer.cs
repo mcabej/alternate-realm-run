@@ -2,30 +2,32 @@ using static RealmRun.Tuning;
 
 namespace RealmRun
 {
-    /// <summary>Lays one piece into a run, mirrored if asked.</summary>
+    /// <summary>Lays one piece into a course, mirrored if asked.</summary>
     public sealed class Layer
     {
-        readonly Run run;
+        readonly Course course;
+        readonly Chance chance;
         readonly int m;
         readonly double start,
             k;
 
-        public Layer(Run run, bool mirrored, double start, double stretch = 1)
+        public Layer(Course course, Chance chance, bool mirrored, double start, double stretch)
         {
-            this.run = run;
+            this.course = course;
+            this.chance = chance;
             m = mirrored ? -1 : 1;
             this.start = start;
             k = stretch;
         }
 
-        /// <summary>Puts anything in the hall, d metres into the piece. Everything below is short for this.</summary>
+        /// <summary>Puts anything down, d metres into the piece. Everything below is short for this.</summary>
         public void Put(double d, Item i)
         {
             i.D = start + d * k;
             if (m < 0)
                 i.Mirror();
-            i.Placed(run);
-            run.Items.Add(i);
+            i.Placed(chance);
+            course.Items.Add(i);
         }
 
         public void Enemy(double d, double x, double y = 0) => Put(d, new Grunt { X = x, Y = y });
@@ -67,7 +69,7 @@ namespace RealmRun
             );
 
         public void Pit(double d, double a, double b, double len) =>
-            run.Pits.Add(
+            course.Pits.Add(
                 new Pit
                 {
                     D = start + d * k,
@@ -78,7 +80,7 @@ namespace RealmRun
             );
 
         public void Deck(double d, double a, double b, double len, double height, bool flat = false) =>
-            run.Decks.Add(
+            course.Decks.Add(
                 new Deck
                 {
                     D = start + d * k,

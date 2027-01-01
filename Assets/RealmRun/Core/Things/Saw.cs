@@ -14,10 +14,10 @@ namespace RealmRun
 
         internal override void Mirror() => Middle = -Middle;
 
-        internal override void Placed(Run run)
+        internal override void Placed(Chance chance)
         {
             X = Middle;
-            Phase = run.Rand() * 6.28;
+            Phase = chance.Next() * 6.28;
         }
 
         internal override void Meet(Run run, double away, double gap, double dt)

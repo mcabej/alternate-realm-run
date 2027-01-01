@@ -14,7 +14,7 @@ namespace RealmRun
 
     /// <summary>
     /// One trip through the gates, with no drawing in here. Steer with TargetX, call Jump, Slide, Tap and Flick, then Step.
-    /// This file is what there is. Run.Step.cs is the running, Run.Fight.cs the fighting, and Run.Hall.cs builds what you run through.
+    /// This file is what there is. Run.Step.cs is the running and Run.Fight.cs the fighting.
     /// </summary>
     public sealed partial class Run
     {
@@ -27,18 +27,16 @@ namespace RealmRun
             Again,
             Pot;
         public readonly List<Power> Powers = new List<Power>();
-        uint seed;
+        readonly Chance chance;
+        readonly Realm only;
 
         // This gate
-        // First: items before this one are behind you
+        // First: items on the course before this one are behind you
+        public Realm Realm { get; private set; }
+        public Course Course { get; private set; }
         public Mode Mode;
-        public double Time,
-            End,
-            Total;
+        public double Time;
         public int First;
-        public List<Item> Items = new List<Item>();
-        public readonly List<Pit> Pits = new List<Pit>();
-        public readonly List<Deck> Decks = new List<Deck>();
         public readonly List<GameEvent> Events = new List<GameEvent>();
         public int Lives,
             Chain,
@@ -90,12 +88,14 @@ namespace RealmRun
         internal double Height => SlideLeft > 0 ? Low : Tall;
         internal double Reach => Hand.Reach + (Has(Power.Reach) ? 0.8 : 0);
 
-        public Run(int tier, Weapon weapon, uint seed, Hunter hunter = null)
+        /// <summary>only: the realm every gate leads to. Leave it out and each leads to its own.</summary>
+        public Run(int tier, Weapon weapon, uint seed, Hunter hunter = null, Realm only = null)
         {
             Tier = tier;
             Weapon = weapon;
             Hunter = hunter ?? new Hunter();
-            this.seed = seed;
+            this.only = only;
+            chance = new Chance(seed);
             Enter(99);
         }
 
@@ -123,29 +123,23 @@ namespace RealmRun
             Chain = BestChain = Cuts = Hits = Blows = Answered = Combos = 0;
             ChainLeft = Charge = 0;
             tapLock = commit = wantParry = quiet = late = lateTap = calm = 0;
-            lastFight = "";
             SwingSide = 1;
             Lunge = null;
             Fight = null;
-            mobSeed = seed;
-            lastStriker = -99;
             Events.Clear();
-            Items.Clear();
-            Pits.Clear();
-            Decks.Clear();
-            Build();
+            First = 0;
+            Realm = only ?? Realms.Behind(Tier);
+            Course = Realm.Lay(new Visit(Gate, Depth, Tier == 0 && Depth == 1, Offer()), chance);
         }
 
-        // ---------- Chance. The same seed always gives the same hall ----------
-        internal double Rand()
+        List<Power> Offer()
         {
-            seed = unchecked(seed * 1664525u + 1013904223u);
-            return seed / 4294967296.0;
+            var offer = new List<Power>();
+            for (var p = (Power)0; (int)p < PowerCount; p++)
+                if (!Has(p) && !(p == Power.Smash && Hand.Smash))
+                    offer.Add(p);
+            return offer;
         }
-
-        double Between(double a, double b) => a + Rand() * (b - a);
-
-        T Choose<T>(IReadOnlyList<T> list) => list[(int)Math.Floor(Rand() * list.Count)];
 
         internal void Say(EventKind kind) => Events.Add(new GameEvent { Kind = kind });
 
