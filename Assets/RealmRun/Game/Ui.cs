@@ -78,9 +78,11 @@ namespace RealmRun
             (main ? Title("Text", face.transform, size, White, TextAnchor.MiddleCenter, text) : Words("Text", face.transform, size, Ink, true, TextAnchor.MiddleCenter, text)).Fill(8, 4, 8, 4); return Pressable(face, click);
         }
         /// <summary>Makes a plate do something when it is tapped.</summary>
+        /// <summary>Called for every button, before it does its work.</summary>
+        public static Action Tapped;
         public static Button Pressable(Forged face, UnityAction click)
         {
-            face.raycastTarget = true; face.gameObject.AddComponent<Squeeze>(); var b = face.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.navigation = new Navigation { mode = Navigation.Mode.None }; b.onClick.AddListener(click); return b;
+            face.raycastTarget = true; face.gameObject.AddComponent<Squeeze>(); var b = face.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.navigation = new Navigation { mode = Navigation.Mode.None }; b.onClick.AddListener(() => Tapped?.Invoke()); b.onClick.AddListener(click); return b;
         }
 
         /// <summary>One of a row to choose from. With a picture, the name goes under it.</summary>

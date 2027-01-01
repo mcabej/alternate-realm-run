@@ -12,6 +12,7 @@
 !/Prototype/parity/Parity.csproj
 !/Tests/BossPace/BossPace.csproj
 !/Tests/Gates/Gates.csproj
+!/Tests/Sound/Sound.csproj
 *.sln
 *.slnx
 *.user
@@ -36,3 +37,11 @@ sysinfo.txt
 # The balance test
 /Tests/Gates/bin/
 /Tests/Gates/obj/
+
+# The sound test
+/Tests/Sound/bin/
+/Tests/Sound/obj/
+
+# Raw sounds from ElevenLabs: their terms do not allow publishing them on their own
+/Art/Sound/takes/
+/Art/Sound/music/
