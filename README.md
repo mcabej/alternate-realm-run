@@ -21,7 +21,7 @@ To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` file
 For fast local builds (about 30 seconds warm) using your installed Unity editor, run:
 
 - `.\scripts\build.ps1 web` — incremental WebGL build in a persistent warm cache (`%LOCALAPPDATA%\RealmRunBuild`)
-- `.\scripts\build.ps1 web -Deploy` — builds WebGL locally and pushes it to `gh-pages`, where `.github/workflows/publish-pages.yml` puts it live on GitHub Pages in ~12 seconds
+- `.\scripts\build.ps1 web -Deploy` — verifies a clean checkout matching `origin/master`, builds WebGL locally, and pushes it to `gh-pages`, where `.github/workflows/publish-pages.yml` puts it live on GitHub Pages in ~15 seconds (pass `-Preview` to deploy an unmerged branch)
 - `.\scripts\build.ps1 web -Release -Deploy` — smaller shipping WebGL build (`DiskSizeLTO`)
 - `.\scripts\build.ps1 android` — incremental Android `.apk` build
 
