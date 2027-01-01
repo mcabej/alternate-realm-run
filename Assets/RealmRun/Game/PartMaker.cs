@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace RealmRun
@@ -62,11 +61,12 @@ namespace RealmRun
         {
             if (files.TryGetValue(name, out var file))
                 return file;
+            files[name] = file = new Dictionary<string, MeshFilter>();
             var all = Resources.Load<GameObject>("Models/" + name);
-            return files[name] =
-                all == null
-                    ? new Dictionary<string, MeshFilter>()
-                    : all.GetComponentsInChildren<MeshFilter>(true).ToDictionary(f => f.name);
+            if (all != null)
+                foreach (var mesh in all.GetComponentsInChildren<MeshFilter>(true))
+                    file[mesh.name] = mesh;
+            return file;
         }
 
         Material Surface(Finish finish, string picture)

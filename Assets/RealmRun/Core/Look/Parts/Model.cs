@@ -1,3 +1,5 @@
+using System;
+
 namespace RealmRun
 {
     /// <summary>A mesh out of a file in Resources/Models, with a picture from Resources/Textures on it.</summary>
@@ -13,7 +15,7 @@ namespace RealmRun
         {
             File = file;
             Picture = picture;
-            Finish = finish;
+            Finish = finish ?? throw new ArgumentNullException(nameof(finish));
         }
     }
 }
