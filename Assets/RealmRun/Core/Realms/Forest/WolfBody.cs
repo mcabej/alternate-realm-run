@@ -29,5 +29,7 @@ namespace RealmRun
             eye: new Vec(0.115, 1.375, 1.235),
             tumble: new Tumble(Die, from: 0.25, pace: 1.6)
         );
+
+        public static readonly Creature Kind = new Creature(Wolf, new WolfLook(), WolfCues.All);
     }
 }

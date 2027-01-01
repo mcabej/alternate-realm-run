@@ -80,17 +80,17 @@ static class HallTest
     // Every kind of thing can be drawn somewhere
     static void Kinds()
     {
-        var sceneries = Realms.All.Select(r => r.Dress(new Course())).ToList();
+        var dressed = Realms.All.Select(r => (Realm: r, Scenery: r.Dress(new Course()))).ToList();
         foreach (var kind in Real<Item>())
-            if (sceneries.All(s => Look.LookOf(s, kind) == null))
+            if (dressed.All(r => Look.LookOf(r.Realm, r.Scenery, kind) == null))
                 Wrong($"no realm can draw a {kind.Name}");
     }
 
     static void Drawn(Run run)
     {
         var scenery = run.Realm.Dress(run.Course);
-        foreach (var kind in run.Course.Items.Select(i => i.GetType()).Distinct().Where(k => Look.LookOf(scenery, k) == null))
-            Once($"{scenery.GetType().Name} cannot draw a {kind.Name}, so the game would stop as it came into sight");
+        foreach (var kind in run.Course.Items.Select(i => i.GetType()).Distinct().Where(k => Look.LookOf(run.Realm, scenery, k) == null))
+            Once($"{run.Realm.GetType().Name} cannot draw a {kind.Name}, so the game would stop as it came into sight");
     }
 
     static void Lit(Realm realm)

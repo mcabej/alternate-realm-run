@@ -5,7 +5,7 @@ namespace RealmRun
     {
         public readonly Course Course;
 
-        /// <summary>What looks different here than in other realms. Its dangers, above all.</summary>
+        /// <summary>How its dangers look.</summary>
         internal abstract ItemLooks Things { get; }
 
         protected Scenery(Course course)

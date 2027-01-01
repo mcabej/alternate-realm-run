@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace RealmRun
@@ -169,8 +170,8 @@ namespace RealmRun
             if (into == realm)
                 return;
             realm = into;
-            models.Ready(realm.MadeOf);
-            troupe.Ready(realm.Cast);
+            models.Ready(realm.AllParts);
+            troupe.Ready(realm.Cast.Select(c => c.Role));
         }
 
         void Aim(Shot s)

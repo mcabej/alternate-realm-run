@@ -11,8 +11,7 @@ namespace RealmRun
             new BarrierLook(ForestParts.Log),
             new BeamLook(ForestParts.Bough, ForestParts.Stake),
             new ForestSawLook(),
-            new ForestSlabLook(),
-            new WolfLook()
+            new ForestSlabLook()
         );
 
         static readonly (Model Trunk, Model Crown)[] trees =

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 
 namespace RealmRun
 {
@@ -16,22 +15,21 @@ namespace RealmRun
         static readonly Soundscape sound = new Soundscape(
             step: Cues.Step,
             around: "loop_forest",
-            own: WolfCues.All.Concat(BruteCues.All).Concat(TwinCues.All).Concat(KingCues.All).ToArray(),
             run: Songs.Run,
             king: Songs.King,
             last: Songs.Last
         );
 
-        static readonly Role[] cast =
+        static readonly Creature[] cast =
         {
-            WolfBody.Wolf,
-            Roles.Grunt,
-            Roles.Shieldman,
-            Roles.Climber,
-            Roles.Blade,
-            Roles.Twin,
-            BruteBody.Brute,
-            KingBody.King,
+            WolfBody.Kind,
+            Creatures.Grunt,
+            Creatures.Shieldman,
+            Creatures.Climber,
+            Creatures.Blade,
+            Creatures.Twin,
+            Creatures.Brute,
+            Creatures.King,
         };
 
         public override bool LiesBehind(int tier) => false; // still rough: only the dev menu leads here
@@ -42,7 +40,7 @@ namespace RealmRun
 
         public override IReadOnlyList<Part> MadeOf => ForestParts.All;
 
-        public override IReadOnlyList<Role> Cast => cast;
+        public override IReadOnlyList<Creature> Cast => cast;
 
         public override Lighting Light(int tier) => ForestLights.Behind(tier);
 

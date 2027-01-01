@@ -28,8 +28,8 @@ namespace RealmRun
                 return;
             realm = into;
             var sound = realm.Sound;
-            var cues = new HashSet<Cue>(Cues.All) { sound.Step };
-            cues.UnionWith(sound.Own);
+            var cues = new HashSet<Cue>(Cues.All);
+            cues.UnionWith(realm.AllCues);
             foreach (var old in new List<Cue>(takes.Keys))
                 if (!cues.Contains(old))
                 {

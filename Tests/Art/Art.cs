@@ -30,7 +30,7 @@ static class ArtTest
             There("Parts", part);
         foreach (var realm in Realms.All)
         {
-            foreach (var part in realm.MadeOf)
+            foreach (var part in realm.AllParts)
                 There(realm.GetType().Name, part);
             var king = realm.Kit.King(0, 0, 1);
             if (king.Name == "")
@@ -39,11 +39,11 @@ static class ArtTest
                 Wrong($"there is no Icons/{king.Face} face.png for the king of {realm.GetType().Name}");
         }
 
-        var ready = Parts.All.Concat(Realms.All.SelectMany(r => r.MadeOf)).ToHashSet();
+        var ready = Parts.All.Concat(Realms.All.SelectMany(r => r.AllParts)).ToHashSet();
         foreach (var (name, part) in Named<Part>())
             if (!ready.Contains(part))
-                Wrong($"{name} is not in Parts.All or in what its realm is MadeOf");
-        var roles = Realms.All.SelectMany(r => r.Cast).Append(Roles.Hero).ToHashSet();
+                Wrong($"{name} is not in Parts.All, in what its realm is MadeOf or with a Creature in its Cast");
+        var roles = Realms.All.SelectMany(r => r.Cast).Select(c => c.Role).Append(Roles.Hero).ToHashSet();
         foreach (var (name, role) in Named<Role>())
             if (!roles.Contains(role))
                 Wrong($"{name} is in no realm's Cast");
@@ -78,8 +78,8 @@ static class ArtTest
     static void Play(Realm realm, Realm to, int tier, string what)
     {
         const double dt = 1 / 60.0;
-        var ready = Parts.All.Concat(realm.MadeOf).ToHashSet();
-        var cast = realm.Cast.Append(Roles.Hero).ToHashSet();
+        var ready = Parts.All.Concat(realm.AllParts).ToHashSet();
+        var cast = realm.Cast.Select(c => c.Role).Append(Roles.Hero).ToHashSet();
         var run = new Run(tier, (Weapon)((tier + what.Length) % 3), (uint)tier + 1, null, to);
         var look = new Look(new Random(tier).NextDouble);
         var player = new GateTest.Player
@@ -113,7 +113,9 @@ static class ArtTest
                     .Concat(look.Cast.OfType<Person>().SelectMany(f => new Part[] { f.Left, f.Right }))
             )
                 if (part != null && !ready.Contains(part))
-                    Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
+                    Wrong(
+                        $"{realm.GetType().Name} draws {part}, which is not in Parts.All, in what it is MadeOf or with a Creature in its Cast"
+                    );
             foreach (var f in look.Cast)
             {
                 if (!cast.Contains(f.Role))

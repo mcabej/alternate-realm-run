@@ -16,7 +16,7 @@ static class SoundTest
 {
     const double dt = 1 / 60.0;
     static readonly string folder = Find("Assets/RealmRun/Resources");
-    static readonly HashSet<Cue> known = Cues.All.Concat(Realms.All.SelectMany(r => r.Sound.Own.Append(r.Sound.Step))).ToHashSet();
+    static readonly HashSet<Cue> known = Cues.All.Concat(Realms.All.SelectMany(r => r.AllCues)).ToHashSet();
 
     static readonly Song[] songs = new[] { Songs.Menu, Songs.Win, Songs.Lose }
         .Concat(Realms.All.SelectMany(r => new[] { r.Sound.Run, r.Sound.King, r.Sound.Last }))
@@ -51,7 +51,7 @@ static class SoundTest
     static int Check(Realm realm)
     {
         int wrong = 0;
-        var ready = Cues.All.Concat(realm.Sound.Own).Append(realm.Sound.Step).ToHashSet();
+        var ready = Cues.All.Concat(realm.AllCues).ToHashSet();
         var all = new Tally();
         foreach (int gate in new[] { 0, 2, 4, 6 })
             for (uint seed = 1; seed <= 6; seed++)

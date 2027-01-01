@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RealmRun
 {
@@ -23,15 +25,25 @@ namespace RealmRun
         /// <summary>What that course looks like.</summary>
         internal abstract Scenery Dress(Course course);
 
-        /// <summary>Every part of its own, so that they can be got ready before the run.</summary>
+        /// <summary>Every part of the place itself that is not in Parts.</summary>
         public abstract IReadOnlyList<Part> MadeOf { get; }
 
         /// <summary>Everybody you may meet there.</summary>
-        public abstract IReadOnlyList<Role> Cast { get; }
+        public abstract IReadOnlyList<Creature> Cast { get; }
 
         /// <summary>How it is lit behind this gate.</summary>
         public abstract Lighting Light(int tier);
 
         public abstract Soundscape Sound { get; }
+
+        /// <summary>The parts and the sounds to get ready before a run: those of the place, and those of everybody in it.</summary>
+        public IEnumerable<Part> AllParts => MadeOf.Concat(Cast.SelectMany(c => c.Parts));
+        public IEnumerable<Cue> AllCues => Sound.Own.Append(Sound.Step).Concat(Cast.SelectMany(c => c.Cues));
+
+        ItemLooks looks;
+
+        /// <summary>How somebody in its Cast is drawn, or null if this kind is not in it.</summary>
+        internal ItemLook LookOf(Type kind) =>
+            (looks ??= new ItemLooks(Cast.Select(c => c.Look).Where(l => l != null).ToArray())).For(kind);
     }
 }
