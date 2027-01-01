@@ -1,0 +1,140 @@
+using System.Collections.Generic;
+
+namespace RealmRun
+{
+    /// <summary>Everything about somebody that can be dyed.</summary>
+    public static class Dyes
+    {
+        static readonly int[] skins =
+            {
+                0xfff3ee,
+                0xfbe3d6,
+                0xf0d2bc,
+                0xe3bb9c,
+                0xd2a17e,
+                0xb98260,
+                0x9a6a4c,
+                0x7c5039,
+                0x5d3a2a,
+                0x43291f,
+                0xb9c4e6,
+                0x8fb3a4,
+                0xa98fd0,
+                0xd08a8a,
+            },
+            hairs =
+            {
+                0x17151d,
+                0x2b2230,
+                0x38241c,
+                0x5a3a28,
+                0x7d5233,
+                0xa8764a,
+                0xd0a468,
+                0xeed59a,
+                0x9a3a1c,
+                0xc8502a,
+                0x8a1f2c,
+                0xe0708f,
+                0xb9c0cc,
+                0xf2f4fb,
+                0x9aa4cc,
+                0x3f68b8,
+                0x3aa6b0,
+                0x3f8f5c,
+                0x8a5fd0,
+                0xd070d8,
+            },
+            glows =
+            {
+                0x6b4a32,
+                0xa9713c,
+                0xffb43c,
+                0xffe070,
+                0x8fbf4a,
+                0x4fc08a,
+                0x35d0c8,
+                0x3aa0ff,
+                0x3d5cf0,
+                0x8f7bff,
+                0xc060ff,
+                0xff6ab8,
+                0xff4a3c,
+                0xff8a3c,
+                0xa8b4c8,
+                0xf4f7ff,
+            },
+            cloths =
+            {
+                0x17161c,
+                0x33343f,
+                0x6c7080,
+                0xa9aebb,
+                0xe4e2dc,
+                0x4a3022,
+                0x8a5a34,
+                0xc9a06a,
+                0x6e1620,
+                0xb0303a,
+                0xd8643a,
+                0xe0a03a,
+                0x2f4f34,
+                0x4f8a5a,
+                0x1f5f66,
+                0x1d2c52,
+                0x2c4f9a,
+                0x5a9ad8,
+                0x3a2260,
+                0x7a4ac0,
+                0xd070a8,
+            },
+            trims =
+            {
+                0xffc65c,
+                0xff8a3c,
+                0xff4a3c,
+                0xff6ab8,
+                0xc060ff,
+                0x8f7bff,
+                0x3aa0ff,
+                0x5ae0ff,
+                0x35e0b4,
+                0x8fe05a,
+                0xf4f7ff,
+                0x33343f,
+            },
+            metals =  { 0x565e70, 0x8c94a8, 0xd4d8e4, 0xb58c45, 0xe0b85a, 0xa05a3a, 0x2a2c36, 0x4a5f92, 0x6a3a4a, 0x3f6a5c };
+
+        public static readonly Dye Skin = new Dye("Skin", "Skin", skins),
+            Hair = new Dye("Hair", "Hair", hairs),
+            Tips = new Dye("Tips", "Tips", hairs),
+            Brows = new Dye("Brows", "Brows and beard", hairs),
+            EyeLeft = new Dye("EyeLeft", "Left eye", glows),
+            EyeRight = new Dye("EyeRight", "Right eye", glows),
+            Mark = new Dye("Mark", "Mark", glows),
+            Cloth = new Dye("Cloth", "Cloth", cloths),
+            Under = new Dye("Under", "Under it", cloths),
+            Leather = new Dye("Leather", "Leather", cloths),
+            Metal = new Dye("Metal", "Metal", metals),
+            Trim = new Dye("Trim", "Light", trims),
+            Over = new Dye("Over", "Cape, scarf and horns", cloths);
+
+        /// <summary>Their places here are in the models (Art/Cast/pieces.py), so new ones go at the end.</summary>
+        public static readonly IReadOnlyList<Dye> All = new[]
+        {
+            Skin,
+            Hair,
+            Tips,
+            Brows,
+            EyeLeft,
+            EyeRight,
+            Mark,
+            Cloth,
+            Under,
+            Leather,
+            Metal,
+            Trim,
+            Over,
+        };
+    }
+}
