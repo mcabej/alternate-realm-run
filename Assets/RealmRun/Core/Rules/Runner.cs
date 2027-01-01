@@ -35,7 +35,7 @@ namespace RealmRun
         int airJumps,
             lastWall;
 
-        public Runner(Gear gear, double speed, double topSpeed, Moment moment)
+        internal Runner(Gear gear, double speed, double topSpeed, Moment moment)
         {
             this.gear = gear;
             this.moment = moment;
@@ -44,9 +44,9 @@ namespace RealmRun
         }
 
         // ---------- What you can do ----------
-        public void Jump() => wantJump = 0.14;
+        internal void Jump() => wantJump = 0.14;
 
-        public void Slide(bool running)
+        internal void Slide(bool running)
         {
             if (Wall != 0)
                 return;
@@ -59,17 +59,17 @@ namespace RealmRun
             moment.Say(EventKind.Slide);
         }
 
-        public void StandUp() => SlideLeft = 0;
+        internal void StandUp() => SlideLeft = 0;
 
         /// <summary>Thrown up off whatever you landed on, with your jumps back.</summary>
-        public void Bounce()
+        internal void Bounce()
         {
             UpSpeed = 7.2;
             airJumps = 0;
         }
 
         /// <summary>Stops dead on the floor at d, ready to fight.</summary>
-        public void Halt(double d)
+        internal void Halt(double d)
         {
             D = d;
             Y = 0;
@@ -83,7 +83,7 @@ namespace RealmRun
 
         // ---------- One tick ----------
         /// <summary>want: the speed you are heading for.</summary>
-        public Footing Run(Course course, double want, double dt)
+        internal Footing Run(Course course, double want, double dt)
         {
             SlideLeft = Math.Max(0, SlideLeft - dt);
             Speed = Lerp(Speed, want, 1 - Math.Exp(-4 * dt));
@@ -96,7 +96,7 @@ namespace RealmRun
         }
 
         /// <summary>In a fight: you stay where you are down the course, and step from side to side.</summary>
-        public Footing Stand(Course course, double dt)
+        internal Footing Stand(Course course, double dt)
         {
             SlideLeft = Math.Max(0, SlideLeft - dt);
             Speed = 0;

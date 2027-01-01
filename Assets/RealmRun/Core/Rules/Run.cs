@@ -34,10 +34,10 @@ namespace RealmRun
         public Health Health { get; private set; }
         public Tally Tally { get; private set; }
         public Moment Moment { get; private set; }
-        public Reflexes Reflexes { get; private set; }
-        public Cutter Cutter { get; private set; }
+        internal Reflexes Reflexes { get; private set; }
+        internal Cutter Cutter { get; private set; }
         public Duels Duels { get; private set; }
-        public Crowd Crowd { get; private set; }
+        Crowd crowd;
         public double Time;
         bool won;
 
@@ -90,7 +90,7 @@ namespace RealmRun
             Reflexes = new Reflexes(Gate, Gear);
             Cutter = new Cutter(Course, You, Gear, Tally, Health, Moment);
             Duels = new Duels(Course, You, Gate, Reflexes, Cutter, Tally, Health, Moment);
-            Crowd = new Crowd(Course, You, Gear, Duels);
+            crowd = new Crowd(Course, You, Gear, Duels);
         }
 
         int WorkOutPay()

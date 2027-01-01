@@ -35,8 +35,8 @@ namespace RealmRun
             Span,
             Close; // seconds until the blow lands, how long it takes in all, and how fast he closes in
 
-        /// <summary>His blow is on its way or has just been answered, or he is done with you.</summary>
-        internal bool Dueling => Done || Coming || Beaten > 0 || Past;
+        /// <summary>You can run into him: he is not dead, in the middle of a duel, or behind you.</summary>
+        internal bool InYourWay => !Done && !Coming && Beaten <= 0 && !Past;
 
         // seconds until you cut him down after a parry, and taps that came too soon
         public double Beaten;

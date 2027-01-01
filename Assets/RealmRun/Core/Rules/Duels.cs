@@ -23,7 +23,7 @@ namespace RealmRun
         double lateTap,
             calm; // lateTap: he has only just hit you. calm: a second tap right after a parry is a nervous thumb
 
-        public Duels(
+        internal Duels(
             Course course,
             Runner you,
             GateTuning gate,
@@ -187,7 +187,7 @@ namespace RealmRun
         double RunWindow => Math.Min(0.33, reflexes.Parry * 1.3);
 
         /// <summary>With nobody striking it does nothing, so putting your thumb down to steer is always safe.</summary>
-        public void Tap()
+        internal void Tap()
         {
             if (course.Asleep || calm > 0)
                 return;

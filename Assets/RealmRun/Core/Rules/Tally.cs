@@ -25,7 +25,7 @@ namespace RealmRun
         readonly GateTuning gate;
         readonly Gear gear;
 
-        public Tally(GateTuning gate, Gear gear)
+        internal Tally(GateTuning gate, Gear gear)
         {
             this.gate = gate;
             this.gear = gear;
@@ -37,7 +37,7 @@ namespace RealmRun
         /// <summary>How much faster your chain makes you.</summary>
         public double Haste => 1 + Math.Min(1, Chain / 40.0) * 0.28;
 
-        public void AddCut()
+        internal void AddCut()
         {
             Cuts++;
             AddChain();
@@ -45,24 +45,24 @@ namespace RealmRun
             Charge = Math.Min(FullCharge, Charge + 3.2 + Math.Min(4, Chain / 10.0));
         }
 
-        public void AddChain()
+        internal void AddChain()
         {
             Chain++;
             BestChain = Math.Max(BestChain, Chain);
         }
 
-        public void AddCharge(double charge) => Charge = Math.Min(FullCharge, Charge + charge);
+        internal void AddCharge(double charge) => Charge = Math.Min(FullCharge, Charge + charge);
 
-        public void AddCombo() => Combos++;
+        internal void AddCombo() => Combos++;
 
-        public void AddHit()
+        internal void AddHit()
         {
             Hits++;
             Chain = 0;
             ChainLeft = 0;
         }
 
-        public void AddBlow(bool answered)
+        internal void AddBlow(bool answered)
         {
             Blows++;
             if (answered)
@@ -70,10 +70,10 @@ namespace RealmRun
         }
 
         /// <summary>The chain lasts at least this much of its full time from now.</summary>
-        public void KeepChain(double share) => ChainLeft = Math.Max(ChainLeft, ChainTime * share);
+        internal void KeepChain(double share) => ChainLeft = Math.Max(ChainLeft, ChainTime * share);
 
         /// <summary>Time passes on the run. True if it has just cost you your chain.</summary>
-        public bool DropsChain(double dt)
+        internal bool DropsChain(double dt)
         {
             if (Chain == 0 || (ChainLeft -= dt) > 0)
                 return false;

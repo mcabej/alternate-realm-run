@@ -11,7 +11,7 @@ namespace RealmRun
         readonly Duels duels;
         internal readonly Runner You;
 
-        public Crowd(Course course, Runner you, Gear gear, Duels duels)
+        internal Crowd(Course course, Runner you, Gear gear, Duels duels)
         {
             this.course = course;
             this.gear = gear;
@@ -25,7 +25,7 @@ namespace RealmRun
         internal bool Act(Mob i, double dt)
         {
             Move(i, dt);
-            return !i.Dueling;
+            return i.InYourWay;
         }
 
         void Move(Mob i, double dt)

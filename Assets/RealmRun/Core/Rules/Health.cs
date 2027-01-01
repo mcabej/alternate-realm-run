@@ -23,7 +23,7 @@ namespace RealmRun
         readonly Moment moment;
         double slowed;
 
-        public Health(int lives, GateTuning gate, Gear gear, Runner you, Tally tally, Moment moment)
+        internal Health(int lives, GateTuning gate, Gear gear, Runner you, Tally tally, Moment moment)
         {
             this.gate = gate;
             this.gear = gear;
@@ -38,16 +38,16 @@ namespace RealmRun
         /// <summary>1, or less while you are still reeling from a hit.</summary>
         public double Pace => 1 - slowed * 0.45;
 
-        public void Pass(double dt)
+        internal void Pass(double dt)
         {
             Safe = Math.Max(0, Safe - dt);
             slowed = Math.Max(0, slowed - dt * 0.8);
         }
 
-        public void Protect(double seconds) => Safe = seconds;
+        internal void Protect(double seconds) => Safe = seconds;
 
         /// <summary>A life back, if you have lost any.</summary>
-        public bool Heal()
+        internal bool Heal()
         {
             if (Lives >= Max)
                 return false;
@@ -57,7 +57,7 @@ namespace RealmRun
         }
 
         /// <summary>No more lives than you can have now.</summary>
-        public void Limit() => Lives = Math.Min(Lives, Max);
+        internal void Limit() => Lives = Math.Min(Lives, Max);
 
         // in the order of BlowKind
         static readonly string[] byBlow =
@@ -68,10 +68,10 @@ namespace RealmRun
             "A slam caught you. Drag off the red floor.",
         };
 
-        public bool Hurt(BlowKind blow) => Hurt(byBlow[(int)blow]);
+        internal bool Hurt(BlowKind blow) => Hurt(byBlow[(int)blow]);
 
         /// <summary>You lose a life, unless you have only just lost one. why: what the end screen says if it was the last.</summary>
-        public bool Hurt(string why)
+        internal bool Hurt(string why)
         {
             if (Safe > 0 || you.Carried)
                 return false;
@@ -79,7 +79,7 @@ namespace RealmRun
             return true;
         }
 
-        public void LoseLife(string why)
+        internal void LoseLife(string why)
         {
             Lives--;
             tally.AddHit();

@@ -10,17 +10,17 @@ namespace RealmRun
         public readonly List<GameEvent> Events = new List<GameEvent>();
 
         /// <summary>Seconds left of the short stop when a blow lands.</summary>
-        public double Freeze;
+        public double Freeze { get; internal set; }
 
         /// <summary>The side your blade comes from next: -1 or 1.</summary>
-        public int SwingSide = 1;
+        public int SwingSide { get; internal set; } = 1;
 
         public void Add(GameEvent e) => Events.Add(e);
 
-        public void Say(EventKind kind) => Add(new GameEvent { Kind = kind });
+        internal void Say(EventKind kind) => Add(new GameEvent { Kind = kind });
 
-        public void OtherSide() => SwingSide = -SwingSide;
+        internal void OtherSide() => SwingSide = -SwingSide;
 
-        public void FreezeAtLeast(double seconds) => Freeze = Math.Max(Freeze, seconds);
+        internal void FreezeAtLeast(double seconds) => Freeze = Math.Max(Freeze, seconds);
     }
 }

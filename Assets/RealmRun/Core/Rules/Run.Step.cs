@@ -48,7 +48,7 @@ namespace RealmRun
                     break;
                 if (i.Done)
                     continue;
-                if (Course.Asleep || !(i is Mob m) || Crowd.Act(m, dt))
+                if (Course.Asleep || !(i is Mob m) || crowd.Act(m, dt))
                     i.Meet(this, i.D - You.D, Math.Abs(i.X - You.X), dt);
                 if (Mode != Mode.Run)
                     return;

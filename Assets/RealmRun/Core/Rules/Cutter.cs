@@ -11,7 +11,7 @@ namespace RealmRun
         readonly Moment moment;
         int ricochet;
 
-        public Cutter(Course course, Runner you, Gear gear, Tally tally, Health health, Moment moment)
+        internal Cutter(Course course, Runner you, Gear gear, Tally tally, Health health, Moment moment)
         {
             this.course = course;
             this.you = you;
