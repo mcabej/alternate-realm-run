@@ -13,6 +13,7 @@
 .EXAMPLE
   .\scripts\build.ps1 web
   .\scripts\build.ps1 web -Deploy
+  .\scripts\build.ps1 web -Deploy -Preview
   .\scripts\build.ps1 web -Release -Deploy
   .\scripts\build.ps1 android
 #>
@@ -23,6 +24,7 @@ param(
     [string]$Target = "web",
 
     [switch]$Deploy,
+    [switch]$Preview,
     [switch]$Release,
     [switch]$Development,
     [string]$UnityPath,
@@ -52,6 +54,39 @@ if (-not $UnityPath -or -not (Test-Path $UnityPath)) {
 
 $isWeb = $Target -eq "web"
 $platformName = if ($isWeb) { "WebGL" } else { "Android" }
+
+# 1b. Fail fast before building if -Deploy would put gh-pages out of sync with origin/master
+if ($Deploy) {
+    if (-not $isWeb) {
+        throw "-Deploy is only supported for the 'web' target."
+    }
+
+    & git -C $repoRoot fetch origin master --quiet
+    if ($LASTEXITCODE -ne 0) {
+        throw "Refusing to deploy: could not fetch origin/master to verify sync."
+    }
+
+    $headSha = (git -C $repoRoot rev-parse HEAD).Trim()
+    $headShort = $headSha.Substring(0, 7)
+    $remoteMasterSha = (git -C $repoRoot rev-parse origin/master).Trim()
+    $remoteMasterShort = $remoteMasterSha.Substring(0, 7)
+
+    & git -C $repoRoot merge-base --is-ancestor origin/master HEAD
+    if ($LASTEXITCODE -ne 0) {
+        throw "Refusing to deploy: HEAD ($headShort) is behind origin/master ($remoteMasterShort). Pull or rebase onto origin/master first."
+    }
+
+    if (-not $Preview) {
+        $dirty = @(git -C $repoRoot status --porcelain)
+        if ($dirty.Count -gt 0) {
+            throw "Refusing to deploy: working tree has uncommitted changes. Commit and merge/push to origin/master first (or pass -Preview to deploy an unmerged branch)."
+        }
+        if ($headSha -ne $remoteMasterSha) {
+            throw "Refusing to deploy: HEAD ($headShort) does not match origin/master ($remoteMasterShort). Push/merge to origin/master first (or pass -Preview to deploy an unmerged branch)."
+        }
+    }
+}
+
 $warmDir = Join-Path $WarmRoot $platformName
 $buildOutput = if ($isWeb) {
     Join-Path $warmDir "build\WebGL\WebGL"
