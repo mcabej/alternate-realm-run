@@ -8,6 +8,10 @@ namespace RealmRun
     /// </summary>
     public static class Clips
     {
+        /// <summary>The take that Unity makes a second time, from the other side, and what that one is called.</summary>
+        public const string BothWays = "two-handed-horizontal-swing",
+            Mirrored = BothWays + " mirrored";
+
         public static readonly Clip Run = new Clip("sprint", 0.792),
             Jog = new Clip("jog", 1.167),
             Back = new Clip("walk-backwards", 0.958),
@@ -31,8 +35,8 @@ namespace RealmRun
             Rising = new Clip("sword-regular-a", 0.417),
             Sweep = new Clip("sword-regular-b", 0.542),
             Spin = new Clip("sword-regular-c", 1.667),
-            Heavy = new Clip("two-handed-horizontal-swing", 1.625),
-            HeavyBack = new Clip("two-handed-horizontal-swing mirrored", 1.625),
+            Heavy = new Clip(BothWays, 1.625),
+            HeavyBack = new Clip(Mirrored, 1.625),
             Slam = new Clip("two-handed-overhead-slam", 1.792),
             Leap = new Clip("jump-attack", 2.417),
             Pair = new Clip("dual-wield-combo", 2.208),
