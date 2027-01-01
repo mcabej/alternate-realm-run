@@ -70,7 +70,7 @@ namespace RealmRun
                     );
                     break;
                 case EventKind.Dodge:
-                    if (e.Blow != BlowKind.Cut && e.Flag)
+                    if (e.Flag)
                         Say("He’s open");
                     break;
             }

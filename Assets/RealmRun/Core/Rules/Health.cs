@@ -59,17 +59,6 @@ namespace RealmRun
         /// <summary>No more lives than you can have now.</summary>
         internal void Limit() => Lives = Math.Min(Lives, Max);
 
-        // in the order of BlowKind
-        static readonly string[] byBlow =
-        {
-            "You were cut. Tap just as the blow lands to parry it.",
-            "A low red blow caught you. Flick up to jump it.",
-            "A high red blow caught you. Flick down to slide under it.",
-            "A slam caught you. Drag off the red floor.",
-        };
-
-        internal bool Hurt(BlowKind blow) => Hurt(byBlow[(int)blow]);
-
         /// <summary>You lose a life, unless you have only just lost one. why: what the end screen says if it was the last.</summary>
         internal bool Hurt(string why)
         {

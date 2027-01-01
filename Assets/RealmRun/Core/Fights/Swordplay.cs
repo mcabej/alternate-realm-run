@@ -84,13 +84,13 @@ namespace RealmRun
         }
 
         /// <summary>A blow got through. A tap right after it was meant to parry.</summary>
-        public void Hurt(BlowKind blow) => late = blow == BlowKind.Cut ? 0.16 : 0;
+        public void Hurt(BlowKind blow) => late = blow.CanParry ? 0.16 : 0;
 
         // Seconds until a blow you could parry
         double Coming()
         {
             var a = fight.Attack;
-            return a != null && a.Now.Kind == BlowKind.Cut && !a.Parried && (a.Now.Far || Math.Abs(you.X - a.Aim) < 1.15) ? a.Left : Never;
+            return a != null && a.Now.Kind.CanParry && !a.Now.Kind.Beaten(a, you) ? a.Left : Never;
         }
 
         bool InTime() =>
