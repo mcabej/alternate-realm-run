@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 
 namespace RealmRun
@@ -35,6 +36,9 @@ namespace RealmRun
 
         internal abstract BlowLook Look { get; }
         internal abstract BlowSound Sound { get; }
+
+        /// <summary>What to do about it, said the first times. The first one that fits is said.</summary>
+        internal abstract IReadOnlyList<BlowAdvice> Hints { get; }
 
         internal bool Beaten(Attack a, Runner you)
         {

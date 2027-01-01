@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace RealmRun
 {
     /// <summary>Straight down on the spot where you stand.</summary>
@@ -11,6 +13,9 @@ namespace RealmRun
 
         internal override BlowLook Look { get; } = new SlamLook();
         internal override BlowSound Sound { get; } = new BlowSound(Cues.Warn, lands: Cues.Slam);
+
+        internal override IReadOnlyList<BlowAdvice> Hints { get; } =
+            new[] { new BlowAdvice(0.9, new Advice("by-slam", "Drag off the red floor")) };
 
         internal override bool Harm(Health health, Runner you) => health.Hurt("A slam caught you. Drag off the red floor.");
     }
