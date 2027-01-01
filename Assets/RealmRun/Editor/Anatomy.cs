@@ -36,7 +36,7 @@ namespace RealmRun
             foreach (var w in Said("-arms", "Sword,Hammer,Hook").Split(','))
             foreach (var g in Said("-gates", "3").Split(','))
                 Play(
-                    who,
+                    Somebody.Called(who),
                     (Weapon)Enum.Parse(typeof(Weapon), w),
                     int.Parse(g),
                     models,
@@ -44,10 +44,10 @@ namespace RealmRun
                     who == (first ?? (first = who)) && Said("-foes", "yes") != "no"
                 ); // the enemies do the same whoever he is, so once is enough for them
             foreach (var who in Said("-who", "Hero").Split(','))
-                Play(who, Weapon.Sword, 0, models, notes, false, true);
+                Play(Somebody.Called(who), Weapon.Sword, 0, models, notes, false, true);
             string unseen = string.Join(
                 ", ",
-                Enum.GetNames(typeof(Role)).Where(r => r != "Hero" && !notes.Keys.Any(k => k.StartsWith(r + " ", StringComparison.Ordinal)))
+                Somebody.Hostile.Select(r => r.Name).Where(r => !notes.Keys.Any(k => k.StartsWith(r + " ", StringComparison.Ordinal)))
             );
             if (unseen != "" && Said("-foes", "yes") != "no")
                 Debug.Log("[Joints] never came by: " + unseen);
@@ -89,7 +89,7 @@ namespace RealmRun
 
         // falls: he does nothing at all, until he falls
         static void Play(
-            string hero,
+            PersonRole hero,
             Weapon w,
             int gate,
             ModelDrawer models,
@@ -102,7 +102,7 @@ namespace RealmRun
             var look = new Look(() => 0.5);
             var home = new GameObject("Cast").transform;
             var on = new Dictionary<object, (Puppet puppet, Skeleton bones)>();
-            var spare = new Dictionary<string, Stack<(Puppet, Skeleton)>>();
+            var spare = new Dictionary<Role, Stack<(Puppet, Skeleton)>>();
             var dice = new System.Random(5);
             Blow seen = null;
             double clock = 0,
@@ -211,28 +211,28 @@ namespace RealmRun
                 look.Draw(s, Dt);
                 models.Forget();
                 var here = new HashSet<object>();
-                foreach (var f in look.Cast)
+                foreach (var f in look.Cast.Cast<Person>())
                 {
                     if (f.Role != Roles.Hero && !foes)
                         continue;
-                    string model = f.Role == Roles.Hero ? hero : f.Role.ToString();
+                    var role = f.Role == Roles.Hero ? hero : (PersonRole)f.Role;
                     here.Add(f.Who);
                     if (!on.TryGetValue(f.Who, out var p))
                     {
-                        p = spare.TryGetValue(model, out var pile) && pile.Count > 0 ? pile.Pop() : Make(f.Role, model, home);
+                        p = spare.TryGetValue(role, out var pile) && pile.Count > 0 ? pile.Pop() : Make(role, home);
                         p.puppet.Show(true);
                         p.bones.Fresh();
                         on[f.Who] = p;
                     }
                     p.puppet.Pose(f, (float)Dt, models);
-                    p.bones.Measure(p.puppet, f, model.Replace("Cast/", ""), notes);
+                    p.bones.Measure(p.puppet, f, role.Name.Replace("Cast/", ""), notes);
                 }
                 foreach (var gone in on.Keys.Where(k => !here.Contains(k)).ToList())
                 {
                     var p = on[gone];
                     p.puppet.Show(false);
-                    if (!spare.TryGetValue(p.puppet.Model, out var pile))
-                        spare[p.puppet.Model] = pile = new Stack<(Puppet, Skeleton)>();
+                    if (!spare.TryGetValue(p.puppet.Role, out var pile))
+                        spare[p.puppet.Role] = pile = new Stack<(Puppet, Skeleton)>();
                     pile.Push(p);
                     on.Remove(gone);
                 }
@@ -245,12 +245,12 @@ namespace RealmRun
             UnityEngine.Object.DestroyImmediate(home.gameObject);
         }
 
-        static (Puppet puppet, Skeleton bones) Make(Role role, string model, Transform home)
+        static (Puppet puppet, Skeleton bones) Make(PersonRole role, Transform home)
         {
             var m = Resources.Load<Material>("Figure");
             int n = home.childCount;
-            var p = new Puppet(role, model, new[] { m }, home);
-            return (p, new Skeleton(Resources.Load<GameObject>("Models/" + model), home.GetChild(n)));
+            var p = new Puppet(role, new Doll(role, new[] { m }, home));
+            return (p, new Skeleton(Resources.Load<GameObject>("Models/" + role.Name), home.GetChild(n)));
         }
 
         /// <summary>The joints of one of them, each as a doctor would give it: from how he stands with his arms down, seen from the bone above it.</summary>
@@ -329,7 +329,7 @@ namespace RealmRun
 
             static float Lean(Vector3 v, Vector3 to) => Mathf.Asin(Mathf.Clamp(Vector3.Dot(v.normalized, to), -1, 1)) * Mathf.Rad2Deg;
 
-            public void Measure(Puppet p, Figure f, string who, SortedDictionary<string, Note> notes)
+            public void Measure(Puppet p, Person f, string who, SortedDictionary<string, Note> notes)
             {
                 string when =
                     $"{f.Move}@{f.At:0.00}"

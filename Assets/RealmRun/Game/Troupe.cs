@@ -4,21 +4,21 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>Hands out puppets to whoever is in sight, and takes them back.</summary>
-    public sealed class Troupe : IDisposable
+    /// <summary>Hands out bodies to whoever is in sight, and takes them back.</summary>
+    sealed class Troupe : IDisposable
     {
         readonly Transform parent;
         readonly ModelDrawer models;
-        readonly Dictionary<object, Puppet> on = new Dictionary<object, Puppet>();
-        readonly Dictionary<string, Stack<Puppet>> resting = new Dictionary<string, Stack<Puppet>>();
-        readonly Dictionary<string, Material[]> dress = new Dictionary<string, Material[]>();
+        readonly Dictionary<object, Actor> on = new Dictionary<object, Actor>();
+        readonly Dictionary<Role, Stack<Actor>> resting = new Dictionary<Role, Stack<Actor>>();
+        readonly Dictionary<Role, Material[]> dress = new Dictionary<Role, Material[]>();
         readonly List<object> gone = new List<object>();
         readonly Material shadow;
 
-        /// <summary>Whose model the hero wears, from Resources/Models.</summary>
-        public string Hero = Roles.Hero.Name;
+        /// <summary>Who the hero looks like.</summary>
+        public PersonRole Hero = Roles.Hero;
 
-        string ModelOf(Role r) => r == Roles.Hero ? Hero : r.Name;
+        Role Seen(Role r) => r == Roles.Hero ? Hero : r;
 
         public Troupe(Transform parent, ModelDrawer models)
         {
@@ -33,32 +33,31 @@ namespace RealmRun
         public void Ready(IEnumerable<Role> roles)
         {
             foreach (var role in roles)
-                if (!resting.ContainsKey(ModelOf(role)))
+                if (!resting.ContainsKey(role))
                     for (int i = 0; i < role.Many; i++)
                         Rest(Make(role));
         }
 
-        Puppet Make(Role role)
+        Actor Make(Role role)
         {
-            string model = ModelOf(role);
-            if (!dress.TryGetValue(model, out var set))
+            if (!dress.TryGetValue(role, out var set))
             {
-                dress[model] = set = new[] { Materials.Of(role.Finish, model), shadow };
+                dress[role] = set = new[] { Materials.Of(role.Finish, role.Name), shadow };
                 set[0].enableInstancing = false; // Unity draws every skin by itself
             }
-            return new Puppet(role, model, set, parent);
+            return new Puppet((PersonRole)role, new Doll(role, set, parent));
         }
 
-        void Rest(Puppet p)
+        void Rest(Actor p)
         {
             p.Show(false);
-            Waiting(p.Model).Push(p);
+            Waiting(p.Role).Push(p);
         }
 
-        Stack<Puppet> Waiting(string model)
+        Stack<Actor> Waiting(Role role)
         {
-            if (!resting.TryGetValue(model, out var all))
-                resting[model] = all = new Stack<Puppet>();
+            if (!resting.TryGetValue(role, out var all))
+                resting[role] = all = new Stack<Actor>();
             return all;
         }
 
@@ -68,7 +67,7 @@ namespace RealmRun
                 p.Seen = false;
             foreach (var f in cast)
             {
-                if (on.TryGetValue(f.Who, out var p) && p.Model != ModelOf(f.Role))
+                if (on.TryGetValue(f.Who, out var p) && p.Role != Seen(f.Role))
                 {
                     Rest(p);
                     on.Remove(f.Who);
@@ -76,8 +75,8 @@ namespace RealmRun
                 }
                 if (p == null)
                 {
-                    var waiting = Waiting(ModelOf(f.Role));
-                    p = waiting.Count > 0 ? waiting.Pop() : Make(f.Role);
+                    var waiting = Waiting(Seen(f.Role));
+                    p = waiting.Count > 0 ? waiting.Pop() : Make(Seen(f.Role));
                     on[f.Who] = p;
                     p.Show(true);
                 }

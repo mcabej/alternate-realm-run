@@ -7,20 +7,24 @@ namespace RealmRun
     {
         /// <summary>Everybody in sight this frame.</summary>
         public readonly List<Figure> Cast = new List<Figure>();
-        readonly List<Figure> spare = new List<Figure>();
-        int used;
+        readonly Figures<Person> people = new Figures<Person>();
 
-        internal Figure Enter(object who, Role role, Mat body, double size = 1)
+        internal Person Enter(object who, PersonRole role, Mat body, double size = 1)
         {
-            if (used == spare.Count)
-                spare.Add(new Figure());
-            var f = spare[used++];
+            var f = people.Next();
+            f.Away = role == Roles.Hero;
+            return Enter(f, who, role, body, size);
+        }
+
+        internal Figure Enter(object who, Role role, Mat body, double size) => Enter(who, (PersonRole)role, body, size);
+
+        T Enter<T>(T f, object who, Role role, Mat body, double size)
+            where T : Figure
+        {
             f.Who = who;
             f.Role = role;
             f.Body = body;
             f.Size = size;
-            f.Away = role == Roles.Hero;
-            f.Clear();
             f.Beat = tick;
             Cast.Add(f);
             return f;

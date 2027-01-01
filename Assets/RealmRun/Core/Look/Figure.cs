@@ -1,122 +1,69 @@
 namespace RealmRun
 {
-    /// <summary>A model in a spot. Glow means something else for each: how full a Bar is, how far a Slash has come, how bright a Wave burns.</summary>
-    public struct Placed
-    {
-        public Part Part;
-        public Mat Place;
-        public int Color;
-        public double Glow;
-    }
-
     /// <summary>
     /// What somebody is doing this frame, in the hall's own space: where he is, which clip he plays and how far he is in it. The rules decide
-    /// that, so a blow always lands on the frame they say it does. Puppet does the rest: it bends the skeleton, eases from one clip to the next,
-    /// keeps his feet on the floor and puts his hands where they have to be.
+    /// that, so a blow always lands on the frame they say it does. His Actor does the rest.
     /// </summary>
-    public sealed class Figure
+    public class Figure
     {
         public object Who;
         public Role Role;
-        public double Size = 1;
+        public double Size;
         public Mat Body; // the spot he stands on. It looks down the hall if Away, else towards you
         public bool Away;
 
-        // what all of him does and, if there is any, what his upper half does instead. Seconds into the clip
-        public Clip Move,
-            Arms;
-        public double At,
-            ArmsAt;
+        public Clip Move;
+        public double At; // seconds into it
 
-        // a new Cue, or another clip, starts from however he stood and takes this many seconds to get there. ArmsEase: the same for what Arms does, if that is faster or slower than his legs
+        // a new Cue, or another clip, starts from however he stood and takes this many seconds to get there
         public int Cue;
-        public double Ease = 0.15,
-            ArmsEase;
+        public double Ease;
 
-        // Planted: a foot on the floor stays where it is. Aloft: he is in the air or on a wall, so his feet have nothing to do with the floor. Floor: how high it is under him, and Rise: how much higher it gets with every metre down the hall. Sink: how far his hips drop
-        public bool Planted,
-            Aloft;
-        public double Floor = -99,
-            Rise,
-            Sink;
-        public double Twist,
-            Bow,
-            Side,
-            Nod,
-            Gaze; // on top of the clip: the chest turned to his left, forward and to his right, the head down, and how much he keeps looking ahead
-        public HeldModel Left,
-            Right; // what is in each hand
-        public double Grip; // 1: both hands are on it
+        // Aloft: he is in the air or on a wall, so his feet have nothing to do with the floor. Floor: how high it is under him, and Rise: how much higher it gets with every metre down the hall
+        public bool Aloft;
+        public double Floor,
+            Rise;
 
-        // EdgeRight: which way the knuckles of his right hand face, and with them the edge of what it holds. Nothing: however the clip has it. Hold: 1 takes a hand out of the clip and puts it in this spot, with what it holds pointing that way
-        public Vec HandLeft,
-            HandRight,
-            AimLeft,
-            AimRight,
-            EdgeRight;
-        public double HoldLeft,
-            HoldRight;
-        public bool Stuck; // that spot stays where it is while he goes past, so his hand follows it at once
+        public double Beat; // the seconds that pass for him this frame
 
-        // 1: his blade passes through this spot, wherever the clip has it. Other: the one in his left hand
-        public Vec Through;
-        public double Aimed;
-        public double Raised; // how far he points what is in his right hand at the sky, as far as his wrist goes. The clip he cheers with has an empty hand
-        public bool Other;
-        public double Long = 1; // stretches what he holds
-
-        // whether each blade leaves a streak, its colour, and the seconds that pass for him this frame
-        public bool TrailLeft,
-            TrailRight;
-        public int Trail;
-        public double Beat;
-
-        // a colour over all of him, how red his weapon glows, and how far he has crumbled away
+        // a colour over all of him, how red his weapon and his eyes glow, and how far he has crumbled away
         public int Tint;
         public double Tinted,
             Heat,
             Gone;
         public bool Hidden; // he is there, but not to be seen this frame
 
+        public Figure() => Clear();
+
+        /// <summary>As if he were new, and about to come into sight.</summary>
+        public virtual void Clear()
+        {
+            Who = Role = null;
+            Size = 1;
+            Body = default;
+            Move = null;
+            At = Rise = Beat = Tinted = Heat = Gone = 0;
+            Cue = Tint = 0;
+            Ease = 0.15;
+            Floor = -99;
+            Away = Aloft = Hidden = false;
+        }
+
+        internal Figure Copy() => (Figure)MemberwiseClone();
+
+        /// <summary>He goes down the way he was a moment ago: on the same floor and in the same colours.</summary>
+        internal virtual void Follow(Figure was)
+        {
+            Floor = was.Floor;
+            Tint = was.Tint;
+            Tinted = was.Tinted;
+        }
+
         internal void Play(Clip clip, double at, double ease)
         {
             Move = clip;
             At = Maths.Clamp(at, 0, clip.Length);
             Ease = ease;
-        }
-
-        /// <summary>Nothing of what he did before: no clip, no hold, nothing in his hands. Whoever keeps a figure from one frame to the next starts each of them with this.</summary>
-        public void Clear()
-        {
-            AimLeft = AimRight = default;
-            Left = Right = null;
-            Move = Arms = null;
-            At = ArmsAt = 0;
-            Cue = 0;
-            Ease = 0.15;
-            ArmsEase =
-                Twist =
-                Bow =
-                Tinted =
-                Heat =
-                Gone =
-                Grip =
-                Side =
-                Nod =
-                Gaze =
-                Sink =
-                Rise =
-                Aimed =
-                Raised =
-                HoldLeft =
-                HoldRight =
-                    0;
-            EdgeRight = default;
-            Stuck = false;
-            Planted = Aloft = Hidden = Other = TrailLeft = TrailRight = false;
-            Trail = Palette.Steel;
-            Floor = -99;
-            Long = 1;
         }
 
         internal void Loop(Clip clip, double time, double ease) => Play(clip, time % clip.Length, ease);

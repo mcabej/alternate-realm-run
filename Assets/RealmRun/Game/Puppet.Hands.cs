@@ -4,7 +4,7 @@ using UnityEngine;
 namespace RealmRun
 {
     /// <summary>Step 4: hands, and what they hold.</summary>
-    public sealed partial class Puppet
+    sealed partial class Puppet
     {
         // in the hand's own space: where the grip is, which way a blade leaves the fist, and which way its edge faces. At, Aim, Edge and Hold: where the game last wanted it, in his space, and how much of that is left. From and Left: the hold before this one, and how much is left of that. Turned: how far his forearm was turned a frame ago. Swung: how far his elbow went aside to clear his body. Was: how it was turned a frame ago
         sealed class Hand
@@ -78,7 +78,7 @@ namespace RealmRun
                         + Over(Vector3.SignedAngle(Vector3.ProjectOnPlane(turn * h.End, shaft), arm, shaft), -20, 20)
                             * Mathf.Clamp01(arm.magnitude * 2)
                             * weight;
-                if (gripped > 0 && !fresh && h.Sat > -999)
+                if (gripped > 0 && !Fresh && h.Sat > -999)
                 {
                     float most = 900 * beat;
                     to0 = h.Sat + Mathf.Clamp(Mathf.DeltaAngle(h.Sat, to0), -most, most);
@@ -121,7 +121,7 @@ namespace RealmRun
         // How far his forearm is turned with the hand like this: 0 with the thumb up when he bends his elbow, and about 85 degrees either way is all there is. Past half a turn it keeps counting the way it went, so that it does not go from one end to the other in a frame. Seen along the forearm, from the hinge in his elbow
         float Turns(Hand h, Quaternion hand)
         {
-            float near = fresh ? 0 : h.Turned * 0.6f;
+            float near = Fresh ? 0 : h.Turned * 0.6f;
             return near
                 + Mathf.DeltaAngle(near, Own(h) + Twist(Quaternion.Inverse(h.Limb.B.rotation * h.RestB) * (hand * h.RestC), h.Fore));
         }
@@ -142,7 +142,7 @@ namespace RealmRun
         {
             var home = Quaternion.Inverse(root.rotation);
             var now = home * turn;
-            if (fresh || !h.Known)
+            if (Fresh || !h.Known)
                 h.Was = home * h.Limb.C.rotation;
             Vector3 way = now * h.Thumb;
             (now * Quaternion.Inverse(Quaternion.FromToRotation(h.Was * h.Thumb, way) * h.Was)).ToAngleAxis(out float roll, out var axis);
@@ -193,7 +193,7 @@ namespace RealmRun
             return (Vector3.Dot(axis, Vector3.Cross(fore, up)) * bent, Vector3.Dot(axis, Vector3.Cross(fore, side)) * bent);
         }
 
-        void Hands(Figure f)
+        void Hands(Person f)
         {
             for (int i = 0; i < armBones.Length; i++)
             {
@@ -215,14 +215,14 @@ namespace RealmRun
             float let = Mathf.Clamp((float)f.Ease, 0.05f, 0.13f); // a cut takes its hand back as fast as it takes the rest of him
             Keep(handR, f.HoldRight, V(f.HandRight), V(f.AimRight), V(f.EdgeRight), let, f.Stuck ? 1 : 0);
             Keep(handL, f.HoldLeft, V(f.HandLeft), V(f.AimLeft), Vector3.zero, let);
-            snaps = f.Aimed > 0 != aimed > 0 && !fresh; // onto another blade and off it again he goes from how he was drawn last. What he held it with is no guide to the next cut
+            snaps = f.Aimed > 0 != aimed > 0 && !Fresh; // onto another blade and off it again he goes from how he was drawn last. What he held it with is no guide to the next cut
             aimed = (float)f.Aimed;
             if (f.Aimed > 0)
             {
                 through = root.InverseTransformPoint(V(f.Through));
                 aims = f.Other;
             }
-            gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.16f);
+            gripped = Fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.16f);
             // as the clip has them, but with the elbow where such a forearm can have it
             Store(clear);
             if (f.Grip <= 0 || gripped < 1)
@@ -267,7 +267,7 @@ namespace RealmRun
                     way = (spot - grip).normalized;
                 float far = Mathf.Clamp(Vector3.Distance(spot, grip), 0.45f * size, 0.85f * size);
                 var other = gripped > 0.5f && meets == main ? off : null;
-                if (fresh || !met)
+                if (Fresh || !met)
                 {
                     met = true;
                     Start();
@@ -621,7 +621,7 @@ namespace RealmRun
                 aim = root.InverseTransformDirection(aim).normalized;
                 edge = root.InverseTransformDirection(edge);
                 // another hold: from the one before it in one move
-                if (fresh || h.Hold <= 0)
+                if (Fresh || h.Hold <= 0)
                     h.Left = 0;
                 else if (kind != h.Kind || kind == 0 && (Vector3.Distance(at, h.At) > 0.12f || Vector3.Angle(aim, h.Aim) > 20))
                 {
@@ -637,7 +637,7 @@ namespace RealmRun
                 h.Kind = kind;
             }
             h.Left = Mathf.MoveTowards(h.Left, 0, beat / 0.24f);
-            h.Hold = fresh ? (float)hold : Mathf.MoveTowards(h.Hold, (float)hold, beat / (hold > 0 ? 0.13f : let));
+            h.Hold = Fresh ? (float)hold : Mathf.MoveTowards(h.Hold, (float)hold, beat / (hold > 0 ? 0.13f : let));
             if (h.Hold <= 0)
             {
                 h.Known = false;
@@ -658,7 +658,7 @@ namespace RealmRun
         void Strides()
         {
             float most = Mathf.Max(50, 3000 * beat);
-            if (fresh)
+            if (Fresh)
                 Array.Clear(legOffs, 0, legOffs.Length);
             for (int leg = 0; leg < 2; leg++)
             {
@@ -668,7 +668,7 @@ namespace RealmRun
                 {
                     var q = bones[i + 1].localRotation;
                     going |= legOffs[i].Left;
-                    jumps |= !fresh && Quaternion.Angle(legSolved[i], q) > most; // it is the answer that jumps. What was drawn is on its way to the one before
+                    jumps |= !Fresh && Quaternion.Angle(legSolved[i], q) > most; // it is the answer that jumps. What was drawn is on its way to the one before
                     float left = legOffs[i].Next(beat);
                     legSolved[i] = q;
                     if (left != 0)
@@ -678,7 +678,7 @@ namespace RealmRun
                 if (jumps)
                     for (int i = leg * 3; i < leg * 3 + 3; i++)
                     {
-                        Spin(seen[i + 1] * Quaternion.Inverse(legSolved[i]), out var axis, out float angle);
+                        Transition.Spin(seen[i + 1] * Quaternion.Inverse(legSolved[i]), out var axis, out float angle);
                         legOffs[i] = Settle.Begin(axis, angle, angle, beat, 0.1f);
                         bones[i + 1].localRotation = Quaternion.AngleAxis(legOffs[i].Next(beat) * Mathf.Rad2Deg, axis) * legSolved[i];
                     }
@@ -697,7 +697,7 @@ namespace RealmRun
         readonly Quaternion[] legSolved = new Quaternion[6];
 
         // His arms are worked out afresh every frame, and now and then another answer is suddenly the better one. No arm is somewhere else from one frame to the next, so it goes over from where it was
-        void Steadied(Figure f)
+        void Steadied(Person f)
         {
             bool jumps = snaps;
             Hand main = f.Other ? handL : handR,
@@ -706,13 +706,13 @@ namespace RealmRun
             Vector3 beside = back * (GripOf(off) - GripOf(main)); // where the one hand is, seen from the other
             var facesBy = back * off.Limb.C.rotation;
             float most = Mathf.Max(45, 2000 * beat);
-            if (fresh)
+            if (Fresh)
                 Array.Clear(offs, 0, offs.Length);
             for (int i = 0; i < armBones.Length; i++)
             {
                 var q = bones[armBones[i]].localRotation;
                 float way = offs[i].Next(beat);
-                float turned = fresh ? 0 : Quaternion.Angle(solved[i], q);
+                float turned = Fresh ? 0 : Quaternion.Angle(solved[i], q);
                 jumps |= turned - moves[i] > most || turned > Mathf.Max(75, 4500 * beat); // a fast cut is no jump: there the clip itself turns that much, whatever the frame rate
                 solved[i] = q;
                 if (way != 0)
@@ -723,7 +723,7 @@ namespace RealmRun
             {
                 if (jumps)
                 {
-                    Spin(shown[i] * Quaternion.Inverse(solved[i]), out var axis, out float angle);
+                    Transition.Spin(shown[i] * Quaternion.Inverse(solved[i]), out var axis, out float angle);
                     offs[i] =
                         aimed > 0
                             ? Settle.Begin(axis, angle, angle * (1 + 1.1f * beat / Reaches), beat, Reaches) /* at speed from the first frame on, or he would cover most of it in one */
@@ -803,7 +803,7 @@ namespace RealmRun
 
         static float Eased(float k) => k * k * (3 - 2 * k);
 
-        void Held(Hand h, Figure f, HeldModel part, bool cuts, ModelDrawer models, Vector3 home)
+        void Held(Hand h, Person f, HeldModel part, bool cuts, ModelDrawer models, Vector3 home)
         {
             if (part == null)
             {
@@ -822,7 +822,7 @@ namespace RealmRun
             wash.a = (float)(f.Tinted * 0.7);
             if (!f.Hidden)
                 models.Add(part, Matrix4x4.TRS(grip, way, new Vector3(size, size, far)), wash, 1, (float)f.Heat, (float)f.Gone);
-            if (fresh)
+            if (Fresh)
                 h.Trail.Clear();
             if (cuts && !still)
                 h.Trail.Add(grip - home, grip + aim * (models.LengthOf(part) * far) - home);

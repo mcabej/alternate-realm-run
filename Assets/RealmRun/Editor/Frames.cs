@@ -130,12 +130,13 @@ namespace RealmRun
             var block = new MaterialPropertyBlock(); // Unity bends a skin once a frame, and here no frame ever passes, so each pose is taken as a mesh of its own
             var views = new[] { Vector3.forward, Vector3.right, Vector3.back };
             var sheet = new Texture2D(Wide * Across, High * views.Length, TextureFormat.RGB24, false);
+            var role = Somebody.Called(who);
             foreach (var act in acts)
             {
-                var puppet = new Puppet(Roles.Hero, who, new[] { m }, home);
+                var puppet = new Puppet(role, new Doll(role, new[] { m }, home));
                 var skin = home.GetComponentsInChildren<SkinnedMeshRenderer>().Last();
                 skin.forceRenderingOff = true;
-                var f = new Figure
+                var f = new Person
                 {
                     Who = act,
                     Role = Roles.Hero,

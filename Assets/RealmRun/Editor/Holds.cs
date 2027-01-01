@@ -60,7 +60,7 @@ namespace RealmRun
         {
             var s = Empty(w, out var stop);
             var look = new Look(() => 0.5);
-            Figure Me() => look.Cast.First(f => f.Role == Roles.Hero);
+            Person Me() => (Person)look.Cast.First(f => f.Role == Roles.Hero);
             void Go(double t, bool rules = true)
             {
                 for (int n = (int)Math.Round(t / Dt); n > 0; n--)
@@ -193,7 +193,7 @@ namespace RealmRun
                     look.Seen(s, e);
                 s.Moment.Events.Clear();
                 look.Draw(s, Dt);
-                var f = look.Cast.FirstOrDefault(c => c.Role != Roles.Hero);
+                var f = (Person)look.Cast.FirstOrDefault(c => c.Role != Roles.Hero);
                 if (f == null)
                     continue;
                 p.Pose(f, (float)Dt);
@@ -251,12 +251,8 @@ namespace RealmRun
                 m.SetFloat("_Fire", 0.45f);
                 m.SetVector("_FogRange", new Vector4(900, 1000));
                 m.SetVector("_Torch", new Vector4(50, 50, 10));
-                puppet = new Puppet(
-                    Realms.All.SelectMany(r => r.Cast).FirstOrDefault(r => r.Name == who) ?? Roles.Hero,
-                    who,
-                    new[] { m },
-                    home
-                );
+                var role = Somebody.Called(who);
+                puppet = new Puppet(role, new Doll(role, new[] { m }, home));
                 skin = home.GetComponentInChildren<SkinnedMeshRenderer>();
                 skin.forceRenderingOff = true;
                 stood = new GameObject("Stood", typeof(MeshFilter), typeof(MeshRenderer));
@@ -265,7 +261,7 @@ namespace RealmRun
                 sheet = new Texture2D(Size * across, Size * Rows, TextureFormat.RGB24, false);
             }
 
-            public void Pose(Figure f, float dt)
+            public void Pose(Person f, float dt)
             {
                 models.Forget();
                 f.Hidden = false;
@@ -302,7 +298,7 @@ namespace RealmRun
             bool drawn;
             string worst = "";
 
-            void Weigh(Figure f, float dt)
+            void Weigh(Person f, float dt)
             {
                 cost += watch.Elapsed.TotalMilliseconds;
                 if (f.Aimed > 0)
@@ -350,7 +346,7 @@ namespace RealmRun
             readonly List<string> gaps = new List<string>();
             bool meeting;
 
-            float GapOf(Figure f)
+            float GapOf(Person f)
             {
                 var (fist, blade, _, _, _) = puppet.FistOf(f.Other);
                 return Vector3.Cross(new Vector3((float)f.Through.X, (float)f.Through.Y, -(float)f.Through.Z) - fist, blade).magnitude
@@ -360,7 +356,7 @@ namespace RealmRun
             string Sums =>
                 $"\n[Frames]   {frames} frames: wrist at most {thumb:0} sideways {palm:0} to the palm ({worst}), hands apart at most {off * 100:0} cm, blade turns at most {turn:0} a frame, a standing foot slides {(standing > 0 ? slid / standing : 0):0.000} m/s, ball {low * 100:0.0} to {high * 100:0.0} cm over the floor, paused it moves {still * 1000:0.000} mm, {cost / Math.Max(1, frames - 20):0.000} ms each, blades apart when they meet {string.Join(" ", gaps)}";
 
-            public void Take(Figure f)
+            public void Take(Person f)
             {
                 if ((shot + 1) * Size > sheet.width)
                     return;

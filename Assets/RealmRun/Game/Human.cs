@@ -9,7 +9,7 @@ namespace RealmRun
     /// </summary>
     public static class Human
     {
-        static readonly Dictionary<string, Avatar> known = new Dictionary<string, Avatar>();
+        static readonly Dictionary<Role, Avatar> known = new Dictionary<Role, Avatar>();
         static readonly (string ours, string theirs)[] parts =
         {
             ("hips", "Hips"),
@@ -34,9 +34,9 @@ namespace RealmRun
         };
 
         /// <summary>The body has to be fresh from its model: standing in the middle, unturned and at size 1.</summary>
-        public static Avatar Of(string model, GameObject body, Dictionary<string, Transform> bones, Quaternion facing)
+        public static Avatar Of(Role role, GameObject body, Dictionary<string, Transform> bones, Quaternion facing)
         {
-            if (known.TryGetValue(model, out var avatar) && avatar != null)
+            if (known.TryGetValue(role, out var avatar) && avatar != null)
                 return avatar;
             var all = body.GetComponentsInChildren<Transform>(true);
             var was = new (Vector3 at, Quaternion turn)[all.Length];
@@ -86,10 +86,10 @@ namespace RealmRun
                     legStretch = 0.05f,
                 }
             );
-            avatar.name = model;
+            avatar.name = role.Name;
             for (int i = 0; i < all.Length; i++)
                 all[i].SetLocalPositionAndRotation(was[i].at, was[i].turn);
-            return known[model] = avatar;
+            return known[role] = avatar;
         }
 
         // Points a bone somewhere, and keeps the side of it that looked forward looking forward

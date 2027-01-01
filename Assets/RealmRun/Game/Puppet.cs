@@ -1,24 +1,16 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Animations;
-using UnityEngine.Playables;
-using UnityEngine.Rendering;
 
 namespace RealmRun
 {
     /// <summary>
-    /// One character. Every frame it plays the clip its <see cref="Figure"/> asks for and then sees to what a clip cannot know: going from one
+    /// A person. Every frame it plays the clip its <see cref="Person"/> asks for and then sees to what a clip cannot know: going from one
     /// clip to the next without a jump, feet that stay where they stand, both hands on a hilt, blades that meet, and cloth. The order of
     /// that, and why, is in docs/ANIMATION.md.
     /// </summary>
-    public sealed partial class Puppet : IDisposable
+    sealed partial class Puppet : Actor
     {
-        static readonly int tint = Shader.PropertyToID("_Tint"),
-            over = Shader.PropertyToID("_Over"),
-            more = Shader.PropertyToID("_More"),
-            floorAt = Shader.PropertyToID("_Floor");
-
         // from Upper on: what his arms take along
         static readonly string[] joints =
         {
@@ -45,7 +37,6 @@ namespace RealmRun
         static readonly int[] armBones = { 12, 13, 14, 16, 17, 18 };
         const int Hips = 0,
             Upper = 7;
-        static Dictionary<string, AnimationClip> clips; // by name
 
         sealed class Limb
         {
@@ -59,18 +50,12 @@ namespace RealmRun
                 Hinge;
         }
 
-        public readonly Role Role;
-        public readonly string Model;
-        public bool Seen;
-        readonly GameObject body;
         readonly Transform root,
             hips,
             spine,
             chest,
             neck,
             head;
-        readonly SkinnedMeshRenderer skin;
-        readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly Leg legL,
             legR;
         readonly Hand handL,
@@ -86,29 +71,20 @@ namespace RealmRun
             chestTurn;
         readonly Vector3 hipsAt;
         readonly Girth girth;
-        PlayableGraph graph;
-        AnimationMixerPlayable mixer;
-        readonly Dictionary<Clip, int> inputs = new Dictionary<Clip, int>();
-        int playing = -1;
+        readonly ClipPlayer player;
+        readonly Transition transition;
         readonly Transform[] bones;
         readonly Quaternion[] pose,
             arms;
-        readonly Settle[] settles;
-        readonly Quaternion[] last,
-            before;
-        Vector3 hipsPose,
-            hipsLast,
-            hipsBefore;
-        Settle hipsSettle;
-        float lastStep;
+        readonly float[] eases; // the seconds each bone gets to go to another clip
+        Vector3 hipsPose;
         Clip move,
             upper;
         int cue;
 
         // aims: whether it is his left hand that meets a blade
         Vector3 lastHip;
-        bool fresh = true,
-            still;
+        bool still;
         float size = 1,
             beat,
             aimed,
@@ -117,26 +93,11 @@ namespace RealmRun
         Quaternion held;
         bool aims;
 
-        /// <summary>model: the file in Models and the picture in Textures. It is the same as the role for everybody but the hero, who can look like anyone.</summary>
-        public Puppet(Role role, string model, Material[] materials, Transform parent)
+        public Puppet(PersonRole role, Doll doll)
+            : base(role, doll)
         {
-            Role = role;
-            Model = model;
-            body = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Models/" + model), parent);
-            body.name = model;
-            root = body.transform;
-            root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
-            skin.sharedMaterials = materials;
-            skin.shadowCastingMode = ShadowCastingMode.Off;
-            skin.receiveShadows = false;
-            skin.lightProbeUsage = LightProbeUsage.Off;
-            skin.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            skin.quality = SkinQuality.Bone4;
-            skin.updateWhenOffscreen = true;
-            var named = new Dictionary<string, Transform>();
-            foreach (var t in body.GetComponentsInChildren<Transform>())
-                named[t.name] = t;
+            root = doll.Root;
+            var named = doll.Bones;
             Vector3 left = named["thighL"].position - named["thighR"].position;
             left.y = 0;
             var forward = Vector3.Cross(Vector3.up, left.normalized);
@@ -294,30 +255,16 @@ namespace RealmRun
                     panels.Add((ring[i], ring[(i + 1) % ring.Count]));
 
             // The clips play on a Humanoid made from this very skeleton. The game says at what moment, so nothing here has a clock of its own
-            var animator = body.GetComponent<Animator>();
-            if (animator == null)
-                animator = body.AddComponent<Animator>();
-            animator.avatar = Human.Of(model, body, named, facing);
-            animator.applyRootMotion = false;
-            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            graph = PlayableGraph.Create("Puppet");
-            graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-            mixer = AnimationMixerPlayable.Create(graph, 0);
-            AnimationPlayableOutput.Create(graph, "Body", animator).SetSourcePlayable(mixer);
-            graph.Play();
+            doll.Animator.avatar = Human.Of(role, doll.Body, named, facing);
+            player = new ClipPlayer(doll.Animator, "Moves");
             bones = Array.ConvertAll(joints, n => named[n]);
             pose = new Quaternion[bones.Length];
             arms = new Quaternion[bones.Length];
-            last = new Quaternion[bones.Length];
-            before = new Quaternion[bones.Length];
-            settles = new Settle[bones.Length];
+            eases = new float[bones.Length];
+            transition = new Transition(bones.Length);
         }
 
-        public void Dispose()
-        {
-            if (graph.IsValid())
-                graph.Destroy();
-        }
+        public override void Dispose() => player.Dispose();
 
         /// <summary>Where a fist is, which way a blade leaves it, which way its knuckles face, and how far the wrist is bent: toward the thumb, and toward the palm. Only for the tools that take a look at it.</summary>
         public (Vector3 at, Vector3 blade, Vector3 knuckles, float thumb, float palm) FistOf(bool left)
@@ -341,32 +288,20 @@ namespace RealmRun
             return (foot.position + foot.rotation * l.Ball * size, foot.position + foot.rotation * l.Heel * size, l.On && l.Go <= 0);
         }
 
-        public void Show(bool on)
-        {
-            if (body.activeSelf != on)
-                body.SetActive(on);
-            if (!on)
-                fresh = true;
-        }
-
         static Vector3 V(Vec v) => new Vector3((float)v.X, (float)v.Y, -(float)v.Z);
 
         // ---------- All of it, in order ----------
-        public void Pose(Figure f, float dt, ModelDrawer models)
+        protected override void Bend(Figure figure, float dt, ModelDrawer models)
         {
+            var f = (Person)figure;
             still = dt <= 0;
             beat = still ? 0 : (float)f.Beat;
             size = (float)f.Size;
-            var m = ToUnity.Place(f.Body);
-            Vector3 up = ((Vector3)m.GetColumn(1)).normalized,
-                ahead = ((Vector3)m.GetColumn(2)).normalized * (f.Away ? 1 : -1),
-                across = Vector3.Cross(up, ahead);
-            root.localScale = Vector3.one * size;
-            root.SetPositionAndRotation(m.GetColumn(3), Quaternion.LookRotation(ahead, up));
+            Doll.Place(f, out var up, out var ahead, out var across);
             float floor = (float)f.Floor;
 
             var now = (f.Move, f.At, f.Arms, f.ArmsAt, f.Grip, f.Right, f.Left);
-            if (!still || fresh || !now.Equals(asked))
+            if (!still || Fresh || !now.Equals(asked))
                 Work(f, floor, up, ahead, across);
             asked = now; // paused he stays exactly as he is. What keeps his arms from jumping remembers the frame before, so working it all out again would creep
             var turn = hips.rotation * Quaternion.Inverse(hipsTurn);
@@ -376,23 +311,13 @@ namespace RealmRun
             if (Night.On && Role.Eyes is Tint eyes && !f.Hidden && f.Gone <= 0 && f.Move != Clips.Fall && f.Move != Clips.Crumple)
                 Eyes(f, eyes, models);
             Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor);
-            fresh = false;
             lastHip = hip;
-            Color wash = ToUnity.Color(f.Tint);
-            wash.a = (float)f.Tinted;
-            block.SetVector(tint, Vector4.one);
-            block.SetVector(over, wash);
-            block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone));
-            block.SetFloat(floorAt, floor < -9 || f.Gone > 0.5 ? -99 : floor);
-            skin.SetPropertyBlock(block);
-            if (skin.enabled == f.Hidden)
-                skin.enabled = !f.Hidden;
         }
 
         (Clip, double, Clip, double, double, HeldModel, HeldModel) asked; // what the game last wanted of him
 
         // His body, from the clip to the last finger
-        void Work(Figure f, float floor, Vector3 up, Vector3 ahead, Vector3 across)
+        void Work(Person f, float floor, Vector3 up, Vector3 ahead, Vector3 across)
         {
             Sample(f.Move, f.At, pose, out hipsPose);
             if (f.Arms != null) // his legs do one thing and the rest of him another. The back goes by how it stands in the room, not by how the hips swing under it
@@ -404,7 +329,13 @@ namespace RealmRun
                 for (int i = Upper + 1; i < pose.Length; i++)
                     pose[i] = arms[i];
             }
-            Blend(f, beat);
+            bool turned = f.Move != move || f.Arms != upper || f.Cue != cue;
+            move = f.Move;
+            upper = f.Arms;
+            cue = f.Cue;
+            if (turned)
+                Ready(f);
+            transition.Apply(pose, ref hipsPose, turned, eases, Fresh, beat);
             hips.localPosition = hipsPose;
             for (int i = 0; i < bones.Length; i++)
                 bones[i].localRotation = pose[i];
@@ -461,7 +392,31 @@ namespace RealmRun
             Steadied(f);
         }
 
-        void Eyes(Figure f, Tint calm, ModelDrawer models)
+        void Sample(Clip clip, double at, Quaternion[] into, out Vector3 middle)
+        {
+            player.Play(clip, at);
+            for (int i = 0; i < bones.Length; i++)
+                into[i] = bones[i].localRotation;
+            middle = hips.localPosition;
+        }
+
+        // How each part of him goes to another clip
+        void Ready(Person f)
+        {
+            // off the floor, his legs go on from how they were seen. They stood on a spot, and the clip under them did not
+            if (!f.Planted && f.Move != Clips.Run)
+                for (int i = 1; i < Upper; i++)
+                    transition.From(i, seen[i]);
+            for (int i = 0; i < eases.Length; i++)
+                eases[i] = (float)(i >= Upper && f.ArmsEase > 0 ? f.ArmsEase : f.Ease);
+            if (f.Aimed > 0) // to another blade his arms go by themselves, see Steadied. To blend the clip under that as well would move the spot they are on the way to
+                foreach (int i in armBones)
+                    eases[i] = 0;
+        }
+
+        static float Supple(float angle) => angle < 25 ? angle : 25 + 25 * (1 - Mathf.Exp((25 - angle) / 25)); // never past 50 degrees, and it does not stop dead there
+
+        void Eyes(Person f, Tint calm, ModelDrawer models)
         {
             var q = head.rotation * Quaternion.Inverse(headTurn) * facing;
             Vector3 ahead = q * Vector3.forward,

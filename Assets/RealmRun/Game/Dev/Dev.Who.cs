@@ -7,23 +7,21 @@ namespace RealmRun
     // Who you are: the hero, or one of the line-up
     sealed partial class Dev
     {
-        /// <summary>Who runs: the hero, or one of the line-up in Models/Cast.</summary>
-        public string Who { get; private set; } = Roles.Hero.Name;
-        static readonly string[] cast = { "Ivory", "Knight", "Giant", "Frost", "Ember", "Night" };
+        /// <summary>Who runs: the hero, or one of the line-up.</summary>
+        public PersonRole Who { get; private set; } = Roles.Hero;
 
         void WhoPart()
         {
             Head("Who you are");
-            var people = new List<string>(cast);
-            people.Insert(0, Roles.Hero.Name);
+            var people = new List<PersonRole>(LineUp.All);
+            people.Insert(0, Roles.Hero);
             for (int i = 0; i < people.Count; i += 4)
             {
                 var row = Row(46);
                 for (int k = i; k < Math.Min(i + 4, people.Count); k++)
                 {
-                    string n = people[k],
-                        model = k == 0 ? n : "Cast/" + n;
-                    Chip(row, n, () => Who = model, () => Who == model);
+                    var one = people[k];
+                    Chip(row, one.Name.Replace("Cast/", ""), () => Who = one, () => Who == one);
                 }
             }
         }

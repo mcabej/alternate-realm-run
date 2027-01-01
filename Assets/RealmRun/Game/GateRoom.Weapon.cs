@@ -146,6 +146,8 @@ namespace RealmRun
             var f = hero;
             f.Clear();
             f.Who = this;
+            f.Role = Roles.Hero;
+            f.Away = true;
             f.Floor = 0;
             f.Beat = step;
             f.Gaze = 0.4;

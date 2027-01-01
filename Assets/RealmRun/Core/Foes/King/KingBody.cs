@@ -4,9 +4,9 @@ namespace RealmRun
 {
     sealed class KingBody : Humanoid
     {
-        public static readonly Role King = Role.Enemy("King", 1, eyes: new Tint(1, 0.30f, 0.16f));
+        public static readonly PersonRole King = new PersonRole("King", 1, Finish.Bone, new Tint(1, 0.30f, 0.16f));
 
-        public override Role Role => King;
+        public override PersonRole Role => King;
         protected override HeldModel Right => Parts.KingSword;
         protected override bool TwoHanded => true;
         protected override bool Watchful => true;
@@ -22,7 +22,7 @@ namespace RealmRun
                 Heavy = true,
             };
 
-        protected override void Broken(Figure f, double since) => f.Loop(Clips.Kneel, since, 0.3);
+        protected override void Broken(Person f, double since) => f.Loop(Clips.Kneel, since, 0.3);
 
         public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
             blow == BlowKind.Low ? Kiriage

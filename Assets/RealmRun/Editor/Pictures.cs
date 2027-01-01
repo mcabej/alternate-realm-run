@@ -19,8 +19,8 @@ namespace RealmRun
             Weapon("Hook", 1);
             Face("Hero", 0.52f, -24);
             Face("King", 0.56f, 24);
-            foreach (var m in Resources.LoadAll<GameObject>("Models/Cast"))
-                Face("Cast/" + m.name, 0.50f, -24);
+            foreach (var one in LineUp.All)
+                Face(one.Name, 0.50f, -24);
             Letters();
             AssetDatabase.Refresh();
         }

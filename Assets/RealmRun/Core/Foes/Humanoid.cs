@@ -12,9 +12,9 @@ namespace RealmRun
         /// <summary>He has it ready even while he waits.</summary>
         protected virtual bool Watchful => false;
 
-        protected virtual void Broken(Figure f, double since) => f.Loop(Clips.Dazed, since * 1.2, 0.22);
+        protected virtual void Broken(Person f, double since) => f.Loop(Clips.Dazed, since * 1.2, 0.22);
 
-        public override void Pose(Figure f, Foe e, Fighter o, double time)
+        public override void Pose(Person f, Foe e, Fighter o, double time)
         {
             var m = o.Moves;
             double t = time * (TwoHanded ? 0.8 : 1) + e.HomeX * 2;

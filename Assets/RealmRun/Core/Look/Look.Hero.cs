@@ -287,7 +287,7 @@ namespace RealmRun
         static Clip GuardOf(Weapon w) => w == Weapon.Hammer ? Clips.Hasso : Clips.Chudan;
 
         // In a fight he has it ready, each in a guard of its own: the sword in both hands with its point at them, the hammer in both hands up by his shoulder, the hook in one hand before him
-        void OnGuard(Run s, Figure f)
+        void OnGuard(Run s, Person f)
         {
             if (s.Gear.Weapon == Weapon.Hook)
                 return;
@@ -303,7 +303,7 @@ namespace RealmRun
         // On the run he has a sword or a hammer in both hands up by his right shoulder, as a swordsman charges, so every cut starts from where a cut starts. A hook he holds ready in front of him, as in a fight
         const double Recover = 0.28; // seconds from the end of a cut until it is back up. In half of that the blade whips round faster than in the cut itself
 
-        public static void Carry(Figure f, Weapon w, double time)
+        public static void Carry(Person f, Weapon w, double time)
         {
             bool runs = f.Move == Clips.Run;
             if (runs)
@@ -319,7 +319,7 @@ namespace RealmRun
             f.Grip = 1;
         }
 
-        void Throw(Run s, Figure f) // the chain flies out to whatever it caught
+        void Throw(Run s, Person f) // the chain flies out to whatever it caught
         {
             var way = new Vec(hookAt.X - s.You.X, 0, -(hookAt.Z - s.You.D));
             double n = Math.Max(0.5, Hypot(way.X, way.Z));
