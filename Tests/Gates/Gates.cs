@@ -18,7 +18,7 @@ using RealmRun;
 static class GateTest
 {
     // Slow: seconds before they react on the run. Off: how far out their timing is in a fight. Wrong: how often they misread a blow. Greedy: hits whatever is coming
-    sealed class Player { public string Name; public double Slow, Off, Wrong; public bool Greedy; }
+    internal sealed class Player { public string Name; public double Slow, Off, Wrong; public bool Greedy; }
     static readonly Player[] players =
     {
         new Player { Name = "expert", Slow = 0.05, Off = 0.025, Wrong = 0.015 }, new Player { Name = "good", Slow = 0.12, Off = 0.04, Wrong = 0.04 },
@@ -78,7 +78,7 @@ static class GateTest
     static double Norm(Random dice) => Math.Sqrt(-2 * Math.Log(1 - dice.NextDouble())) * Math.Cos(6.283 * dice.NextDouble());
 
     // ---------- On the run: looks a second ahead down a few lines and takes the best, and parries whoever strikes with some error ----------
-    sealed class Runner
+    internal sealed class Runner
     {
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         static readonly MethodInfo clone = typeof(object).GetMethod("MemberwiseClone", Any); static readonly FieldInfo events = typeof(Run).GetField("Events", Any), powers = typeof(Run).GetField("Powers", Any);
@@ -116,7 +116,7 @@ static class GateTest
     }
 
     // ---------- In a fight: answers each blow with some error, and hits in between ----------
-    sealed class Fighter
+    internal sealed class Fighter
     {
         readonly Player p; readonly Random dice; Blow seen; Combo combo; string keys = ""; bool did, wrong; double off, next, flickAt;
         public Fighter(Player p, int seed) { this.p = p; dice = new Random(seed); }

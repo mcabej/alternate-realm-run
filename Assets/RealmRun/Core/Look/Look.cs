@@ -29,6 +29,8 @@ namespace RealmRun
 
         sealed class Bit { public double X, Y, D, W, H, L, Vx, Vy, Vd, R, Vr, T, Low; public int Color; public Part Part; }
         List<Bit> bits = new List<Bit>();
+        /// <summary>Steps taken, two to each whole number, so a foot lands at every half.</summary>
+        public double Steps => phase;
         double phase, hook, shake, lift, wide, near, orbit, punch, tilt, dipped, aside, away, look, tick, beat; // beat: seconds in this frame. tick: the same, but nothing while a blow lands and everyone holds still
         Vec hookAt, sparkAt; bool sparkOn, sparkBig; double sparkAge;
 

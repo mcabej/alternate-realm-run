@@ -9,7 +9,7 @@ namespace RealmRun
         const string SaveKey = "realm-run-1";
         const float WidestShape = 0.62f; // wider screens, such as the editor's, get a portrait strip in the middle
 
-        Session session; Camera view; ShapeDrawer shapes; ModelDrawer models; Troupe troupe; GateRoom room; Fingers fingers; Hud hud; Rect area; int width, height; Rect safe;
+        Session session; Camera view; ShapeDrawer shapes; ModelDrawer models; Troupe troupe; GateRoom room; Fingers fingers; Hud hud; Sounds sounds; Rect area; int width, height; Rect safe;
 
         void Awake()
         {
@@ -24,7 +24,7 @@ namespace RealmRun
 
             session = new Session(Load(), new Look(), () => (uint)UnityEngine.Random.Range(1, int.MaxValue));
             session.Buzz += Haptics.Buzz; session.Saved += Store; session.PageChanged += () => { PlayerPrefs.Save(); hud.ShowPage(); };
-            room = new GateRoom(transform); hud = new Hud(session, room, transform); fingers = new Fingers(session, hud.Covers);
+            room = new GateRoom(transform); hud = new Hud(session, room, transform); fingers = new Fingers(session, hud.Covers); sounds = new Sounds(session, transform); Ui.Tapped = sounds.Tapped;
             FitScreen(); hud.ShowPage();
         }
 
@@ -46,7 +46,7 @@ namespace RealmRun
             if (width != UnityEngine.Screen.width || height != UnityEngine.Screen.height || safe != UnityEngine.Screen.safeArea) FitScreen();
             fingers.Read(height); if (fingers.Back) hud.Back();
             Step(Math.Min(0.05, Time.unscaledDeltaTime));
-            hud.Show(Time.unscaledDeltaTime);
+            sounds.Frame(Math.Min(0.05, Time.unscaledDeltaTime), room.Going); hud.Show(Time.unscaledDeltaTime);
         }
 
         void Step(double dt)
@@ -57,8 +57,8 @@ namespace RealmRun
 
         const float Arrive = 0.8f; float arrive; // seconds until the view has settled after he comes through the gate
 
-        void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); }
-        void OnApplicationFocus(bool focused) { if (focused) return; fingers?.LetGo(); if (!Application.isEditor) session?.Pause(); }
+        void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); AudioListener.pause = paused; }
+        void OnApplicationFocus(bool focused) { if (!Application.isEditor) AudioListener.pause = !focused; if (focused) return; fingers?.LetGo(); if (!Application.isEditor) session?.Pause(); }
         void OnDestroy() { shapes?.Dispose(); troupe?.Dispose(); room?.Dispose(); models?.Dispose(); }
 
         static SaveData Load()

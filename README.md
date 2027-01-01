@@ -33,12 +33,14 @@ The Android build is signed with Unity's debug key, so it installs from the file
 | --- | --- |
 | `Assets/RealmRun/Core/Rules` | The game itself, with no Unity in it. Start with `Tuning.cs` and `FightTuning.cs` for speeds, damage and enemy moves |
 | `Assets/RealmRun/Core/Play` | Touch steering, hints, words, which screen is up, and what is saved. `Growing.cs` has levels, ranks and the forge |
+| `Assets/RealmRun/Core/Sound` | What you hear and when. `Cues.cs` has every sound and how loud it is |
 | `Assets/RealmRun/Core/Look` | Who does what and when, the camera, and which model goes where. `Clips.cs` lists every movement and when each cut lands. The hall's grey shapes are still laid out here, unseen |
-| `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` plays the characters' clips, `ModelDrawer.cs` draws the rest. `Hud.cs`, `Growing.cs` and `Credits.cs` are the screens, `Ui.cs` and `Forged.cs` the pieces they are made of, and `GateRoom.cs` is the gate behind the menu |
-| `Assets/RealmRun/Resources` | The models, their movements, their textures, the shaders, the fonts and the credits. The pictures in `Icons` are taken from the models: after changing one, choose Realm Run > Take the pictures again |
-| `Art` | The same models as Blender files, the clips in `Moves` with the script that packs them, and the title as a drawing |
+| `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` plays the characters' clips, `ModelDrawer.cs` draws the rest. `Hud.cs`, `Growing.cs` and `Credits.cs` are the screens, `Ui.cs` and `Forged.cs` the pieces they are made of, `Sounds.cs` plays the sound, and `GateRoom.cs` is the gate behind the menu |
+| `Assets/RealmRun/Resources` | The models, their movements, their textures, the shaders, the fonts, the music, the sounds and the credits. The pictures in `Icons` are taken from the models: after changing one, choose Realm Run > Take the pictures again |
+| `Art` | The same models as Blender files, the clips in `Moves` with the script that packs them, the title as a drawing, and the raw sounds with the scripts that build them |
 | `docs/ANIMATION.md` | How things move, and the standard for anything new that does |
 | `Prototype` | The web version, kept to compare against |
+| `docs/AUDIO.md` | How the sound works, and the rules to keep |
 | `docs/GAME-DIRECTION.md` | What was decided, tried and rejected |
 
 ## Checking the difficulty
@@ -48,6 +50,10 @@ The Android build is signed with Unity's debug key, so it installs from the file
 ## Checking the boss fights
 
 `dotnet run -c Release` in `Tests/BossPace` has made-up players fight the brute and the king, and prints how often they win and how long the quiet spells are. Run it after changing `Bosses.cs` or the enemy moves. It needs .NET 8.
+
+## Checking the sound
+
+`dotnet run -c Release` in `Tests/Sound` has made-up players play whole runs while the sound listens, and fails if a file is missing or a swing does not peak as its blow lands. Run it after changing `Core/Sound` or the sound files. `docs/AUDIO.md` says how to turn a run into a WAV. It needs .NET 8.
 
 ## Checking it against the prototype
 

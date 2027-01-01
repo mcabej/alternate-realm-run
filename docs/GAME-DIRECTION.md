@@ -49,5 +49,7 @@ The user is building a mission-loop game (no story). As of 2026-12-30:
   - The user then said "I felt D was easy too", about the version before this one. D, C and B were raised again, and on D only the first few enemies still just stand there. A merely good player now wins D about 43% of the time, down from 95% at the start.
 - 2026-12-31, user: "why are you so bad in animating? are u being lazy? are u not using the correct workflow". They asked for research into how professionals animate games, and for that standard from now on, with special care for people. The cause was the method: every pose was typed in as a few numbers. Replaced by real clips on a Humanoid, for the group fights, the bosses and the crowd on the run alike; rules and timing are unchanged. The standard is in `ANIMATION.md`. Not yet judged.
 
+- 2027-01-01, user: wanted music for the menu, sound for the run, and own sounds for the mobs, the boss and the king, made with ElevenLabs the way big studios work, and "don't be cringe". Built, not yet judged: `docs/AUDIO.md`. Chosen for that last part: no voice lines, no laughs, no choir, and a hero who hardly makes a sound.
+
 **Rejected after trying:** characters posed in code instead of by clips ("sloppy"); floor coins ("like subway surfer"); generated anime mock-ups ("AI slop"); free-aim dash prototype ("randomly slashing the air", far too easy, disliked constantly falling); wearing enemy parts (removed, too confusing).
 **How to apply:** keep rules few and simple, make it hard, no gravity or falling, test with plain shapes.

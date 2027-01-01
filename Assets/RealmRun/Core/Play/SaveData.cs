@@ -14,6 +14,7 @@ namespace RealmRun
         public int coins, gate, weapon;
         public int[] paid = new int[Tuning.Gates.Length]; // best pay for each gate. Anything at all means its king has fallen
         public List<Lesson> known = new List<Lesson>();   // hints already shown
+        public bool musicOff, soundOff;
         // The hunter
         public int xp, strength, vitality, senses;
         public List<int> weapons = new List<int> { 0 }, moves = new List<int> { 0, 1 }, carried = new List<int> { 0, 1 }; // what you own, and the combos you take along
