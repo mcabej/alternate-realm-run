@@ -229,16 +229,26 @@ static class SameTest
         return h;
     }
 
-    static readonly PropertyInfo[] words = typeof(Session).GetProperties().Where(p => p.PropertyType == typeof(string)).ToArray();
-
     static ulong Words(Session s)
     {
         ulong h = Mix(Mix(Mix(5, s.Hint?.Words), s.Pace), s.RedFlash);
         if (s.Run == null) // most of them are about a run
             return h;
-        foreach (var w in words)
-            if (s.Page == Page.End || !w.Name.StartsWith("End")) // those are only for the end screen
-                h = Mix(h, (string)w.GetValue(s));
+        var said = new List<string>
+        {
+            s.HunterTitle,
+            s.NextGoal,
+            s.XpWords,
+            s.PointWords,
+            s.GainWords,
+            s.Call,
+            s.GateWords,
+            s.FirstStrikeWords,
+        };
+        if (s.Page == Page.End)
+            said.AddRange(new[] { s.EndTitle, s.EndPay, s.EndWords });
+        foreach (string words in said)
+            h = Mix(h, words);
         var gate = s.NextGate();
         return gate == null ? h : Mix(Mix(h, (ulong)s.PowerOn(-1, gate)), (ulong)s.PowerOn(1, gate));
     }
