@@ -3,6 +3,8 @@ namespace RealmRun
     /// <summary>A place a gate can lead to.</summary>
     public abstract class Realm
     {
+        public abstract Kit Kit { get; }
+
         /// <summary>What you run through this time. Only visit and chance decide it, so the same two always give the same course.</summary>
         public Course Lay(Visit visit, Chance chance)
         {
@@ -11,12 +13,12 @@ namespace RealmRun
             return course;
         }
 
+        protected virtual Course Build(Visit visit, Chance chance) => new CourseBuilder(Kit, visit, chance).Build();
+
         /// <summary>What that course looks like.</summary>
-        public abstract Scenery Dress(Course course);
+        internal abstract Scenery Dress(Course course);
 
         /// <summary>How it is lit behind this gate.</summary>
         public abstract Lighting Light(int tier);
-
-        protected abstract Course Build(Visit visit, Chance chance);
     }
 }

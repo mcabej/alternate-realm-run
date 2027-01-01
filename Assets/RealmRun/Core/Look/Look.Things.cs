@@ -16,10 +16,15 @@ namespace RealmRun
             new ShieldmanLook()
         );
 
-        /// <summary>How a thing is drawn in this scenery: the realm's own way, or the one it has everywhere.</summary>
+        /// <summary>How a thing is drawn in this scenery: the realm's own way, or the one it has everywhere. Null if neither has one.</summary>
         internal static ItemLook LookOf(Scenery scenery, Item i) => scenery.Things.For(i) ?? everywhere.For(i);
 
-        void Thing(Run s, Item i) => LookOf(scenery, i).Draw(this, s, i);
+        void Thing(Run s, Item i)
+        {
+            var look =
+                LookOf(scenery, i) ?? throw new InvalidOperationException($"{scenery.GetType().Name} has no look for a {i.GetType().Name}");
+            look.Draw(this, s, i);
+        }
 
         internal void Flat(Part part, double x, double y, double d, double w, double l, int color, double glow = 1) =>
             Pen.Put(part, x, y, -d, w, l, 1, -Quarter, 0, 0, color, glow); // a picture on the floor

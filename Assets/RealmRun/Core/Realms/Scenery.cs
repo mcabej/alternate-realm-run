@@ -1,7 +1,7 @@
 namespace RealmRun
 {
     /// <summary>What a realm looks like round one course: the floor, what stands along it and what lies beyond.</summary>
-    public abstract class Scenery
+    abstract class Scenery
     {
         public readonly Course Course;
 
