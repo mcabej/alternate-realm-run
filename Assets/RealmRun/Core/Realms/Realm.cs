@@ -36,14 +36,18 @@ namespace RealmRun
 
         public abstract Soundscape Sound { get; }
 
-        /// <summary>The parts and the sounds to get ready before a run: those of the place, and those of everybody in it.</summary>
-        public IEnumerable<Part> AllParts => MadeOf.Concat(Cast.SelectMany(c => c.Parts));
-        public IEnumerable<Cue> AllCues => Sound.Own.Append(Sound.Step).Concat(Cast.SelectMany(c => c.Cues));
+        /// <summary>The Cast, and whoever they may turn out to be.</summary>
+        public IEnumerable<Creature> Everybody => Cast.Concat(Cast.SelectMany(c => c.Guises)).Distinct();
 
-        ItemLooks looks;
+        /// <summary>The parts and the sounds to get ready before a run: those of the place, and those of everybody in it.</summary>
+        public IEnumerable<Part> AllParts => MadeOf.Concat(Everybody.SelectMany(c => c.Parts));
+        public IEnumerable<Cue> AllCues => Sound.Own.Append(Sound.Step).Concat(Everybody.SelectMany(c => c.Cues));
+
+        readonly Lazy<ItemLooks> looks;
+
+        protected Realm() => looks = new Lazy<ItemLooks>(() => new ItemLooks(Cast.Select(c => c.Look).Where(l => l != null).ToArray()));
 
         /// <summary>How somebody in its Cast is drawn, or null if this kind is not in it.</summary>
-        internal ItemLook LookOf(Type kind) =>
-            (looks ??= new ItemLooks(Cast.Select(c => c.Look).Where(l => l != null).ToArray())).For(kind);
+        internal ItemLook LookOf(Type kind) => looks.Value.For(kind);
     }
 }

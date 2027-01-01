@@ -30,6 +30,6 @@ namespace RealmRun
             tumble: new Tumble(Die, from: 0.25, pace: 1.6)
         );
 
-        public static readonly Creature Kind = new Creature(Wolf, new WolfLook(), WolfCues.All);
+        public static readonly Creature Creature = new Creature(Wolf, new WolfLook(), WolfCues.All);
     }
 }

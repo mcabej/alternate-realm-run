@@ -17,7 +17,9 @@ namespace RealmRun
         {
             var look =
                 LookOf(s.Realm, scenery, i.GetType())
-                ?? throw new InvalidOperationException($"{s.Realm.GetType().Name} has no look for a {i.GetType().Name}");
+                ?? throw new InvalidOperationException(
+                    $"{s.Realm.GetType().Name} has no look for a {i.GetType().Name}: its Creature is not in the Cast, or it is a danger the Scenery does not draw"
+                );
             look.Draw(this, s, i);
         }
 

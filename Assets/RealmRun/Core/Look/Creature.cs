@@ -17,12 +17,22 @@ namespace RealmRun
         /// <summary>What he carries that is not in Parts.</summary>
         public readonly IReadOnlyList<Part> Parts;
 
-        internal Creature(Role role, ItemLook look = null, IReadOnlyList<Cue> cues = null, IReadOnlyList<Part> parts = null)
+        /// <summary>Who he may turn out to be. They come with him.</summary>
+        public readonly IReadOnlyList<Creature> Guises;
+
+        internal Creature(
+            Role role,
+            ItemLook look = null,
+            IReadOnlyList<Cue> cues = null,
+            IReadOnlyList<Part> parts = null,
+            IReadOnlyList<Creature> guises = null
+        )
         {
             Role = role;
             Look = look;
             Cues = cues ?? Array.Empty<Cue>();
             Parts = parts ?? Array.Empty<Part>();
+            Guises = guises ?? Array.Empty<Creature>();
         }
     }
 }

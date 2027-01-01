@@ -171,7 +171,7 @@ namespace RealmRun
                 return;
             realm = into;
             models.Ready(realm.AllParts);
-            troupe.Ready(realm.Cast.Select(c => c.Role));
+            troupe.Ready(realm.Everybody.Select(c => c.Role));
         }
 
         void Aim(Shot s)

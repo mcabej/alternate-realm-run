@@ -22,7 +22,7 @@ namespace RealmRun
 
         static readonly Creature[] cast =
         {
-            WolfBody.Kind,
+            WolfBody.Creature,
             Creatures.Grunt,
             Creatures.Shieldman,
             Creatures.Climber,

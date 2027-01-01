@@ -30,6 +30,11 @@ static class ArtTest
             There("Parts", part);
         foreach (var realm in Realms.All)
         {
+            if (realm.Cast.Contains(null))
+            {
+                Wrong($"somebody in the Cast of {realm.GetType().Name} is not made yet: the list stands above them");
+                return 1;
+            }
             foreach (var part in realm.AllParts)
                 There(realm.GetType().Name, part);
             var king = realm.Kit.King(0, 0, 1);
@@ -43,13 +48,13 @@ static class ArtTest
         foreach (var (name, part) in Named<Part>())
             if (!ready.Contains(part))
                 Wrong($"{name} is not in Parts.All, in what its realm is MadeOf or with a Creature in its Cast");
-        var roles = Realms.All.SelectMany(r => r.Cast).Select(c => c.Role).Append(Roles.Hero).ToHashSet();
+        var roles = Realms.All.SelectMany(r => r.Everybody).Select(c => c.Role).Append(Roles.Hero).ToHashSet();
         foreach (var (name, role) in Named<Role>())
             if (!roles.Contains(role))
                 Wrong($"{name} is in no realm's Cast");
         foreach (var role in roles)
             if (role == null)
-                Wrong("somebody in a Cast is not made yet: the list stands above them");
+                Wrong("a Creature has a Role that is not made yet: what it is made of stands below it");
             else
             {
                 There(role);
@@ -81,7 +86,7 @@ static class ArtTest
     {
         const double dt = 1 / 60.0;
         var ready = Parts.All.Concat(realm.AllParts).ToHashSet();
-        var cast = realm.Cast.Select(c => c.Role).Append(Roles.Hero).ToHashSet();
+        var cast = realm.Everybody.Select(c => c.Role).Append(Roles.Hero).ToHashSet();
         var run = new Run(tier, (Weapon)((tier + what.Length) % 3), (uint)tier + 1, null, to);
         var look = new Look(new Random(tier).NextDouble);
         var player = new GateTest.Player
