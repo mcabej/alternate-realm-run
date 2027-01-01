@@ -8,7 +8,7 @@ namespace RealmRun
     /// <summary>Somebody who made things the game uses.</summary>
     public sealed class Maker
     {
-        static readonly Regex link = new Regex(@"^\[(.*)\]\((https?://[^)]+)\)$");
+        static readonly Regex link = new Regex(@"^\[(.+)\]\((https?://[^)]+)\)$");
 
         public string Name { get; private set; }
         public readonly List<Work> Works = new List<Work>();
@@ -21,7 +21,7 @@ namespace RealmRun
         {
             var makers = new List<Maker>();
             foreach (string list in lists)
-            foreach (string line in list.Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith("|")))
+            foreach (string line in list.Split('\n').Select(l => l.Trim()).Where(l => l.Contains("|")))
             {
                 var cells = line.Trim('|').Split('|').Select(c => c.Trim()).ToArray();
                 if (cells.Length != 4 || cells.Contains(""))
@@ -49,7 +49,7 @@ namespace RealmRun
             var linked = link.Match(what);
             string name = linked.Success ? linked.Groups[1].Value : what,
                 url = linked.Success ? linked.Groups[2].Value : null;
-            var work = Works.Find(w => w.Name == name && w.Link == url);
+            var work = Works.Find(w => w.Name == name && w.Link == url && w.Licence == licence);
             if (work == null)
                 Works.Add(work = new Work(name, url, licence));
             if (!work.Uses.Contains(use))

@@ -102,7 +102,7 @@ namespace RealmRun
                 if (i.Coming)
                 {
                     if (t == null || i.Due > t.Left + 0.1)
-                        threats[i] = t = new Threat();
+                        threats[i] = t = new Threat { Cried = t?.Cried };
                     double left = t.Left = i.Due / session.Pace;
                     if (left < 0.4 && !t.Called)
                     {

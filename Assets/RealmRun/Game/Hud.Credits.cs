@@ -13,6 +13,7 @@ namespace RealmRun
             creditsPage;
         VerticalLayoutGroup creditsStack;
         ScrollRect creditsScroll;
+        bool creditsMade;
 
         void MakeCredits()
         {
@@ -57,6 +58,13 @@ namespace RealmRun
             Gap(list, 14);
             Ui.Press("Licence", list, "Read the CC BY 4.0 licence", false, 16, 48, () => Application.OpenURL(LicenceLink));
             Gap(list, 6);
+            On(credits, false);
+        }
+
+        void MakeMakers()
+        {
+            creditsMade = true;
+            var list = creditsScroll.content;
             foreach (var maker in Maker.Read(Resources.LoadAll<TextAsset>("Credits").OrderBy(l => l.name).Select(l => l.text)))
             {
                 Gap(list, 22);
@@ -65,7 +73,6 @@ namespace RealmRun
                 foreach (var work in maker.Works)
                     MakeWork(list, work);
             }
-            On(credits, false);
         }
 
         static void MakeWork(Transform list, Work work)
@@ -92,6 +99,8 @@ namespace RealmRun
             On(credits, true);
             creditsScroll.verticalNormalizedPosition = 1;
             ShowPage();
+            if (!creditsMade)
+                MakeMakers();
         }
 
         void HideCredits()

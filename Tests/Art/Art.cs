@@ -197,7 +197,13 @@ static class ArtTest
 
     static void Credited()
     {
-        foreach (string file in Directory.GetFiles(Path.Combine(resources, "Credits"), "*.md"))
+        var lists = Directory
+            .GetFiles(Path.Combine(resources, "Credits"), "*", SearchOption.AllDirectories)
+            .Where(f => !f.EndsWith(".meta"))
+            .ToList();
+        if (lists.Count == 0)
+            Wrong("there are no Credits");
+        foreach (string file in lists)
             try
             {
                 var makers = Maker.Read(new[] { File.ReadAllText(file) });
