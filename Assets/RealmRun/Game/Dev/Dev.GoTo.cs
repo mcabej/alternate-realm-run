@@ -54,14 +54,13 @@ namespace RealmRun
                     i.Done = true;
         }
 
-        void ToStage(Fight f, int stage)
+        void ToStage(Foe boss, int stage)
         {
-            var king = f.Foes.Find(e => e is King);
-            if (king == null)
+            if (stage >= boss.Stages)
                 return;
-            king.Stage = stage;
-            king.Hp = king.MaxHp * (3 - stage) / 3;
-            Run.Moment.Events.Add(new GameEvent { Kind = EventKind.Stage, Number = stage });
+            boss.Stage = stage;
+            boss.Hp = boss.MaxHp * (boss.Stages - stage) / boss.Stages;
+            Run.Moment.Events.Add(new GameEvent { Kind = EventKind.Stage, Foe = boss });
         }
     }
 }

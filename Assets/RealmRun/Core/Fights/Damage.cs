@@ -75,7 +75,7 @@ namespace RealmRun
                 Join(fight.More.Dequeue());
             if (!fight.Alive.Any())
             {
-                fight.Done = fight.Boss ? 0.7 : 0.75;
+                fight.Done = fight.Boss != null ? 0.7 : 0.75;
                 fight.Combo = null;
             }
         }

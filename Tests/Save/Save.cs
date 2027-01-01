@@ -301,8 +301,9 @@ static class SaveTest
                     else
                         fighter.Play(s.Run, clock);
                 }
-                s.Frame(1 / 60.0);
-                clock += 1 / 60.0;
+                double dt = s.Run.Fight?.Done > 0 ? 1 : 1 / 60.0; // the game hangs for a second just as the last one falls
+                s.Frame(dt);
+                clock += dt;
             }
             Is("one report", shed.Heard.Count, 1);
             var r = shed.Heard[0];

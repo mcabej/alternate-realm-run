@@ -52,9 +52,9 @@ namespace RealmRun
             Y,
             Z;
         public bool Flag; // Fight: the king. Cut: he was mid-swing. Hit: he was open. Parry: perfect. Slash, Combo: on the beat. Dodge: he is open now. Swing: the king landed a leap
-        public int Number; // Fight: first strike, percent. Stage: which one
+        public int Number; // Fight: first strike, percent. Wind: how many blows
         public Mob Mob; // Cut
-        public Foe Foe; // Kill, Join, Front, Wind, Clash
+        public Foe Foe; // Kill, Join, Front, Wind, Stage, and Clash in a fight
         public BlowKind Blow; // Dodge, Swing
         public string Why; // Hurt
         public ComboKind? Combo; // Combo: nothing if it was dropped

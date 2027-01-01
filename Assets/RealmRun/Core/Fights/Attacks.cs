@@ -8,10 +8,6 @@ namespace RealmRun
     /// <summary>Which blows they throw at you, and how quick.</summary>
     sealed class Attacks
     {
-        // Whoever cuts in from the side: always one blow, and you can always parry it
-        static readonly Move fromTheSide = new Move((BlowKind.Cut, 1.15));
-        static readonly Move[] ripostes = { new Move((BlowKind.Cut, 0.62)), new Move((BlowKind.Cut, 0.62), (BlowKind.Cut, 0.5)) };
-
         readonly Fight fight;
         readonly GateTuning gate;
         readonly double pace;
@@ -33,7 +29,7 @@ namespace RealmRun
         /// <summary>His next attack.</summary>
         public void Start(Foe e, double quick = 1)
         {
-            var move = e == fight.Front ? e.Next(gate, chance) : fromTheSide;
+            var move = e == fight.Front ? e.Next(gate, chance) : e.FromTheSide;
             var blows = Blows(e, move, quick);
             if (!e.Alone)
                 Join(e, blows);
@@ -49,10 +45,10 @@ namespace RealmRun
             Start(e, 0.8);
         }
 
-        /// <summary>He knocks your blade aside and cuts straight back.</summary>
-        public void Clash(Foe e)
+        /// <summary>He knocks your blade aside and cuts straight back with one of these.</summary>
+        public void Clash(Foe e, IReadOnlyList<Move> ripostes)
         {
-            if (fight.Attack != null)
+            if (fight.Attack?.Foe == e)
                 e.CutShort();
             e.Heat = 0;
             e.Patience = 2 + Math.Floor(chance.Next() * 2);
@@ -130,6 +126,7 @@ namespace RealmRun
                 {
                     Kind = EventKind.Wind,
                     Foe = e,
+                    Number = blows.Count,
                     Flag = e != fight.Front,
                     Far = move.Far,
                     IsFlurry = move.Flurry,

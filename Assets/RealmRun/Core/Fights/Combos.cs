@@ -136,7 +136,7 @@ namespace RealmRun
             if (floor > 0 && e.Hp <= floor)
             {
                 e.NextStage();
-                moment.Add(new GameEvent { Kind = EventKind.Stage, Number = e.Stage });
+                moment.Add(new GameEvent { Kind = EventKind.Stage, Foe = e });
             }
             e.Survive(fight);
         }

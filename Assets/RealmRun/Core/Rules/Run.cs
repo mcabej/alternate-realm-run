@@ -211,7 +211,7 @@ namespace RealmRun
 
         void EndFight()
         {
-            if (Fight.Boss)
+            if (Fight.Boss != null)
             {
                 won = true;
                 Pay = WorkOutPay();

@@ -56,7 +56,7 @@ namespace RealmRun
                 foreach (var e in Fight.Alive)
                 {
                     e.Step(Fight, you, dt);
-                    e.Recover(dt, Fight.Away);
+                    e.Recover(dt, Fight.IsAway(e));
                 }
                 assault.Step(dt);
             }

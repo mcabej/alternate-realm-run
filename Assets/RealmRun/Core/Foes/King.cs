@@ -39,7 +39,9 @@ namespace RealmRun
             : base(x, z, size: 1.55, hp: 18 * hardy, guard: 23 * tough) { }
 
         internal override bool Alone => true;
-        protected override int Stages => 3;
+        public override int Stages => 3;
+        public override string Name => "King";
+        public override string StageWords => LastStage ? "Last stage: he goes wild" : "Stage 2: he jumps away";
 
         internal override Move Next(GateTuning gate, Chance chance)
         {
@@ -58,7 +60,7 @@ namespace RealmRun
 
         internal override void Step(Fight fight, Runner you, double dt)
         {
-            if (fight.Away)
+            if (fight.IsAway(this))
                 Footwork.LeapIn(this, fight, you, dt);
             else
                 base.Step(fight, you, dt);

@@ -230,7 +230,7 @@ static class Replay
                     if (s.Fight != null && s.Fight.Foes.Any(e => e.Presses))
                     {
                         Console.WriteLine(
-                            $"{Path.GetFileName(file)}: {frame} frames match up to the first {(s.Fight.Boss ? "king" : "brute")}, largest difference {worst:0.0e0}"
+                            $"{Path.GetFileName(file)}: {frame} frames match up to the first {(s.Fight.Boss != null ? "king" : "brute")}, largest difference {worst:0.0e0}"
                         );
                         return true;
                     }

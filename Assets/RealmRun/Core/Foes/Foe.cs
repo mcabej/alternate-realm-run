@@ -41,15 +41,22 @@ namespace RealmRun
             Side = Math.Sign(x);
         }
 
-        /// <summary>He has no guard to break. Two hits end him, or one parry.</summary>
-        public bool Frail => MaxGuard == 0;
+        /// <summary>Hits and a single parry end him. There is no guard to break first.</summary>
+        public virtual bool Frail => false;
 
         /// <summary>He hardly rests and never takes turns, so hits count while he winds up.</summary>
         public virtual bool Presses => false;
 
         /// <summary>Nobody follows straight on from his attacks.</summary>
         internal virtual bool Alone => false;
-        protected virtual int Stages => 1;
+        public virtual int Stages => 1;
+        public bool LastStage => Stages > 1 && Stage == Stages - 1;
+
+        /// <summary>What the game calls him.</summary>
+        public virtual string Name => "";
+
+        /// <summary>What the game says as he reaches the stage he is in now.</summary>
+        public virtual string StageWords => "";
 
         /// <summary>What he has left at the end of this stage. However hard you hit, no stage can be skipped.</summary>
         public double Floor => Stage < Stages - 1 ? MaxHp * (Stages - 1 - Stage) / Stages : 0;
@@ -62,6 +69,12 @@ namespace RealmRun
 
         /// <summary>His next attack when he is the one in front.</summary>
         internal abstract Move Next(GateTuning gate, Chance chance);
+
+        // Always one blow, and you can always parry it
+        static readonly Move cutIn = new Move((BlowKind.Cut, 1.15));
+
+        /// <summary>His attack when he cuts in from the side.</summary>
+        internal virtual Move FromTheSide => cutIn;
 
         /// <summary>Seconds to the next attack. beaten: you got the better of his last blow.</summary>
         internal virtual double RestAfter(bool beaten, GateTuning gate, Chance chance) =>

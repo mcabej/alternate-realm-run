@@ -154,8 +154,7 @@ namespace RealmRun
                 return;
             }
             fight.Attack = null;
-            foreach (var e in fight.Foes)
-                e.Y = 0;
+            a.Foe.Y = 0;
             fight.Wait = fight.Front.RestAfter(b.Beaten, gate, chance);
         }
     }

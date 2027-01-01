@@ -65,13 +65,13 @@ namespace RealmRun
             if (run != null && run.Active)
             {
                 drums += (Clamp(run.Tally.Chain / 14.0, 0, 1) - drums) * (1 - Math.Exp(-dt / 1.5)); // the drums come in with your chain
-                if (f != null && f.Boss)
+                if (f?.Boss != null)
                 {
-                    bool final = f.Stage >= 2;
+                    bool final = f.Boss.LastStage;
                     want = final ? Song.Last : Song.King;
                     fade = 0.25;
-                    first = final ? 1 : Cues.Gain(f.Stage == 0 ? -4 : 0);
-                    second = Cues.Gain(f.Stage == 0 ? -2.5 : 0);
+                    first = final ? 1 : Cues.Gain(f.Boss.Stage == 0 ? -4 : 0);
+                    second = Cues.Gain(f.Boss.Stage == 0 ? -2.5 : 0);
                     if (f.Done != 0)
                     {
                         want = Song.None;
@@ -129,9 +129,9 @@ namespace RealmRun
                 case Song.Menu:
                     return run == null || !run.Active;
                 case Song.Run:
-                    return run == null || !(run.Fight?.Boss ?? false);
+                    return run == null || run.Fight?.Boss == null;
                 case Song.King:
-                    return run != null && run.Active && far > 0.4 && (run.Fight?.Stage ?? 0) < 2;
+                    return run != null && run.Active && far > 0.4 && run.Fight?.Boss?.LastStage != true;
                 case Song.Last:
                     return run != null && run.Active && far > 0.9;
                 case Song.Win:

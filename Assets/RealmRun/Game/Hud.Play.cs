@@ -212,7 +212,7 @@ namespace RealmRun
             if (stage != shownStage)
             {
                 shownStage = stage;
-                kingStage.text = $"Stage {stage} of 3";
+                kingStage.text = $"Stage {stage} of {king.Stages}";
             }
         }
 

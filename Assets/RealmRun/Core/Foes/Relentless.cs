@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace RealmRun
 {
     /// <summary>
@@ -18,7 +20,10 @@ namespace RealmRun
         internal override double RestAfter(bool beaten, GateTuning gate, Chance chance) =>
             beaten ? chance.Between(0.2, 0.35) : chance.Between(0.05, 0.25);
 
-        internal override void StrikeBack(Attacks attacks) => attacks.Clash(this);
+        static readonly Move[] ripostes = { new Move((BlowKind.Cut, 0.62)), new Move((BlowKind.Cut, 0.62), (BlowKind.Cut, 0.5)) };
+        internal virtual IReadOnlyList<Move> Ripostes => ripostes;
+
+        internal override void StrikeBack(Attacks attacks) => attacks.Clash(this, Ripostes);
 
         internal override void Survive(Fight fight)
         {

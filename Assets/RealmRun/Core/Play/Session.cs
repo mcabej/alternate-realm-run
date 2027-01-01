@@ -264,11 +264,11 @@ namespace RealmRun
                         Want(Feel.Boss);
                         break;
                     case EventKind.Kill:
-                        if (Run.Fight.Boss)
+                        if (e.Foe == Run.Fight?.Boss)
                             Want(Feel.Boss);
                         felled.Add(e.Foe);
                         // the last one falls in slow motion
-                        if (Run.Fight.Boss)
+                        if (e.Foe == Run.Fight?.Boss)
                             slow = 0.9;
                         else if (Run.Fight != null && Run.Fight.Done != 0)
                             slow = 0.4;
