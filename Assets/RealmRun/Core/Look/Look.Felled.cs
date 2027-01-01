@@ -45,6 +45,7 @@ namespace RealmRun
             e.Body.Arm(who);
             who.Cue = o.Moves.Cue;
             who.Floor = 0;
+            who.Beaten = true;
             who.Play(fall.Clip, fall.From + t * fall.Pace, fall.Ease);
             who.Gone = Clamp((t - fall.Stays) / fall.Fades, 0, 1);
         }

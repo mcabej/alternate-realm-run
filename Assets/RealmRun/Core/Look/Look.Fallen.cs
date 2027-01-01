@@ -79,7 +79,7 @@ namespace RealmRun
                 p.Follow(w);
                 p.Play(tumble.Clip, tumble.After(f.All - f.T), 0.1);
                 p.Gone = gone;
-                p.Aloft = true;
+                p.Aloft = p.Beaten = true;
             }
         }
     }

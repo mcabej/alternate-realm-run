@@ -164,6 +164,7 @@ namespace RealmRun
             {
                 m.Fell += dt;
                 f.Play(Clips.Fall, 0.12 + m.Fell * 1.2, 0.08);
+                f.Beaten = true;
                 f.Planted = false;
                 f.Floor = floor;
                 return;

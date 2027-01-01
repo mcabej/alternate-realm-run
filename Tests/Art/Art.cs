@@ -39,7 +39,10 @@ static class ArtTest
             if (!roles.Contains(role))
                 Wrong($"{name} is in no realm's Cast");
         foreach (var role in roles)
-            There(role);
+            if (role == null)
+                Wrong("somebody in a Cast is not made yet: the list stands above them");
+            else
+                There(role);
         foreach (var (name, clip) in Named<Clip>())
             There(name, clip);
         foreach (var realm in Realms.All)
@@ -102,6 +105,8 @@ static class ArtTest
             {
                 if (!cast.Contains(f.Role))
                     Wrong($"{realm.GetType().Name} has a {f.Role} in it, who is not in its Cast");
+                if (f.Move == null)
+                    Wrong($"{f.Role} is seen without a clip to play");
                 moves.UnionWith(new[] { f.Move, (f as Person)?.Arms }.Where(c => c != null));
             }
         }
@@ -144,6 +149,11 @@ static class ArtTest
 
     static void There(string name, Clip clip)
     {
+        if (clip == null)
+        {
+            Wrong($"{name} is not made yet: what it is made of stands below it");
+            return;
+        }
         string take = clip.Take == Clips.Mirrored ? Clips.BothWays : clip.Take;
         if (!In(clip.File).Takes.TryGetValue(take, out double length))
             Wrong($"there is no take called {take} in {clip.File}.fbx for {name}");

@@ -47,7 +47,7 @@ namespace RealmRun
             bones[0].localPosition = hips;
             move = f.Move;
             cue = f.Cue;
-            if (Night.On && Role.Eyes is Tint calm && !f.Hidden && f.Gone <= 0)
+            if (Night.On && Role.Eyes is Tint calm && f.Awake)
                 models.Eyes(
                     head.TransformPoint(left),
                     head.TransformPoint(right),
