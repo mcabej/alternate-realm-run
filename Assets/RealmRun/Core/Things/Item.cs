@@ -38,6 +38,9 @@ namespace RealmRun
         /// <summary>It needs something from you between these two spots, so nobody starts a duel with you there.</summary>
         internal virtual bool Busy(Runner you, double from, double to) => D < to && D + Len > from;
 
+        /// <summary>What you need to know about it at this moment. Null if nothing.</summary>
+        internal virtual Advice Advice => null;
+
         /// <summary>It is you it stands in front of, so this is the moment to teach what to do about it.</summary>
         internal virtual bool Faces(Run run) => true;
     }

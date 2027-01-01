@@ -47,18 +47,6 @@ namespace RealmRun
             Beacon = 0.9f,
         };
 
-        /// <summary>The same, with a picture that has no alpha to cut by.</summary>
-        public static readonly Finish Blunt = new Finish
-        {
-            Alpha = Alpha.Nothing,
-            Rim = Threat.Rim,
-            Shade = dusk,
-            Fire = 1,
-            Edge = Threat.Edge,
-            Lift = Threat.Lift,
-            Beacon = Threat.Beacon,
-        };
-
         /// <summary>Where the floor stops.</summary>
         public static readonly Finish Brink = new Finish
         {
@@ -86,10 +74,8 @@ namespace RealmRun
         public static readonly Finish Ice = Alive(new Tint(0.30f, 0.78f, 1.05f), 1.3f),
             Bone = Alive(new Tint(1.45f, 1.15f, 0.95f), 2.4f);
 
-        /// <summary>Fur has a pale colour of its own, so it needs less light to stand out, and the moon only frosts it.</summary>
-        public static readonly Finish Fur = Alive(new Tint(0.50f, 0.68f, 0.80f), 1.9f);
-
-        static Finish Alive(Tint edge, float lift) =>
+        /// <summary>For somebody. edge: the light along his edges by night. lift: how much brighter than the place round him.</summary>
+        internal static Finish Alive(Tint edge, float lift) =>
             new Finish
             {
                 Alpha = Alpha.Cuts,

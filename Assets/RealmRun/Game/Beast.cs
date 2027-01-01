@@ -20,10 +20,10 @@ namespace RealmRun
         public Beast(BeastRole role, Doll doll)
             : base(role, doll)
         {
-            bones = doll.Bones["hips"].GetComponentsInChildren<Transform>();
+            bones = doll.Bones[BeastRole.Hips].GetComponentsInChildren<Transform>();
             pose = new Quaternion[bones.Length];
             transition = new Transition(bones.Length);
-            head = doll.Bones["head"];
+            head = doll.Bones[BeastRole.Head];
             var eye = new Vector3((float)role.Eye.X, (float)role.Eye.Y, (float)role.Eye.Z);
             var modelled = doll.Modelled(head);
             right = modelled.MultiplyPoint3x4(eye);

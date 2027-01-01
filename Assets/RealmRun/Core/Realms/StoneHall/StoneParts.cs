@@ -20,9 +20,9 @@ namespace RealmRun
             Saw = new Model("Saw", Finish.Threat),
             Track = new Model("Track", Finish.Threat);
 
-        public static readonly Block Ground = new Block("Ground", "Tiles/Floor", 4),
-            Dressed = new Block("Dressed", "Tiles/Deck", 2.5f),
-            Void = new Block("Void", "Tiles/Deck", 9);
+        public static readonly Block Ground = new Block("Ground", "Floor", 4),
+            Dressed = new Block("Dressed", "Deck", 2.5f),
+            Void = new Block("Void", "Deck", 9);
 
         public static readonly IReadOnlyList<Part> All = new Part[]
         {

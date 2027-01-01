@@ -7,7 +7,11 @@ namespace RealmRun
     {
         static readonly Realm stoneHall = new StoneHall();
 
-        public static readonly IReadOnlyList<Realm> All = new[] { stoneHall, new Forest() };
+        public static readonly IReadOnlyList<Realm> All = new[]
+        {
+            stoneHall,
+            new Forest(), // no gate leads here yet
+        };
 
         public static Realm Behind(int tier) => stoneHall;
     }

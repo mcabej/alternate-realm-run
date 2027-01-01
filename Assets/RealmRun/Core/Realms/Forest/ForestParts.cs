@@ -12,6 +12,18 @@ namespace RealmRun
             glow = "Forest/Shrooms",
             canopy = "Forest/Canopy";
 
+        // As red at its edges as any other danger, but with a picture that has no alpha to cut by
+        static readonly Finish danger = new Finish
+        {
+            Alpha = Alpha.Nothing,
+            Rim = Finish.Threat.Rim,
+            Shade = Finish.Threat.Shade,
+            Fire = Finish.Threat.Fire,
+            Edge = Finish.Threat.Edge,
+            Lift = Finish.Threat.Lift,
+            Beacon = Finish.Threat.Beacon,
+        };
+
         static Model Of(string name, Finish finish, string picture) => new Model(name, finish, picture, file);
 
         public static readonly Model BankA = Of("BankA", Finish.Brick, rock),
@@ -29,16 +41,16 @@ namespace RealmRun
             Shrooms = Of("Shrooms", Finish.Stone, glow),
             Shelf = Of("Shelf", Finish.Stone, glow),
             Brink = Of("Brink", Finish.Brink, rock),
-            Log = Of("Log", Finish.Blunt, bark),
-            Bough = Of("Bough", Finish.Blunt, bark),
-            Stake = Of("Stake", Finish.Blunt, bark),
-            Bramble = Of("Bramble", Finish.Blunt, bark),
-            Rut = Of("Rut", Finish.Blunt, bark),
-            Crag = Of("Crag", Finish.Blunt, rock);
+            Log = Of("Log", danger, bark),
+            Bough = Of("Bough", danger, bark),
+            Stake = Of("Stake", danger, bark),
+            Bramble = Of("Bramble", danger, bark),
+            Rut = Of("Rut", danger, bark),
+            Crag = Of("Crag", danger, rock);
 
-        public static readonly Block Floor = new Block("ForestFloor", "Tiles/ForestFloor", 4),
-            Rock = new Block("ForestRock", rock, 3),
-            Depths = new Block("ForestDepths", rock, 9);
+        public static readonly Block Floor = new Block("ForestFloor", "ForestFloor", 4),
+            Rock = new Block("ForestRock", "MossRock", 3),
+            Depths = new Block("ForestDepths", "MossRock", 9);
 
         public static readonly IReadOnlyList<Part> All = new Part[]
         {

@@ -2,22 +2,33 @@ namespace RealmRun
 {
     static class ForestGarrisons
     {
-        static readonly FoeMaker Goon = (x, z, tough, hardy) => new Goon(x, z, tough, hardy);
-        static readonly FoeMaker Blade = (x, z, tough, hardy) => new Blade(x, z, tough, hardy);
-        static readonly FoeMaker Twin = (x, z, tough, hardy) => new Twin(x, z, tough, hardy);
-        static readonly FoeMaker Brute = (x, z, tough, hardy) => new Brute(x, z, tough, hardy);
-
         public static readonly Garrison[] All =
         {
             new Garrison(
                 2.5,
-                new Post(new[] { Goon, Goon }, new[] { Goon, Blade, Goon }, new[] { Goon, Twin, Goon }),
-                new Post(new[] { Goon, Blade }, new[] { Goon, Brute, Goon }, new[] { Blade, Twin, Goon })
+                new Post(
+                    new[] { Guards.Goon, Guards.Goon },
+                    new[] { Guards.Goon, Guards.Blade, Guards.Goon },
+                    new[] { Guards.Goon, Guards.Twin, Guards.Goon }
+                ),
+                new Post(
+                    new[] { Guards.Goon, Guards.Blade },
+                    new[] { Guards.Goon, Guards.Brute, Guards.Goon },
+                    new[] { Guards.Blade, Guards.Twin, Guards.Goon }
+                )
             ),
             new Garrison(
                 double.PositiveInfinity,
-                new Post(new[] { Goon, Blade, Goon }, new[] { Blade, Twin, Blade }, new[] { Blade, Brute, Goon }),
-                new Post(new[] { Blade, Goon, Twin }, new[] { Twin, Brute, Blade }, new[] { Blade, Brute, Twin })
+                new Post(
+                    new[] { Guards.Goon, Guards.Blade, Guards.Goon },
+                    new[] { Guards.Blade, Guards.Twin, Guards.Blade },
+                    new[] { Guards.Blade, Guards.Brute, Guards.Goon }
+                ),
+                new Post(
+                    new[] { Guards.Blade, Guards.Goon, Guards.Twin },
+                    new[] { Guards.Twin, Guards.Brute, Guards.Blade },
+                    new[] { Guards.Blade, Guards.Brute, Guards.Twin }
+                )
             ),
         };
     }

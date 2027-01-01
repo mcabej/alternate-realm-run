@@ -25,7 +25,10 @@ namespace RealmRun
         public const double Gallop = 8.5;
         const double flight = 7,
             wide = 0.8, // how far to either side of it you are still hit
+            high = 2.2, // the top of its back as it comes down on you. Any higher and it goes by under you
             sharpest = 0.6;
+
+        static readonly Advice advice = new Advice("wolf", "It leaps down the red line. Get off it, or slide under");
 
         public Hunt Hunt { get; private set; }
 
@@ -65,7 +68,7 @@ namespace RealmRun
                 Spring(run.Course, dt);
             away = D - run.You.D;
             bool underIt = run.You.SlideLeft > 0;
-            if (Hunt == Hunt.Leaping && gap < wide && !underIt)
+            if (Hunt == Hunt.Leaping && gap < wide && run.You.Y - Y < high && !underIt)
             {
                 if (away < 1 && away > -0.6 && run.Health.Hurt("A wolf leapt on you. Get off the red line, or slide under it."))
                     Done = true;
@@ -91,6 +94,14 @@ namespace RealmRun
             if (Since >= Down)
                 Begin(Hunt.Landed);
         }
+
+        public override void Calm()
+        {
+            if (Hunt > Hunt.Running)
+                Begin(Hunt.Landed);
+        }
+
+        internal override Advice Advice => Hunt == Hunt.Crouching ? advice : null;
 
         internal override Cue Cry => Hunt == Hunt.Crouching ? Cues.MinionHiss : null;
 

@@ -1,8 +1,12 @@
 namespace RealmRun
 {
-    /// <summary>A creature with a skeleton of its own, and clips that were made for it. Its model needs a bone called hips, and one called head.</summary>
+    /// <summary>A creature with a skeleton of its own, and clips that were made for it.</summary>
     public sealed class BeastRole : Role
     {
+        /// <summary>The bones its model has to have: all others hang from the first one, and the eyes are in the second.</summary>
+        public const string Hips = "hips",
+            Head = "head";
+
         /// <summary>Its left eye, as it was modelled: metres across, up and ahead of the spot it stands on.</summary>
         public readonly Vec Eye;
 

@@ -18,10 +18,13 @@ namespace RealmRun
         public const double Off = 0.37,
             Bite = 1.08;
 
+        // Fur has a pale colour of its own, so it needs less light to stand out, and the moon only frosts it
+        static readonly Finish fur = Finish.Alive(new Tint(0.50f, 0.68f, 0.80f), 1.9f);
+
         public static readonly BeastRole Wolf = new BeastRole(
             "Wolf",
             many: 4,
-            Finish.Fur,
+            fur,
             eyes: new Tint(1, 0.62f, 0.14f),
             eye: new Vec(0.115, 1.375, 1.235),
             tumble: new Tumble(Die, from: 0.25, pace: 1.6)

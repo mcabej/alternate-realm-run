@@ -9,8 +9,8 @@ namespace RealmRun
             FlameUp = 0.44;
 
         static readonly ItemLooks things = new ItemLooks(
-            new StoneBarrierLook(),
-            new StoneBeamLook(),
+            new BarrierLook(StoneParts.Barrier),
+            new BeamLook(StoneParts.Beam, StoneParts.Post),
             new StoneSawLook(),
             new StoneSlabLook()
         );

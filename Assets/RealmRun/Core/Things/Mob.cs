@@ -45,6 +45,9 @@ namespace RealmRun
         /// <summary>He has seen you and you are still ahead of him. away: metres until you reach him. soon: seconds.</summary>
         internal abstract void Come(Crowd crowd, double away, double soon, double dt);
 
+        /// <summary>For the dev menu: he lets go of whatever he was about to do to you.</summary>
+        public virtual void Calm() { }
+
         /// <summary>What he lets out at this moment, as he comes for you. Heard once. Null if nothing.</summary>
         internal virtual Cue Cry => null;
 

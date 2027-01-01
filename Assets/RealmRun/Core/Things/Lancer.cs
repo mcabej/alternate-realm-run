@@ -43,6 +43,15 @@ namespace RealmRun
                 run.Cutter.Cut(this);
         }
 
+        // He aims and aims
+        public override void Calm()
+        {
+            if (Charge == 0)
+                return;
+            Charge = 1;
+            Aimed = -1;
+        }
+
         internal override Cue Cry => Charge == 2 ? Cues.Charge : null;
 
         internal override void Dies(Ears ears, double x)

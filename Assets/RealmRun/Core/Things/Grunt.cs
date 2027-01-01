@@ -37,6 +37,14 @@ namespace RealmRun
             }
         }
 
+        public override void Calm()
+        {
+            if (Beaten > 0)
+                Done = true;
+            Mood = Mood.None;
+            Coming = false;
+        }
+
         void Spring(Crowd crowd)
         {
             Sprung = true;

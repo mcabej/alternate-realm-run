@@ -8,8 +8,8 @@ namespace RealmRun
         const double Long = 5; // metres to a bank
 
         static readonly ItemLooks things = new ItemLooks(
-            new ForestBarrierLook(),
-            new ForestBeamLook(),
+            new BarrierLook(ForestParts.Log),
+            new BeamLook(ForestParts.Bough, ForestParts.Stake),
             new ForestSawLook(),
             new ForestSlabLook(),
             new WolfLook()
