@@ -55,6 +55,13 @@ namespace RealmRun
             return f;
         }
 
+        /// <summary>The same, but the very sides of the road are as what is next to them. FloorAt has no pits there.</summary>
+        public double FloorWithin(double x, double d)
+        {
+            const double side = Tuning.HalfWidth - 0.01;
+            return FloorAt(Clamp(x, -side, side), d);
+        }
+
         /// <summary>The most metres in a row without any floor from side to side.</summary>
         internal double WidestGap()
         {

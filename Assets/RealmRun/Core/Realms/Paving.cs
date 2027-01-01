@@ -101,9 +101,8 @@ namespace RealmRun
             for (int side = -1; side < 2; side += 2)
             for (double d = Math.Floor(a); d < b; d++)
             {
-                double x = side * (Tuning.HalfWidth - 0.01),
-                    floor = course.FloorAt(x, d + 0.01);
-                if (floor > Course.Bottomless && floor == course.FloorAt(x, d + 0.99)) // not over a pit, nor up a ramp
+                double floor = course.FloorWithin(side * Edges.Room, d + 0.01);
+                if (floor > Course.Bottomless && floor == course.FloorWithin(side * Edges.Room, d + 0.99)) // not over a pit, nor up a ramp
                     pen.Put(lip, side * (Edges.Room + 0.05), floor + 0.03, -(d + 0.5), 1, 1, 1, 0, side * Quarter);
             }
         }

@@ -160,7 +160,7 @@ namespace RealmRun
 
         void Fall(Course course, double dt)
         {
-            double floor = course.FloorAt(X, D);
+            double floor = walled ? course.FloorAt(X, D) : course.FloorWithin(X, D); // beside a wall there is a foothold over any pit
             UpSpeed -= (UpSpeed > 0 ? Tuning.Rise : Tuning.Fall) * dt;
             Y += UpSpeed * dt;
             bool near = Grounded && floor > -9 && Y - floor < 0.6 && UpSpeed <= 0; // stay on the floor down a ramp
