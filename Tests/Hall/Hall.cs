@@ -66,13 +66,15 @@ static class HallTest
     static void Listed()
     {
         foreach (var realm in Real<Realm>().Where(t => !t.IsSubclassOf(typeof(Inside)) && Realms.All.All(r => r.GetType() != t)))
-            Wrong($"{realm.Name} is not in Realms.All, because it is not public");
+            Wrong(
+                $"{realm.Name} is not in Realms.All: it has to be a public class of its own, with a public constructor that takes nothing"
+            );
         for (int tier = 0; tier < Tuning.Gates.Length; tier++)
         {
             var there = Realms.All.Where(r => r.LiesBehind(tier)).Select(r => r.GetType().Name).ToList();
             if (there.Count != 1)
                 Wrong(
-                    $"behind gate {Tuning.Gates[tier].Name} there has to be one realm, and there are {there.Count}: {string.Join(", ", there)}"
+                    $"gate {Tuning.Gates[tier].Name} has to have one realm that LiesBehind it, and it has {there.Count} ({string.Join(", ", there)})"
                 );
         }
     }
