@@ -20,7 +20,7 @@ namespace RealmRun
 
         sealed class Limb { public Transform A, B, C; public float Up, Low; }
         sealed class Leg { public Limb Limb; public Vector3 Ball, Heel, Was, Held, Off; public bool On, Down; public float Go, Late; } // Ball and Heel: from his ankle, in the foot's own space. Held: the spot he stands on. Off: how far from the clip his foot still is while it steps, Go: how much of that step is left, and Late: how long he has stood on a spot that is not quite right
-        sealed class Hand { public Limb Limb; public Vector3 Grip, Thumb, Knuckles, Tip; public Trail Trail = new Trail(); public Vector3 At, Aim, Edge, FromAt, FromAim, FromEdge; public float Hold, Left, Roll, Over; public int Kind; } // in the hand's own space: where the grip is, which way a blade leaves the fist, and which way its edge faces. At, Aim, Edge and Hold: where the game last wanted it, in his space, and how much of that is left. From and Left: the hold before this one, and how much is left of that. Roll and Over: how far his forearm turned along, and what is left of a turn the other way round
+        sealed class Hand { public Limb Limb; public Vector3 Grip, Thumb, Knuckles, Tip; public Trail Trail = new Trail(); public Vector3 At, Aim, Edge, FromAt, FromAim, FromEdge; public float Hold, Left, Roll, Over; public int Kind; public Quaternion Was; public bool Known; } // in the hand's own space: where the grip is, which way a blade leaves the fist, and which way its edge faces. At, Aim, Edge and Hold: where the game last wanted it, in his space, and how much of that is left. From and Left: the hold before this one, and how much is left of that. Roll and Over: how far his forearm turned along, and what is left of a turn the other way round. Was: how it was turned a frame ago
         sealed class Cloth { public Transform[] Bones; public Quaternion[] Turn; public Vector3[] Rest, Now, Was; public float Step; public Vector3 Out; }
 
         public readonly Role Role; public bool Seen;
@@ -168,16 +168,25 @@ namespace RealmRun
         // Brings a fist to a spot with its blade pointing some way. weight: 0 leaves the clip as it is
         void Put(Hand h, Vector3 to, Vector3 aim, float weight, Vector3 edge = default, bool kept = false)
         {
-            if (weight <= 0) return; var hand = h.Limb.C; var from = BladeOf(h); var turn = aim == Vector3.zero ? hand.rotation : Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(from, aim), weight) * hand.rotation; if (edge != Vector3.zero && aim != Vector3.zero) turn = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(aim, edge) * Quaternion.Inverse(Quaternion.LookRotation(h.Thumb, h.Knuckles)), weight); to = Vector3.Lerp(GripOf(h), to, weight);
+            if (weight <= 0) return; var hand = h.Limb.C; var from = BladeOf(h); var turn = aim == Vector3.zero ? hand.rotation : Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(from, aim), weight) * hand.rotation; if (edge != Vector3.zero && aim != Vector3.zero) turn = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(aim, edge) * Quaternion.Inverse(Quaternion.LookRotation(h.Thumb, h.Knuckles)), weight); if (kept) turn = Steady(h, turn, edge == Vector3.zero ? weight : 0); to = Vector3.Lerp(GripOf(h), to, weight);
             Reach(h.Limb, to - turn * h.Grip * size); var fore = h.Limb.B; Vector3 along = (hand.position - fore.position).normalized; var twist = turn * Quaternion.Inverse(hand.rotation); float roll = 2 * Mathf.Atan2(Vector3.Dot(new Vector3(twist.x, twist.y, twist.z), along), twist.w) * Mathf.Rad2Deg; roll = Mathf.DeltaAngle(0, roll);
             if (kept) { float was = h.Roll; h.Roll = roll; if (h.Hold <= 0 || fresh || still) { if (!still) h.Over = 0; } else { if (Mathf.Abs(roll - was) > 180) h.Over += roll > was ? -360 : 360; h.Over = Mathf.MoveTowards(h.Over, 0, beat * 2400); } roll += h.Over; } // past half a turn it is shorter the other way round, but he gets there in a few frames and not in one
             fore.rotation = Quaternion.AngleAxis(roll * 0.5f, along) * fore.rotation; hand.rotation = turn; // half of what the wrist turns, the forearm does
         }
 
+        // Where a blade points says nothing about how it is rolled, and not everybody says which way the edge faces. Taken afresh every frame, that flips over whenever the clip's own hand points nearly the
+        // other way, so it may not roll faster than a wrist does
+        Quaternion Steady(Hand h, Quaternion turn, float weight)
+        {
+            var home = Quaternion.Inverse(root.rotation); var now = home * turn; if (fresh || !h.Known) h.Was = home * h.Limb.C.rotation; Vector3 way = now * h.Thumb;
+            (now * Quaternion.Inverse(Quaternion.FromToRotation(h.Was * h.Thumb, way) * h.Was)).ToAngleAxis(out float roll, out var axis); roll = Mathf.DeltaAngle(0, roll) * Mathf.Sign(Vector3.Dot(axis, way)); float most = 540 * beat;
+            now = Quaternion.AngleAxis((Mathf.Clamp(roll, -most, most) - roll) * Mathf.Clamp01(weight * 1.2f), way) * now; h.Was = now; h.Known = true; return root.rotation * now;
+        }
+
         void Hands(Figure f)
         {
             apart = f.Right == Part.Hammer ? 0.28f : 0.17f; float let = Mathf.Clamp((float)f.Ease, 0.05f, 0.13f); // a cut takes its hand back as fast as it takes the rest of him
-            if (f.Rest > 0) { var (at, aim) = OnShoulder(); Keep(handR, f.Rest, at, aim, Vector3.up, let, 1); } else Keep(handR, f.HoldRight, V(f.HandRight) + (f.Near ? chest.position - root.position : Vector3.zero), V(f.AimRight), V(f.EdgeRight), let, f.Near ? 2 : 0);
+            if (f.Rest > 0) { var (at, aim) = OnShoulder(); Keep(handR, f.Rest, at, aim, Vector3.up, let, 1); } else Keep(handR, f.HoldRight, V(f.HandRight) + (f.Near ? chest.position - root.position : Vector3.zero), V(f.AimRight), V(f.EdgeRight), let, f.Near ? 2 : f.Stuck ? 3 : 0);
             Keep(handL, f.HoldLeft, V(f.HandLeft), V(f.AimLeft), Vector3.zero, let); aimed = fresh ? 0 : f.Aimed > 0 ? Mathf.Min((float)f.Aimed, aimed + beat / 0.03f) : Mathf.MoveTowards(aimed, 0, beat / 0.1f); if (f.Aimed > 0) { through = root.InverseTransformPoint(V(f.Through)); aims = f.Lefty || f.Other; }
             if (fresh) { pass = 0; leads = f.Lefty; } else if (leads != f.Lefty) { leads = f.Lefty; pass = 1; gripped = 0; passAt = heldAt; passTurn = held; } else pass = Mathf.MoveTowards(pass, 0, beat / 0.14f);
             gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.1f);
@@ -211,7 +220,7 @@ namespace RealmRun
                 h.At = at; h.Aim = aim; h.Edge = edge; h.Kind = kind;
             }
             h.Left = Mathf.MoveTowards(h.Left, 0, beat / 0.24f); h.Hold = fresh ? (float)hold : Mathf.MoveTowards(h.Hold, (float)hold, beat / (hold > 0 ? 0.13f : let));
-            if (h.Hold <= 0) return; float k = Eased(h.Left);
+            if (h.Hold <= 0) { h.Known = false; return; } float k = Eased(h.Left);
             Put(h, root.TransformPoint(Vector3.Lerp(h.At, h.FromAt, k)), root.TransformDirection(Vector3.Slerp(h.Aim, h.FromAim, k)).normalized, Eased(h.Hold), root.TransformDirection(Vector3.Slerp(h.Edge, h.FromEdge, k)), true);
         }
         static float Eased(float k) => k * k * (3 - 2 * k);

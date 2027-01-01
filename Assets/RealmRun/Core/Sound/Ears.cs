@@ -233,7 +233,7 @@ namespace RealmRun
             else if (session.Refused != null && session.Refused != refused || session.Locked >= 0 && session.Locked != locked) Say(Cue.Locked);
             else if (s.weapon != weapon) Say(s.weapon == (int)Weapon.Hammer ? Cue.TakeHammer : s.weapon == (int)Weapon.Hook ? Cue.TakeHook : Cue.TakeSword);
             else if (session.Page == Page.Hunter && page == Page.Hunter && s.Points < points) Say(Cue.Raise);
-            else if (s.gate != gate && session.Page == Page.Menu || s.carried.Count != moves) Say(Cue.Choose);
+            else if ((s.gate != gate || session.Locked < 0 && locked >= 0) && session.Page == Page.Menu || s.carried.Count != moves) Say(Cue.Choose);
             Remember();
         }
         /// <summary>Any button.</summary>

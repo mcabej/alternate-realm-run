@@ -74,7 +74,7 @@ namespace RealmRun
             if (busy && f.Move != v.Swing.Clip) { f.Arms = v.Swing.Clip; f.ArmsAt = v.Swing.Time(v.At); f.Ease = act == Act.Clash ? Snap : Quick; }
             if (busy) { f.Lefty = v.Swing.Two && v.Swing.From < 0; f.Grip = v.Swing.Two ? 1 : 0; f.Aimed = act == Act.Clash ? 1 : 0; f.Through = clashAt; bool cuts = act == Act.Strike && v.At > 1 && v.At < 3; f.TrailRight = cuts && !f.Lefty; f.TrailLeft = cuts && f.Lefty; }
             else if (s.Weapon == Weapon.Hammer && !fight) f.Rest = 1;
-            else if (fight && !duck) OnGuard(s, f); else if (run && !sliding) Carry(s, f, air || lifted);
+            else if (fight && !duck) OnGuard(s, f); else if (run && !sliding) Carry(f, s.Weapon, phase, air || lifted);
             if (m.Land > 0) f.Sink = Math.Sin(m.Land / 0.2 * Math.PI) * 0.3 * m.Hard; if (m.Brake > 0 && fight && !busy) f.Sink = Math.Max(f.Sink, Math.Min(1, m.Brake * 5) * 0.16);
             if (s.Weapon == Weapon.Hook && hook > 0) Throw(s, f);
         }
@@ -92,10 +92,10 @@ namespace RealmRun
         }
 
         // On the run a blade trails behind him instead of pumping up and down with his fist, but his arm still moves with his shoulders
-        void Carry(Run s, Figure f, bool air)
+        public static void Carry(Figure f, Weapon w, double phase, bool air = false)
         {
             double pump = air ? 0 : Math.Sin((phase + 0.08) * Math.PI * 2), hop = air ? 0.08 : Math.Cos(phase * Math.PI * 4) * 0.02;
-            if (s.Weapon == Weapon.Hook) Hold(f, new Vec(0.52, 1.0 + hop + pump * 0.03, 0.02 - pump * 0.10), new Vec(0.66, 0.42 + pump * 0.06, 0.60), new Vec(0.2, -0.8, -0.5), 0.9);
+            if (w == Weapon.Hammer) f.Rest = 1; else if (w == Weapon.Hook) Hold(f, new Vec(0.52, 1.0 + hop + pump * 0.03, 0.02 - pump * 0.10), new Vec(0.66, 0.42 + pump * 0.06, 0.60), new Vec(0.2, -0.8, -0.5), 0.9);
             else Hold(f, new Vec(0.50, 0.96 + hop + pump * 0.03, 0.10 - pump * 0.12), new Vec(0.34, -0.16 + pump * 0.06, 0.92), new Vec(-0.87, 0.5, 0), 0.9); // the edge is where his wrist has to turn least
         }
 

@@ -9,18 +9,18 @@ namespace RealmRun
     /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Growing.cs has the hunter and the forge. It only reads the session.</summary>
     public sealed partial class Hud
     {
-        sealed class Switch { public Forged Face; public Image Picture; public GameObject Off; public void Show(bool on) { Picture.color = Ui.Hex(on ? 0xeef2ff : 0x6b7599); Off.SetActive(!on); } }
+        sealed class Switch { public Forged Face; public Image Picture; public GameObject Off; public void Stand(float fromRight, bool bare) { Face.color = bare ? Ui.Clear : Ui.Stone; var r = Face.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(bare && fromRight > 0 ? 0 : 1, 1); r.anchoredPosition = new Vector2(bare ? 0 : -fromRight, 0); } public void Show(bool on) { Picture.color = Ui.Hex(on ? 0xeef2ff : 0x6b7599); Off.SetActive(!on); } }
 
-        const float Points = 390; // the play area is always this many points wide
+        const float Points = 390, Foot = 116; // the play area is always this many points wide. Foot: how tall the menu's line of words and its buttons are
 
-        readonly Session session; readonly GateRoom room; readonly Canvas canvas; readonly RectTransform stage, play, menu, pause, end, crown; readonly CanvasGroup menuGroup, crownGroup; readonly List<VerticalLayoutGroup> stacks = new List<VerticalLayoutGroup>(); readonly List<Forged> lit = new List<Forged>();
+        readonly Session session; readonly GateRoom room; readonly Canvas canvas; readonly RectTransform stage, play, menu, foot, pause, end, crown; readonly CanvasGroup menuGroup, crownGroup, switchGroup; readonly List<VerticalLayoutGroup> stacks = new List<VerticalLayoutGroup>(); readonly List<Forged> lit = new List<Forged>();
         readonly Image shade, flash, through;
         readonly RectTransform switches; readonly Switch musicSwitch, soundSwitch;
         // While you play
         readonly RectTransform lives, runBars, bossBars, chain, choices, combos, stopper, strike; readonly Text firstStrike, count, chainWord, kingStage; readonly Forged face, far, hold, charge, kingFace, kingHp, kingGuard; readonly Bubble hint, call, ready;
         readonly List<Forged> hearts = new List<Forged>(); readonly List<Mark> marks = new List<Mark>(); readonly Card[] cards = new Card[FightTuning.Combos.Length]; readonly Side[] sides = new Side[2]; int shownLives = -1, shownMax = -1, shownChain = -1, shownStage = -1; double shownCharge = -1; string shownKeys; bool shownFight; Page lastPage; Item shownGate; bool? shownSide; float lost, grew, was = 1, beat, blaze;
         // The other pages
-        readonly Text menuTitle, menuPoints, menuXp, goal, gateWords, weaponWords, toForge, atStake, endTitle, endPay, endGain, endWords; readonly Pick[] gatePicks, weaponPicks; readonly Text[] scores = new Text[4]; readonly Text again, back; readonly Forged menuPlate, menuBar, endPart, endBar;
+        readonly Text gateWords, startWord, atStake, endTitle, endPay, endGain, endWords; readonly Pick toHunter, toForge; readonly Sprite[] weaponPictures; readonly Forged start; readonly Component[] turns = new Component[2]; readonly Text[] scores = new Text[4]; readonly Text again, back; readonly Forged endPart, endBar;
 
         sealed class Card { public Forged Paper; public CanvasGroup Group; public Arrow[] Arrows; public Image[] Lit; }
         sealed class Side { public Text Name, Words; public Forged Paper; }
@@ -52,18 +52,25 @@ namespace RealmRun
             hint = new Bubble("Hint", stage, 0.83f, 16, 11, true); call = new Bubble("Call", stage, 0.2f, 0, 0, false); ready = new Bubble("Ready", stage, 0.42f, 0, 0, false);
 
             // ---------- Menu ----------
-            crown = Ui.Group("Name", stage); crownGroup = crown.gameObject.AddComponent<CanvasGroup>(); var logo = Ui.Picture("Name", crown, Ui.White, Resources.Load<Sprite>("Icons/Logo")); logo.preserveAspect = true; logo.Row(0, 158, 10, 10);
-            menu = MakePanel("Menu", 8); menuGroup = menu.GetComponent<CanvasGroup>();
-            menuPlate = Ui.Plate("Hunter", menu, Ui.Stone); menuPlate.Light = Ui.Gold; Ui.Tall(menuPlate, 78); Ui.Pressable(menuPlate, session.ShowHunter); menuTitle = Ui.Words("Rank", menuPlate.transform, 17, Ui.Ink, true).Row(9, 22, 14, 14); menuPoints = Ui.Words("Points", menuPlate.transform, 15, Ui.Gold, true, TextAnchor.UpperRight).Row(10, 20, 14, 14);
-            menuBar = Ui.Track("XP bar", menuPlate.transform, Ui.Gold).Row(37, 10, 15, 146); menuXp = Ui.Words("XP", menuPlate.transform, 14, Ui.Soft, false, TextAnchor.UpperRight).Row(33, 18, 0, 14); goal = Ui.Words("Goal", menuPlate.transform, 14, Ui.Ink).Row(52, 18, 14, 8);
-            var row = Ui.Group("Gates", menu); Ui.Columns(row, 7); Ui.Tall(row, 52); gatePicks = new Pick[Tuning.Gates.Length]; for (int i = 0; i < gatePicks.Length; i++) { int gate = i; gatePicks[i] = Ui.Choice("Gate " + Tuning.Gates[i].Name, row, Tuning.Gates[i].Name, 32, GateRoom.ColorOf(i), null, () => session.PickGate(gate)); }
-            gateWords = Ui.Words("Gate words", menu, 15, Ui.Ink); Ui.Tall(gateWords, 38);
-            row = Ui.Group("Weapons", menu); Ui.Columns(row, 7); Ui.Tall(row, 90); weaponPicks = new Pick[Tuning.WeaponCount]; for (int i = 0; i < weaponPicks.Length; i++) { var weapon = (Weapon)i; weaponPicks[i] = Ui.Choice(weapon.ToString(), row, Tuning.Of(weapon).Name, 15, Ui.Blade, Resources.Load<Sprite>("Icons/" + weapon), () => session.PickWeapon(weapon)); lit.Add(weaponPicks[i].Face); }
-            weaponWords = Ui.Words("Weapon words", menu, 15, Ui.Ink); Ui.Tall(weaponWords, 38); // two lines, so nothing jumps when you try another
-            row = Ui.Group("Start row", menu); Ui.Tall(row, 66); lit.Add(Ui.Press("Start", row, "Run", true, 36, 66, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(0, 0, 206)); toForge = Ui.Press("To forge", row, "", false, 15, 66, session.ShowForge).Fill(155, 0, 85).GetComponentInChildren<Text>(); Ui.Press("Credits", row, "Credits", false, 14, 66, ShowCredits).Fill(276);
+            // The gate room is the menu: the gate shows its own rank, you swipe to turn to another, and he holds what you will fight with. Keep words and plates off it
+            menu = Ui.Group("Menu", stage).Fill(); menu.gameObject.AddComponent<Rise>(); menuGroup = menu.GetComponent<CanvasGroup>();
+            var wipe = Ui.Block("Swipe", menu, Ui.Clear).Fill(); wipe.raycastTarget = true; wipe.gameObject.AddComponent<Swipe>().Turned = session.TurnGate;
+            var dusk = Ui.Picture("Dusk", menu, Ui.Hex(0x0d1122, 0.95f), Skin.Fade).rectTransform; dusk.anchorMin = Vector2.zero; dusk.anchorMax = new Vector2(1, 0); dusk.pivot = new Vector2(0.5f, 0); dusk.sizeDelta = new Vector2(0, 300); dusk.anchoredPosition = new Vector2(0, -30);
+            crown = Ui.Group("Name", stage); crownGroup = crown.gameObject.AddComponent<CanvasGroup>(); crownGroup.blocksRaycasts = false; var logo = Ui.Picture("Name", crown, Ui.White, Resources.Load<Sprite>("Icons/Logo")).Fill(); logo.preserveAspect = true;
+            for (int i = 0; i < 2; i++)
+            {
+                int way = i * 2 - 1; var turn = Ui.Block(way < 0 ? "Easier gate" : "Harder gate", menu, Ui.Clear); turn.raycastTarget = true; var r = turn.rectTransform; r.anchorMin = r.anchorMax = new Vector2(i, 1 - GateRoom.Middle); r.pivot = new Vector2(i, 0.5f); r.sizeDelta = new Vector2(58, 110); r.anchoredPosition = Vector2.zero;
+                var tip = Ui.Arrow("Way", turn.transform, Ui.White).Fill(); tip.Way = way < 0 ? 'l' : 'r'; tip.Bare = true; var dark = tip.gameObject.AddComponent<Shadow>(); dark.effectColor = Ui.Hex(0x080a16, 0.9f); dark.effectDistance = new Vector2(0, -2);
+                turn.gameObject.AddComponent<Squeeze>(); var b = turn.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.navigation = new Navigation { mode = Navigation.Mode.None }; b.onClick.AddListener(() => session.TurnGate(way)); turns[i] = turn;
+            }
+            foot = Ui.Group("Foot", menu); foot.anchorMin = Vector2.zero; foot.anchorMax = new Vector2(1, 0); foot.pivot = new Vector2(0.5f, 0);
+            gateWords = Ui.Words("Gate words", foot, 16, Ui.Ink, false, TextAnchor.UpperCenter).Row(0, 20).Lift();
+            weaponPictures = new Sprite[Tuning.WeaponCount]; for (int i = 0; i < weaponPictures.Length; i++) weaponPictures[i] = Resources.Load<Sprite>("Icons/" + (Weapon)i);
+            var row = Ui.Group("Buttons", foot).Row(Foot - 82, 82); toHunter = Ui.Choice("To hunter", row, "", 14, Ui.Gold, Resources.Load<Sprite>("Icons/Hero face"), session.ShowHunter); toHunter.Face.Put(0, 0, 84, 82);
+            toForge = Ui.Choice("To forge", row, "Forge", 14, Ui.Blade, weaponPictures[0], session.ShowForge); toForge.Face.Put(270, 0, 84, 82); start = Ui.Press("Start", row, "", true, 42, 82, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(93, 0, 93); startWord = start.GetComponentInChildren<Text>(); lit.Add(start);
 
-            // ---------- The two switches, in the corner of the menu and of the pause ----------
-            switches = Ui.Group("Switches", stage); musicSwitch = MakeSwitch("Music", 46, () => { session.Save.musicOff = !session.Save.musicOff; session.Keep(); ShowPage(); }); soundSwitch = MakeSwitch("Sound", 0, () => { session.Save.soundOff = !session.Save.soundOff; session.Keep(); ShowPage(); });
+            // ---------- The two switches, side by side on a plate each in the pause. On the menu only their pictures, one in each corner, clear of the name ----------
+            switches = Ui.Group("Switches", stage); switchGroup = switches.gameObject.AddComponent<CanvasGroup>(); musicSwitch = MakeSwitch("Music", 46, () => { session.Save.musicOff = !session.Save.musicOff; session.Keep(); ShowPage(); }); soundSwitch = MakeSwitch("Sound", 0, () => { session.Save.soundOff = !session.Save.soundOff; session.Keep(); ShowPage(); });
 
             // ---------- Paused ----------
             pause = MakePanel("Paused", 12); Ui.Title("Title", pause, 50, Ui.White, text: "Paused"); atStake = Ui.Words("At stake", pause, 16, Ui.Soft); lit.Add(Ui.Press("Carry on", pause, "Carry on", true, 28, 62, () => { session.Resume(); ShowPage(); }).GetComponent<Forged>()); Ui.Press("Leave", pause, "Leave the run", false, 16, 48, session.ShowMenu);
@@ -93,7 +100,7 @@ namespace RealmRun
         Switch MakeSwitch(string icon, float fromRight, UnityEngine.Events.UnityAction click)
         {
             var s = new Switch { Face = Ui.Plate(icon + " switch", switches, Ui.Stone) }; var r = s.Face.rectTransform; r.anchorMin = r.anchorMax = r.pivot = Vector2.one; r.sizeDelta = new Vector2(40, 40); r.anchoredPosition = new Vector2(-fromRight, 0);
-            s.Picture = Ui.Picture("Picture", s.Face.transform, Ui.Ink, Resources.Load<Sprite>("Icons/" + icon)).Fill(9, 9, 9, 9); var bar = Ui.Block("Off", s.Face.transform, Ui.Red).rectTransform; bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0.5f); bar.sizeDelta = new Vector2(3, 30); bar.localRotation = Quaternion.Euler(0, 0, 45); s.Off = bar.gameObject;
+            s.Picture = Ui.Picture("Picture", s.Face.transform, Ui.Ink, Resources.Load<Sprite>("Icons/" + icon)).Fill(9, 9, 9, 9); var dark = s.Picture.gameObject.AddComponent<Shadow>(); dark.effectColor = Ui.Hex(0x080a16, 0.9f); dark.effectDistance = new Vector2(0, -2); var bar = Ui.Block("Off", s.Face.transform, Ui.Red).rectTransform; bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0.5f); bar.sizeDelta = new Vector2(3, 30); bar.localRotation = Quaternion.Euler(0, 0, 45); s.Off = bar.gameObject;
             Ui.Pressable(s.Face, click); return s;
         }
 
@@ -133,7 +140,7 @@ namespace RealmRun
         public void Fit(Rect area, Rect safe) // in pixels
         {
             float k = area.width / Points; canvas.scaleFactor = k; stage.anchoredPosition = new Vector2(area.x / k, 0); stage.sizeDelta = new Vector2(Points, area.height / k); if (EventSystem.current != null) EventSystem.current.pixelDragThreshold = Mathf.Max(10, Mathf.RoundToInt(8 * k)); // a thumb wobbles further than a mouse
-            float top = Mathf.Max(16, (area.height - safe.yMax) / k + 6), bottom = safe.yMin / k; play.Fill(16, top, 16); switches.Row(top, 40, 16, 16); crown.Row(top, 160); creditsPage.Fill(0, top); creditsStack.padding.bottom = Mathf.RoundToInt(bottom + 40);
+            float top = Mathf.Max(16, (area.height - safe.yMax) / k + 6), bottom = safe.yMin / k; play.Fill(16, top, 16); switches.Row(top, 40, 16, 16); crown.Row(top - 4, 96); foot.offsetMin = new Vector2(18, Mathf.Max(22, bottom + 6)); foot.offsetMax = new Vector2(-18, foot.offsetMin.y + Foot); creditsPage.Fill(0, top); creditsStack.padding.bottom = Mathf.RoundToInt(bottom + 40);
             combos.anchorMin = Vector2.zero; combos.anchorMax = new Vector2(1, 0); combos.pivot = new Vector2(0.5f, 0); combos.offsetMin = new Vector2(10, Mathf.Max(12, bottom)); combos.offsetMax = new Vector2(-10, Mathf.Max(12, bottom) + 108);
             foreach (var s in stacks) { s.padding.bottom = Mathf.RoundToInt(Mathf.Max(20, bottom)); LayoutRebuilder.MarkLayoutForRebuild((RectTransform)s.transform); } hint.Reset(); call.Reset();
         }
@@ -153,14 +160,15 @@ namespace RealmRun
         public void ShowPage()
         {
             bool named = credits.gameObject.activeSelf, waiting = session.Paused && session.CountDown == 0;
-            On(menu, session.Page == Page.Menu && !named); On(crown, session.Page == Page.Menu && !named); On(pause, waiting); On(end, session.Page == Page.End); On(hunter, session.Page == Page.Hunter); On(forge, session.Page == Page.Forge); shownLives = shownChain = shownStage = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
+            On(menu, session.Page == Page.Menu && !named); On(crown, session.Page == Page.Menu && !named); On(pause, waiting); On(end, session.Page == Page.End); On(hunter, session.Page == Page.Hunter && !named); On(forge, session.Page == Page.Forge); shownLives = shownChain = shownStage = -1; shownCharge = -1; shownKeys = null; shownGate = null; shownSide = null;
             for (int i = 0; i < cards.Length; i++) On(cards[i].Group, session.Save.carried.Contains(i)); // only what he carries
-            On(switches, waiting || session.Page == Page.Menu && !named); musicSwitch.Show(!session.Save.musicOff); soundSwitch.Show(!session.Save.soundOff);
+            On(switches, waiting || session.Page == Page.Menu && !named); bool bare = session.Page == Page.Menu; musicSwitch.Stand(46, bare); soundSwitch.Stand(0, bare); musicSwitch.Show(!session.Save.musicOff); soundSwitch.Show(!session.Save.soundOff);
             if (session.Page == Page.Hunter) ShowHunter(); if (session.Page == Page.Forge) ShowForge();
             if (session.Page == Page.Menu)
             {
-                var save = session.Save; menuTitle.text = session.HunterTitle; menuPoints.text = save.Points > 0 ? $"{save.Points} to spend" : ""; menuPlate.Bright = save.Points > 0 ? 1 : 0; menuXp.text = session.XpWords; menuBar.Part = (float)session.LevelPart; goal.text = session.NextGoal; toForge.text = $"Forge\n{save.coins} coins";
-                gateWords.text = session.GateWords; weaponWords.text = session.WeaponWords; for (int i = 0; i < gatePicks.Length; i++) gatePicks[i].Mark(i == save.gate, !save.Open(i), save.Beaten(i)); for (int i = 0; i < weaponPicks.Length; i++) weaponPicks[i].Mark(i == save.weapon, !save.weapons.Contains(i));
+                var save = session.Save; bool shut = session.Shut; gateWords.text = session.GateWords; On(turns[0], session.Shown > 0); On(turns[1], session.Shown < Tuning.Gates.Length - 1);
+                start.Kind = shut ? Forged.Shape.Plate : Forged.Shape.Gate; start.color = shut ? Ui.Stone : Ui.White; start.Bright = shut ? 0 : 0.9f; start.GetComponent<Button>().interactable = !shut; startWord.text = shut ? "Closed" : "Run"; startWord.fontSize = shut ? 28 : 42; startWord.color = shut ? Ui.Hex(0x8b97bf) : Ui.White;
+                toHunter.Name.text = save.Points > 1 ? $"{save.Points} points" : save.Points > 0 ? "1 point" : $"Level {save.Level}"; toHunter.Name.color = save.Points > 0 ? Ui.Gold : Ui.Ink; toHunter.Face.Bright = save.Points > 0 ? 1 : 0; toForge.Picture.sprite = weaponPictures[save.weapon]; toForge.Name.color = Ui.Ink;
             }
             if (session.Page == Page.Playing) { PlaceMarks(); if (lastPage != Page.Playing) blaze = 1; } lastPage = session.Page;
             if (waiting) { int pot = session.Run.Pot; atStake.text = pot > 0 ? $"Leave now and you lose the {pot} coins you have at stake." : $"Gate {session.Run.Gate.Name}. A run you leave pays nothing."; }
@@ -187,8 +195,8 @@ namespace RealmRun
         // ---------- Every frame ----------
         public void Show(float dt)
         {
-            bool running = session.Page == Page.Playing, playing = running && !session.Paused; beat += dt; float going = room.Going; blaze = Mathf.Max(0, blaze - dt / 0.6f); var light = session.Run != null ? GateRoom.ColorOf(session.Run.Tier) : room.Light; var glow = Color.Lerp(light, Color.white, 0.45f); glow.a = Mathf.Max(Mathf.InverseLerp(0.55f, 1, going), blaze * blaze); through.color = glow; On(through, glow.a > 0);
-            foreach (var piece in lit) piece.Light = light; crownGroup.alpha = 1 - Mathf.Clamp01(going * 3); if (going > 0) menuGroup.alpha = crownGroup.alpha; menuGroup.interactable = going <= 0; On(play, running); On(stopper, playing); On(shade, running);
+            bool running = session.Page == Page.Playing, playing = running && !session.Paused; beat += dt; float going = room.Going; blaze = Mathf.Max(0, blaze - dt / 0.6f); var light = session.Run != null ? GateRoom.ColorOf(session.Run.Tier) : room.Light; var glow = Color.Lerp(light, Color.white, 0.45f); glow.a = Mathf.Max(Mathf.InverseLerp(0.75f, 1, going), blaze * blaze); through.color = glow; On(through, glow.a > 0);
+            foreach (var piece in lit) piece.Light = light; crownGroup.alpha = switchGroup.alpha = 1 - Mathf.Clamp01(going * 3); if (going > 0) menuGroup.alpha = crownGroup.alpha; menuGroup.interactable = going <= 0; On(play, running); On(stopper, playing); On(shade, running);
             bool last = running && session.Run.Active && session.Run.Lives == 1; flash.color = Ui.Hex(0xf0463a, Mathf.Max((float)session.RedFlash * 0.9f, last ? 0.24f + 0.06f * Mathf.Sin(beat * 5) : 0));
             hint.Show(playing ? session.Hint?.Words : null, 20, Points - 40, dt); call.Show(playing ? session.Call : null, session.CallBig ? 32 : 24, Points - 32, dt);
             ready.Show(session.Paused && session.CountDown > 0 ? session.CountDown.ToString() : null, 96, 200, dt);

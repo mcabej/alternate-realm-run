@@ -16,6 +16,15 @@ namespace RealmRun
         void Show() { float left = (1 - t) * (1 - t); group.alpha = 1 - left; ((RectTransform)transform).anchoredPosition = new Vector2(0, -Far * left); }
     }
 
+    /// <summary>A finger drawn across it turns to the next one, once for each stroke. Left goes on, right goes back.</summary>
+    sealed class Swipe : MonoBehaviour, IBeginDragHandler, IDragHandler
+    {
+        const float Far = 0.045f; // of the screen's height
+        public System.Action<int> Turned; bool done;
+        public void OnBeginDrag(PointerEventData e) => done = false;
+        public void OnDrag(PointerEventData e) { float x = e.position.x - e.pressPosition.x, y = e.position.y - e.pressPosition.y; if (done || Mathf.Abs(x) < Far * UnityEngine.Screen.height || Mathf.Abs(x) < Mathf.Abs(y)) return; done = true; Turned(x < 0 ? 1 : -1); }
+    }
+
     /// <summary>A button that gives a little under the finger.</summary>
     sealed class Squeeze : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {

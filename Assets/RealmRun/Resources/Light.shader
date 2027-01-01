@@ -54,7 +54,7 @@ Shader "RealmRun/Light"
                 }
                 else if (_Kind < 4.5) // Ring: g is how thick
                 {
-                    float w = max(g, 0.02) * 0.83; core = ring(r, 0.833, w * 0.9); core = smoothstep(0, 0.45, core); body = ring(r, 0.833, w * 2.6) * 0.45; solid = core;
+                    float w = max(g, 0.02) * 0.83; core = ring(r, 0.833, w * 0.9); core = smoothstep(0, 0.45, core); body = ring(r, 0.833, w * 2.6) * 0.45; float there = saturate(g / 0.02); core *= there; body *= there; solid = core; // thinner than that, it fades
                 }
                 else if (_Kind < 5.5) // Reticle: who you would hit
                 {

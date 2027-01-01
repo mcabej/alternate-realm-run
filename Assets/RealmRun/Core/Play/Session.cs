@@ -48,8 +48,12 @@ namespace RealmRun
         }
 
         public void PickGate(int gate) { locked = Save.Open(gate) ? -1 : gate; if (locked < 0) { Save.gate = gate; Saved?.Invoke(); } PageChanged?.Invoke(); }
-        public void PickWeapon(Weapon weapon) { if (!Save.weapons.Contains((int)weapon)) { ShowForge(); return; } Save.weapon = (int)weapon; Saved?.Invoke(); PageChanged?.Invoke(); }
-        int locked = -1; public int Locked => locked; // a gate you tapped that is not open yet, or -1
+        /// <summary>One gate up or down the ranks. You can look at a closed one, but not run it.</summary>
+        public void TurnGate(int way) { int to = Shown + way; if (to >= 0 && to < Gates.Length) PickGate(to); }
+        /// <summary>The gate the menu stands in front of.</summary>
+        public int Shown => locked >= 0 ? locked : Save.gate;
+        public bool Shut => locked >= 0;
+        int locked = -1; public int Locked => locked; // a gate you are looking at that is not open yet, or -1
 
         /// <summary>After a win: run a harder gate with the pot at stake.</summary>
         public void GoDeeper() { Run.GoDeeper(); Begin(Run); }
