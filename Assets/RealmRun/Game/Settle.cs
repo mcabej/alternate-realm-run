@@ -43,6 +43,9 @@ namespace RealmRun
             };
         }
 
+        /// <summary>Whether there is any of it left.</summary>
+        public bool Left => t < time;
+
         public float Next(float dt)
         {
             t += dt;

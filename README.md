@@ -25,4 +25,4 @@ To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` file
 | [docs/AUDIO.md](docs/AUDIO.md) | The sound it is after, what was dropped, and the licence |
 | [docs/BUILDS.md](docs/BUILDS.md) | Where builds go, and what has to be set up outside this repository |
 
-After changing a model, the font or the gates, choose Realm Run > Take the pictures again in Unity: the pictures in `Resources/Icons` are made from them.
+After changing a model, the font or the gates, choose Realm Run > Take the pictures again in Unity: the pictures in `Resources/Icons` are made from them. The line-up in `Resources/Models/Cast` is built from `Art/Cast` with `bash Art/Cast/build.sh`.

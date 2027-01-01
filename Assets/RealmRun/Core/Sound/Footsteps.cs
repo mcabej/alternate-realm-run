@@ -1,4 +1,3 @@
-using System;
 using static RealmRun.Maths;
 
 namespace RealmRun
@@ -11,18 +10,15 @@ namespace RealmRun
 
         public Footsteps(Ears ears) => this.ears = ears;
 
-        /// <summary>steps: how many pairs of them you have taken so far.</summary>
-        public void Begin(double steps) => foot = Foot(steps);
+        /// <summary>steps: how many you have taken so far.</summary>
+        public void Begin(int steps) => foot = steps;
 
-        public void Frame(Run run, double steps)
+        public void Frame(Run run, int steps)
         {
-            int now = Foot(steps);
-            if (now == foot)
+            if (steps == foot)
                 return;
-            foot = now;
-            ears.Say(run.Realm.Sound.Step, Clamp((run.You.Speed - 16) * 0.25, -3, 1.5), now % 2 == 0 ? 0.5 : -0.5);
+            foot = steps;
+            ears.Say(run.Realm.Sound.Step, Clamp((run.You.Speed - 16) * 0.25, -3, 1.5), steps % 2 == 0 ? 0.5 : -0.5);
         }
-
-        static int Foot(double steps) => (int)Math.Floor(steps * 2);
     }
 }

@@ -21,10 +21,10 @@ namespace RealmRun
 
         public void GoTo(double x, double d, double k, double dt)
         {
+            if (dt <= 0) // everything stands still for a hit, and he goes on the same way after it
+                return;
             MovedX = double.IsNaN(LastX) ? 0 : x - LastX;
             MovedD = double.IsNaN(LastD) ? 0 : d - LastD;
-            if (dt <= 0)
-                return;
             double far = Hypot(MovedX, MovedD);
             Pace = Ease(Pace, Math.Min(12, far / dt), 16, dt);
             Steps += far / Stride(k);

@@ -43,12 +43,15 @@ namespace RealmRun
             person.Other = Pair && o.Hand < 0;
         }
 
+        public sealed override void Ward(Figure f, Vec at) => ((Person)f).Through = at;
+
         public sealed override void Streak(Figure f, Fighter o, bool cuts, bool red)
         {
             var person = (Person)f;
-            bool lefty = person.Lefty || Pair && o.Hand < 0;
-            person.TrailRight = cuts && (!lefty || Pair && red);
-            person.TrailLeft = cuts && (lefty || Pair && red);
+            bool lefty = Pair && o.Hand < 0,
+                both = o.Swing == Swings.Cross;
+            person.TrailRight = cuts && (!lefty || both);
+            person.TrailLeft = cuts && (lefty || both);
             person.Trail = red && o.Moves.Act != Act.Clash ? Palette.Fire : Palette.Steel;
         }
 
@@ -79,7 +82,6 @@ namespace RealmRun
                             : m.Act == Act.Wind ? Math.Min(0.22, o.Winding * 0.8)
                             : 0.12
                     );
-                    f.Lefty = o.Swing.Two && o.Swing.From < 0;
                     f.Grip = o.Swing.Two ? 1 : 0;
                     return;
                 case Act.Stagger:
@@ -90,8 +92,10 @@ namespace RealmRun
                 case Act.Block:
                     if (TwoHanded)
                     {
-                        f.Play(Clips.BlockTwo, 0.3 + m.Since, o.Caught > 0 ? Snap : 0.05);
+                        f.Play(Clips.Chudan, 0.3 + m.Since, o.Caught > 0 ? Snap : 0.05);
                         f.Grip = 1;
+                        if (o.Caught > 0)
+                            f.Aimed = 1;
                     }
                     else
                         f.Play(Clips.Block, 0.15 + m.Since * 0.5, o.Caught > 0 ? Snap : 0.05);
