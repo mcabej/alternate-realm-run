@@ -17,6 +17,6 @@ What holds now, on one page. How it came to be, in the user's own words and with
 - The run stays the core. Everything in the base needs something only runs give.
 - The gate room is the menu. No plates or words on it beyond what is there.
 
-**Rejected after trying:** characters posed in code instead of by clips ("sloppy"); floor coins ("like subway surfer"); generated anime mock-ups ("AI slop"); free-aim dash prototype ("randomly slashing the air", far too easy, disliked constantly falling); wearing enemy parts (removed, too confusing).
+**Rejected after trying:** characters posed in code instead of by clips ("sloppy"); floor coins ("like subway surfer"); generated anime mock-ups ("AI slop"); free-aim dash prototype ("randomly slashing the air", far too easy, disliked constantly falling); wearing enemy parts (removed, too confusing); buzzing on every hit/cut/flick with long flat pulses ("lame", "used too much").
 
 **How to apply:** keep rules few and simple, make it hard, no gravity or falling, test with plain shapes.
