@@ -17,7 +17,7 @@ namespace RealmRun
             for (int b = 0; b < Buses.Length; b++)
                 Buses[b] = sound * Cues.Gain(Cues.Master + Cues.Mix[b] + duck * Cues.Gives[b]);
             bool menu = run == null;
-            double fast = live && f == null && run.Active ? Clamp((run.Speed - 9) / 13, 0, 1) : 0;
+            double fast = live && f == null && run.Active ? Clamp((run.You.Speed - 9) / 13, 0, 1) : 0;
             Ease(
                 Loop.Hall,
                 live
@@ -30,7 +30,7 @@ namespace RealmRun
                 0.5,
                 dt
             );
-            Ease(Loop.Wind, live && f == null ? (0.15 + 0.85 * fast * fast) * (run.Grounded ? 1 : 1.25) : 0, 0.3, dt);
+            Ease(Loop.Wind, live && f == null ? (0.15 + 0.85 * fast * fast) * (run.You.Grounded ? 1 : 1.25) : 0, 0.3, dt);
             Ease(Loop.Saw, live ? sawNear : 0, 0.08, dt);
             Ease(
                 Loop.Portal,
@@ -123,7 +123,7 @@ namespace RealmRun
             if (Band.IsOn(s))
                 return true;
             var run = session.Run;
-            double far = run != null && run.Course.End > 0 ? run.D / run.Course.End : 0;
+            double far = run != null && run.Course.End > 0 ? run.You.D / run.Course.End : 0;
             switch (s)
             {
                 case Song.Menu:

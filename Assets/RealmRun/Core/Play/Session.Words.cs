@@ -103,7 +103,7 @@ namespace RealmRun
                 var f = Run.Fight;
                 return f != null && f.Boss
                     ? $"King at {Math.Ceiling(f.Foes[0].Hp / f.Foes[0].MaxHp * 100)}%"
-                    : $"{Math.Min(100, Math.Floor(Run.D / Run.Course.End * 100 + 0.5))}% of the way";
+                    : $"{Math.Min(100, Math.Floor(Run.You.D / Run.Course.End * 100 + 0.5))}% of the way";
             }
         }
         public string EndWords =>

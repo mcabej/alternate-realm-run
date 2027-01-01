@@ -63,7 +63,7 @@ namespace RealmRun
             }
             if (mine)
             {
-                e.X = Toward(e.X, Clamp(X, -2.6, 2.6), 7.5 * dt);
+                e.X = Toward(e.X, Clamp(You.X, -2.6, 2.6), 7.5 * dt);
                 e.Z = Lerp(e.Z, deep, 1 - Math.Exp(-7 * dt));
                 return;
             }
@@ -72,7 +72,7 @@ namespace RealmRun
                 e.Z = Lerp(e.Z, Math.Min(e.Z, 2.6), 1 - Math.Exp(-3.5 * dt));
                 return;
             }
-            e.X = Toward(e.X, Clamp(X * 0.8 + Math.Sin(f.Time * 2.1) * 1.3, -2.3, 2.3), 4.5 * dt);
+            e.X = Toward(e.X, Clamp(You.X * 0.8 + Math.Sin(f.Time * 2.1) * 1.3, -2.3, 2.3), 4.5 * dt);
             e.Z = Lerp(e.Z, f.Attack != null ? 3.5 : 2.7 + Math.Cos(f.Time * 2.7) * 0.4, 1 - Math.Exp(-5 * dt)); // he prowls, never stands
         }
     }

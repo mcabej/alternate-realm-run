@@ -7,14 +7,14 @@ namespace RealmRun
     {
         // ---------- What just happened ----------
         Cue Swing =>
-            session.Run.Weapon == Weapon.Hammer ? Cue.SwingHammer
-            : session.Run.Weapon == Weapon.Hook ? Cue.SwingHook
+            session.Run.Gear.Weapon == Weapon.Hammer ? Cue.SwingHammer
+            : session.Run.Gear.Weapon == Weapon.Hook ? Cue.SwingHook
             : Cue.SwingSword;
 
         // a hammer hits lower
         double Heft =>
-            session.Run.Weapon == Weapon.Hammer ? -2.5
-            : session.Run.Weapon == Weapon.Hook ? 1
+            session.Run.Gear.Weapon == Weapon.Hammer ? -2.5
+            : session.Run.Gear.Weapon == Weapon.Hook ? 1
             : 0;
 
         void Heard(GameEvent e)
@@ -33,10 +33,10 @@ namespace RealmRun
                     Say(Cue.Slide);
                     break;
                 case EventKind.Wall:
-                    Say(Cue.Wall, x: run.X);
+                    Say(Cue.Wall, x: run.You.X);
                     break;
                 case EventKind.Kick:
-                    Say(Cue.Kick, x: run.X);
+                    Say(Cue.Kick, x: run.You.X);
                     break;
                 case EventKind.Land:
                     if (e.Y < -3)

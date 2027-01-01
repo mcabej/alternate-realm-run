@@ -12,6 +12,7 @@
     <Compile Include="Hall.cs" />
     <Compile Include="OnePiece.cs" />
     <Compile Include="../Gates/Gates.cs" />
+    <Compile Include="../Gates/Ahead.cs" />
     <Compile Include="$(Core)/**/*.cs" />
   </ItemGroup>
 </Project>

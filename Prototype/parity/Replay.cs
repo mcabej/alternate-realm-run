@@ -237,12 +237,12 @@ static class Replay
                     var mine = new double[]
                     {
                         (int)s.Mode,
-                        s.D,
-                        s.X,
-                        s.Y,
-                        s.TargetX,
-                        s.Speed,
-                        s.UpSpeed,
+                        s.You.D,
+                        s.You.X,
+                        s.You.Y,
+                        s.You.TargetX,
+                        s.You.Speed,
+                        s.You.UpSpeed,
                         s.Charge,
                         s.ChainLeft,
                         s.Freeze,
@@ -266,7 +266,7 @@ static class Replay
                         if (off > 1e-6)
                         {
                             Console.WriteLine(
-                                $"{file}: frame {frame} (at {s.D:0.0} m, {s.Mode}), value {i} is {mine[i]}, the prototype has {want}"
+                                $"{file}: frame {frame} (at {s.You.D:0.0} m, {s.Mode}), value {i} is {mine[i]}, the prototype has {want}"
                             );
                             return false;
                         }

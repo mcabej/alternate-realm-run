@@ -53,7 +53,7 @@ namespace RealmRun
             if (Run == null)
                 return;
             var from = Save.MakeHunter();
-            var h = Run.Hunter;
+            var h = Run.Gear.Hunter;
             h.Strength = from.Strength;
             h.Vitality = from.Vitality;
             h.Senses = from.Senses;
@@ -62,7 +62,7 @@ namespace RealmRun
                 return;
             if (lives > 0)
             {
-                h.Vitality = Math.Max(h.Vitality, (lives - Run.Gate.Lives + (Run.Has(Power.Greed) ? 1 : 0)) * 4);
+                h.Vitality = Math.Max(h.Vitality, (lives - Run.Gate.Lives + (Run.Gear.Has(Power.Greed) ? 1 : 0)) * 4);
                 Run.Lives = lives;
             }
             else

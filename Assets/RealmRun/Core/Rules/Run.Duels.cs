@@ -24,7 +24,7 @@ namespace RealmRun
                 for (int n = First; n < Course.Items.Count; n++)
                 {
                     var i = Course.Items[n];
-                    if (i.D - D > 60)
+                    if (i.D - You.D > 60)
                         break;
                     if (i is Mob m && !m.Done && m.Coming && (best == null || m.Due < best.Due))
                         best = m;
@@ -39,7 +39,7 @@ namespace RealmRun
             for (int n = First; n < Course.Items.Count; n++)
             {
                 var i = Course.Items[n];
-                if (i.D - D > 60)
+                if (i.D - You.D > 60)
                     break;
                 if (i is Mob m && !m.Done && m.Coming)
                     last = Math.Max(last, m.Due);
@@ -50,7 +50,7 @@ namespace RealmRun
         // Nothing else to deal with between these two spots, so a duel never asks for a jump and a parry at once
         bool Open(double from, double to)
         {
-            if (Y > 0.3 && Grounded || Wall != 0 || Carry != 0)
+            if (You.Y > 0.3 && You.Grounded || You.Wall != 0 || You.Carried)
                 return false;
             foreach (var p in Course.Pits)
                 if (p.D < to && p.D + p.Len > from)
@@ -72,11 +72,11 @@ namespace RealmRun
         // He picks his moment. If the road is not clear by then he is only one of the crowd
         void Engage(Mob i, double away)
         {
-            double due = (away - 1) / (Speed + 6);
+            double due = (away - 1) / (You.Speed + 6);
             if (due > 1.3 || away < 3)
                 return;
             due = Math.Max(due, LastDue() + Gate.Every);
-            if (due > 2.4 || !Open(D + Speed * (due - 0.35), Math.Max(i.D, D + Speed * (due + 0.3))))
+            if (due > 2.4 || !Open(You.D + You.Speed * (due - 0.35), Math.Max(i.D, You.D + You.Speed * (due + 0.3))))
             {
                 i.Mood = Mood.Rush;
                 return;
@@ -91,11 +91,11 @@ namespace RealmRun
         internal bool Clash(Mob i)
         {
             double due = Math.Max(Gate.Rebound, LastDue() + Gate.Every);
-            if (i.Bounced || Safe > 0 || !Open(D + 2, D + Speed * (due + 0.35) + 5))
+            if (i.Bounced || Safe > 0 || !Open(You.D + 2, You.D + You.Speed * (due + 0.35) + 5))
                 return false;
             i.Bounced = i.Coming = true;
             i.Due = i.Span = due;
-            Speed *= 0.86;
+            You.Speed *= 0.86;
             ChainLeft = Math.Max(ChainLeft, ChainTime * 0.6);
             Freeze = 0.075;
             SwingSide = -SwingSide;
@@ -105,7 +105,7 @@ namespace RealmRun
                     Kind = EventKind.Clash,
                     X = i.X,
                     Y = i.Y,
-                    Z = i.D - D,
+                    Z = i.D - You.D,
                 }
             );
             return true;
@@ -116,8 +116,8 @@ namespace RealmRun
             if (i.Beaten > 0) // parried: he reels in front of you, and your blade comes round
             {
                 i.Beaten -= dt;
-                i.D = D + 1.1 + (1 - Math.Max(0, i.Beaten) / Riposte) * 0.8;
-                i.X += Clamp(X - i.X, -3 * dt, 3 * dt);
+                i.D = You.D + 1.1 + (1 - Math.Max(0, i.Beaten) / Riposte) * 0.8;
+                i.X += Clamp(You.X - i.X, -3 * dt, 3 * dt);
                 if (i.Beaten <= 0)
                 {
                     Freeze = 0.05;
@@ -127,12 +127,12 @@ namespace RealmRun
             }
             i.Due -= dt;
             double left = Math.Max(0, i.Due);
-            i.D = D + (i.Bounced ? 1.1 + 4.6 * Math.Sin(Math.PI * Math.Pow(1 - left / i.Span, 0.8)) : 1 + i.Close * left);
+            i.D = You.D + (i.Bounced ? 1.1 + 4.6 * Math.Sin(Math.PI * Math.Pow(1 - left / i.Span, 0.8)) : 1 + i.Close * left);
             // he follows you until he commits
             if (i.Due > 0.1)
             {
                 double follow = i.Bounced ? 12 : 9;
-                i.X = Clamp(i.X + Clamp(X - i.X, -follow * dt, follow * dt), -HalfWidth + 0.4, HalfWidth - 0.4);
+                i.X = Clamp(i.X + Clamp(You.X - i.X, -follow * dt, follow * dt), -HalfWidth + 0.4, HalfWidth - 0.4);
             }
             if (i.Due < SwingTime)
                 i.Swung = Clamp(1 - i.Due / SwingTime, 0.01, 1);
@@ -141,7 +141,7 @@ namespace RealmRun
             i.Coming = false;
             i.Swung = 1;
             i.Past = true; // it lands, and he is behind you
-            if (Math.Abs(i.X - X) < 1.4 && Math.Abs(Y - i.Y) < 1.3 && Hurt(BlowKind.Cut))
+            if (Math.Abs(i.X - You.X) < 1.4 && Math.Abs(You.Y - i.Y) < 1.3 && Hurt(BlowKind.Cut))
             {
                 Blows++;
                 lateTap = 0.2;
@@ -183,7 +183,7 @@ namespace RealmRun
                         Kind = EventKind.Parry,
                         X = i.X,
                         Y = i.Y,
-                        Z = i.D - D,
+                        Z = i.D - You.D,
                         Flag = perfect,
                     }
                 );

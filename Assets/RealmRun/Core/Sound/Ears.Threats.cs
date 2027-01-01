@@ -85,7 +85,7 @@ namespace RealmRun
             for (int n = run.First; n < run.Course.Items.Count; n++)
             {
                 var it = run.Course.Items[n];
-                double away = it.D - run.D;
+                double away = it.D - run.You.D;
                 if (away > 60)
                     break;
                 if (it.Done)
@@ -97,7 +97,7 @@ namespace RealmRun
                     if (near > saw)
                     {
                         saw = near;
-                        pan = Clamp((it.X - run.X) / HalfWidth, -1, 1) * 0.6;
+                        pan = Clamp((it.X - run.You.X) / HalfWidth, -1, 1) * 0.6;
                     }
                     continue;
                 }
@@ -116,17 +116,17 @@ namespace RealmRun
                             Effort(FoeKind.Goon, i.X, 0.5);
                     }
                     if (!t.Swung)
-                        t.Swung = Ahead(Cue.WindLight, left, dt, 1, i.X - run.X);
+                        t.Swung = Ahead(Cue.WindLight, left, dt, 1, i.X - run.You.X);
                 }
                 else if (i.Swung > 0 && i.Beaten <= 0 && !i.Past && t == null)
                 {
                     threats[i] = new Threat { Swung = true };
-                    if (Math.Abs(i.X - run.X) < 2.6)
+                    if (Math.Abs(i.X - run.You.X) < 2.6)
                     {
                         if (i is Climber)
                             Say(Cue.MinionHiss, 0, i.X);
                         else
-                            Say(Cue.WindLight, -2, i.X - run.X, -2);
+                            Say(Cue.WindLight, -2, i.X - run.You.X, -2);
                     }
                 }
                 else if (i is Lancer l && l.Charge == 2 && t == null)
@@ -141,7 +141,7 @@ namespace RealmRun
             if (threats.Count > 12)
             {
                 foreach (var i in threats.Keys)
-                    if (i.Done || i.D < run.D - 4)
+                    if (i.Done || i.D < run.You.D - 4)
                         gone.Add(i);
                 foreach (var i in gone)
                     threats.Remove(i);

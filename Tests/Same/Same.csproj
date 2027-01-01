@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Include="Same.cs" />
     <Compile Include="$(Game)/Tests/Gates/Gates.cs" />
+    <Compile Include="$(Game)/Tests/Gates/Ahead.cs" />
     <Compile Include="$(Game)/Assets/RealmRun/Core/**/*.cs" />
   </ItemGroup>
 </Project>

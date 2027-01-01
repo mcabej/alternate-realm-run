@@ -7,7 +7,13 @@ namespace RealmRun
     {
         internal override void Meet(Run run, double away, double gap, double dt)
         {
-            if (Math.Abs(away) < 0.45 && run.X > From - 0.1 && run.X < To + 0.1 && run.Y + run.Height > 1.1 && run.Y < 2.3)
+            if (
+                Math.Abs(away) < 0.45
+                && run.You.X > From - 0.1
+                && run.You.X < To + 0.1
+                && run.You.Y + run.You.Height > 1.1
+                && run.You.Y < 2.3
+            )
                 run.Hurt("You hit a high bar. Flick down to slide under it.");
         }
     }

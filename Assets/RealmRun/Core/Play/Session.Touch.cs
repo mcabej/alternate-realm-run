@@ -35,7 +35,7 @@ namespace RealmRun
         readonly List<Spot> trail = new List<Spot>();
         Stroke stroke;
 
-        void Steer(double by) => Run.TargetX = Clamp(Run.TargetX + by, -4.5, 4.5);
+        void Steer(double by) => Run.You.TargetX = Clamp(Run.You.TargetX + by, -4.5, 4.5);
 
         /// <summary>
         /// A finger lands. Y goes down the screen and ms is a clock. On the run and in a fight every touch is a tap the moment it lands, so parries

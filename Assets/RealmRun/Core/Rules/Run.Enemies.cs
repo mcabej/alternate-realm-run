@@ -76,7 +76,7 @@ namespace RealmRun
             f.Attack = new Attack
             {
                 Foe = e,
-                Aim = X,
+                Aim = You.X,
                 Blows = blows,
                 Flurry = flurry ? blows.Count : 0,
             };
@@ -116,7 +116,7 @@ namespace RealmRun
                     e.Y = Math.Sin(p * Math.PI) * 3.2;
                     return;
                 }
-                e.X = Toward(e.X, Clamp(X, -1.6, 1.6), 3 * dt);
+                e.X = Toward(e.X, Clamp(You.X, -1.6, 1.6), 3 * dt);
                 e.Z = Toward(e.Z, AwayAt, 13 * dt);
                 e.Y = e.Z < AwayAt - 0.05 ? Math.Sin(Clamp((e.Z - 2) / (AwayAt - 2), 0, 1) * Math.PI) * 1.3 : 0;
                 return;
@@ -128,7 +128,7 @@ namespace RealmRun
             }
             if (mine)
             {
-                x = front ? Clamp(X, -2.6, 2.6) : Clamp(X + e.Side * 1.15, -3, 3);
+                x = front ? Clamp(You.X, -2.6, 2.6) : Clamp(You.X + e.Side * 1.15, -3, 3);
                 z = front ? deep : deep - 0.15;
                 fast = 6.5;
             }
@@ -139,7 +139,7 @@ namespace RealmRun
             }
             else if (front)
             {
-                x = Clamp(X * 0.8, -2, 2);
+                x = Clamp(You.X * 0.8, -2, 2);
                 z = a != null ? 3.5 : 2.8;
                 fast = 3.4;
             }
@@ -218,10 +218,10 @@ namespace RealmRun
 
         void StepWait(Fight f, double dt)
         {
-            f.Push = Math.Abs(TargetX) > 2.9 ? f.Push + dt : 0; // push against an edge to call out whoever is waiting there
+            f.Push = Math.Abs(You.TargetX) > 2.9 ? f.Push + dt : 0; // push against an edge to call out whoever is waiting there
             if (f.Push > 0.15)
             {
-                var e = Waiting().Find(o => o.Side == Math.Sign(TargetX));
+                var e = Waiting().Find(o => o.Side == Math.Sign(You.TargetX));
                 if (e != null)
                 {
                     StepUp(e);
@@ -245,18 +245,18 @@ namespace RealmRun
             double left = a.Left;
             // he follows you until he commits
             if (left > (b.Kind == BlowKind.Slam ? 0.5 : 0.16))
-                a.Aim += Clamp(X - a.Aim, -8.5 * dt, 8.5 * dt);
+                a.Aim += Clamp(You.X - a.Aim, -8.5 * dt, 8.5 * dt);
             if (wantParry > 0 && commit <= 0 && InTime())
                 Parry(a, false);
             if (f.Attack != a)
                 return;
             if (left < 0.03)
             {
-                bool inLine = b.Far && b.Kind == BlowKind.Cut || Math.Abs(X - a.Aim) < (b.Kind == BlowKind.Slam ? 0.95 : 1.15);
+                bool inLine = b.Far && b.Kind == BlowKind.Cut || Math.Abs(You.X - a.Aim) < (b.Kind == BlowKind.Slam ? 0.95 : 1.15);
                 if (
                     b.Kind == BlowKind.Cut ? a.Parried || !inLine
-                    : b.Kind == BlowKind.Low ? Y > 0.35
-                    : b.Kind == BlowKind.High ? SlideLeft > 0
+                    : b.Kind == BlowKind.Low ? You.Y > 0.35
+                    : b.Kind == BlowKind.High ? You.SlideLeft > 0
                     : !inLine
                 )
                     b.Beaten = true;

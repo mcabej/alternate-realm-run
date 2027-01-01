@@ -289,8 +289,8 @@ namespace RealmRun
                 m.At = left > LeapTime ? Math.Min(1, m.At) : 2 - left / LeapTime;
 
             // Where he stands. He steps into a swing, and a parry sends him back
-            double hx = s.X + (me?.Ox ?? 0),
-                hd = s.D + (me?.Oz ?? 0),
+            double hx = s.You.X + (me?.Ox ?? 0),
+                hd = s.You.D + (me?.Oz ?? 0),
                 gapX = e.X - hx,
                 gapD = Math.Max(0.4, D - hd),
                 apart = Hypot(gapX, gapD);
@@ -356,7 +356,7 @@ namespace RealmRun
                 double ux = gapX / apart,
                     ud = gapD / apart,
                     wide = o.Hand * (0.3 + (k - 1) * 0.35);
-                clashAt = new Vec(hx + ux * 0.66 - ud * wide, s.Y + 1.5 + (k - 1) * 0.85, -(hd + ud * 0.66 + ux * wide));
+                clashAt = new Vec(hx + ux * 0.66 - ud * wide, s.You.Y + 1.5 + (k - 1) * 0.85, -(hd + ud * 0.66 + ux * wide));
                 clashHand = o.Hand;
                 who.Through = clashAt;
                 who.Aimed = 1;
@@ -388,14 +388,14 @@ namespace RealmRun
                 Pen.Put(Part.Alert, px, top + 0.28, -pd, 0.8, 0.8, 1, 0, 0, 0, 0xffffff, 1);
                 Pen.Put(
                     Part.Strip,
-                    (e.X + s.X) / 2,
+                    (e.X + s.You.X) / 2,
                     0.05,
                     -(d + e.Z / 2),
                     0.42,
-                    Hypot(s.X - e.X, e.Z),
+                    Hypot(s.You.X - e.X, e.Z),
                     1,
                     -Quarter,
-                    Math.Atan2(s.X - e.X, e.Z),
+                    Math.Atan2(s.You.X - e.X, e.Z),
                     0,
                     0xffffff,
                     0.55

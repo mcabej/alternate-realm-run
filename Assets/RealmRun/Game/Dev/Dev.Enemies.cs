@@ -39,7 +39,7 @@ namespace RealmRun
             for (int n = Run.First; n < Run.Course.Items.Count; n++)
             {
                 var i = Run.Course.Items[n];
-                if (i.D - Run.D > 60)
+                if (i.D - Run.You.D > 60)
                     break;
                 // he aims and aims
                 if (i is Lancer l && l.Charge > 0)

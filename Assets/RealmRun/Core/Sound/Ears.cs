@@ -143,7 +143,7 @@ namespace RealmRun
                 if (feet != foot)
                 {
                     foot = feet;
-                    Say(Cue.Step, Clamp((run.Speed - 16) * 0.25, -3, 1.5), feet % 2 == 0 ? 0.5 : -0.5);
+                    Say(Cue.Step, Clamp((run.You.Speed - 16) * 0.25, -3, 1.5), feet % 2 == 0 ? 0.5 : -0.5);
                 }
                 if (f == null)
                 {

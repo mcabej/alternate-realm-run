@@ -161,7 +161,7 @@ namespace RealmRun
             lives = run.Lives;
             hurt = Mathf.Max(0, hurt - dt / 0.9f);
             sinceFlash += dt;
-            z = (float)run.D;
+            z = (float)run.You.D;
             float pace = (float)run.Gate.Speed;
             seen = Sight * pace;
             bool king = run.Fight != null && run.Fight.Boss,
@@ -176,7 +176,7 @@ namespace RealmRun
             burns = burn * (1 - 0.65f * hurt * hurt);
             float dusk = Mathf.Lerp(0.72f, 1, Mathf.InverseLerp(0.4f, 1, burn));
 
-            Shader.SetGlobalVector(hero, new Vector4((float)run.X, (float)run.Y + 0.3f, z, 0));
+            Shader.SetGlobalVector(hero, new Vector4((float)run.You.X, (float)run.You.Y + 0.3f, z, 0));
             Shader.SetGlobalVector(sight, new Vector4(seen, Dark / pace, From * pace, Mathf.Min(To * pace, (float)Look.ViewDistance - 4)));
             Shader.SetGlobalFloat(pierce, Pierce); // vectors, so no colour space gets at them
             Shader.SetGlobalVector(fill, night.Fill * dusk);

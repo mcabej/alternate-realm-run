@@ -58,7 +58,7 @@ static class SaveTest
         }.Bring();
         Is("coins", s.Coins, 4321);
         Is("gate", s.gate, "A");
-        Is("in hand", s.Weapon, Weapon.Hook);
+        Is("in hand", s.Gear.Weapon, Weapon.Hook);
         Is("weapons", List(s.weapons), "Sword Hook");
         Is("moves", List(s.moves), "Flurry Launcher Sweep Sunder");
         Is("carried", List(s.carried), "Sunder Flurry Sweep");

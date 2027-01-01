@@ -27,7 +27,7 @@ namespace RealmRun
             {
                 if (c.Time < 0.09)
                     return;
-                if (Math.Abs(c.Time - BeatTime) > Gate.Beat * Hunter.Eye)
+                if (Math.Abs(c.Time - BeatTime) > Gate.Beat * Gear.Hunter.Eye)
                     c.Sharp = false;
             }
             bool onBeat = c.Sharp;
@@ -49,7 +49,7 @@ namespace RealmRun
                 }
             );
             bool any = false;
-            foreach (var k in Hunter.Moves)
+            foreach (var k in Gear.Hunter.Moves)
                 if (Fits(k, c.Keys))
                 {
                     any = true;
@@ -69,7 +69,7 @@ namespace RealmRun
             var c = f.Combo;
             var e = c.Foe;
             bool sharp = kind != null && c.Sharp;
-            double more = Has(Power.Heavy) ? 1.5 : 1,
+            double more = Gear.Has(Power.Heavy) ? 1.5 : 1,
                 damage = 1;
             if (kind != null)
             {
@@ -77,7 +77,7 @@ namespace RealmRun
                 damage = sharp ? t.Sharp : t.Damage;
                 Combos++;
             }
-            damage *= more * Hunter.Might;
+            damage *= more * Gear.Hunter.Might;
             f.Combo = null;
             f.Wait = 0.75;
             Freeze = kind != null ? 0.13 : 0.05;

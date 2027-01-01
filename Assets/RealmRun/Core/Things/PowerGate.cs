@@ -13,7 +13,7 @@ namespace RealmRun
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {
-            if (away >= 0 || (run.X < 0 ? -1 : 1) != Side)
+            if (away >= 0 || (run.You.X < 0 ? -1 : 1) != Side)
                 return;
             foreach (var o in run.Course.Items) // this one and the one beside it
                 if (o is PowerGate && Math.Abs(o.D - D) < 1)

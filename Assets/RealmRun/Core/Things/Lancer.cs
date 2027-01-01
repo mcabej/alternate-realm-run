@@ -15,11 +15,11 @@ namespace RealmRun
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {
-            if (Charge == 0 && away < run.Speed * 1.35)
+            if (Charge == 0 && away < run.You.Speed * 1.35)
             {
                 Charge = 1;
                 Aimed = 0;
-                Aim = Clamp(run.X, -2.9, 2.9);
+                Aim = Clamp(run.You.X, -2.9, 2.9);
                 run.Say(EventKind.Aim);
             }
             if (Charge == 1)
@@ -31,15 +31,15 @@ namespace RealmRun
             }
             if (Charge == 2)
                 D -= 11 * dt;
-            double a = D - run.D;
+            double a = D - run.You.D;
             if (a >= 1.2 || a <= -1)
                 return;
-            if (gap < 0.75 && run.Y < 1.15 && a < 0.9)
+            if (gap < 0.75 && run.You.Y < 1.15 && a < 0.9)
             {
                 if (run.Hurt("A lancer ran you down. Get off the red line."))
                     Done = true;
             }
-            else if (gap < Math.Max(1.75, run.Reach) && a < 0.35)
+            else if (gap < Math.Max(1.75, run.Gear.Reach) && a < 0.35)
                 run.Cut(this);
         }
 
