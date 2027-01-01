@@ -21,12 +21,12 @@ namespace RealmRun
 
         static readonly Vec fangs = new Vec(0, 1.3, 0.95);
 
-        static readonly Swing bites = new Swing(bite, 1, 0, 0.125, 0.36, 0.44) { Point = fangs },
-            bitesBack = new Swing(biteBack, -1, 0, 0.125, 0.36, 0.44) { Point = fangs },
-            rushes = new Swing(sneak, 1, 0, 0.25, 0.58, 0.67) { Reach = 1 },
-            rears = new Swing(jump, 1, 0.2, 0.47, 0.40, 0.33), // up on his hind legs, and back down with his claws
-            pounces = new Swing(jump, 1, 0, 0.33, 1.33, 1.42) { Springs = true, Reach = 0.7 },
-            howls = new Swing(howl, 1, 0.1, 0.354, 0.708, 0.95);
+        static readonly Swing bites = new Swing(bite, 1, 0, 0.125, 0.36, 0.44, fangs),
+            bitesBack = new Swing(biteBack, -1, 0, 0.125, 0.36, 0.44, fangs),
+            rushes = new Swing(sneak, 1, 0, 0.25, 0.58, 0.67, new Vec(0, 0.25, 0.8)) { Reach = 1 },
+            rears = new Swing(jump, 1, 0.2, 0.47, 0.40, 0.33, new Vec(0, 0.85, 0.5)), // up on his hind legs, and back down with his claws
+            pounces = new Swing(jump, 1, 0, 0.33, 1.33, 1.42, new Vec(0, 0.15, 0.7)) { Springs = true, Reach = 0.7 },
+            howls = new Swing(howl, 1, 0.1, 0.354, 0.708, 0.95, new Vec(0, 0.7, 0.6));
 
         // Seconds into jump, and how far the lowest of his paws is off the floor by then
         static readonly (double At, double High)[] lifts =

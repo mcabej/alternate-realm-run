@@ -3,7 +3,7 @@ using RealmRun;
 /// <summary>The body of one you stop to fight.</summary>
 sealed class FlyerBody : Body
 {
-    static readonly Swing swing = new Swing(Flyers.Flap, 1, 0, 0.3, 0.6, 0.8);
+    static readonly Swing swing = new Swing(Flyers.Flap, 1, 0, 0.3, 0.6, 0.8, new Vec(0, 0.5, 0.5));
 
     public FlyerBody(Role role)
         : base(role) { }
