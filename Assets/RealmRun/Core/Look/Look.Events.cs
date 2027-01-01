@@ -60,25 +60,6 @@ namespace RealmRun
                 );
         }
 
-        void Shard(Run s, double x, double y, double d, double w, double h, double l, int color, double up) =>
-            bits.Add(
-                new Bit
-                {
-                    X = x,
-                    Y = y,
-                    D = d,
-                    W = w,
-                    H = h,
-                    L = l,
-                    Color = color,
-                    Vx = Off(5) + (x - s.You.X) * 1.5,
-                    Vy = up + random() * 2,
-                    Vd = s.You.Speed * 0.7 + random() * 5,
-                    Vr = Off(14),
-                    T = 0.8,
-                }
-            );
-
         // steel on steel. caught: it was your cut that was stopped
         void Meet(bool good, bool caught)
         {
@@ -113,11 +94,7 @@ namespace RealmRun
             switch (e.Kind)
             {
                 case EventKind.Cut:
-                    Shard(s, e.X, e.Y + 1.25, e.Z, 0.62, 0.8, 0.36, Palette.Man, 5);
-                    Shard(s, e.X, e.Y + 0.45, e.Z, 0.5, 0.75, 0.3, Palette.ManDark, 2);
                     Fell(e.X, e.Z, (e.X - s.You.X) * 1.6 + (e.X < s.You.X ? -1.2 : 1.2), 4.5, s.You.Speed * 0.75, 0.75);
-                    if (e.Mob is Shieldman)
-                        Shard(s, e.X, e.Y + 0.9, e.Z, 1.2, 1.3, 0.12, Palette.Plate, 4);
                     // sparks, if you caught him mid-swing
                     if (e.Flag)
                         Chips(s, 6, e.X, e.Z - s.You.D, Palette.White, 6, 0.18);

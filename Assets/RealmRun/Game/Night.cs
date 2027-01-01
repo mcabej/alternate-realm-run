@@ -87,14 +87,14 @@ namespace RealmRun
             Shader.SetGlobalVector(hero, new Vector4((float)run.You.X, (float)run.You.Y + 0.3f, z, 0));
             Shader.SetGlobalVector(sight, new Vector4(seen, Dark / pace, From * pace, Mathf.Min(To * pace, (float)Look.ViewDistance - 4)));
             Shader.SetGlobalFloat(pierce, Pierce); // vectors, so no colour space gets at them
-            Shader.SetGlobalVector(fill, ToColor(night.Fill) * dusk);
-            Shader.SetGlobalVector(moon, ToColor(night.Moon) * dusk);
-            Shader.SetGlobalVector(fire, With(ToColor(night.Fire) * burns, FireReach));
-            Shader.SetGlobalVector(ember, ToColor(night.Ember) * burns);
-            Shader.SetGlobalVector(glow, Color.Lerp(ToColor(night.Glow) * dusk, ToColor(night.Wrath), wrath));
-            Shader.SetGlobalVector(mist, ToColor(night.Mist));
-            Shader.SetGlobalVector(rift, ToColor(night.Rift));
-            Shader.SetGlobalVector(aura, With(ToColor(night.Aura), AuraReach));
+            Shader.SetGlobalVector(fill, ToUnity.Color(night.Fill) * dusk);
+            Shader.SetGlobalVector(moon, ToUnity.Color(night.Moon) * dusk);
+            Shader.SetGlobalVector(fire, With(ToUnity.Color(night.Fire) * burns, FireReach));
+            Shader.SetGlobalVector(ember, ToUnity.Color(night.Ember) * burns);
+            Shader.SetGlobalVector(glow, Color.Lerp(ToUnity.Color(night.Glow) * dusk, ToUnity.Color(night.Wrath), wrath));
+            Shader.SetGlobalVector(mist, ToUnity.Color(night.Mist));
+            Shader.SetGlobalVector(rift, ToUnity.Color(night.Rift));
+            Shader.SetGlobalVector(aura, With(ToUnity.Color(night.Aura), AuraReach));
         }
 
         static Run was;
@@ -109,10 +109,8 @@ namespace RealmRun
             lastFlash;
 
         /// <summary>What a flame is drawn in, and the air round it.</summary>
-        internal static Vector4 Flame => ToColor(now.Flame);
-        internal static Vector4 Air => With(ToColor(now.Air), 1);
-
-        static Color ToColor(Tint t) => new Color(t.R, t.G, t.B, t.A);
+        internal static Vector4 Flame => ToUnity.Color(now.Flame);
+        internal static Vector4 Air => With(ToUnity.Color(now.Air), 1);
 
         static Vector4 With(Color c, float reach) => new Vector4(c.r, c.g, c.b, reach);
 

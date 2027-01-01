@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>Put this on one empty object in an empty scene and press Play. It makes its own camera, shapes and screens.</summary>
+    /// <summary>Put this on one empty object in an empty scene and press Play. It makes its own camera and screens.</summary>
     public sealed partial class GameRoot : MonoBehaviour
     {
         const float WidestShape = 0.62f; // wider screens, such as the editor's, get a portrait strip in the middle
@@ -11,7 +11,6 @@ namespace RealmRun
         // held: the game stands still, but is still drawn
         Session session;
         Camera view;
-        ShapeDrawer shapes;
         ModelDrawer models;
         Troupe troupe;
         GateRoom room;
@@ -56,7 +55,6 @@ namespace RealmRun
             view = MakeCamera("View", -1, Palette.Mist);
             view.nearClipPlane = 0.1f;
             view.farClipPlane = 120;
-            shapes = new ShapeDrawer(view);
             models = new ModelDrawer(view);
             troupe = new Troupe(transform, models);
 
@@ -85,7 +83,7 @@ namespace RealmRun
             c.transform.SetParent(transform, false);
             c.depth = depth;
             c.clearFlags = CameraClearFlags.SolidColor;
-            c.backgroundColor = ShapeDrawer.ToColor(background);
+            c.backgroundColor = ToUnity.Color(background);
             c.allowHDR = false;
             c.useOcclusionCulling = false;
             return c;
@@ -155,12 +153,20 @@ namespace RealmRun
             if (session.Paused || held)
                 dt = 0;
             var look = session.Look;
-            shapes.Aim(look.Shot);
+            Aim(look.Shot);
             arrive = Mathf.Max(0, arrive - (float)dt / Arrive);
             view.fieldOfView = Mathf.Lerp(view.fieldOfView, 100, arrive * arrive);
-            shapes.Draw(look.Pen);
             troupe.Draw(look.Cast, (float)dt);
             models.Draw(look.Pen);
+        }
+
+        void Aim(Shot s)
+        {
+            view.transform.SetPositionAndRotation(
+                ToUnity.Point(s.Position),
+                Quaternion.LookRotation(-ToUnity.Point(s.Back), ToUnity.Point(s.Up))
+            );
+            view.fieldOfView = (float)s.Fov;
         }
 
         // seconds until the view has settled after he comes through the gate
@@ -191,7 +197,6 @@ namespace RealmRun
         void OnDestroy()
         {
             Night.Falls(null, 0);
-            shapes?.Dispose();
             troupe?.Dispose();
             room?.Dispose();
             models?.Dispose();

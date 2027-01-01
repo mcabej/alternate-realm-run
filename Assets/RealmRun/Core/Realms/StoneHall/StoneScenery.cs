@@ -24,7 +24,6 @@ namespace RealmRun
             Walls(pen, a, b, time);
             Brinks(pen, a, b);
             Trims(pen, a, b);
-            Seams(pen, a, b);
             Platforms(pen, a, b);
         }
 
@@ -34,7 +33,6 @@ namespace RealmRun
                 all = b - a;
             var ends = ground.Ends(a, b);
             pen.Home();
-            pen.Box(Palette.Abyss, 0, -7.5, middle, 26, 0.2, all);
             for (int i = 1; i < ends.Count; i++)
             {
                 double p = ends[i - 1],
@@ -42,30 +40,9 @@ namespace RealmRun
                 if (q - p < 0.01)
                     continue;
                 foreach (var (m, n) in ground.Across((p + q) / 2))
-                {
-                    pen.Box(Palette.Floor, (m + n) / 2, -1.5, -(p + q) / 2, n - m, 3, q - p);
                     pen.Put(Part.Ground, (m + n) / 2, -1.5, -(p + q) / 2, n - m, 3, q - p);
-                }
             }
             pen.Put(Part.Void, 0, -5.5, middle, 26, 0.2, all);
-        }
-
-        void Seams(Pen pen, double a, double b)
-        {
-            double middle = -(a + b) / 2,
-                all = b - a;
-            for (double d = Every(a, 5); d < b; d += 5)
-            {
-                foreach (var (m, n) in ground.Across(d))
-                    pen.Box(Palette.Line, (m + n) / 2, 0.005, -d, n - m, 0.02, 0.14);
-                for (int k = -1; k < 2; k += 2)
-                    pen.Box(Palette.Seam, k * (Edges.Room + 0.02), 1.4, -d, 0.06, 8.6, 0.3);
-            }
-            for (int k = -1; k < 2; k += 2)
-            {
-                pen.Box(Palette.Wall, k * (Edges.Room + 0.4), 1.4, middle, 0.8, 8.6, all);
-                pen.Box(Palette.Seam, k * (Edges.Room + 0.4), 5.75, middle, 0.95, 0.14, all);
-            }
         }
 
         void Platforms(Pen pen, double a, double b)
@@ -81,8 +58,6 @@ namespace RealmRun
                             n = Hypot(k.Height, k.Ramp);
                         pen.Put(Part.Dressed, x, k.Height / 2 - 0.09, -(k.D + k.Ramp / 2), w, 0.18, n, r, 0, 0, Palette.White);
                         pen.Put(Part.Dressed, x, k.Height / 2 - 0.3, -(k.D + k.Ramp / 2 + 0.25), w - 0.06, 0.3, n, r, 0, 0, Palette.Shaded);
-                        pen.Box(Palette.Deck, x, k.Height / 2 - 0.09, -(k.D + k.Ramp / 2), w, 0.18, n, r);
-                        pen.Box(Palette.DeckSide, x, k.Height / 2 - 0.3, -(k.D + k.Ramp / 2 + 0.25), w - 0.06, 0.3, n, r);
                     }
                     pen.Put(
                         Part.Dressed,
@@ -98,8 +73,6 @@ namespace RealmRun
                         Palette.Shaded
                     );
                     pen.Put(Part.Dressed, x, k.Height - 0.08, -(k.D + k.Ramp + len / 2), w + 0.06, 0.16, len, 0, 0, 0, Palette.White);
-                    pen.Box(Palette.DeckSide, x, k.Height / 2 - 0.08, -(k.D + k.Ramp + len / 2), w, k.Height - 0.16, len);
-                    pen.Box(Palette.Deck, x, k.Height - 0.08, -(k.D + k.Ramp + len / 2), w + 0.06, 0.16, len);
                 }
         }
 

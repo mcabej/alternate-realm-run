@@ -64,7 +64,7 @@ namespace RealmRun
         Veil, // light: flat pictures the shader draws
     }
 
-    /// <summary>A model in a spot, placed the way a box is. Glow means something else for each: how full a Bar is, how far a Slash has come, how bright a Wave burns.</summary>
+    /// <summary>A model in a spot. Glow means something else for each: how full a Bar is, how far a Slash has come, how bright a Wave burns.</summary>
     public struct Placed
     {
         public Part Part;

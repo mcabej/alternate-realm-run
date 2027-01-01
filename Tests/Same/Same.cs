@@ -181,9 +181,6 @@ static class SameTest
     static ulong Picture(Look look)
     {
         ulong h = 2;
-        foreach (var list in new[] { look.Pen.Boxes, look.Pen.Discs })
-        foreach (var b in list)
-            h = Mix(Mix(Mix(h, b.Color), b.Plain ? 1 : 0), b.Place);
         foreach (var m in look.Pen.Models)
             h = Mix(Mix(Mix(Mix(h, (ulong)m.Part), m.Color), m.Glow), m.Place);
         foreach (var f in look.Cast)
