@@ -232,7 +232,7 @@ namespace RealmRun
         /// <summary>Tells a material about the mist and the torches.</summary>
         internal static void Air(Material m)
         {
-            m.SetVector("_FogColor", ShapeDrawer.ToColor(Palette.Mist));
+            m.SetVector("_FogColor", ToUnity.Color(Palette.Mist));
             m.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
             m.SetVector("_Torch", new Vector4((float)Edges.Room - 0.5f, 3.9f, 10));
         }
@@ -291,8 +291,8 @@ namespace RealmRun
             {
                 if (!piles.TryGetValue(m.Part, out var p) || p.Mesh == null)
                     continue;
-                var at = ShapeDrawer.Flip(m.Place);
-                Vector4 color = ShapeDrawer.ToColor(m.Part == Part.Strip ? Night.Warns(m.Color) : m.Color);
+                var at = ToUnity.Place(m.Place);
+                Vector4 color = ToUnity.Color(m.Part == Part.Strip ? Night.Warns(m.Color) : m.Color);
                 float glow = (float)m.Glow;
                 if (Night.On)
                     Glow(m, ref at, color, glow);

@@ -246,7 +246,7 @@ namespace RealmRun
             still = dt <= 0;
             beat = still ? 0 : (float)f.Beat;
             size = (float)f.Size;
-            var m = ShapeDrawer.Flip(f.Body);
+            var m = ToUnity.Place(f.Body);
             Vector3 up = ((Vector3)m.GetColumn(1)).normalized,
                 ahead = ((Vector3)m.GetColumn(2)).normalized * (f.Away ? 1 : -1),
                 across = Vector3.Cross(up, ahead);
@@ -305,7 +305,7 @@ namespace RealmRun
             Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor);
             fresh = false;
             lastHip = hip;
-            Color wash = ShapeDrawer.ToColor(f.Tint);
+            Color wash = ToUnity.Color(f.Tint);
             wash.a = (float)f.Tinted;
             block.SetVector(tint, Vector4.one);
             block.SetVector(over, wash);

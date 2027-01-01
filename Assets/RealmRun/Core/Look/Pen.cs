@@ -131,34 +131,18 @@ namespace RealmRun
         }
     }
 
-    // Plain: only a stand-in, a model is drawn there instead
-    public struct Shape
-    {
-        public Mat Place;
-        public int Color;
-        public bool Plain;
-    }
-
     /// <summary>
-    /// Collects one frame of boxes and discs. Here X goes across, Y up and Z towards the camera, so something D metres down the
+    /// Collects one frame of models. Here X goes across, Y up and Z towards the camera, so something D metres down the
     /// hall sits at Z = -D. Whoever puts it on screen flips Z.
     /// </summary>
     public sealed class Pen
     {
-        public readonly List<Shape> Boxes = new List<Shape>(1600),
-            Discs = new List<Shape>(320);
         public readonly List<Placed> Models = new List<Placed>(800);
-
-        /// <summary>While this is on, boxes and discs are only stand-ins: they keep the measure, but models are what you see.</summary>
-        public bool Plain;
         public Mat Base = Mat.Identity;
 
         public void Clear()
         {
-            Boxes.Clear();
-            Discs.Clear();
             Models.Clear();
-            Plain = false;
             Base = Mat.Identity;
         }
 
@@ -167,41 +151,6 @@ namespace RealmRun
             Base = Mat.Of(x, y, -d, rx, ry, rz, k, k, k);
 
         public void Home() => Base = Mat.Identity;
-
-        /// <summary>x, y and z are the middle. w, h and l are the size across, up and along.</summary>
-        public void Box(
-            int color,
-            double x,
-            double y,
-            double z,
-            double w,
-            double h,
-            double l,
-            double rx = 0,
-            double ry = 0,
-            double rz = 0
-        ) =>
-            Boxes.Add(
-                new Shape
-                {
-                    Color = color,
-                    Plain = Plain,
-                    Place = Base * Mat.Of(x, y, z, rx, ry, rz, w, h, l),
-                }
-            );
-
-        public void Box(int color, Vec at, double w, double h, double l) => Box(color, at.X, at.Y, at.Z, w, h, l);
-
-        /// <summary>A disc faces the camera until turned. l is how thick it is.</summary>
-        public void Disc(int color, double x, double y, double z, double w, double h, double l, double rx = 0) =>
-            Discs.Add(
-                new Shape
-                {
-                    Color = color,
-                    Plain = Plain,
-                    Place = Base * Mat.Of(x, y, z, rx, 0, 0, w, h, l),
-                }
-            );
 
         /// <summary>A model with its own origin at x, y, z, stretched by w, h and l. The colour multiplies its own.</summary>
         public void Put(
@@ -242,35 +191,16 @@ namespace RealmRun
     public static class Palette
     {
         public const int Mist = 0x6b78a4, // what the hall fades into
-            Sky = 0xd5d8db,
-            Floor = 0xc3c7cb,
-            Line = 0xb3b8bd,
-            Deck = 0xe2e4e7,
-            DeckSide = 0x9ba1a8,
-            Wall = 0xaeb3b9,
-            Seam = 0x9fa5ac,
-            Abyss = 0x2c2f34,
             Man = 0x666c75,
             ManDark = 0x4d535b,
-            Hero = 0x17191d,
-            Limb = 0x3f454d,
-            Blade = 0xffffff,
             Plate = 0x8d939b,
             Red = 0xd3291f,
             Pale = 0xdb9f9b,
             Gold = 0xf2b705,
-            Dim = 0x7d6a2a,
             Steel = 0x9fd8ff,
             Fire = 0xff3a22, // what a blade leaves in the air
-            Open = 0xb09a55,
             Dust = 0xf1f2f4,
             White = 0xffffff,
-            Shaded = 0x9aa0b4, // the side of a stone, next to a top in White
-            Shade = 0xa6abb1,
-            Boss = 0x3c4148,
-            BossDark = 0x2b2f35,
-            Block = 0x858b93,
-            Far = 0xa3a8af,
-            FarDark = 0x8f959d;
+            Shaded = 0x9aa0b4; // the side of a stone, next to a top in White
     }
 }

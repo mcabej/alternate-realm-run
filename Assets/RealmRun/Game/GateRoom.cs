@@ -13,7 +13,7 @@ namespace RealmRun
         static readonly int[] ranks = { 0x7fc4ff, 0x35e0b4, 0x4d8bff, 0xa866ff, 0xff4a3c, 0xffb52e, 0xff5ad0 };
 
         /// <summary>The colour of a gate, from ice for D to blood for S.</summary>
-        public static Color ColorOf(int gate) => ShapeDrawer.ToColor(ranks[Mathf.Clamp(gate, 0, ranks.Length - 1)]);
+        public static Color ColorOf(int gate) => ToUnity.Color(ranks[Mathf.Clamp(gate, 0, ranks.Length - 1)]);
 
         // metres behind him, how far he is turned, and seconds to go in
         const double Gate = 10.5,

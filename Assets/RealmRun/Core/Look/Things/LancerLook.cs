@@ -15,7 +15,6 @@ namespace RealmRun
                 if (len > 0)
                 {
                     int color = man.Charge == 1 && s.Time * 12 % 2 < 1 ? Palette.Pale : Palette.Red;
-                    pen.Box(color, man.Aim, 0.03, -(from + len / 2), 1.3, 0.03, len);
                     look.Flat(Part.Strip, man.Aim, 0.05, from + len / 2, 1.5, len, color, 0.8);
                 }
             }

@@ -14,12 +14,6 @@ namespace RealmRun
                 pen.Put(Part.Post, beam.From, 0, -beam.D);
             if (Math.Abs(beam.To) < Edges.Room - 0.1)
                 pen.Put(Part.Post, beam.To, 0, -beam.D);
-            pen.Box(Palette.Block, x, 1.85, -beam.D, w, 0.9, 0.4);
-            pen.Box(Palette.Red, x, 1.3, -beam.D, w, 0.2, 0.44);
-            if (Math.Abs(beam.From) < Edges.Room - 0.1)
-                pen.Box(Palette.ManDark, beam.From, 1.15, -beam.D, 0.12, 2.3, 0.3);
-            if (Math.Abs(beam.To) < Edges.Room - 0.1)
-                pen.Box(Palette.ManDark, beam.To, 1.15, -beam.D, 0.12, 2.3, 0.3);
         }
     }
 }

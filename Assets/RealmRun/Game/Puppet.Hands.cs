@@ -275,7 +275,7 @@ namespace RealmRun
             }
             Vector3 aim = way * Vector3.back;
             float far = size * (float)f.Long;
-            Color wash = ShapeDrawer.ToColor(f.Tint);
+            Color wash = ToUnity.Color(f.Tint);
             wash.a = (float)(f.Tinted * 0.7);
             if (!f.Hidden)
                 models.Add(part, Matrix4x4.TRS(grip, way, new Vector3(size, size, far)), wash, 1, (float)f.Heat, (float)f.Gone);
@@ -283,14 +283,14 @@ namespace RealmRun
                 h.Trail.Clear();
             if (cuts && !still)
                 h.Trail.Add(grip - home, grip + aim * (models.LengthOf(part) * far) - home);
-            h.Trail.Draw(home, ShapeDrawer.ToColor(f.Trail), beat, f.Hidden ? null : models);
+            h.Trail.Draw(home, ToUnity.Color(f.Trail), beat, f.Hidden ? null : models);
             if (!Night.On || f.Hidden)
                 return;
             var point = grip + aim * (models.LengthOf(part) * far * 0.8f); // a blade that cuts, or glows with heat, lights what is round it
             if (f.Heat > 0)
                 Night.Lamp(point, 3.6f * size, new Color(1, 0.17f, 0.07f), 1.4f * (float)f.Heat);
             else if (h.Trail.Fresh > 0)
-                Night.Lamp(point, 4.2f * size, ShapeDrawer.ToColor(f.Trail), 0.9f * h.Trail.Fresh);
+                Night.Lamp(point, 4.2f * size, ToUnity.Color(f.Trail), 0.9f * h.Trail.Fresh);
         }
     }
 }

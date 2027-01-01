@@ -9,8 +9,6 @@ namespace RealmRun
     {
         const double Quarter = Math.PI / 2;
 
-        void ShadeUnder(double size) => Pen.Disc(Palette.Shade, 0, 0.02, 0, size, size, 0.02, Quarter);
-
         // One line for each kind of Item, by the alphabet
         static readonly Dictionary<Type, ItemLook> things = new ItemLook[]
         {

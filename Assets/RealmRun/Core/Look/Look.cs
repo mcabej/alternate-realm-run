@@ -16,7 +16,7 @@ namespace RealmRun
 
     /// <summary>
     /// Turns a Run into models, figures and a camera. Nothing in the rules knows about it. This file puts a frame together, and the Look
-    /// files beside it each do one part. The hall's grey boxes from the prototype are still laid out, but only as unseen stand-ins.
+    /// files beside it each do one part.
     /// Prototype/parity compares the rules and the words, not the drawing.
     /// </summary>
     public sealed partial class Look
@@ -97,7 +97,6 @@ namespace RealmRun
         public void Draw(Run s, double dt, double pace = 1)
         {
             Pen.Clear();
-            Pen.Plain = true;
             used = 0;
             Cast.Clear();
             beat = dt * pace;
@@ -120,7 +119,6 @@ namespace RealmRun
             {
                 Pen.Home();
                 Circle(s, s.You.D, s.Fight.Boss != null);
-                Pen.Box(Palette.Line, 0, 0.012, -(s.You.D + 1.6), Edges.Room * 2, 0.02, 8);
                 foreach (var e in s.Fight.Foes)
                     DrawFoe(s, s.Fight, e, s.You.D);
             }
@@ -138,7 +136,6 @@ namespace RealmRun
                 b.R += b.Vr * live;
                 Pen.At(b.X, b.Y, b.D, b.R, b.R * 0.5, b.R * 0.7);
                 double k = Math.Min(1, b.T * 4);
-                Pen.Box(b.Color, 0, 0, 0, b.W * k, b.H * k, b.L * k);
                 if (b.Part == Part.Puff)
                     Pen.Put(Part.Puff, 0, 0, 0, b.W * 4, b.H * 4, 1, 0, 0, 0, 0xd8dcec, k * 0.55);
                 else if (b.Part != Part.None)
