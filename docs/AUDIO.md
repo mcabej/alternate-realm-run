@@ -68,7 +68,7 @@ Aim for -18 to -20 LUFS over a whole run, with no peak over 0 dB, with the music
 - Letting the king grunt, cry out and roar at once. He has one throat, and so has the brute: a cry silences a grunt, and a roar silences both.
 - Whooshes made from a narrow band of noise. They sounded like a toy laser. Real air is nearly two octaves wide, so they are now made from recorded air.
 - A low hum as the red warning. It sounded like a spaceship, and a phone cannot play that low.
-- Chimes for powers and lives. Now a drum, embers and a heartbeat.
+- Chimes for powers and lives. Now a drum and a heartbeat. The embers after each kill went too: their soft swell in and out sounded like someone breathing through a gas mask
 - A "wrong" buzz for a mistimed tap. A dull scuff is enough.
 
 ## The licence
