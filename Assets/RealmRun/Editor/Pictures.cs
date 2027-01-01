@@ -18,7 +18,8 @@ namespace RealmRun
             Weapon("Hammer", 1);
             Weapon("Hook", 1);
             Face("Hero", 0.52f, -24);
-            Face("King", 0.56f, 24);
+            foreach (string king in Realms.All.Select(r => r.Kit.King(0, 0, 1).Face).Distinct())
+                Face(king, 0.56f, 24);
             Letters();
             AssetDatabase.Refresh();
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,15 +39,16 @@ namespace RealmRun
             combos,
             stopper,
             strike;
+        Image kingFace;
         Text firstStrike,
             count,
             chainWord,
+            kingName,
             kingStage;
         Forged face,
             far,
             hold,
             charge,
-            kingFace,
             kingHp,
             kingGuard;
         Bubble hint,
@@ -76,7 +78,8 @@ namespace RealmRun
         void MakePlay()
         {
             play = Ui.Group("Play", stage);
-            face = Portrait("Hero face", play, 54);
+            face = Portrait("Hero face", play, out var hero);
+            hero.sprite = FaceOf("Hero");
             face.Put(0, 0, 54, 54);
             lives = Ui.Group("Lives", play).Put(63, 1, 200, 26);
             strike = Ui.Group("First strike", play).Put(61, 32, 190, 20);
@@ -99,14 +102,14 @@ namespace RealmRun
             runBars = Ui.Group("Run bars", play).Row(64, 12);
             far = Ui.Track("Distance", runBars, Ui.Ink).Row(1, 10);
             bossBars = Ui.Group("King bars", play).Row(64, 62);
-            kingFace = Portrait("King face", bossBars, 62);
-            kingFace.Light = Ui.Red;
-            kingFace.Bright = 0.8f;
-            var corner = kingFace.rectTransform;
+            var frame = Portrait("King face", bossBars, out kingFace);
+            frame.Light = Ui.Red;
+            frame.Bright = 0.8f;
+            var corner = frame.rectTransform;
             corner.anchorMin = corner.anchorMax = corner.pivot = Vector2.one;
             corner.sizeDelta = new Vector2(62, 62);
             corner.anchoredPosition = Vector2.zero;
-            Ui.Title("King", bossBars, 24, Ui.White, text: "The King").Row(-3, 28, 4, 68);
+            kingName = Ui.Title("King", bossBars, 24, Ui.White).Row(-3, 28, 4, 68);
             kingStage = Ui.Words("Stage", bossBars, 14, Ui.Ink, true, TextAnchor.UpperRight).Row(5, 20, 0, 72).Lift();
             kingHp = Ui.Track("Health", bossBars, Ui.Red, 3).Row(26, 19, 0, 66);
             kingGuard = Ui.Track("Guard", bossBars, Ui.Gold).Row(48, 11, 0, 72);
@@ -200,6 +203,15 @@ namespace RealmRun
                 }
             for (int i = 0; i < marks.Count; i++)
                 On(marks[i].Stone, i < n);
+        }
+
+        void NameKing()
+        {
+            var king = session.Run.Course.Items.OfType<Arena>().LastOrDefault(a => a.Boss)?.Foes[0];
+            if (king == null)
+                return;
+            kingName.text = "The " + king.Name;
+            kingFace.sprite = FaceOf(king.Face);
         }
 
         void ShowKing(Foe king, int stage, float dt)
