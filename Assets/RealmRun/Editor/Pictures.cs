@@ -17,14 +17,11 @@ namespace RealmRun
             Weapon("Sword", 1);
             Weapon("Hammer", 1);
             Weapon("Hook", 1);
-            Face("Hero", 0.52f, -24);
+            Face(Roles.Hero, -24);
             foreach (
                 var king in Realms.All.Select(r => r.Cast.Select(c => c.Role).First(c => c.Name == r.Kit.King(0, 0, 1).Face)).Distinct()
             )
-                if (king is BeastRole beast)
-                    Face(king.Name, 1.4f, 24, new Vector3(0, (float)beast.Eye.Y, (float)beast.Eye.Z));
-                else
-                    Face(king.Name, 0.56f, 24);
+                Face(king, 24);
             Letters();
             AssetDatabase.Refresh();
         }
@@ -168,16 +165,17 @@ namespace RealmRun
             return points.ToArray();
         }
 
-        static void Face(string role, float high, float side, Vector3? eyes = null)
+        static void Face(Role role, float side)
         {
-            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role));
+            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role.Name));
             var skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
-            skin.sharedMaterial = Dress(role, 0, Color.white);
+            skin.sharedMaterial = Dress(role.Name, 0, Color.white);
             body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            var head = body.GetComponentsInChildren<Transform>().First(t => t.name == "head").position;
-            var middle = eyes is Vector3 front ? (head + front) / 2 : head + Vector3.up * high * 0.12f; // a muzzle stands out in front of the head
+            var head = body.GetComponentsInChildren<Transform>().First(t => t.name == role.Head).position;
+            var at = role.FaceAt(new Vec(head.x, head.y, head.z));
+            var middle = new Vector3((float)at.X, (float)at.Y, (float)at.Z);
             var eye = Quaternion.Euler(0, side, 0) * Vector3.forward; // Doll.Place turns every model as if it was made looking that way
-            Take(body, role + " face", 320, 320, middle + eye * 5, Quaternion.LookRotation(-eye), high / 2);
+            Take(body, role.Name + " face", 320, 320, middle + eye * 5, Quaternion.LookRotation(-eye), (float)role.Face / 2);
         }
 
         // Once on black and once on white: what differs between the two is how much you see through it

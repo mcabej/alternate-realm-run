@@ -162,8 +162,8 @@ static class ArtTest
     {
         if (!In("Models/" + role.Name).There)
             Wrong($"there is no Models/{role.Name}.fbx");
-        if (role is BeastRole)
-            foreach (string bone in new[] { BeastRole.Hips, BeastRole.Head })
+        if (role is BeastRole beast)
+            foreach (string bone in beast.Skeleton.Neck.Append(beast.Skeleton.Hips))
                 if (!In("Models/" + role.Name).Bones.Contains(bone))
                     Wrong($"there is no bone called {bone} in Models/{role.Name}.fbx");
         Picture(role.Name, role.Name);

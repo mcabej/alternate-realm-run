@@ -17,6 +17,7 @@ namespace RealmRun
         static readonly BeastRole role = new BeastRole(
             "Alpha",
             many: 1,
+            Skeleton.Fox,
             Finish.Alive(new Tint(0.50f, 0.68f, 0.80f), 1.9f),
             eyes: new Tint(1, 0.62f, 0.14f),
             eye: new Vec(0.126, 1.394, 0.82),
