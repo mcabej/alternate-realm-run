@@ -31,6 +31,12 @@ For fast local builds (about 30 seconds warm) using your installed Unity editor,
 - `.\scripts\build.ps1 web -Release -Deploy` — smaller shipping WebGL build (`DiskSizeLTO`)
 - `.\scripts\build.ps1 android` — incremental Android `.apk` build
 
+### The dev menu
+
+Staging, and the game in the Unity editor, has a small DEV button. It goes straight to any gate, fight or stage of the king, and has switches for never dying, weak or peaceful enemies, slow motion, stepping frame by frame, the old light, hiding everything on the screen and measuring the speed. It is all in `Game/Dev.cs`, which live leaves out. It keeps a save of its own, so cheating never touches real progress.
+
+### On GitHub
+
 Every push to `master` also runs `.github/workflows/deploy.yml` on GitHub (using [GameCI](https://game.ci)) to make a staging build, the artifact `staging-web`. `agent-007` checks for a new one every 5 minutes and puts it on staging, so a merge reaches staging about 10 minutes later without anyone running a build. Whichever reaches staging last stays there: a branch sent with `-Staging` stays up until the next merge's build arrives. Live is built on GitHub only for `v*` version tags (with `DiskSizeLTO`, plus the Android `.apk`), or by hand from the Actions tab with **publish_live** ticked.
 
 It needs this set up once:
@@ -48,7 +54,7 @@ The Android build is signed with Unity's debug key, so it installs from the file
 | `Assets/RealmRun/Core/Play` | Touch steering, hints, words, which screen is up, and what is saved. `Growing.cs` has levels, ranks and the forge |
 | `Assets/RealmRun/Core/Sound` | What you hear and when. `Cues.cs` has every sound and how loud it is |
 | `Assets/RealmRun/Core/Look` | Who does what and when, the camera, and which model goes where. `Clips.cs` lists every movement and when each cut lands. The hall's grey shapes are still laid out here, unseen |
-| `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` plays the characters' clips, `ModelDrawer.cs` draws the rest. `Hud.cs`, `Growing.cs` and `Credits.cs` are the screens, `Ui.cs` and `Forged.cs` the pieces they are made of, `Sounds.cs` plays the sound, and `GateRoom.cs` is the gate you stand in front of on the menu |
+| `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` plays the characters' clips, `ModelDrawer.cs` draws the rest. `Night.cs` says how a gate is lit. `Dev.cs` is the menu for testing. `Hud.cs`, `Growing.cs` and `Credits.cs` are the screens, `Ui.cs` and `Forged.cs` the pieces they are made of, `Sounds.cs` plays the sound, and `GateRoom.cs` is the gate you stand in front of on the menu |
 | `Assets/RealmRun/Resources` | The models, their movements, their textures, the shaders, the fonts, the music, the sounds and the credits. The pictures in `Icons` are taken from the models, and `Textures/Ranks.png` holds the gates' letters: after changing a model, the font or the gates, choose Realm Run > Take the pictures again |
 | `Art` | The same models as Blender files, the clips in `Moves` with the script that packs them, the title as a drawing, and the raw sounds with the scripts that build them |
 | `docs/ANIMATION.md` | How things move, and the standard for anything new that does |

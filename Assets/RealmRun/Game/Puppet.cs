@@ -126,8 +126,15 @@ namespace RealmRun
             Stand(legL, legR, f, floor); Stand(legR, legL, f, floor); Hands(f);
             var turn = hips.rotation * Quaternion.Inverse(hipsTurn); var hip = hips.position;
             Held(handR, f, f.Right, f.TrailRight, models, hip); Held(handL, f, f.Left == Part.None && f.Lefty ? Part.None : f.Left, f.TrailLeft, models, hip);
+            if (Night.Now != null && Role != Role.Hero && !f.Hidden && f.Gone <= 0 && f.Move != Clip.Fall && f.Move != Clip.Crumple) Eyes(f, models);
             Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor); fresh = false; lastHip = hip;
             Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)f.Tinted; block.SetVector(tint, Vector4.one); block.SetVector(over, wash); block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone)); block.SetFloat(floorAt, floor < -9 || f.Gone > 0.5 ? -99 : floor); skin.SetPropertyBlock(block); if (skin.enabled == f.Hidden) skin.enabled = !f.Hidden;
+        }
+
+        void Eyes(Figure f, ModelDrawer models)
+        {
+            var q = head.rotation * Quaternion.Inverse(headTurn) * facing; Vector3 ahead = q * Vector3.forward, mid = head.position + q * new Vector3(0, 0.10f, 0.12f) * size, side = q * Vector3.right * (0.045f * size);
+            models.Eyes(mid - side, mid + side, ahead, size, Color.Lerp(Role == Role.King ? new Color(1, 0.30f, 0.16f) : new Color(0.66f, 0.55f, 1), new Color(1, 0.16f, 0.08f), (float)f.Heat * 2)); // red when his blow is one you cannot parry
         }
 
         // Bends a limb of two bones so its end gets to a spot, and leaves the knee or elbow on the side it is already on
@@ -237,6 +244,8 @@ namespace RealmRun
             Vector3 aim = way * Vector3.back; float far = size * (float)f.Long; Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)(f.Tinted * 0.7);
             if (!f.Hidden) models.Add(part, Matrix4x4.TRS(grip, way, new Vector3(size, size, far)), wash, 1, (float)f.Heat, (float)f.Gone);
             if (fresh) h.Trail.Clear(); if (cuts && !still) h.Trail.Add(grip - home, grip + aim * (models.LengthOf(part) * far) - home); h.Trail.Draw(home, ShapeDrawer.ToColor(f.Trail), beat, f.Hidden ? null : models);
+            if (Night.Now == null || f.Hidden) return; var point = grip + aim * (models.LengthOf(part) * far * 0.8f); // a blade that cuts, or glows with heat, lights what is round it
+            if (f.Heat > 0) Night.Lamp(point, 3.6f * size, new Color(1, 0.17f, 0.07f), 1.4f * (float)f.Heat); else if (h.Trail.Fresh > 0) Night.Lamp(point, 4.2f * size, ShapeDrawer.ToColor(f.Trail), 0.9f * h.Trail.Fresh);
         }
 
         // ---------- 5. Cloth ----------
@@ -278,6 +287,7 @@ namespace RealmRun
         readonly List<Mark> marks = new List<Mark>(); readonly List<Vector3> points = new List<Vector3>(); readonly List<Vector2> uvs = new List<Vector2>(); readonly List<int> triangles = new List<int>(); Mesh mesh;
 
         public void Clear() => marks.Clear();
+        public float Fresh => marks.Count == 0 ? 0 : 1 - marks[marks.Count - 1].Age / Lasts; // 1 while it cuts, and then it dies down
         public void Add(Vector3 grip, Vector3 tip) => marks.Add(new Mark { In = grip, Out = tip });
 
         public void Draw(Vector3 home, Color color, float dt, ModelDrawer models)
@@ -311,7 +321,7 @@ namespace RealmRun
         {
             if (!dress.TryGetValue(r, out var set))
             {
-                var m = new Material(Resources.Load<Material>("Figure")) { mainTexture = Resources.Load<Texture2D>("Textures/" + r), enableInstancing = false }; m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f)); m.SetFloat("_Fire", 0.45f); ModelDrawer.Air(m); dress[r] = set = new[] { m, shadow };
+                var m = new Material(Resources.Load<Material>("Figure")) { mainTexture = Resources.Load<Texture2D>("Textures/" + r), enableInstancing = false }; m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f)); m.SetFloat("_Fire", 0.45f); m.SetColor("_Edge", r == Role.Hero ? new Color(0.30f, 0.78f, 1.05f) : new Color(1.45f, 1.15f, 0.95f)); m.SetFloat("_Lift", r == Role.Hero ? 1.3f : 2.4f); /* by night he is edged in ice and everybody else in bone */ ModelDrawer.Air(m); dress[r] = set = new[] { m, shadow };
             }
             return new Puppet(r, set, parent);
         }
