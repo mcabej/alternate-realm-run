@@ -10,10 +10,7 @@
 /[Rr]ecordings/
 *.csproj
 !/Prototype/parity/Parity.csproj
-!/Tests/BossPace/BossPace.csproj
-!/Tests/Gates/Gates.csproj
-!/Tests/Sound/Sound.csproj
-!/Tests/Save/Save.csproj
+!/Tests/*/*.csproj
 *.sln
 *.slnx
 *.user
@@ -31,28 +28,10 @@ sysinfo.txt
 /Prototype/parity/bin/
 /Prototype/parity/obj/
 
-# The boss fight test
-/Tests/BossPace/bin/
-/Tests/BossPace/obj/
-
-# The balance test
-/Tests/Gates/bin/
-/Tests/Gates/obj/
-
-# The sound test
-/Tests/Sound/bin/
-/Tests/Sound/obj/
-
-# The save test
-/Tests/Save/bin/
-/Tests/Save/obj/
+# The tests
+/Tests/*/bin/
+/Tests/*/obj/
 
 # Raw sounds from ElevenLabs: their terms do not allow publishing them on their own
 /Art/Sound/takes/
 /Art/Sound/music/
-
-# Python
-__pycache__/
-
-# Blender keeps the file before this one
-*.blend1

@@ -16,6 +16,7 @@ namespace RealmRun
     public static class FastBuild
     {
         public static void BuildWebGL() => Run(BuildTarget.WebGL);
+
         public static void BuildAndroid() => Run(BuildTarget.Android);
 
         static void Run(BuildTarget target)
@@ -31,18 +32,18 @@ namespace RealmRun
 
             if (string.IsNullOrEmpty(buildPath))
             {
-                buildPath = target == BuildTarget.WebGL
-                    ? "build/WebGL/WebGL"
-                    : "build/Android/Android.apk";
+                buildPath = target == BuildTarget.WebGL ? "build/WebGL/WebGL" : "build/Android/Android.apk";
             }
 
             if (!string.IsNullOrEmpty(buildVersion) && PlayerSettings.bundleVersion != buildVersion)
                 PlayerSettings.bundleVersion = buildVersion;
 
-            if (target == BuildTarget.Android
+            if (
+                target == BuildTarget.Android
                 && !string.IsNullOrEmpty(androidVersionCode)
                 && int.TryParse(androidVersionCode, out int code)
-                && PlayerSettings.Android.bundleVersionCode != code)
+                && PlayerSettings.Android.bundleVersionCode != code
+            )
             {
                 PlayerSettings.Android.bundleVersionCode = code;
             }
@@ -82,10 +83,7 @@ namespace RealmRun
             if (!string.IsNullOrEmpty(dir))
                 Directory.CreateDirectory(dir);
 
-            string[] scenes = EditorBuildSettings.scenes
-                .Where(s => s.enabled)
-                .Select(s => s.path)
-                .ToArray();
+            string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
 
             var options = new BuildPlayerOptions
             {
@@ -101,7 +99,9 @@ namespace RealmRun
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
 
-            Debug.Log($"[FastBuild] Result: {summary.result}, Duration: {summary.totalTime.TotalSeconds:F1}s, Size: {summary.totalSize / (1024f * 1024f):F1} MB");
+            Debug.Log(
+                $"[FastBuild] Result: {summary.result}, Duration: {summary.totalTime.TotalSeconds:F1}s, Size: {summary.totalSize / (1024f * 1024f):F1} MB"
+            );
 
             if (summary.result != BuildResult.Succeeded)
             {
@@ -117,7 +117,9 @@ namespace RealmRun
             var enumType = Type.GetType("UnityEditor.WebGL.WasmCodeOptimization, UnityEditor.WebGL.Extensions");
             if (settingsType == null || enumType == null)
             {
-                Debug.LogWarning("[FastBuild] Could not locate UnityEditor.WebGL.UserBuildSettings; using default WebGL code optimization.");
+                Debug.LogWarning(
+                    "[FastBuild] Could not locate UnityEditor.WebGL.UserBuildSettings; using default WebGL code optimization."
+                );
                 return;
             }
 
