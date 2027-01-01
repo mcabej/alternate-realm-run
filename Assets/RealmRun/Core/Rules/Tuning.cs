@@ -32,6 +32,10 @@ namespace RealmRun
 
         /// <summary>Seconds in the air, from a floor to one just as high.</summary>
         public static readonly double JumpTime = JumpSpeed / Rise + Math.Sqrt(JumpSpeed * JumpSpeed / Rise / Fall);
+
+        /// <summary>Whether one jump at this speed gets you over a gap of so many metres.</summary>
+        public static bool CanJump(double gap, double speed) => gap <= speed * JumpTime;
+
         public const double SideSpeed = 17; // fastest sideways, metres a second
         public const double Tall = 1.7,
             Low = 0.8; // his height, standing and sliding

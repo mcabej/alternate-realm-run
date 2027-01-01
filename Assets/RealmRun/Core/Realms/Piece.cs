@@ -23,7 +23,7 @@ namespace RealmRun
         {
             var course = new Course();
             Make(new Layer(course, new Chance(1), false, 0, 1));
-            return course.Items.Exists(i => i.NeedsWall) || course.WidestGap() > speed * Tuning.JumpTime;
+            return course.Items.Exists(i => i.NeedsWall) || !Tuning.CanJump(course.WidestGap(), speed);
         }
     }
 }

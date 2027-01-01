@@ -30,6 +30,7 @@ static class OpenTest
         var falls = new Falls(findings, ledge);
         var cuts = from gate in Enumerable.Range(0, Tuning.Gates.Length) from rate in rates select (gate, rate);
         Parallel.ForEach(cuts, c => falls.Play(c.gate, 1.0 / c.rate));
+        GapHints.Check(findings, ledge, new WalledIn(ledge));
         MidLeap.Check(findings);
         Parallel.For(0, Tuning.Gates.Length, gate => LikeWalls(gate));
         Grabs();
