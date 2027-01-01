@@ -33,7 +33,7 @@ namespace RealmRun
             for (int k = 0; k < Sections; k++)
             {
                 double level = Math.Min(Lively ? Nastiest : 3, gate.Level + k * 0.5 + (Depth - 1) * 0.3);
-                var fit = Piece.All.Where(p => p.Level <= level && p.Level > level - 3).ToList(); // the gentle ones drop out of the hard halls
+                var fit = (Lively ? Piece.All : Piece.Old).Where(p => p.Level <= level && p.Level > level - 3).ToList(); // the gentle ones drop out of the hard halls
                 for (int i = 0; i < Pieces; i++)
                 {
                     var piece = Choose(fit);

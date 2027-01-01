@@ -77,7 +77,7 @@ static class SameTest
         {
             string what = e.Kind == EventKind.Hurt ? "Hurt" + e.Why : e.Kind.ToString();
             seen[what] = seen.GetValueOrDefault(what) + 1;
-            happened = Mix(Mix(Mix(Mix(happened, (ulong)e.Kind), e.X), e.Y), e.Z);
+            happened = Mix(Mix(Mix(Mix(Mix(happened, (ulong)e.Kind), e.X), e.Y), e.Z), e.Why);
         };
         var lines = new List<string>();
         double clock = 0;

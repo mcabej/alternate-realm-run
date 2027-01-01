@@ -30,7 +30,7 @@ These still bring lanes together, so expect to merge by hand there, and keep wha
 - The playtest site, which shows one build at a time. To look at your own: `build.ps1 web -Staging -NoUpload -OutDir <folder>`.
 - A new kind of event: `GameEvent.cs`, `Look.Events.cs` and `Ears.Events.cs` all name it.
 - A new room: `SaveData.cs`, `Session.Home.cs`, `Pile.cs` and `Hud.cs` each get a line.
-- A new piece of hall or a new thing in it: one line at the end of a list. When two meet, keep both.
+- A new piece of hall or a new thing in it: one line in a list, by the alphabet. When two meet, keep both. A thing with a hint, a sound or a model of its own also gets a line in `Session.Hints.cs`, `Ears.Events.cs`, or `Pen.cs` and `Figure.cs`.
 - New art, sound or clips: a row in `Resources/Credits.md`.
 
 The split by subject keeps two changes out of each other's lines. It does not make the parts independent: the `Look` files are one class, so a change in one can still break another, and the checks matter as much as before.

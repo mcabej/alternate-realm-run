@@ -17,6 +17,7 @@ static class HallTest
 {
     const double dt = 1 / 60.0,
         Start = 40,
+        Wall = 3.5, // where the hall ends, near enough
         TooMany = 0.5; // times hurt on one way through, for a good player
     const int tries = 24;
     static int wrong;
@@ -71,7 +72,16 @@ static class HallTest
 
     static void Fits(Piece piece)
     {
-        var run = Lay(piece, 0, Weapon.Sword, 1, false);
+        foreach (bool mirrored in new[] { false, true })
+            Fits(piece, mirrored);
+    }
+
+    static bool Across(double from, double to) => from < to && from >= -Wall && to <= Wall;
+
+    static void Fits(Piece piece, bool mirrored)
+    {
+        var run = Lay(piece, 0, Weapon.Sword, 1, mirrored);
+        string way = mirrored ? " when it is mirrored" : "";
         foreach (var i in run.Items)
         {
             string what = $"{piece.Name}: the {i.GetType().Name} at {i.D - Start:0.#}";
@@ -79,13 +89,24 @@ static class HallTest
                 Wrong($"{what} is outside the piece, which is {piece.Length} long");
             if (
                 Math.Abs(i.X) > Tuning.HalfWidth
-                || i is Span s && (s.From >= s.To || s.From < -Tuning.HalfWidth || s.To > Tuning.HalfWidth)
+                || i is Span s && !Across(s.From, s.To)
+                || i is Saw w && !Across(w.Middle - w.Swing, w.Middle + w.Swing)
             )
-                Wrong($"{what} sticks out of the hall");
+                Wrong($"{what} sticks out of the hall{way}");
+            if (i is Mob m && m.Home != m.X)
+                Wrong($"{what} was never woken. If it has a Placed of its own, that has to call base.Placed(run)");
         }
-        foreach (var (d, len) in run.Pits.Select(p => (p.D, p.Len)).Concat(run.Decks.Select(k => (k.D, k.Len))))
+        foreach (
+            var (what, d, len, from, to) in run
+                .Pits.Select(p => ("pit", p.D, p.Len, p.From, p.To))
+                .Concat(run.Decks.Select(k => ("deck", k.D, k.Len, k.From, k.To)))
+        )
+        {
             if (d < Start || d + len > run.End)
-                Wrong($"{piece.Name}: the floor at {d - Start:0.#} is cut outside the piece");
+                Wrong($"{piece.Name}: the {what} at {d - Start:0.#} reaches outside the piece");
+            if (!Across(from, to))
+                Wrong($"{piece.Name}: the {what} at {d - Start:0.#} sticks out of the hall{way}");
+        }
         if (!run.Items.Exists(i => i is Mob))
             Wrong($"{piece.Name}: there is nobody to cut");
     }
@@ -117,11 +138,18 @@ static class HallTest
                     k = n % tries;
                 var run = Lay(piece, gates[at], (Weapon)(k % 3), (uint)(k * 7919 + 13), k % 2 == 1);
                 int most = run.Items.Count(i => i is Mob);
+                var look = k < 4 ? new Look(new Random(k).NextDouble) : null; // drawing is slow, and it is the same every time
                 var runner = new GateTest.Runner(good, k + 1);
                 for (double clock = 0; run.D < run.End + 4 && clock < 60; clock += dt)
                 {
                     runner.Play(run, clock);
                     run.Step(dt);
+                    if (look != null)
+                        Draw(piece, look, run);
+                    // a lancer does charge through stone, and did so in the prototype: see docs/HALLS.md
+                    foreach (var m in run.Items)
+                        if (m is Mob && !(m is Lancer) && !m.Done && run.Items.Exists(i => i.Solid(m.X, m.D)))
+                            Once($"{piece.Name}: a {m.GetType().Name} got inside a wall");
                     run.Events.Clear();
                     run.Lives = run.MaxLives;
                 }
@@ -139,6 +167,27 @@ static class HallTest
         );
         foreach (var o in often.Where(o => o.hurt > TooMany))
             Wrong($"{piece.Name} hurts a good player {o.hurt:0.0} times a run at gate {o.gate}");
+    }
+
+    static void Draw(Piece piece, Look look, Run run)
+    {
+        try
+        {
+            look.Draw(run, dt);
+        }
+        catch (Exception e)
+        {
+            Once($"{piece.Name} cannot be drawn: {e.Message} {e.StackTrace?.Split('\n')[0].Trim()}");
+        }
+    }
+
+    static readonly HashSet<string> told = new HashSet<string>();
+
+    static void Once(string what)
+    {
+        lock (told)
+            if (told.Add(what))
+                Wrong(what);
     }
 
     // As in Run.Hall.cs: three stretches, each half a level harder

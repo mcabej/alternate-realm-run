@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RealmRun
 {
@@ -10,20 +11,20 @@ namespace RealmRun
 
         void ShadeUnder(double size) => Pen.Disc(Palette.Shade, 0, 0.02, 0, size, size, 0.02, Quarter);
 
-        // One line for each kind of Item
-        static readonly Dictionary<Type, ItemLook> things = new Dictionary<Type, ItemLook>
+        // One line for each kind of Item, by the alphabet
+        static readonly Dictionary<Type, ItemLook> things = new ItemLook[]
         {
-            [typeof(Arena)] = new ArenaLook(),
-            [typeof(Barrier)] = new BarrierLook(),
-            [typeof(Beam)] = new BeamLook(),
-            [typeof(Climber)] = new ClimberLook(),
-            [typeof(Grunt)] = new GruntLook(),
-            [typeof(Lancer)] = new LancerLook(),
-            [typeof(PowerGate)] = new PowerGateLook(),
-            [typeof(Saw)] = new SawLook(),
-            [typeof(Shieldman)] = new ShieldmanLook(),
-            [typeof(Slab)] = new SlabLook(),
-        };
+            new ArenaLook(),
+            new BarrierLook(),
+            new BeamLook(),
+            new ClimberLook(),
+            new GruntLook(),
+            new LancerLook(),
+            new PowerGateLook(),
+            new SawLook(),
+            new ShieldmanLook(),
+            new SlabLook(),
+        }.ToDictionary(l => l.Of);
 
         void Thing(Run s, Item i) => things[i.GetType()].Draw(this, s, i);
 

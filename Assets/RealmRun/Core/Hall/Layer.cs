@@ -60,7 +60,6 @@ namespace RealmRun
                 d,
                 new Saw
                 {
-                    X = x,
                     Middle = x,
                     Y = y,
                     Swing = swing,
@@ -71,7 +70,7 @@ namespace RealmRun
             run.Pits.Add(
                 new Pit
                 {
-                    D = start + d,
+                    D = start + d * k,
                     From = m > 0 ? a : -b,
                     To = m > 0 ? b : -a,
                     Len = len,
@@ -82,7 +81,7 @@ namespace RealmRun
             run.Decks.Add(
                 new Deck
                 {
-                    D = start + d,
+                    D = start + d * k,
                     From = m > 0 ? a : -b,
                     To = m > 0 ? b : -a,
                     Len = len,

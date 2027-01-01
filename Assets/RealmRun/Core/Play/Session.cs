@@ -289,6 +289,7 @@ namespace RealmRun
                 ? null
                 : (PowerGate)Run.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
 
-        public Power PowerOn(int side, PowerGate gate) => Run.Items.OfType<PowerGate>().First(g => g.D == gate.D && g.Side == side).Power;
+        public Power PowerOn(int side, PowerGate gate) =>
+            ((PowerGate)Run.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;
     }
 }

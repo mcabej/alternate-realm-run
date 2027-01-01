@@ -5,16 +5,20 @@ namespace RealmRun
     /// <summary>A saw that swings from side to side on its rail.</summary>
     public sealed class Saw : Item
     {
-        // the middle of its rail, how far it swings and where in the swing it starts
+        // the middle of its rail, how far it swings and where in the swing it starts. Put it down by its Middle: X is where the blade is now
         public double Middle,
             Swing,
             Phase;
 
         public override bool Hums => true;
 
-        internal override void Mirror() => X = Middle = -Middle;
+        internal override void Mirror() => Middle = -Middle;
 
-        internal override void Placed(Run run) => Phase = run.Rand() * 6.28;
+        internal override void Placed(Run run)
+        {
+            X = Middle;
+            Phase = run.Rand() * 6.28;
+        }
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {

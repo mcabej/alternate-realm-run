@@ -9,6 +9,8 @@ namespace RealmRun
         public int Side;
         public Power Power;
 
+        internal override void Mirror() => Side = -Side;
+
         internal override void Meet(Run run, double away, double gap, double dt)
         {
             if (away >= 0 || (run.X < 0 ? -1 : 1) != Side)
