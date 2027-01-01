@@ -48,7 +48,7 @@ namespace RealmRun
             var m = new Material(Resources.Load<Material>(look)) { enableInstancing = true };
             m.SetVector("_FogColor", ToUnity.Color(Palette.Mist));
             m.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            m.SetVector("_Torch", new Vector4((float)Edges.Room - 0.5f, 3.9f, 10));
+            m.SetVector("_Torch", new Vector4((float)Torches.Out, (float)Torches.Up, (float)Torches.Apart));
             return m;
         }
     }

@@ -47,6 +47,18 @@ namespace RealmRun
             Beacon = 0.9f,
         };
 
+        /// <summary>The same, with a picture that has no alpha to cut by.</summary>
+        public static readonly Finish Blunt = new Finish
+        {
+            Alpha = Alpha.Nothing,
+            Rim = Threat.Rim,
+            Shade = dusk,
+            Fire = 1,
+            Edge = Threat.Edge,
+            Lift = Threat.Lift,
+            Beacon = Threat.Beacon,
+        };
+
         /// <summary>Where the floor stops.</summary>
         public static readonly Finish Brink = new Finish
         {
