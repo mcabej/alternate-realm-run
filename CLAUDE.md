@@ -4,3 +4,6 @@
 - Before changing the design, read `docs/GAME-DIRECTION.md`: what was decided, tried and rejected.
 - After changing `Core`, run `Prototype/parity/check.sh`.
 - New art, sound or clips need a licence that allows a game that is sold, and a row in `Assets/RealmRun/Resources/Credits.md`.
+- To build or deploy WebGL quickly (~30s build + ~12s live on GitHub Pages), run `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1 web -Deploy` (or without `-Deploy` to build locally only). It uses a shared warm cache across worktrees and queues safely if multiple agents build at once. Use `-Release` for a smaller `DiskSizeLTO` shipping build, or `android` for an Android `.apk`.
+- When merging to `master` right after deploying locally with `build.ps1 web -Deploy`, include `[skip ci]` in the merge/commit message so GitHub Actions does not spend ~4 minutes rebuilding what was just deployed.
+
