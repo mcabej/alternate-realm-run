@@ -69,7 +69,6 @@ namespace RealmRun
             EdgeRight;
         public double HoldLeft,
             HoldRight;
-        public bool Near; // that spot for his right hand is measured from his chest instead of from the floor he stands on, so it dips and leans along with him
         public bool Stuck; // that spot stays where it is while he goes past, so his hand follows it at once
 
         // 1: his blade passes through this spot, wherever the clip has it. Other: the one in his left hand
@@ -97,6 +96,40 @@ namespace RealmRun
             Move = clip;
             At = Maths.Clamp(at, 0, Clips.LengthOf(clip));
             Ease = ease;
+        }
+
+        /// <summary>Nothing of what he did before: no clip, no hold, nothing in his hands. Whoever keeps a figure from one frame to the next starts each of them with this.</summary>
+        public void Clear()
+        {
+            AimLeft = AimRight = default;
+            Left = Right = null;
+            Move = Arms = Clip.None;
+            At = ArmsAt = 0;
+            Cue = 0;
+            Ease = 0.15;
+            ArmsEase =
+                Twist =
+                Bow =
+                Tinted =
+                Heat =
+                Gone =
+                Grip =
+                Side =
+                Nod =
+                Gaze =
+                Sink =
+                Rise =
+                Aimed =
+                Raised =
+                HoldLeft =
+                HoldRight =
+                    0;
+            EdgeRight = default;
+            Stuck = false;
+            Planted = Aloft = Hidden = Other = TrailLeft = TrailRight = false;
+            Trail = Palette.Steel;
+            Floor = -99;
+            Long = 1;
         }
 
         internal void Loop(Clip clip, double time, double ease) => Play(clip, time % Clips.LengthOf(clip), ease);

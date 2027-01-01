@@ -20,36 +20,8 @@ namespace RealmRun
             f.Body = body;
             f.Size = size;
             f.Away = role == Role.Hero;
-            f.AimLeft = f.AimRight = default;
-            f.Left = f.Right = null;
-            f.Move = f.Arms = Clip.None;
-            f.At = f.ArmsAt = 0;
-            f.Cue = 0;
-            f.Ease = 0.15;
-            f.ArmsEase =
-                f.Twist =
-                f.Bow =
-                f.Tinted =
-                f.Heat =
-                f.Gone =
-                f.Grip =
-                f.Side =
-                f.Nod =
-                f.Gaze =
-                f.Sink =
-                f.Rise =
-                f.Aimed =
-                f.Raised =
-                f.HoldLeft =
-                f.HoldRight =
-                    0;
-            f.EdgeRight = default;
-            f.Near = f.Stuck = false;
-            f.Planted = f.Aloft = f.Hidden = f.Other = f.TrailLeft = f.TrailRight = false;
-            f.Trail = Palette.Steel;
+            f.Clear();
             f.Beat = tick;
-            f.Floor = -99;
-            f.Long = 1;
             Cast.Add(f);
             return f;
         }

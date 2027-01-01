@@ -106,7 +106,10 @@ namespace RealmRun
                 was = phase;
             if (striding)
                 phase += s.You.Speed * dt / stride;
-            if (striding && !onWall && Math.Abs(m.Vx) > 5 && Math.Floor(phase * 2) > Math.Floor(was * 2))
+            bool steps = striding && Math.Floor(phase * 2) > Math.Floor(was * 2);
+            if (steps)
+                Steps += ((int)Math.Floor(phase * 2) - Steps) % 2 == 0 ? 2 : 1;
+            if (steps && !onWall && Math.Abs(m.Vx) > 5)
                 Dust(x, y, d + 0.3, 2, 2, s.You.Speed * 0.5);
             if (sliding && (m.Trail += dt) > 0.025)
             {
@@ -323,7 +326,6 @@ namespace RealmRun
             f.AimRight = way * (1 / n);
             f.HandRight = Pen.Base.Apply(0.28, 1.25, -0.42);
             f.HoldRight = 1;
-            f.Near = false;
             f.Right = null;
             f.TrailRight = false;
             Pen.Home();

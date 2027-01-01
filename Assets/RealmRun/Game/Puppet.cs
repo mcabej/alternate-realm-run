@@ -482,7 +482,7 @@ namespace RealmRun
 
         // Bends a limb of two bones so its end gets to a spot. The knee or elbow stays on the side it is on, as far as a knee or an elbow can be there. A limb that is nearly straight says nothing about
         // its side, and a clip that is on its way to another one may say something no joint can do. Then it goes by how the bone itself is turned
-        void Reach(Limb l, Vector3 to, Vector3 elbow = default)
+        void Reach(Limb l, Vector3 to)
         {
             Vector3 from = l.A.position,
                 joint = l.B.position,
@@ -510,8 +510,6 @@ namespace RealmRun
             float aside = Mathf.Clamp(Vector3.SignedAngle(own, juts, line), -most, most) * Mathf.Clamp01(juts.magnitude / (0.15f * a));
             var pole = Quaternion.FromToRotation(line, way) * Quaternion.AngleAxis(aside, line) * own;
             pole = Vector3.ProjectOnPlane(pole, way);
-            if (elbow != Vector3.zero)
-                pole = pole.normalized * Mathf.Max(0, 1 - elbow.magnitude) + Vector3.ProjectOnPlane(elbow, way);
             if (pole.sqrMagnitude < 1e-6f)
                 pole = Vector3.ProjectOnPlane(root.forward, way);
             pole.Normalize();

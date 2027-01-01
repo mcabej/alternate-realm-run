@@ -46,16 +46,7 @@ namespace RealmRun
         Vector3 BladeOf(Hand h) => h.Limb.C.rotation * h.Thumb;
 
         // Brings a fist to a spot with its blade pointing some way. weight: 0 leaves the clip as it is
-        void Put(
-            Hand h,
-            Vector3 to,
-            Vector3 aim,
-            float weight,
-            Vector3 edge = default,
-            bool kept = false,
-            Vector3 elbow = default,
-            Hand lead = null
-        )
+        void Put(Hand h, Vector3 to, Vector3 aim, float weight, Vector3 edge = default, bool kept = false, Hand lead = null)
         {
             if (weight <= 0)
                 return;
@@ -74,7 +65,7 @@ namespace RealmRun
             if (kept)
                 turn = Steady(h, turn, edge == Vector3.zero ? weight : 0);
             to = Vector3.Lerp(GripOf(h), to, weight);
-            Reach(h.Limb, to - turn * h.Grip * size, elbow);
+            Reach(h.Limb, to - turn * h.Grip * size);
             var fore = h.Limb.B;
             for (int i = 0; lead != null && i < 2; i++) // a hand that only helps may sit on the shaft any way round, so it turns to where its wrist is straight. It slides round there, next to the other hand, and never jumps
             {
@@ -94,9 +85,9 @@ namespace RealmRun
                 }
                 h.Sits = to0;
                 turn = Quaternion.AngleAxis(Mathf.DeltaAngle(sits, to0), shaft) * turn;
-                Reach(h.Limb, to - turn * h.Grip * size, elbow);
+                Reach(h.Limb, to - turn * h.Grip * size);
             }
-            for (int i = 0; elbow == Vector3.zero && i < 2; i++) // a forearm turns a quarter either way. For more than that the elbow swings out or in, round the line from his shoulder to his hand
+            for (int i = 0; i < 2; i++) // a forearm turns a quarter either way. For more than that the elbow swings out or in, round the line from his shoulder to his hand
             {
                 Vector3 line = (hand.position - h.Limb.A.position).normalized;
                 float over = Over(Turns(h, turn), -75, 75) * weight,
@@ -204,6 +195,12 @@ namespace RealmRun
 
         void Hands(Figure f)
         {
+            for (int i = 0; i < armBones.Length; i++)
+            {
+                var q = bones[armBones[i]].localRotation;
+                moves[i] = Quaternion.Angle(given[i], q);
+                given[i] = q;
+            }
             foreach (var h in fists)
             {
                 h.Swung = 0;
@@ -216,17 +213,7 @@ namespace RealmRun
                 : f.Right == Parts.Sword ? 0.14f
                 : 0.17f;
             float let = Mathf.Clamp((float)f.Ease, 0.05f, 0.13f); // a cut takes its hand back as fast as it takes the rest of him
-            Keep(
-                handR,
-                f.HoldRight,
-                V(f.HandRight) + (f.Near ? chest.position - root.position : Vector3.zero),
-                V(f.AimRight),
-                V(f.EdgeRight),
-                let,
-                f.Near ? 2
-                    : f.Stuck ? 3
-                    : 0
-            );
+            Keep(handR, f.HoldRight, V(f.HandRight), V(f.AimRight), V(f.EdgeRight), let, f.Stuck ? 1 : 0);
             Keep(handL, f.HoldLeft, V(f.HandLeft), V(f.AimLeft), Vector3.zero, let);
             snaps = f.Aimed > 0 != aimed > 0 && !fresh; // onto another blade and off it again he goes from how he was drawn last. What he held it with is no guide to the next cut
             aimed = (float)f.Aimed;
@@ -236,7 +223,8 @@ namespace RealmRun
                 aims = f.Other;
             }
             // as the clip has them, but with the elbow where such a forearm can have it
-            if (f.Grip <= 0)
+            Store(clear);
+            if (f.Grip <= 0 || gripped < 1)
             {
                 foreach (var h in fists)
                     if (h.Hold <= 0)
@@ -247,13 +235,18 @@ namespace RealmRun
                         Free(h);
                     }
             }
-            if (f.Right != null && (f.Right != Parts.Lance || f.HoldRight <= 0) && !f.Stuck)
+            if (f.Right != Parts.Lance || f.HoldRight <= 0)
                 Bounds(handR);
-            if (f.Left != Parts.Shield)
-                Bounds(handL);
-            if (f.Right == null)
-                Bounds(handR);
+            Bounds(handL);
             gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.16f);
+            float part = gripped;
+            bool partly = part > 0 && part < 1 && f.Aimed <= 0;
+            if (partly) // on his way to the hilt or off it he is somewhere between his arms without it and with both fists on it, and that is worked out as if they were. Brought there by halves, a hand would still be a forearm away in the last frame before it closes
+            {
+                Store(loose);
+                Restore(clear);
+                gripped = 1;
+            }
             Hand main = f.Other ? handL : handR,
                 off = main == handR ? handL : handR;
             Hand meets =
@@ -290,7 +283,7 @@ namespace RealmRun
                 // There are many ways to hold a blade across a spot. From the clip's own, step by step to one where his wrists, his forearms and his shoulders are all within what they can do
                 void Search(float step)
                 {
-                    Keep(0);
+                    Store(kept);
                     float best = Try(round);
                     for (int axis = 0; axis < 3; axis++)
                         foreach (int sign in signs)
@@ -304,12 +297,12 @@ namespace RealmRun
                                 round = by;
                             }
                         }
-                    Keep(1);
+                    Restore(kept);
                 }
                 void Start() // the spot to search from: the best of a few all round, or it may end in the nearest dip and not the deepest
                 {
                     round = default;
-                    Keep(0);
+                    Store(kept);
                     float best = float.MaxValue;
                     var from = Vector3.zero;
                     for (int across = -1; across <= 1; across++)
@@ -324,20 +317,12 @@ namespace RealmRun
                             from = by;
                         }
                     }
-                    Keep(1);
+                    Restore(kept);
                     round = from;
-                }
-                void Keep(int back)
-                {
-                    for (int i = 0; i < armBones.Length; i++)
-                        if (back == 0)
-                            kept[i] = bones[armBones[i]].localRotation;
-                        else
-                            bones[armBones[i]].localRotation = kept[i];
                 }
                 float Try(Vector3 by)
                 {
-                    Keep(1);
+                    Restore(kept);
                     Cross(by, 1);
                     float pain = Pain(meets) + by.sqrMagnitude * 0.02f;
                     if (other != null)
@@ -425,7 +410,10 @@ namespace RealmRun
                         Reach(off.Limb, GripOf(main) - BladeOf(main) * (apart * size) - off.Limb.C.rotation * off.Grip * size);
                     }
                 if (gripped >= 1 && f.Aimed <= 0)
+                {
                     Around(main, off);
+                    Together(main, off);
+                }
                 // also when he meets a blade, where he may go a bit further
                 if (f.Aimed > 0)
                 {
@@ -438,6 +426,39 @@ namespace RealmRun
                     }
                 }
             }
+            if (partly)
+            {
+                gripped = part;
+                Blend(loose, Eased(part));
+                foreach (var h in fists) // the shortest way from the one to the other may lead through his belly
+                {
+                    for (int i = 0; i < 2; i++)
+                        Reach(h.Limb, h.Limb.C.position + Round(h) * (4 * part * (1 - part)));
+                    Bounds(h);
+                }
+            }
+        }
+
+        readonly Quaternion[] clear = new Quaternion[6], // his arms as the clip has them, with whatever the game put in his hands
+            loose = new Quaternion[6]; // and with nothing for the two of them to hold together
+
+        void Store(Quaternion[] arms)
+        {
+            for (int i = 0; i < armBones.Length; i++)
+                arms[i] = bones[armBones[i]].localRotation;
+        }
+
+        void Restore(Quaternion[] arms)
+        {
+            for (int i = 0; i < armBones.Length; i++)
+                bones[armBones[i]].localRotation = arms[i];
+        }
+
+        // From those arms this far toward how they are now
+        void Blend(Quaternion[] from, float much)
+        {
+            for (int i = 0; i < armBones.Length; i++)
+                bones[armBones[i]].localRotation = Quaternion.Slerp(from[i], bones[armBones[i]].localRotation, much);
         }
 
         // How far a joint of this arm is past where it is comfortable
@@ -672,17 +693,20 @@ namespace RealmRun
         void Steadied(Figure f)
         {
             bool jumps = snaps;
-            float most = Mathf.Max(45, 2700 * beat);
+            float most = Mathf.Max(45, 2000 * beat),
+                left = 0;
             if (fresh)
                 Array.Clear(offs, 0, offs.Length);
             for (int i = 0; i < armBones.Length; i++)
             {
                 var q = bones[armBones[i]].localRotation;
-                float left = offs[i].Next(beat);
-                jumps |= !fresh && Quaternion.Angle(solved[i], q) > most;
+                float way = offs[i].Next(beat);
+                float turned = fresh ? 0 : Quaternion.Angle(solved[i], q);
+                jumps |= turned - moves[i] > most || turned > Mathf.Max(75, 4500 * beat); // a fast cut is no jump: there the clip itself turns that much, whatever the frame rate
                 solved[i] = q;
-                if (left != 0)
-                    q = Quaternion.AngleAxis(left * Mathf.Rad2Deg, offs[i].Way) * q;
+                left = Mathf.Max(left, Mathf.Abs(way));
+                if (way != 0)
+                    q = Quaternion.AngleAxis(way * Mathf.Rad2Deg, offs[i].Way) * q;
                 bones[armBones[i]].localRotation = q;
             }
             for (int i = 0; i < armBones.Length; i++)
@@ -690,6 +714,7 @@ namespace RealmRun
                 if (jumps)
                 {
                     Spin(shown[i] * Quaternion.Inverse(solved[i]), out var axis, out float angle);
+                    left = Mathf.Max(left, Mathf.Abs(angle));
                     offs[i] =
                         aimed > 0
                             ? Settle.Begin(axis, angle, angle * (1 + 1.1f * beat / Reaches), beat, Reaches) /* at speed from the first frame on, or he would cover most of it in one */
@@ -709,7 +734,16 @@ namespace RealmRun
                 Bounds(handL, aimed * 12);
                 Bounds(handR, aimed * 12);
                 if (gripped > 0)
+                {
+                    Store(loose);
+                    float part = gripped;
+                    if (aimed <= 0)
+                        gripped = 1;
                     Together(f.Other ? handL : handR, f.Other ? handR : handL);
+                    gripped = part;
+                    if (part < 1 && aimed <= 0)
+                        Blend(loose, Eased(part) * Mathf.Clamp01(left / 0.2f)); // and no more of it once his arms have settled, when they are there already
+                }
                 float between = 4 * gripped * (1 - gripped);
                 if (f.Grip <= 0 && between > 0 && aimed <= 0) // the shortest way from a hilt to his side leads through his belly
                 {
@@ -734,7 +768,7 @@ namespace RealmRun
                 Bounds(off, aimed * 12);
                 return;
             }
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 8; i++)
             {
                 Vector3 aim = BladeOf(main),
                     to = GripOf(main) - aim * (apart * size);
@@ -742,7 +776,7 @@ namespace RealmRun
                 Bounds(off, aimed * 12);
                 Reach(off.Limb, to - off.Limb.C.rotation * off.Grip * size);
                 Vector3 gap = GripOf(off) - to;
-                if (gap.magnitude < 0.004f * size)
+                if (gap.magnitude < 0.004f * size || i == 7)
                     break;
                 Reach(main.Limb, main.Limb.C.position + gap);
                 Bounds(main, aimed * 12);
@@ -753,6 +787,8 @@ namespace RealmRun
         bool snaps; // his blade goes to meet another one from this frame on: his arms are there three frames later
         readonly Quaternion[] seen = new Quaternion[Upper]; // his legs, as they were drawn
         readonly Settle[] offs = new Settle[6];
+        readonly Quaternion[] given = new Quaternion[6]; // his arms as the clip has them, and how far it turned each bone since the frame before
+        readonly float[] moves = new float[6];
         readonly Quaternion[] shown = new Quaternion[6],
             solved = new Quaternion[6];
 

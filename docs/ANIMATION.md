@@ -28,7 +28,7 @@ A clip on its own is fine: a person did it. What breaks a joint is what we do to
 | Upper arm | Rolls about 85 degrees either way in its shoulder | `Elbow`, `Pain` |
 | Wrist | About 20 degrees to the thumb, 40 to the little finger, 60 to the palm and to the back ([what people use](https://pmc.ncbi.nlm.nih.gov/articles/PMC3016043)) | `Bounds` |
 | Back | 48 degrees of turn, 70 of bend forward and 38 back between hips and chest | `Back` |
-| Neck | 50 degrees | `Neck` |
+| Neck | Turns 68 degrees either way, tilts 50 | `Neck` |
 | Hip | 34 degrees back and 124 up | `Hip` |
 | Ankle | 32 degrees up, 62 down, 35 aside, 28 of roll. Past that the heel comes off the floor | `Ankle`, `Stand` |
 
@@ -96,10 +96,10 @@ Look at it. Take pictures of every second or third frame, from the side and from
 | A foot that is down slides | 0.3 m/s or less on average |
 | Lowest point of a foot, standing | on the floor, not in it or over it |
 | Sole of a foot, standing | flat, within 2 degrees |
-| Hands apart on a long hilt | within 4 cm of where they belong |
+| The second fist on a long hilt | within 1 cm of the handle, on the run and in a cut as well |
 | A joint out of its range | never in a pose that is held, and by a few degrees for a few frames at most in between |
 | Blades at a parry | touching two frames after it |
 | Paused | nothing moves at all |
-| Cost | under 0.5 ms for each character in the editor. A bare fighter is at 0.2, a long coat costs the other half |
+| Cost | about 0.5 ms at most for each character in the editor. A bare fighter is at 0.2, a long coat costs the other half |
 
 And `Prototype/parity/check.sh` has to pass: how something looks may never change when it lands.

@@ -144,14 +144,10 @@ namespace RealmRun
                 Push = 36,
                 Stride = 5; // seconds to turn and until he gets going, how hard he sets off, and metres for two steps
             var f = hero;
+            f.Clear();
             f.Who = this;
             f.Floor = 0;
             f.Beat = step;
-            f.Cue = 0;
-            f.HoldRight = 0;
-            f.Stuck = false;
-            f.EdgeRight = default;
-            f.Right = null;
             f.Gaze = 0.4;
             f.Planted = going < 0;
             if (going < 0)

@@ -15,7 +15,7 @@ namespace RealmRun
     /// </summary>
     static class Anatomy
     {
-        const double Dt = 1 / 60.0;
+        static double Dt = 1 / 60.0;
 
         [MenuItem("Realm Run/Check everybody's joints")]
         public static void All()
@@ -31,6 +31,7 @@ namespace RealmRun
             var models = new ModelDrawer(c);
             var notes = new SortedDictionary<string, Note>(StringComparer.Ordinal);
             string first = null;
+            Dt = 1 / double.Parse(Said("-rate", "60")); // frames a second: he has to hold together at all of them
             foreach (var who in Said("-who", "Hero,Cast/Ivory,Cast/Knight,Cast/Giant,Cast/Frost,Cast/Ember,Cast/Night").Split(','))
             foreach (var w in Said("-arms", "Sword,Hammer,Hook").Split(','))
             foreach (var g in Said("-gates", "3").Split(','))
@@ -266,6 +267,7 @@ namespace RealmRun
             readonly Dictionary<string, Bone> b = new Dictionary<string, Bone>();
             readonly Vector3 ahead,
                 left;
+            readonly Dictionary<string, Vector3> went = new Dictionary<string, Vector3>();
             readonly Dictionary<string, Quaternion> last = new Dictionary<string, Quaternion>();
             readonly Dictionary<(string, string), int> rows = new Dictionary<(string, string), int>();
             readonly Dictionary<string, Note> mine = new Dictionary<string, Note>();
@@ -301,15 +303,18 @@ namespace RealmRun
             public void Fresh()
             {
                 last.Clear();
+                went.Clear();
                 rows.Clear();
                 did = "";
                 was = "";
+                gripping = 0;
             }
 
             // what he did before this, and how many frames ago it ended
             string did = "",
                 was = "";
-            int since;
+            int since,
+                gripping;
 
             Quaternion Turned(string n) => b[n].T.rotation * Quaternion.Inverse(b[n].Rest);
 
@@ -481,9 +486,28 @@ namespace RealmRun
                     Vector3 elbow = b["fore" + side].T.position,
                         wrist = b["hand" + side].T.position,
                         fist = b["hilt" + side].T.position;
+                    var seen = Quaternion.Inverse(Turned("chest")) * (fist - b["chest"].T.position) / (float)f.Size;
+                    if (went.TryGetValue(side, out var spot))
+                        Say("fist leaps in a frame, cm", Vector3.Distance(seen, spot) * 100, -1, 25);
+                    went[side] = seen;
                     Say("arm in his chest, cm", Enumerable.Range(0, 7).Max(i => p.Within(Vector3.Lerp(elbow, wrist, i / 6f))) * 100, -1, 4);
                     var skull = b["head"].T.position + Turned("head") * (Vector3.up * 0.10f + ahead * 0.02f) * (float)f.Size;
                     Say("fist in his head, cm", (0.14f - Vector3.Distance(skull, fist) / (float)f.Size) * 100, -999, 2);
+                }
+                half = "";
+                gripping = f.Grip >= 1 ? gripping + 1 : 0;
+                if (gripping * Dt > 0.25) // both fists on one handle, and not on the way there
+                {
+                    string main = f.Other ? "L" : "R",
+                        off = f.Other ? "R" : "L";
+                    Vector3 hilt = b["hilt" + main].T.position,
+                        along = (b["tip" + main].T.position - hilt).normalized;
+                    Say(
+                        "fist beside the handle, mm",
+                        Vector3.ProjectOnPlane(b["hilt" + off].T.position - hilt, along).magnitude / (float)f.Size * 1000,
+                        -1,
+                        8
+                    );
                 }
                 foreach (var name in strips) // a skirt or a coat that is turned inside out or rides up to his waist
                 {
