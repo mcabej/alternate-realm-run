@@ -268,7 +268,7 @@ namespace RealmRun
             var f = Enter(i, twin ? Role.Twin : Role.Blade, Pen.Base, k);
             f.Floor = i.Y;
             f.Aloft = o.Up > 0.05;
-            f.Right = arms[twin ? 2 : 1];
+            f.Right = twin ? Part.TwinBlade : Part.Saber;
             if (twin)
                 f.Left = f.Right;
             f.Cue = m.Cue;

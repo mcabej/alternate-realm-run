@@ -130,7 +130,7 @@ namespace RealmRun
             if (s.Fight != null)
             {
                 Pen.Home();
-                Circle(s, s.You.D, s.Fight.Foes.Exists(q => q.Kind == FoeKind.King));
+                Circle(s, s.You.D, s.Fight.Boss);
                 Pen.Box(Palette.Line, 0, 0.012, -(s.You.D + 1.6), Room * 2, 0.02, 8);
                 foreach (var e in s.Fight.Foes)
                     DrawFoe(s, s.Fight, e, s.You.D);

@@ -9,7 +9,7 @@ namespace RealmRun
         // who waits here, and who steps in later
         public bool Boss;
         public List<Foe> Foes;
-        public List<FoeKind> More;
+        public List<FoeMaker> More;
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {

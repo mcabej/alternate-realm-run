@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using static RealmRun.Tuning;
 
@@ -80,7 +81,7 @@ namespace RealmRun
         {
             Run = run;
             Room = null;
-            Array.Clear(felled, 0, felled.Length);
+            felled.Clear();
             told.Clear();
             Hint = null;
             callTime = slow = 0;
@@ -218,9 +219,9 @@ namespace RealmRun
             Look.Draw(Run ?? Demo, dt, Playing ? pace : 1);
         }
 
-        // felled: in the fights of this gate, by kind
+        // felled: in the fights of this gate
         double red;
-        readonly int[] felled = new int[Enum.GetValues(typeof(FoeKind)).Length];
+        readonly List<Foe> felled = new List<Foe>();
 
         void Tick(double dt)
         {
@@ -263,11 +264,11 @@ namespace RealmRun
                         Want(Feel.Boss);
                         break;
                     case EventKind.Kill:
-                        if (e.Foe == FoeKind.King)
+                        if (Run.Fight.Boss)
                             Want(Feel.Boss);
-                        felled[(int)e.Foe]++;
+                        felled.Add(e.Foe);
                         // the last one falls in slow motion
-                        if (e.Foe == FoeKind.King)
+                        if (Run.Fight.Boss)
                             slow = 0.9;
                         else if (Run.Fight != null && Run.Fight.Done != 0)
                             slow = 0.4;

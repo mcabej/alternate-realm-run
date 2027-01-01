@@ -10,7 +10,7 @@ namespace RealmRun
 
         /// <summary>Who waits where you stop to fight, by level.</summary>
         public readonly IReadOnlyList<Garrison> Garrisons;
-        public readonly FoeKind King;
+        public readonly FoeMaker King;
 
         /// <summary>The highest level a stretch can reach, however far you go.</summary>
         public readonly double Nastiest;
@@ -24,7 +24,7 @@ namespace RealmRun
         public Kit(
             IReadOnlyList<Piece> pieces,
             IReadOnlyList<Garrison> garrisons,
-            FoeKind king,
+            FoeMaker king,
             double nastiest,
             IReadOnlyList<Piece> opening = null,
             IReadOnlyList<Piece> duels = null

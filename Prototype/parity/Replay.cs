@@ -227,7 +227,7 @@ static class Replay
                     frame++;
                     var s = game.Run ?? game.Demo;
                     // The brute and the king no longer fight the way they did in the prototype, so nothing can match from there on
-                    if (s.Fight != null && s.Fight.Foes.Any(e => e.Kind == FoeKind.Brute || e.Kind == FoeKind.King))
+                    if (s.Fight != null && s.Fight.Foes.Any(e => e.Presses))
                     {
                         Console.WriteLine(
                             $"{Path.GetFileName(file)}: {frame} frames match up to the first {(s.Fight.Boss ? "king" : "brute")}, largest difference {worst:0.0e0}"

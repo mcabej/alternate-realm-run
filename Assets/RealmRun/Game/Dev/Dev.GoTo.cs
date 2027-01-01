@@ -56,10 +56,10 @@ namespace RealmRun
 
         void ToStage(Fight f, int stage)
         {
-            var king = f.Foes.Find(e => e.Kind == FoeKind.King);
+            var king = f.Foes.Find(e => e is King);
             if (king == null)
                 return;
-            f.Stage = stage;
+            king.Stage = stage;
             king.Hp = king.MaxHp * (3 - stage) / 3;
             Run.Moment.Events.Add(new GameEvent { Kind = EventKind.Stage, Number = stage });
         }

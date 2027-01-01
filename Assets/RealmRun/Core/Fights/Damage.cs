@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using static RealmRun.FightTuning;
 
 namespace RealmRun
 {
@@ -37,8 +36,7 @@ namespace RealmRun
             e.Guard = 0;
             fight.StepUp(e);
             fight.Attack = null;
-            fight.Far = false;
-            fight.Combo = new Combo { Foe = e, Left = e.Big ? BigBrokenTime : BrokenTime };
+            fight.Combo = new Combo { Foe = e, Left = e.BrokenFor };
             you.StandUp();
             moment.Freeze = 0.12;
             fight.Lunge = null;
@@ -64,7 +62,7 @@ namespace RealmRun
                     Kind = EventKind.Kill,
                     X = e.X,
                     Z = e.Z,
-                    Foe = e.Kind,
+                    Foe = e,
                 }
             );
             if (fight.Attack != null && fight.Attack.Foe == e)
@@ -82,12 +80,12 @@ namespace RealmRun
             }
         }
 
-        void Join(FoeKind kind)
+        void Join(FoeMaker make)
         {
-            var e = new Foe(kind, (fight.Alive.Any(o => o.Side == -1) ? 1 : -1) * 2.5, 3, gate.Tough) { Z = 9 };
+            var e = make((fight.Alive.Any(o => o.Side == -1) ? 1 : -1) * 2.5, 9, gate.Tough);
             e.Guard *= 1 - fight.FirstStrike;
             fight.Foes.Add(e);
-            moment.Add(new GameEvent { Kind = EventKind.Join, Foe = e.Kind });
+            moment.Add(new GameEvent { Kind = EventKind.Join, Foe = e });
             if (fight.Front == null || fight.Front.Dead)
                 fight.StepUp(e);
         }

@@ -76,7 +76,7 @@ namespace RealmRun
                     else
                     {
                         Say(Cue.Fight);
-                        if (run.Fight.Foes.Exists(o => o.Kind == FoeKind.Brute))
+                        if (run.Fight.Foes.Exists(o => o is Brute))
                             Say(Cue.BruteEffort, 1, delay: 0.45);
                     }
                     break;
@@ -186,20 +186,20 @@ namespace RealmRun
         {
             switch (e.Foe)
             {
-                case FoeKind.Goon:
+                case Goon _:
                     Say(Cue.Cut, 1, e.X, Heft);
                     Say(Cue.GruntDie, 2, e.X, delay: 0.03);
                     break;
-                case FoeKind.Blade:
+                case Blade _:
                     Say(Cue.BladeDie, 1, e.X, delay: 0.05);
                     break;
-                case FoeKind.Twin:
+                case Twin _:
                     Say(Cue.TwinDie, 1, e.X, delay: 0.05);
                     break;
-                case FoeKind.Brute:
+                case Brute _:
                     Say(Cue.BruteDie, 0, e.X, delay: 0.08);
                     break;
-                case FoeKind.King:
+                case King _:
                     Hush = true;
                     Say(Cue.KingDie, delay: 0.1);
                     break;
@@ -207,46 +207,46 @@ namespace RealmRun
         }
 
         // The big two have one throat each: no grunt over a cry, and nothing over a roar
-        bool Busy(FoeKind foe, bool cry) =>
-            foe == FoeKind.King
+        bool Busy(Foe foe, bool cry) =>
+            foe is King
                 ? clock - last[(int)Cue.KingRoar] < 1 || !cry && clock - last[(int)Cue.KingHurt] < 0.5
-                : foe == FoeKind.Brute && !cry && clock - last[(int)Cue.BruteHurt] < 0.5;
+                : foe is Brute && !cry && clock - last[(int)Cue.BruteHurt] < 0.5;
 
         void Hurt(Foe foe, double louder)
         {
-            if (foe == null || foe.Dead || Busy(foe.Kind, true))
+            if (foe == null || foe.Dead || Busy(foe, true))
                 return;
-            if (foe.Kind == FoeKind.Brute)
+            if (foe is Brute)
                 Say(Cue.BruteHurt, louder, foe.X);
-            else if (foe.Kind == FoeKind.King)
+            else if (foe is King)
                 Say(Cue.KingHurt, louder, foe.X);
-            else if (foe.Kind == FoeKind.Blade)
+            else if (foe is Blade)
                 Say(Cue.BladeEffort, louder, foe.X, 1);
         }
 
-        void Effort(FoeKind foe, double x, double often)
+        void Effort(Foe foe, double x, double often)
         {
             if (Busy(foe, false))
                 return;
             switch (foe)
             {
-                case FoeKind.Goon:
+                case Goon _:
                     if (Chance(0.4 * often))
                         Say(Cue.GruntEffort, 0, x);
                     break;
-                case FoeKind.Blade:
+                case Blade _:
                     if (Chance(0.7 * often))
                         Say(Cue.BladeEffort, 0, x);
                     break;
-                case FoeKind.Twin:
+                case Twin _:
                     if (Chance(0.6 * often))
                         Say(Cue.TwinEffort, 0, x);
                     break;
-                case FoeKind.Brute:
+                case Brute _:
                     if (Chance(0.8 * often))
                         Say(Cue.BruteEffort, 0, x);
                     break;
-                case FoeKind.King:
+                case King _:
                     if (Chance(0.75 * often))
                         Say(Cue.KingEffort, 0, x);
                     break;

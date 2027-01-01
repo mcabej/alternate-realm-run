@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace RealmRun
 {
     /// <summary>What happened at one gate, for anything at home that cares. Made once for every gate, won or lost. A gate you went deeper into gets its own.</summary>
@@ -18,9 +21,9 @@ namespace RealmRun
         public readonly Weapon Weapon;
         public readonly bool Won,
             First;
-        readonly int[] felled;
+        readonly IReadOnlyList<Foe> felled;
 
-        public Report(Run run, int[] felled, bool first)
+        public Report(Run run, IReadOnlyList<Foe> felled, bool first)
         {
             Gate = run.Tier;
             Depth = run.Depth;
@@ -35,10 +38,11 @@ namespace RealmRun
             Won = run.Mode == Mode.Win;
             Pay = Won ? run.BasePay : 0;
             First = Won && first;
-            this.felled = (int[])felled.Clone();
+            this.felled = felled.ToList();
         }
 
-        /// <summary>How many of those fell in the fights, the king among them.</summary>
-        public int Felled(FoeKind kind) => felled[(int)kind];
+        /// <summary>How many of that kind fell in the fights.</summary>
+        public int Felled<T>()
+            where T : Foe => felled.OfType<T>().Count();
     }
 }

@@ -268,7 +268,8 @@ static class SaveTest
     {
         int won = 0,
             lost = 0;
-        var felled = new int[5];
+        int felled = 0,
+            kings = 0;
         for (uint seed = 1; seed < 400 && (won < 3 || lost < 3); seed++)
         {
             var save = new SaveData
@@ -305,10 +306,9 @@ static class SaveTest
             }
             Is("one report", shed.Heard.Count, 1);
             var r = shed.Heard[0];
-            int kings = r.Felled(FoeKind.King);
-            for (int k = 0; k < 5; k++)
-                felled[k] += r.Felled((FoeKind)k);
-            Is("king", kings, r.Won ? 1 : 0);
+            felled += r.Felled<Foe>();
+            kings += r.Felled<King>();
+            Is("king", r.Felled<King>(), r.Won ? 1 : 0);
             Is("gate", r.Gate, 0);
             Is("xp", save.xp, Growth.XpFor(20) + r.Xp);
             Is("first", r.First, r.Won);
@@ -328,9 +328,7 @@ static class SaveTest
             Is("banked", save.Coins, pot);
         }
         Is("wins and falls seen", won > 0 && lost > 0, true);
-        Is("others than the king fell too", felled[0] + felled[1] + felled[2] + felled[3] > 0, true);
-        Console.WriteLine(
-            $"{won} gates won and {lost} lost. Felled: goons {felled[0]}, blades {felled[1]}, twins {felled[2]}, brutes {felled[3]}, kings {felled[4]}"
-        );
+        Is("others than the king fell too", felled > kings, true);
+        Console.WriteLine($"{won} gates won and {lost} lost. Felled: {felled}, {kings} of them kings");
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using static RealmRun.FightTuning;
 using static RealmRun.Maths;
 
 namespace RealmRun
@@ -13,14 +12,14 @@ namespace RealmRun
             o.Down = 0;
             o.X = e.X;
             o.D = D + o.Shove - o.Step;
-            o.Drift = e.Kind == FoeKind.King ? 1 : 4.5;
+            o.Drift = e is King ? 1 : 4.5;
         }
 
         // Knocked flat on his back, then he crumbles into light. The king goes down slowly
         void DrawFallen(Foe e, Fighter o)
         {
-            bool king = e.Kind == FoeKind.King;
-            double k = Of(e.Kind).Size,
+            bool king = e is King;
+            double k = e.Size,
                 dt = tick,
                 t = o.Down += dt,
                 lands = king ? 1.5 : 0.42,
@@ -46,8 +45,8 @@ namespace RealmRun
                     Shake(0.25);
             }
             Pen.At(o.X, 0, o.D, 0, o.Face, 0, k);
-            var who = Enter(e, roles[(int)e.Kind], Pen.Base, k);
-            Carried(who, e.Kind);
+            var who = Enter(e, RoleOf(e), Pen.Base, k);
+            Carried(who, e);
             who.Cue = o.Moves.Cue;
             who.Floor = 0;
             if (king)

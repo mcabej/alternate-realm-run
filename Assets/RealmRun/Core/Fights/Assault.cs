@@ -154,17 +154,9 @@ namespace RealmRun
                 return;
             }
             fight.Attack = null;
-            fight.Far = false;
             foreach (var e in fight.Foes)
                 e.Y = 0;
-            fight.Wait = Rest(b.Beaten);
-        }
-
-        double Rest(bool beaten)
-        {
-            if (fight.Front != null && fight.Front.Big) // the wind-up of his next one comes on top
-                return beaten ? chance.Between(0.2, 0.35) : chance.Between(0.05, 0.25);
-            return Math.Max(chance.Between(0.3, 0.8) * gate.Rest, beaten ? 0.5 * gate.Rest + 0.3 : 0);
+            fight.Wait = fight.Front.RestAfter(b.Beaten, gate, chance);
         }
     }
 }

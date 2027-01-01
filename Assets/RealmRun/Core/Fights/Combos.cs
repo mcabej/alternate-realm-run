@@ -141,7 +141,7 @@ namespace RealmRun
 
         void Hit(Foe e, double hit, ComboKind? kind, bool sharp)
         {
-            double floor = e.Kind == FoeKind.King && fight.Stage < 2 ? e.MaxHp * (2 - fight.Stage) / 3 : 0; // no stage of the king can be skipped
+            double floor = e.Floor;
             e.Hp = Math.Max(floor, e.Hp - hit);
             if (e.Hp <= 0)
             {
@@ -153,18 +153,10 @@ namespace RealmRun
             e.Guard = e.MaxGuard * GuardLeft(kind, sharp);
             if (floor > 0 && e.Hp <= floor)
             {
-                fight.Stage++;
-                fight.KingStep = 0;
-                moment.Add(new GameEvent { Kind = EventKind.Stage, Number = fight.Stage });
+                e.NextStage();
+                moment.Add(new GameEvent { Kind = EventKind.Stage, Number = e.Stage });
             }
-            if (!e.Big)
-            {
-                e.Heat = 0;
-                return;
-            }
-            // thrown back, then straight at you again
-            e.Thrown = 0.3;
-            fight.Wait = 0.12;
+            e.Survive(fight);
         }
 
         static double GuardLeft(ComboKind? kind, bool sharp) =>
@@ -176,7 +168,7 @@ namespace RealmRun
         void Sweep(Foe o, bool sharp)
         {
             o.Flinch = 0.2;
-            if (o.Kind == FoeKind.Goon)
+            if (o.Frail)
             {
                 damage.Kill(o);
                 return;
@@ -189,7 +181,7 @@ namespace RealmRun
         {
             if (next == null)
                 return;
-            if (next.Kind == FoeKind.Goon)
+            if (next.Frail)
                 damage.Kill(next);
             else
                 damage.Break(next);

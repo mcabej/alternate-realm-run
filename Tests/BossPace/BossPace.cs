@@ -96,11 +96,11 @@ static class BossPace
         var stop = s.Course.Items.OfType<Arena>().Last(a => a.Boss == king);
         if (!king)
         {
-            stop.Foes = new List<Foe> { new Foe(FoeKind.Brute, 0, 3.3, s.Gate.Tough) };
-            stop.More = new List<FoeKind>();
+            stop.Foes = new List<Foe> { new Brute(0, 3.3, s.Gate.Tough) };
+            stop.More = new List<FoeMaker>();
             if (who != "BRUTE")
                 foreach (int q in new[] { -1, 1 })
-                    stop.Foes.Add(new Foe(gate < 4 ? FoeKind.Goon : FoeKind.Blade, q * 1.95, 2.9, s.Gate.Tough));
+                    stop.Foes.Add(gate < 4 ? new Goon(q * 1.95, 2.9, s.Gate.Tough) : new Blade(q * 1.95, 2.9, s.Gate.Tough));
         }
         foreach (var i in s.Course.Items)
             if (i != stop)

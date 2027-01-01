@@ -6,12 +6,12 @@ namespace RealmRun
     public sealed class Post
     {
         /// <summary>Who steps in, one by one, as others fall.</summary>
-        public readonly IReadOnlyList<FoeKind> Later;
+        public readonly IReadOnlyList<FoeMaker> Later;
 
         /// <summary>The groups that can wait there: who stands left, in the middle and right.</summary>
-        public readonly IReadOnlyList<FoeKind[]> Groups;
+        public readonly IReadOnlyList<FoeMaker[]> Groups;
 
-        public Post(FoeKind[] later, params FoeKind[][] groups)
+        public Post(FoeMaker[] later, params FoeMaker[][] groups)
         {
             Later = later;
             Groups = groups;

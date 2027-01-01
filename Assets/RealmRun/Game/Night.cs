@@ -165,7 +165,7 @@ namespace RealmRun
             float pace = (float)run.Gate.Speed;
             seen = Sight * pace;
             bool king = run.Fight != null && run.Fight.Boss,
-                stands = king && run.Fight.Foes.Exists(f => f.Kind == FoeKind.King && !f.Dead);
+                stands = king && run.Fight.Foes.Exists(f => !f.Dead);
             float want =
                 run.Mode == Mode.Win || king && !stands ? 1.6f
                 : king ? 0.45f - 0.07f * run.Fight.Stage
