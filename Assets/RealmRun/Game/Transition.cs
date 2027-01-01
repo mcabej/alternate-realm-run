@@ -10,6 +10,7 @@ namespace RealmRun
     sealed class Transition
     {
         readonly Settle[] settles;
+        readonly float[] same;
         readonly Quaternion[] last,
             before;
         Vector3 hipsLast,
@@ -20,12 +21,20 @@ namespace RealmRun
         public Transition(int bones)
         {
             settles = new Settle[bones];
+            same = new float[bones];
             last = new Quaternion[bones];
             before = new Quaternion[bones];
         }
 
         /// <summary>To another clip this bone goes from how it was seen, and not from how the clip before had it.</summary>
         public void From(int bone, Quaternion seen) => before[bone] = last[bone] = seen;
+
+        /// <summary>All of him in as many seconds.</summary>
+        public void Apply(Quaternion[] pose, ref Vector3 hips, bool turned, float ease, bool fresh, float dt)
+        {
+            Array.Fill(same, ease);
+            Apply(pose, ref hips, turned, same, fresh, dt);
+        }
 
         /// <summary>
         /// pose, hips: how the clip has him, changed into how he is. turned: this is another clip than a frame ago. eases: the seconds each bone gets
