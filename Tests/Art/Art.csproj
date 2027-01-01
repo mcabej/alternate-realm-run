@@ -10,6 +10,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Art.cs" />
+    <Compile Include="EveryFight.cs" />
+    <Compile Include="../Hall/Inside.cs" />
+    <Compile Include="../Hall/OnePiece.cs" />
     <Compile Include="../Gates/Gates.cs" />
     <Compile Include="../Gates/Ahead.cs" />
     <Compile Include="$(Core)/**/*.cs" />

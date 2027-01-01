@@ -36,10 +36,31 @@ static class SoundTest
             return 0;
         }
         int wrong = Files() + Listed();
+        wrong += Realms.All.Sum(Check);
+        Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG");
+        return wrong;
+    }
+
+    static int Check(Realm realm)
+    {
+        int wrong = 0;
+        var ready = Cues.All.Concat(realm.Sound.Own).Append(realm.Sound.Step).ToHashSet();
         var all = new Tally();
         foreach (int gate in new[] { 0, 2, 4, 6 })
             for (uint seed = 1; seed <= 6; seed++)
-                Listen(Math.Min(gate, Tuning.Gates.Length - 1), seed, null, all);
+                Listen(Math.Min(gate, Tuning.Gates.Length - 1), seed, null, all, realm);
+        var fights = new Tally(); // everybody there is, for what they are heard to say and not for how well they are timed
+        if (Listen(0, 1, null, fights, new EveryFight(realm)) != Mode.Win)
+        {
+            wrong++;
+            Console.WriteLine($"nobody got through every fight in {realm.GetType().Name}, so not everybody was heard");
+        }
+        foreach (string cue in all.Heard.Keys.Union(fights.Heard.Keys).Where(c => !ready.Contains(c)).Select(c => c.Name).Distinct())
+        {
+            wrong++;
+            Console.WriteLine($"{cue} is heard in {realm.GetType().Name}, which does not have it among its sounds");
+        }
+        Console.WriteLine(realm.GetType().Name);
         Console.WriteLine(
             $"{all.Time / 60:0} minutes of play, {all.Plays} sounds, {all.Plays / all.Time:0.0} a second, at most {all.Most} started within a tenth of a second"
         );
@@ -50,7 +71,7 @@ static class SoundTest
         Console.WriteLine(
             $"red blows with no warning: {all.NoWarning} of {all.Reds}. The same take twice running: {all.Twice}. Music: {string.Join(", ", all.Songs.Select(s => $"{s.Key} {s.Value}"))}"
         );
-        foreach (var c in known)
+        foreach (var c in ready)
             if (!all.Heard.ContainsKey(c) && c.Bus != Bus.Screens && c != Cues.Portal)
                 Console.WriteLine($"never heard: {c}");
         Console.WriteLine(
@@ -60,13 +81,8 @@ static class SoundTest
                     all.Heard.OrderByDescending(h => h.Value).Take(14).Select(h => $"{h.Key} {h.Value / (all.Time / 60):0}")
                 )
         );
-        foreach (string s in all.Strange)
-            Console.WriteLine($"heard {s}, which is not among its sounds");
-        if (all.Strange.Count > 0)
-            wrong++;
         if (late[(int)(late.Count * 0.95)] > 0.035 || all.Silent > late.Count * 0.02 || all.NoWarning > 0 || all.Twice > 0)
             wrong++;
-        Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG");
         return wrong;
     }
 
@@ -121,13 +137,12 @@ static class SoundTest
             Reds,
             NoWarning,
             Twice;
-        public HashSet<string> Strange = new HashSet<string>();
         public List<double> Errors = new List<double>();
         public Dictionary<Cue, int> Heard = new Dictionary<Cue, int>();
         public Dictionary<Song, int> Songs = new Dictionary<Song, int>();
     }
 
-    static void Listen(int gate, uint seed, TextWriter to, Tally t = null)
+    static Mode Listen(int gate, uint seed, TextWriter to, Tally t = null, Realm realm = null)
     {
         t ??= new Tally();
         var save = new SaveData { xp = Growth.XpFor(Math.Max(1, Tuning.Gates[gate].For)) };
@@ -146,7 +161,7 @@ static class SoundTest
                 save.senses++;
         foreach (string known in new[] { "steer" })
             save.Learn(known);
-        var session = new Session(save, new Look(), () => seed);
+        var session = new Session(save, new Look(), () => seed) { OnlyRealm = realm };
         var ears = new Ears(session, (int)seed);
         double clock = 0,
             going = 0;
@@ -169,8 +184,6 @@ static class SoundTest
             foreach (var p in ears.Plays)
             {
                 t.Plays++;
-                if (!Cues.All.Contains(p.Cue) && p.Cue != session.Run.Realm.Sound.Step && !session.Run.Realm.Sound.Own.Contains(p.Cue))
-                    t.Strange.Add($"{p.Cue} in {session.Run.Realm.GetType().Name}");
                 t.Heard[p.Cue] = t.Heard.TryGetValue(p.Cue, out int n) ? n + 1 : 1;
                 if (p.Cue.Takes > 1 && lastTake.TryGetValue(p.Cue, out int was) && was == p.Take)
                     t.Twice++;
@@ -240,7 +253,7 @@ static class SoundTest
         var runner = new GateTest.Runner(player, (int)seed);
         var fighter = new GateTest.Fighter(player, (int)seed);
         double began = clock;
-        while (session.Page == Page.Playing && clock < began + 600)
+        while (session.Page == Page.Playing && clock < began + 1800)
         {
             if (run.Active)
             {
@@ -302,5 +315,6 @@ static class SoundTest
         }
         if (to != null)
             Console.WriteLine($"{N(clock)} seconds, {run.Mode}, {run.Tally.Cuts} cut");
+        return run.Mode;
     }
 }
