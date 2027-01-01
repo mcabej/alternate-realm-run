@@ -3,7 +3,7 @@ using System;
 namespace RealmRun
 {
     /// <summary>The saw, and the rail it runs on.</summary>
-    sealed class SawLook : ItemLook<Saw>
+    sealed class StoneSawLook : ItemLook<Saw>
     {
         protected override void Draw(Look look, Pen pen, Run s, Saw saw)
         {

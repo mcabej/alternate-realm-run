@@ -2,7 +2,7 @@ using System;
 
 namespace RealmRun
 {
-    /// <summary>How one kind of thing in the hall is drawn. Look.Things.cs lists them all.</summary>
+    /// <summary>How one kind of Item is drawn.</summary>
     abstract class ItemLook
     {
         internal abstract Type Of { get; }

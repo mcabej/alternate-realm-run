@@ -10,7 +10,15 @@ namespace RealmRun
             FlameOut = 0.318,
             FlameUp = 0.44;
 
+        static readonly ItemLooks things = new ItemLooks(
+            new StoneBarrierLook(),
+            new StoneBeamLook(),
+            new StoneSawLook(),
+            new StoneSlabLook()
+        );
+
         readonly Ground ground;
+        internal override ItemLooks Things => things;
 
         public StoneScenery(Course course)
             : base(course)

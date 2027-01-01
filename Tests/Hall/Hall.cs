@@ -1,8 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using RealmRun;
 
@@ -29,7 +27,7 @@ static class HallTest
 
     static int Main(string[] only)
     {
-        Kinds();
+        Drawn();
         Lights();
         var pieces = StoneHall.Kit.Pieces.Concat(StoneHall.Kit.Duels).ToList();
         foreach (var twice in pieces.GroupBy(p => p.Name).Where(g => g.Count() > 1))
@@ -46,13 +44,19 @@ static class HallTest
         return wrong == 0 ? 0 : 1;
     }
 
-    // Every kind of thing can be drawn
-    static void Kinds()
+    // Whatever a gate can put in your way can be drawn there
+    static void Drawn()
     {
-        var drawn = (IDictionary)typeof(Look).GetField("things", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-        foreach (var kind in typeof(Item).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Item)) && !t.IsAbstract))
-            if (!drawn.Contains(kind))
-                Wrong($"{kind.Name} is not in the list in Look.Things.cs, so the game would stop as it came into sight");
+        for (int tier = 0; tier < Tuning.Gates.Length; tier++)
+        for (uint seed = 1; seed <= 20; seed++)
+            Drawn(new Run(tier, Weapon.Sword, seed));
+    }
+
+    static void Drawn(Run run)
+    {
+        var scenery = run.Realm.Dress(run.Course);
+        foreach (var kind in run.Course.Items.Where(i => Look.LookOf(scenery, i) == null).Select(i => i.GetType().Name).Distinct())
+            Wrong($"{run.Realm.GetType().Name} cannot draw a {kind}, so the game would stop as it came into sight");
     }
 
     // Every gate leads to a realm that knows how to light it
@@ -80,6 +84,7 @@ static class HallTest
     static void Fits(Piece piece, bool mirrored)
     {
         var run = Lay(piece, 0, Weapon.Sword, 1, mirrored);
+        Drawn(run);
         string way = mirrored ? " when it is mirrored" : "";
         foreach (var i in run.Course.Items)
         {
