@@ -6,7 +6,7 @@ namespace RealmRun
     /// <summary>What a gate left you with, for the end screen.</summary>
     public sealed class Gain { public int Xp, Levels, Rank = -1, Opened = -1; } // Rank: the one you just reached. Opened: a gate that just opened
 
-    // Between runs: levels, points, ranks and the forge
+    // Between runs: levels, points and ranks. The rooms of the base are in Core/Home
     public sealed partial class Session
     {
         public Gain Gain { get; private set; } = new Gain();
@@ -14,17 +14,18 @@ namespace RealmRun
         // Called once for every gate, won or lost. What you learn is yours at once, only the coins can still be lost
         void Learn()
         {
-            var g = Gain = new Gain { Xp = Run.Xp }; int level = Save.Level, rank = Save.Rank, t = Run.Tier; Save.xp += g.Xp; g.Levels = Save.Level - level;
-            if (Run.Mode == Mode.Win)
+            int level = Save.Level, rank = Save.Rank, t = Run.Tier; var r = new Report(Run, felled, !Save.Beaten(t)); var g = Gain = new Gain { Xp = r.Xp }; Save.xp += r.Xp; g.Levels = Save.Level - level;
+            if (r.Won)
             {
-                bool first = !Save.Beaten(t); Save.paid[t] = Math.Max(Save.paid[t], Run.BasePay); if (Save.Rank > rank) g.Rank = Save.Rank;
-                if (first && t + 1 < Gates.Length) { g.Opened = t + 1; Save.gate = t + 1; } // the menu moves on with you
+                Save.Pays(t, r.Pay); if (Save.Rank > rank) g.Rank = Save.Rank;
+                if (r.First && t + 1 < Gates.Length) { g.Opened = t + 1; Save.Gate = t + 1; } // the menu moves on with you
             }
+            foreach (var room in Rooms) room.Hear(r);
             Saved?.Invoke();
         }
 
         // ---------- The hunter's points ----------
-        public void ShowHunter() { Page = Page.Hunter; PageChanged?.Invoke(); }
+        public void ShowHunter() { Room = null; Page = Page.Hunter; PageChanged?.Invoke(); }
         public void Raise(Stat s)
         {
             if (!Save.CanRaise(s)) return;
@@ -32,33 +33,6 @@ namespace RealmRun
             Saved?.Invoke(); PageChanged?.Invoke();
         }
         public void TakeBack() { Save.strength = Save.vitality = Save.senses = 0; Saved?.Invoke(); PageChanged?.Invoke(); }
-
-        // ---------- The forge ----------
-        public string Refused { get; private set; } // why the last thing you tapped did not work
-        public void ShowForge() { Refused = null; Page = Page.Forge; PageChanged?.Invoke(); }
-
-        /// <summary>Tap a weapon: buy it, or take it in hand if it is yours.</summary>
-        public void Forge(Weapon w)
-        {
-            Refused = null; if (Save.weapons.Contains((int)w)) Save.weapon = (int)w; else if (Pay(Of(w).Price, Of(w).Name)) { Save.weapons.Add((int)w); Save.weapon = (int)w; }
-            Saved?.Invoke(); PageChanged?.Invoke();
-        }
-
-        /// <summary>Tap a combo: buy it, or carry it, or leave it at home.</summary>
-        public void Forge(ComboKind k)
-        {
-            int n = (int)k; var t = FightTuning.Of(k); Refused = null; bool room = Save.carried.Count < Hunter.MostMoves;
-            if (!Save.moves.Contains(n)) { if (Pay(t.Price, t.Name)) { Save.moves.Add(n); if (room) Save.carried.Add(n); else Refused = $"{t.Name} is yours, but you can only carry {Hunter.MostMoves}. Leave one here first."; } }
-            else if (Save.carried.Contains(n)) { if (Save.carried.Count > 1) Save.carried.Remove(n); else Refused = "Carry at least one combo."; }
-            else if (room) Save.carried.Add(n); else Refused = $"You can only carry {Hunter.MostMoves}. Leave one here first.";
-            Saved?.Invoke(); PageChanged?.Invoke();
-        }
-
-        bool Pay(int price, string name)
-        {
-            if (Save.coins < price) { Refused = $"{name} costs {price} coins. You need {price - Save.coins} more."; return false; }
-            Save.coins -= price; return true;
-        }
 
         // ---------- What those screens say ----------
         public static string RankName(int gate) => gate < 0 ? "E-rank hunter" : gate > 4 ? Gates[gate].Title.Replace(" gate", " hunter") : Gates[gate].Name + "-rank hunter";

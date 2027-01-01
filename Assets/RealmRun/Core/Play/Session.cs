@@ -6,7 +6,7 @@ using static RealmRun.Tuning;
 
 namespace RealmRun
 {
-    public enum Page { Menu, Playing, End, Hunter, Forge }
+    public enum Page { Menu, Playing, End, Hunter, Room }
 
     /// <summary>
     /// Everything between the player and the rules: which screen is up, the slow motion, the hints and the words. Tell it about
@@ -25,7 +25,7 @@ namespace RealmRun
         /// <summary>How fast the rules run against the clock on the wall: less than 1 in slow motion.</summary>
         public double Pace => pace;
 
-        public Session(SaveData save, Look look, Func<uint> newSeed) { Save = save; Look = look; this.newSeed = newSeed; save.Repair(); ShowMenu(); }
+        public Session(SaveData save, Look look, Func<uint> newSeed, Func<long> clock = null) { Save = save; Look = look; this.newSeed = newSeed; this.clock = clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds()); save.Repair(); MakeRooms(); ShowMenu(); }
 
         /// <summary>Writes the save down. For a switch somebody has just flicked.</summary>
         public void Keep() => Saved?.Invoke();
@@ -36,29 +36,29 @@ namespace RealmRun
         // ---------- Screens ----------
         void Begin(Run run)
         {
-            Run = run; told.Clear(); Hint = null; callTime = slow = 0; stroke = null; finger = null; Paused = false; Look.Clear(); Page = Page.Playing; PageChanged?.Invoke();
+            Run = run; Room = null; Array.Clear(felled, 0, felled.Length); told.Clear(); Hint = null; callTime = slow = 0; stroke = null; finger = null; Paused = false; Look.Clear(); Page = Page.Playing; PageChanged?.Invoke();
         }
 
-        public void StartRun() => Begin(new Run(Save.gate, (Weapon)Save.weapon, newSeed(), Save.MakeHunter()));
+        public void StartRun() => Begin(new Run(Save.Gate, Save.Weapon, newSeed(), Save.MakeHunter()));
 
         public void ShowMenu()
         {
-            Run = null; Paused = false; locked = -1; Demo = new Run(0, (Weapon)Save.weapon, 7); Demo.Pits.Clear(); Demo.Decks.Clear(); Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
+            PassTime(); Run = null; Room = null; Paused = false; locked = -1; Demo = new Run(0, Save.Weapon, 7); Demo.Pits.Clear(); Demo.Decks.Clear(); Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
             Look.Clear(); Page = Page.Menu; PageChanged?.Invoke();
         }
 
-        public void PickGate(int gate) { locked = Save.Open(gate) ? -1 : gate; if (locked < 0) { Save.gate = gate; Saved?.Invoke(); } PageChanged?.Invoke(); }
+        public void PickGate(int gate) { locked = Save.Open(gate) ? -1 : gate; if (locked < 0) { Save.Gate = gate; Saved?.Invoke(); } PageChanged?.Invoke(); }
         /// <summary>One gate up or down the ranks. You can look at a closed one, but not run it.</summary>
         public void TurnGate(int way) { int to = Shown + way; if (to >= 0 && to < Gates.Length) PickGate(to); }
         /// <summary>The gate the menu stands in front of.</summary>
-        public int Shown => locked >= 0 ? locked : Save.gate;
+        public int Shown => locked >= 0 ? locked : Save.Gate;
         public bool Shut => locked >= 0;
         int locked = -1; public int Locked => locked; // a gate you are looking at that is not open yet, or -1
 
         /// <summary>After a win: run a harder gate with the pot at stake.</summary>
         public void GoDeeper() { Run.GoDeeper(); Begin(Run); }
         /// <summary>After a win: keep the pot and go home.</summary>
-        public void Bank() { Save.coins += Run.Pot; Saved?.Invoke(); ShowMenu(); }
+        public void Bank() { Save.wallet.Add(Goods.Coins, Run.Pot); Saved?.Invoke(); ShowMenu(); }
 
         void ShowEnd()
         {
@@ -88,7 +88,7 @@ namespace RealmRun
             else { Demo.Time += dt; Demo.D = 20 + Demo.Time * 3 % 260; Demo.First = 0; }
             red = Math.Max(0, red - dt); RedFlash = red / 0.35; Look.Draw(Run ?? Demo, dt, Playing ? pace : 1);
         }
-        double red;
+        double red; readonly int[] felled = new int[Enum.GetValues(typeof(FoeKind)).Length]; // felled: in the fights of this gate, by kind
 
         void Tick(double dt)
         {
@@ -105,7 +105,7 @@ namespace RealmRun
                     case EventKind.Break: Buzz?.Invoke(35); break;
                     case EventKind.Cut: Buzz?.Invoke(8); break;
                     case EventKind.Hurt: Buzz?.Invoke(60); red = 0.35; break;
-                    case EventKind.Kill: if (e.Foe == FoeKind.King) slow = 0.9; else if (Run.Fight != null && Run.Fight.Done != 0) slow = 0.4; break; // the last one falls in slow motion
+                    case EventKind.Kill: felled[(int)e.Foe]++; if (e.Foe == FoeKind.King) slow = 0.9; else if (Run.Fight != null && Run.Fight.Done != 0) slow = 0.4; break; // the last one falls in slow motion
                     case EventKind.Lose: wait = 0.45; break;
                     case EventKind.Win: wait = 1.2; break;
                 }

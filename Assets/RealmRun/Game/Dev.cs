@@ -96,9 +96,9 @@ namespace RealmRun
             Head("What you have");
             Number("Level", () => Save.Level.ToString(), by => SetLevel(Save.Level + by));
             foreach (Stat s in Enum.GetValues(typeof(Stat))) { var stat = s; Number(stat.ToString(), () => $"{Save.Of(stat)} of {Hunter.MostPoints}", by => SetStat(stat, Save.Of(stat) + by)); }
-            var coins = Ui.Words("Coins", list, 16, Ui.Gold, true); rows.Add(() => coins.text = $"{Save.coins:N0} coins");
-            var money = Row(46); Chip(money, "+1,000", () => Coins(1000)); Chip(money, "+10,000", () => Coins(10000)); Chip(money, "None", () => Coins(-Save.coins));
-            Chip(Row(46), "Own every weapon and combo", OwnAll, () => Save.weapons.Count == Tuning.WeaponCount && Save.moves.Count == FightTuning.Combos.Length);
+            var coins = Ui.Words("Coins", list, 16, Ui.Gold, true); rows.Add(() => coins.text = $"{Save.Coins:N0} coins");
+            var money = Row(46); Chip(money, "+1,000", () => Coins(1000)); Chip(money, "+10,000", () => Coins(10000)); Chip(money, "None", () => Coins(-Save.Coins));
+            Chip(Row(46), "Own every weapon and combo", OwnAll, OwnsAll);
             Chip(Row(46), "Open every gate", OpenAll, () => Save.Open(Tuning.Gates.Length - 1));
 
             Head("Start over");
@@ -187,7 +187,7 @@ namespace RealmRun
         // stop: 0 and 1 for the fights on the way, 2 for the king, less for the start
         void Go(int stop, int stage = 0)
         {
-            Save.gate = gate; session.StartRun(); kingStage = stage; frozen = bare = false; Close(); if (stop < 0) return;
+            Save.Gate = gate; session.StartRun(); kingStage = stage; frozen = bare = false; Close(); if (stop < 0) return;
             var at = Run.Items.FindAll(i => i.Kind == ItemKind.Arena)[stop]; Run.D = at.D - 12; foreach (var i in Run.Items) if (i.D < at.D) i.Done = true; // there is nothing in the last stretch before a fight
         }
 
@@ -211,13 +211,14 @@ namespace RealmRun
             if (lives > 0) { h.Vitality = Math.Max(h.Vitality, (lives - Run.Gate.Lives + (Run.Has(Power.Greed) ? 1 : 0)) * 4); Run.Lives = lives; } else Run.Lives = Math.Min(Run.Lives, Run.MaxLives);
         }
 
-        void Coins(int more) => Save.coins = (int)Math.Min(9999999L, (long)Save.coins + more);
+        void Coins(int more) => Save.wallet.Set(Goods.Coins, (int)Math.Min(9999999L, (long)Save.Coins + more));
+        bool OwnsAll() { foreach (Weapon w in Enum.GetValues(typeof(Weapon))) if (!Save.Owns(w)) return false; foreach (ComboKind k in Enum.GetValues(typeof(ComboKind))) if (!Save.Owns(k)) return false; return true; }
         void OwnAll()
         {
-            for (int i = 0; i < Tuning.WeaponCount; i++) if (!Save.weapons.Contains(i)) Save.weapons.Add(i);
-            for (int i = 0; i < FightTuning.Combos.Length; i++) { if (!Save.moves.Contains(i)) Save.moves.Add(i); if (!Save.carried.Contains(i) && Save.carried.Count < Hunter.MostMoves) Save.carried.Add(i); } SetHunter();
+            foreach (Weapon w in Enum.GetValues(typeof(Weapon))) if (!Save.Owns(w)) Save.weapons.Add(Names<Weapon>.Of(w));
+            foreach (ComboKind k in Enum.GetValues(typeof(ComboKind))) { var name = Names<ComboKind>.Of(k); if (!Save.Owns(k)) Save.moves.Add(name); if (!Save.Carries(k) && Save.carried.Count < Hunter.MostMoves) Save.carried.Add(name); } SetHunter();
         }
-        void OpenAll() { for (int i = 0; i < Tuning.Gates.Length - 1; i++) Save.paid[i] = Math.Max(Save.paid[i], Tuning.Gates[i].Worth / 5); } // the least a king pays
+        void OpenAll() { for (int i = 0; i < Tuning.Gates.Length - 1; i++) Save.Pays(i, Tuning.Gates[i].Worth / 5); } // the least a king pays
 
         void Wipe()
         {

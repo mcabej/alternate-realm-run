@@ -27,7 +27,10 @@ static class Replay
     static readonly double[] oldPay = { 1, 2, 3, 5, 8 };
 
     /// <summary>A hunter with nothing gained but everything owned, because the prototype has no levels, no forge and no closed gates.</summary>
-    static SaveData Everything(int gate, int weapon) => new SaveData { gate = gate, weapon = weapon, paid = Tuning.Gates.Select(g => 1).ToArray(), weapons = { 1, 2 }, moves = { 2, 3 }, carried = { 2, 3 } };
+    static SaveData Everything(int gate, int weapon)
+    {
+        var s = new SaveData { Gate = gate, Weapon = (Weapon)weapon, weapons = { "Hammer", "Hook" }, moves = { "Sweep", "Shove" }, carried = { "Sweep", "Shove" } }; for (int i = 0; i < Tuning.Gates.Length; i++) s.Pays(i, 1); return s;
+    }
 
     static int Main(string[] files)
     {

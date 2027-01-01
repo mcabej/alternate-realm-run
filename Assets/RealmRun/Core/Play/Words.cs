@@ -91,7 +91,7 @@ namespace RealmRun
             get
             {
                 if (Shut) return $"Beat the king of {In(locked - 1)} to open it";
-                var t = Gates[Save.gate]; int best = Save.paid[Save.gate], lives = t.Lives + Save.MakeHunter().ExtraLives;
+                var t = Gates[Save.Gate]; int best = Save.Paid(Save.Gate), lives = t.Lives + Save.MakeHunter().ExtraLives;
                 return $"{(Save.Level < t.For ? $"For level {t.For}. " : "")}{lives} {(lives == 1 ? "life" : "lives")}{(t.NoHeal ? ", none back" : "")}. {(best > 0 ? $"Best pay {best} of {t.Worth}" : $"Pays up to {t.Worth}")}";
             }
         }
