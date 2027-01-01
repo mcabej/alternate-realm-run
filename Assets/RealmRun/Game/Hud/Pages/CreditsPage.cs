@@ -63,6 +63,7 @@ namespace RealmRun
         }
 
         public override bool Here => open;
+        public override bool TakesCorner => true;
 
         public void Open() => open = fresh = true;
 

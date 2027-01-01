@@ -22,6 +22,9 @@ namespace RealmRun
         /// <summary>Where the music and sound switches stand on it.</summary>
         public virtual SwitchPlace Switches => SwitchPlace.Nowhere;
 
+        /// <summary>Whether it has a button of its own in the top right corner.</summary>
+        public virtual bool TakesCorner => false;
+
         public void Turn(bool on)
         {
             Ui.On(Panel, on);

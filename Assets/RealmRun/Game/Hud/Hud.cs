@@ -57,6 +57,9 @@ namespace RealmRun
         /// <summary>Whether a button over the game is under this spot, in pixels.</summary>
         public bool Covers(Vector2 at) => !Hidden && play.Covers(at);
 
+        /// <summary>Whether the page that is up has a button of its own in the top right corner.</summary>
+        public bool CornerTaken => Choose()?.TakesCorner == true;
+
         /// <summary>Escape, or the back button on Android.</summary>
         public void Back()
         {
