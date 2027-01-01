@@ -65,6 +65,14 @@ namespace RealmRun
         // Straight in front of him is where his red swing lands. Over it or beside it he is yours
         bool InSwing(Run run, double away, double gap) => Mood == Mood.Strike && gap < StrikeWide && run.You.Y - Y < 1.2 && away > -0.3;
 
+        // Several a second when it goes well, so only some of them cry out
+        internal override void Dies(Ears ears, double x)
+        {
+            ears.Say(Cues.Cut, 0, x, ears.Heft);
+            if (ears.Chance(0.55))
+                ears.Say(Cues.GruntDie, 0, x, delay: 0.02);
+        }
+
         internal override bool Busy(Runner you, double from, double to) =>
             base.Busy(you, from, to) && Mood == Mood.Strike && Math.Abs(X - you.X) < 2.4;
     }

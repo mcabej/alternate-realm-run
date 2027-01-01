@@ -45,6 +45,12 @@ namespace RealmRun
         /// <summary>He has seen you and you are still ahead of him. away: metres until you reach him. soon: seconds.</summary>
         internal abstract void Come(Crowd crowd, double away, double soon, double dt);
 
+        /// <summary>What he lets out at this moment, as he comes for you. Heard once. Null if nothing.</summary>
+        internal virtual Cue Cry => null;
+
+        /// <summary>What you hear as he is cut down. x: where he is across the hall.</summary>
+        internal abstract void Dies(Ears ears, double x);
+
         /// <summary>Run close enough past him and you cut him down.</summary>
         internal override void Meet(Run run, double away, double gap, double dt)
         {

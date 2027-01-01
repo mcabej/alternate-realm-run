@@ -43,7 +43,8 @@ namespace RealmRun
                         Say(Cues.Land, Clamp(-9 + -e.Y * 0.55, -9, 1.5));
                     break;
                 case EventKind.Cut:
-                    CutDown(e, run);
+                    Say(Swing, -4, e.X);
+                    e.Mob.Dies(this, e.X);
                     break;
                 case EventKind.Drop:
                     Say(Cues.ChainLost);
@@ -146,32 +147,6 @@ namespace RealmRun
                     break;
                 case EventKind.Kill:
                     e.Foe.Voice.Dies(this, e.X);
-                    break;
-            }
-        }
-
-        // The crowd. Several a second when it goes well, so only some of them cry out
-        void CutDown(GameEvent e, Run run)
-        {
-            Say(Swing, -4, e.X);
-            switch (e.Mob)
-            {
-                case Shieldman _:
-                    Say(Cues.CutPlate, 0, e.X, Heft);
-                    Say(Cues.Bones, 0, e.X, delay: 0.03);
-                    break;
-                case Lancer _:
-                    Say(Cues.CutPlate, 1, e.X, Heft - 1);
-                    Say(Cues.BladeDie, -1, e.X, 1, 0.03);
-                    break;
-                case Climber _:
-                    Say(Cues.Cut, 0, e.X, Heft + 1.5);
-                    Say(Cues.MinionDie, 0, e.X, delay: 0.02);
-                    break;
-                default:
-                    Say(Cues.Cut, 0, e.X, Heft);
-                    if (Chance(0.55))
-                        Say(Cues.GruntDie, 0, e.X, delay: 0.02);
                     break;
             }
         }

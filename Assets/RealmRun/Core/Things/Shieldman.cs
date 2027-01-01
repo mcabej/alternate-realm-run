@@ -28,6 +28,12 @@ namespace RealmRun
                 Done = true;
         }
 
+        internal override void Dies(Ears ears, double x)
+        {
+            ears.Say(Cues.CutPlate, 0, x, ears.Heft);
+            ears.Say(Cues.Bones, 0, x, delay: 0.03);
+        }
+
         internal override bool Busy(Runner you, double from, double to) => base.Busy(you, from, to) && Math.Abs(X - you.X) < 1.8;
 
         internal override bool Faces(Run run) => Math.Abs(X - run.You.X) < 1.6 && !run.Gear.Smashes;

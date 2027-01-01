@@ -43,6 +43,14 @@ namespace RealmRun
                 run.Cutter.Cut(this);
         }
 
+        internal override Cue Cry => Charge == 2 ? Cues.Charge : null;
+
+        internal override void Dies(Ears ears, double x)
+        {
+            ears.Say(Cues.CutPlate, 1, x, ears.Heft - 1);
+            ears.Say(Cues.BladeDie, -1, x, 1, 0.03);
+        }
+
         internal override bool Busy(Runner you, double from, double to) => D > from && D < to + 12; // he comes to meet you
     }
 }

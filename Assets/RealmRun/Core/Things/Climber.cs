@@ -9,6 +9,12 @@ namespace RealmRun
                 D -= 2.5 * dt;
         }
 
+        internal override void Dies(Ears ears, double x)
+        {
+            ears.Say(Cues.Cut, 0, x, ears.Heft + 1.5);
+            ears.Say(Cues.MinionDie, 0, x, delay: 0.02);
+        }
+
         internal override bool Blocks(Mob who, double x, double d) => false;
 
         internal override bool Busy(Runner you, double from, double to) => false;
