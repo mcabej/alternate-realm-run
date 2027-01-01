@@ -17,26 +17,27 @@ def level(x, ms=10): n = int(SR * ms / 1000); return np.sqrt(np.convolve(x * x, 
 
 # ---------- Takes ----------
 starts, owners, working = {}, {}, [None]   # working: the file whose sound is being built
+def caller(): return sys._getframe(2).f_globals['__name__']
 def takes(asked, begins=0.06, **numbers):
     """Recordings made with ElevenLabs: what was asked for, and the number that finds each of them again there. One begins where it first reaches that part of its loudest."""
     for name in numbers:
         if name in owners: raise ValueError(f'{name} is listed twice')
-        starts[name] = begins; owners[name] = sys._getframe(1).f_globals['__name__']
+        starts[name] = begins; owners[name] = caller()
 
-def find(path, name):
+def allow(name):
     if name not in owners: raise LookupError(f'{working[0]} uses {name}, and nobody says where it came from')
     if owners[name] not in ('shared', working[0]): raise LookupError(f'{working[0]} uses {name}, which belongs to {owners[name]}. What both need goes in shared.py')
-    return sf.read(f'{HERE}/{path}')
 
 cache = {}
 def raw(name):
     """A take, cut to where it starts and brought to full volume."""
+    allow(name)
     if name not in cache:
-        x, sr = find(f'takes/{name}.flac', name); assert sr == SR; x = x if x.ndim == 1 else x.mean(1); x = high(x, 25); e = level(x, 5); i = max(0, int(np.argmax(e > e.max() * starts[name])) - int(0.004 * SR)); x = x[i:]; cache[name] = x / np.abs(x).max()
+        x, sr = sf.read(f'{HERE}/takes/{name}.flac'); assert sr == SR; x = x if x.ndim == 1 else x.mean(1); x = high(x, 25); e = level(x, 5); i = max(0, int(np.argmax(e > e.max() * starts[name])) - int(0.004 * SR)); x = x[i:]; cache[name] = x / np.abs(x).max()
     return cache[name].copy()
 def whole(name):
     """A long take, for what never stops."""
-    x, sr = find(f'music/{name}.mp3', name); return x if sr == SR else resample(x, int(len(x) * SR / sr))
+    allow(name); x, sr = sf.read(f'{HERE}/music/{name}.mp3'); return x if sr == SR else resample(x, int(len(x) * SR / sr))
 
 # ---------- Shaping ----------
 def piece(x, a, b): y = x[int(a * SR):int(b * SR)].copy(); n = min(len(y) // 4, 200); y[:n] *= np.linspace(0, 1, n); y[-n:] *= np.linspace(1, 0, n); return y
@@ -107,10 +108,11 @@ def sound(name, count, loudness=-16, tail=-50, peak=None):
 
 def loop(name, loudness, shape, mono=False, seconds=10.5, lead=0.5):
     """What never stops, made from the take l_<name>. It is a whole circle already, so the game just repeats it: the last half second fades into the start."""
+    owner = caller()
     def make():
         x = shape(whole('l_' + name)); n, k = int(seconds * SR), int(lead * SR); a = int(0.5 * SR); y = x[a:a + n].copy(); t = np.linspace(0, np.pi / 2, k)[:, None]
         y[-k:] = y[-k:] * np.cos(t) + x[a - k:a] * np.sin(t); y = y.mean(1) if mono else y; s = y if mono else y.mean(1); y = y * db(loudness) / np.sqrt((high(s, 60, 1) ** 2).mean()); write('loop_' + name, np.clip(y, -0.95, 0.95))
-    recipe('loop_' + name, shape.__module__, make)
+    recipe('loop_' + name, owner, make)
 
 def pick(list, i): return list[i % len(list)]
 def near(rng, much): return rng.uniform(-much, much)

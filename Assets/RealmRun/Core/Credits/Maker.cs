@@ -8,7 +8,7 @@ namespace RealmRun
     /// <summary>Somebody who made things the game uses.</summary>
     public sealed class Maker
     {
-        static readonly Regex link = new Regex(@"^\[(.+)\]\((https?://[^)]+)\)$");
+        static readonly Regex link = new Regex(@"^\[(\S.*)\]\((https?://[^)]+)\)$");
 
         public string Name { get; private set; }
         public readonly List<Work> Works = new List<Work>();
