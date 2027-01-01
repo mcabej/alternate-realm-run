@@ -12,8 +12,6 @@ namespace RealmRun
 
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 
-        const string Mirrored = "two-handed-horizontal-swing"; // is there a second time, from the other side
-
         // The clips. As a Humanoid they fit every character. The game says where he goes and which way he faces, so none of that may come out of a clip
         void OnPreprocessAnimation()
         {
@@ -21,7 +19,7 @@ namespace RealmRun
                 return;
             var m = (ModelImporter)assetImporter;
             var clips = new List<ModelImporterClipAnimation>(m.defaultClipAnimations);
-            var twin = m.defaultClipAnimations.FirstOrDefault(c => c.takeName.EndsWith(Mirrored));
+            var twin = m.defaultClipAnimations.FirstOrDefault(c => c.takeName.EndsWith(Clips.BothWays));
             if (twin != null)
             {
                 twin.mirror = true;
@@ -30,7 +28,7 @@ namespace RealmRun
             clips.RemoveAll(c => c.takeName.EndsWith("T-pose")); // only there for Unity to measure the others against
             foreach (var c in clips)
             {
-                c.name = c.takeName.Substring(c.takeName.LastIndexOf('|') + 1) + (c.mirror ? " mirrored" : "");
+                c.name = c.mirror ? Clips.Mirrored : c.takeName.Substring(c.takeName.LastIndexOf('|') + 1);
                 c.loopTime = false;
                 c.lockRootRotation =
                     c.lockRootHeightY =

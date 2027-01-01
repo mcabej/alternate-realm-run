@@ -52,10 +52,12 @@ namespace RealmRun
             for (int i = leaving.Count - 1; i >= 0; i--)
             {
                 var clip = leaving[i];
-                if (clip != null && heard(clip))
-                    continue;
-                if (clip != null)
+                if (clip != null && !Held(clip))
+                {
+                    if (heard(clip))
+                        continue;
                     clip.UnloadAudioData();
+                }
                 leaving.RemoveAt(i);
             }
         }
@@ -89,6 +91,17 @@ namespace RealmRun
             return clip;
         }
 
+        // Two cues may play the same file, and a realm may have been entered again
+        bool Held(AudioClip clip)
+        {
+            if (airs.ContainsValue(clip))
+                return true;
+            foreach (var all in takes.Values)
+                if (Array.IndexOf(all, clip) >= 0)
+                    return true;
+            return false;
+        }
+
         AudioClip Fetch(string file)
         {
             var clip = Resources.Load<AudioClip>("Sounds/" + file);
@@ -97,7 +110,6 @@ namespace RealmRun
                 Debug.LogWarning("No sound called " + file);
                 return null;
             }
-            leaving.Remove(clip);
             if (clip.loadState == AudioDataLoadState.Unloaded)
                 clip.LoadAudioData();
             return clip;
