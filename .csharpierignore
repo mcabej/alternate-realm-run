@@ -1,0 +1,9 @@
+# Only C# is formatted
+*.csproj
+*.xml
+*.config
+*.props
+*.targets
+node_modules/
+/Library/
+/Temp/
