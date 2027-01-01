@@ -7,7 +7,7 @@ namespace RealmRun
     /// <summary>Reads the models, pictures and sounds in Resources the way the game wants them, so nobody has to set them by hand.</summary>
     sealed class ArtImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 19; // one more, and everything is read again
+        public override uint GetVersion() => 20; // one more, and everything is read again
 
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 
@@ -64,11 +64,12 @@ namespace RealmRun
                 return;
             var m = (ModelImporter)assetImporter;
             m.materialImportMode = ModelImporterMaterialImportMode.None;
-            m.importAnimation = true; // a creature brings its own clips. People share theirs, so they have none
+            bool parts = Ours("Models/Parts/"); // they have no skeleton
+            m.importAnimation = !parts; // a creature brings its own clips. People share theirs, so they have none
             m.animationCompression = ModelImporterAnimationCompression.Optimal;
             m.animationRotationError = 0.2f;
             m.importCameras = m.importLights = m.importBlendShapes = false;
-            m.animationType = assetPath.EndsWith("Parts.fbx") ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic;
+            m.animationType = parts ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic;
             m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             m.optimizeGameObjects = false;
             m.importNormals = ModelImporterNormals.Import;

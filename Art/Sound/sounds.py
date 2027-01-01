@@ -183,6 +183,13 @@ def _(i, r): return fade(pitch(raw(pick(['gruntdie_a', 'gruntdie_c', 'gruntdie_e
 def _(i, r): return fade(pitch(raw('gruntatk_a', 0.12), pick([0, 1.5, -1.5], i)), 0.16, 0.06)
 @sound('bones', 3, -20)          # the shieldman is a skeleton
 def _(i, r): return fade(pitch(raw('bones_a'), pick([0, 2, -2], i)), 0.3, 0.12)
+def wolf(x, down): x = pitch(x, -down); return mix((drive(x, 2), 0, 0), (low(pitch(x, -7), 400), -6, 0), (high(drive(x, 4), 700), -9, 0))   # a bigger chest under it, and grit a phone can still play
+@sound('wolf_snarl', 4, -20)     # it crouches
+def _(i, r): return fade(wolf(raw(pick(['snarl_c', 'snarl_a', 'snarl_d', 'snarl_b'], i), 0.2), 1 + near(r, 0.6)), 0.34, 0.1)
+@sound('wolf_bark', 4, -17)      # it leaps
+def _(i, r): return fade(wolf(raw(pick(['lunge_b', 'lunge_c', 'lunge_d', 'lunge_a'], i), 0.2), 2.5 + near(r, 0.6)), 0.2, 0.06)
+@sound('wolf_die', 3, -21)       # the same bark, choked
+def _(i, r): return mix((fade(wolf(raw(pick(['lunge_d', 'lunge_a', 'lunge_c'], i), 0.2), 5.5 + near(r, 0.6)), 0.09, 0.05), 0, 0), (fade(low(wolf(raw(pick(['snarl_d', 'snarl_c', 'snarl_a'], i), 0.2), 4), 2200), 0.1, 0.1), -7, 0.07))
 @sound('minion_die', 3, -23)
 def _(i, r): x = raw('miniondie_a'); v = pitch(piece(x, *pick([(0, 0.42), (0.78, 1.3), (0, 0.42)], i)), pick([-5, -4, -6.5], i)); return fade(mix((low(drive(v, 3), 3200), 0, 0), (pitch(raw('minionhiss_a'), pick([-1, 1, -2], i))[:int(0.4 * SR)], -5, 0)), 0.24, 0.07)
 @sound('minion_hiss', 2, -27)
@@ -269,7 +276,9 @@ def ring(name, seconds, loudness, shape=lambda x: x, mono=False, lead=0.5):
     if ONLY and name not in ONLY: return
     x, sr = sf.read(f'{HERE}/music/l_{name}.mp3'); x = resample(x, int(len(x) * SR / sr)); x = shape(x); n, k = int(seconds * SR), int(lead * SR); a = int(0.5 * SR); y = x[a:a + n].copy(); t = np.linspace(0, np.pi / 2, k)[:, None]
     y[-k:] = y[-k:] * np.cos(t) + x[a - k:a] * np.sin(t); y = y.mean(1) if mono else y; s = y if mono else y.mean(1); y = y * db(loudness) / np.sqrt((high(s, 60, 1) ** 2).mean()); y = np.clip(y, -0.95, 0.95); write('loop_' + name, y); made['loop_' + name] = 1
+def crickets(n, sides): x, _ = sf.read(f'{HERE}/music/l_crickets.mp3'); return high(np.resize(x, (n, sides)), 4800, 4) * 0.35   # above 4 kHz, which belongs to steel
 ring('hall', 10.5, -30, lambda x: low(high(x, 35), 5000))
+ring('forest', 10.5, -30, lambda x: low(high(x, 60), 6000) + crickets(len(x), len(x[0])))
 ring('wind', 10.5, -28, lambda x: high(x, 160))
 ring('saw', 10.5, -26, lambda x: high(x, 120), True)
 ring('portal', 10.5, -28, lambda x: high(x, 35))

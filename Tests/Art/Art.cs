@@ -39,7 +39,10 @@ static class ArtTest
             if (!roles.Contains(role))
                 Wrong($"{name} is in no realm's Cast");
         foreach (var role in roles.Concat(LineUp.All))
-            There(role);
+            if (role == null)
+                Wrong("somebody in a Cast is not made yet: the list stands above them");
+            else
+                There(role);
         foreach (var (name, clip) in Named<Clip>())
             There(name, clip);
         foreach (var realm in Realms.All)
@@ -102,6 +105,8 @@ static class ArtTest
             {
                 if (!cast.Contains(f.Role))
                     Wrong($"{realm.GetType().Name} has a {f.Role} in it, who is not in its Cast");
+                if (f.Move == null)
+                    Wrong($"{f.Role} is seen without a clip to play");
                 moves.UnionWith(new[] { f.Move, (f as Person)?.Arms }.Where(c => c != null));
             }
         }
@@ -144,6 +149,11 @@ static class ArtTest
 
     static void There(string name, Clip clip)
     {
+        if (clip == null)
+        {
+            Wrong($"{name} is not made yet: what it is made of stands below it");
+            return;
+        }
         if (!In(clip.File).Takes.TryGetValue(clip.Take, out double length))
             Wrong($"there is no take called {clip.Take} in {clip.File}.fbx for {name}");
         else if (Math.Abs(length - clip.Length - clip.Spare) > 0.001)
@@ -159,9 +169,9 @@ static class ArtTest
         }
         if (part is Model m)
         {
-            int many = In("Models/" + m.File).Meshes.GetValueOrDefault(m.Name);
+            int many = In("Models/Parts/" + m.File).Meshes.GetValueOrDefault(m.Name);
             if (many != 1)
-                Wrong($"there are {many} meshes called {m.Name} in Models/{m.File}.fbx");
+                Wrong($"there are {many} meshes called {m.Name} in Models/Parts/{m.File}.fbx");
             Picture(m.Name, m.Picture);
             if (m.Finish.Alpha == Alpha.Nothing != m.Picture.StartsWith("Tiles/"))
                 Wrong($"{m.Name}: a picture that repeats has no alpha and is in Tiles, and every other one is neither");

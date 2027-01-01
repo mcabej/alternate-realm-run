@@ -110,6 +110,7 @@ namespace RealmRun
             double now = AudioSettings.dspTime;
             if (session.Run != null)
                 shelf.Enter(session.Run.Realm);
+            shelf.Tidy(heard);
             if (!Audible())
             {
                 ears.Plays.Clear();
@@ -145,7 +146,6 @@ namespace RealmRun
                     v.Source.volume = v.Volume * v.Fade * (float)ears.Buses[(int)v.Bus];
                 }
             Surround();
-            shelf.Tidy(heard);
             for (int l = 0; l < loops.Length; l++)
             {
                 var s = loops[l];

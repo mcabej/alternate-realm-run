@@ -119,7 +119,7 @@ namespace RealmRun
         // On the slant, the way it would hang on a wall, and turned a little so you see how thick it is
         static void Weapon(string name, float bright)
         {
-            var f = Resources.Load<GameObject>("Models/Parts").GetComponentsInChildren<MeshFilter>(true).First(x => x.name == name);
+            var f = Resources.Load<GameObject>("Models/Parts/Parts").GetComponentsInChildren<MeshFilter>(true).First(x => x.name == name);
             var mesh = f.sharedMesh;
             var box = mesh.bounds;
             var size = box.size;

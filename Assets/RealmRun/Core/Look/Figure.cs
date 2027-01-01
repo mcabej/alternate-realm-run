@@ -31,7 +31,11 @@ namespace RealmRun
         public double Tinted,
             Heat,
             Gone;
-        public bool Hidden; // he is there, but not to be seen this frame
+        public bool Hidden, // he is there, but not to be seen this frame
+            Beaten; // he goes down for good
+
+        /// <summary>There is light in his eyes.</summary>
+        public bool Awake => !Hidden && !Beaten && Gone <= 0;
 
         public Figure() => Clear();
 
@@ -46,7 +50,7 @@ namespace RealmRun
             Cue = Tint = 0;
             Ease = 0.15;
             Floor = -99;
-            Away = Aloft = Hidden = false;
+            Away = Aloft = Hidden = Beaten = false;
         }
 
         internal Figure Copy() => (Figure)MemberwiseClone();

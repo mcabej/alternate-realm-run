@@ -308,7 +308,7 @@ namespace RealmRun
             var hip = hips.position;
             Held(handR, f, f.Right, f.TrailRight, models, hip);
             Held(handL, f, f.Left, f.TrailLeft, models, hip);
-            if (Night.On && Role.Eyes is Tint eyes && !f.Hidden && f.Gone <= 0 && f.Move != Clips.Fall && f.Move != Clips.Crumple)
+            if (Night.On && Role.Eyes is Tint eyes && f.Awake)
                 Eyes(f, eyes, models);
             Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor);
             lastHip = hip;

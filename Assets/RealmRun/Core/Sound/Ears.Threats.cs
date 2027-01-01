@@ -16,6 +16,7 @@ namespace RealmRun
                 Called,
                 Landed;
             public double Left = 9;
+            public Cue Cried;
         }
 
         Blow seen;
@@ -123,10 +124,13 @@ namespace RealmRun
                             Say(Cues.WindLight, -2, i.X - run.You.X, -2);
                     }
                 }
-                else if (i.Cry != null && t == null)
+                else if (i.Beaten <= 0 && !i.Past && i.Cry != t?.Cried)
                 {
-                    threats[i] = new Threat();
-                    Say(i.Cry, 0, i.X);
+                    if (t == null)
+                        threats[i] = t = new Threat();
+                    t.Cried = i.Cry;
+                    if (i.Cry != null)
+                        Say(i.Cry, 0, i.X);
                 }
             }
             sawNear = saw;

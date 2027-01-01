@@ -142,13 +142,16 @@ namespace RealmRun
                         );
                         return HintPace;
                     }
-                foreach (var i in Run.Course.Items)
-                    if (!i.Done && i.Advice is Advice a && New(a.Name))
-                    {
-                        Tell(a.Name, a.Words, 1.5, null, true);
-                        return HintPace;
-                    }
             }
+            if (Hint == null && Run.Fight == null)
+                for (int n = Run.Course.First; n < Run.Course.Items.Count; n++)
+                {
+                    var i = Run.Course.Items[n];
+                    if (i.Done || !(i.Advice is Advice a) || !New(a.Name))
+                        continue;
+                    Tell(a.Name, a.Words, 1.5, null, true);
+                    break;
+                }
             return HintPace;
         }
 

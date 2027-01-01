@@ -57,6 +57,8 @@ All of them were made with ElevenLabs, music with `eleven_music_v2_5` and the re
 | kingeffort_e | `D0tZVdFU6yYrlLvNhZci` |
 | kinghurt_a | `TUJsnEun0NCBh7ulrfav` |
 | kingroar_a | `G5AoQgTbV86rYfJSfidc` |
+| l_crickets | `R6vdav6gvEixkjHuGOZe` |
+| l_forest | `F51tGakKvcxSx90guKqt` |
 | l_hall | `bLbKa9ddvCvbylBcdOiy` |
 | l_heart | `5I2dn9GXROkbREGJnY18` |
 | l_portal | `pneSlSkzBrNNmx0FE8zM` |
@@ -66,6 +68,10 @@ All of them were made with ElevenLabs, music with `eleven_music_v2_5` and the re
 | latch_a | `OM5jMXyuCbq1Ohfgse5u` |
 | locked_a | `YZUGzkX6WGvSzcCQDBzV` |
 | lose_1 | `ZzlpLmzp5sDW7gyhE1ja` |
+| lunge_a | `Shtg1quwsJxTHGL7oxY2` |
+| lunge_b | `tfKu1OYU1Z9GxHdDvCzv` |
+| lunge_c | `CE1OlZHrjb2GAinySA0q` |
+| lunge_d | `0FXwKQGLrVdHJWSCt3sh` |
 | menu_2 | `xb6Mg0IlL9zWgm3mXDKl` |
 | miniondie_a | `eh8JyXg4nVs79mpUE4ne` |
 | minionhiss_a | `NUknKPbarVI6KMjQHegT` |
@@ -82,6 +88,10 @@ All of them were made with ElevenLabs, music with `eleven_music_v2_5` and the re
 | shield_a | `WdencfsldksLLZ5HbZBt` |
 | slam_a | `QQvvrzjMOtoD6X4ycJDW` |
 | slide_a | `KHvWi25jOgzbSe7cv6Rv` |
+| snarl_a | `opMWA1npTqjvP15PT2Nh` |
+| snarl_b | `4sBnKFmMvoNPYPYvRV0Z` |
+| snarl_c | `NYvctrWWxJBZRaUyJKjF` |
+| snarl_d | `2OqJlCMwPHHszNFZA7rx` |
 | step_b | `l8gFfYBXYSuykz3N2Bv8` |
 | step_c | `XrcbNzA86jIsQ4sPsqLu` |
 | step_d | `vWbVvIPf5baT0QND6JUO` |
@@ -176,3 +186,7 @@ All of them were made with ElevenLabs, music with `eleven_music_v2_5` and the re
 - **king effort x4:** Inhuman warlord's voice, one very low guttural growl on a hard exhale as he strikes, hollow iron helmet resonance, controlled, no words
 - **hero hurt x4:** Young man takes a hard hit, one short winded gasp through clenched teeth, realistic, restrained, dry, no words
 - **music_menu v2:** Main menu theme for a dark fantasy action game, D minor, 70 BPM, 4/4, steady tempo. Starts immediately at full presence on bar one, no fade-in, no silence. A close, expressive solo cello plays a memorable four-note theme, answered by low string ensemble chords that move slowly under it (Dm, Bb, Gm, A). Soft bowed metal shimmer, warm sub bass, a deep frame drum struck gently every two bars. Haunting, noble, lonely, restrained. Clear melody throughout, recorded in a large stone hall. Constant medium-quiet intensity, no build-up, no climax, no drum kit, no choir, no vocals, modern orchestral game score.
+- **wolf 2-3s:** Large wolf, one short deep guttural snarl through bared teeth, close-mic, dry, no echo
+- **wolf 2-3s:** Large wolf lunging, one savage short bark-growl ending in a jaw snap, close-mic, dry, no echo
+- **forest 14s:** Deep forest at night, steady low wind through leaves, soft sparse crickets in the distance, even ambience
+- **forest 14s:** A few field crickets chirping at night, soft, steady rhythm, distant, nothing else
