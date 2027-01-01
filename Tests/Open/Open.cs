@@ -95,7 +95,7 @@ static class OpenTest
     {
         var session = Stage.Set(gate, ledge, seed);
         var look = session.Look;
-        var ears = new Ears(session, (int)seed);
+        var hearing = new Hearing(session, (int)seed);
         var happened = new List<GameEvent>();
         session.Happened += happened.Add;
         var run = session.Run;
@@ -126,11 +126,11 @@ static class OpenTest
             happened.Clear();
             session.Frame(dt);
             clock += dt;
-            ears.Frame(dt, 0, clock, s => true);
-            if (ears.Plays.Any(p => p.Cue == Cues.Charge))
+            hearing.Frame(dt, 0, clock, s => true);
+            if (hearing.Ears.Plays.Any(p => p.Cue == Cues.Charge))
                 findings.Saw("gull cried");
-            ears.Plays.Clear();
-            ears.Band.Starts.Clear();
+            hearing.Ears.Plays.Clear();
+            hearing.Conductor.Band.Starts.Clear();
             Road(run, happened);
             Feet(run, look);
             Flying(run, happened, gulls);

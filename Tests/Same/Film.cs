@@ -24,7 +24,7 @@ sealed class Film
 
     readonly string play;
     readonly Session session;
-    readonly Ears ears;
+    readonly Hearing hearing;
     ulong happened;
 
     /// <summary>play: two words that no other play has.</summary>
@@ -32,7 +32,7 @@ sealed class Film
     {
         this.play = play;
         this.session = session;
-        ears = new Ears(session, seed);
+        hearing = new Hearing(session, seed);
         session.Happened += e =>
         {
             Saw(e.Kind == EventKind.Hurt ? "Hurt" + e.Why : e.Kind.ToString());
@@ -42,13 +42,13 @@ sealed class Film
 
     void Saw(string what) => Seen[what] = Seen.GetValueOrDefault(what) + 1;
 
-    public void Tapped() => ears.Tapped();
+    public void Tapped() => hearing.Tapped();
 
     /// <summary>The songs to get ready now.</summary>
     public HashSet<Song> Coming()
     {
         var coming = new HashSet<Song>();
-        ears.Coming(coming);
+        hearing.Conductor.Coming(coming);
         return coming;
     }
 
@@ -57,15 +57,15 @@ sealed class Film
     {
         session.Frame(dt);
         Clock += dt;
-        ears.Frame(dt, going, Clock, ready);
-        foreach (var p in ears.Plays.Where(p => p.Cue.Bus == Bus.Screens))
+        hearing.Frame(dt, going, Clock, ready);
+        foreach (var p in hearing.Ears.Plays.Where(p => p.Cue.Bus == Bus.Screens))
             Saw(p.Cue.Name);
         Lines.Add(
             $"{play} {Lines.Count} {Mix(Rules(session), happened):x} {Picture(session.Look):x} {Sound():x} {Words(session):x} {Music():x}"
         );
-        ears.Hush = false;
-        ears.Plays.Clear();
-        ears.Band.Starts.Clear();
+        hearing.Ears.Hush = false;
+        hearing.Ears.Plays.Clear();
+        hearing.Conductor.Band.Starts.Clear();
     }
 
     static ulong Mix(ulong h, ulong v)
@@ -139,26 +139,26 @@ sealed class Film
 
     ulong Sound()
     {
-        ulong h = ears.Hush ? 4u : 3u;
-        foreach (var p in ears.Plays)
+        ulong h = hearing.Ears.Hush ? 4u : 3u;
+        foreach (var p in hearing.Ears.Plays)
             h = Mix(Mix(Mix(Mix(Mix(Mix(Mix(h, Name(p.Cue)), p.Take), p.Volume), p.Pitch), p.Pan), p.Delay), p.Skip);
-        foreach (double v in ears.Buses.Concat(ears.Loops))
+        foreach (double v in hearing.Levels.Buses.Concat(hearing.Levels.Loops))
             h = Mix(h, v);
-        h = Mix(Mix(h, ears.SawPan), ears.Music);
-        foreach (var s in ears.Band.Starts)
+        h = Mix(Mix(h, hearing.Surroundings.Pan(Loop.Saw)), hearing.Levels.Music);
+        foreach (var s in hearing.Conductor.Band.Starts)
             h = Mix(Mix(Mix(h, Name(s.Song.Parts[s.Part])), s.At), s.From);
         return h;
     }
 
     ulong Music()
     {
-        ulong h = Mix(Mix(6, ears.Around), Name(ears.Band.Now));
+        ulong h = Mix(Mix(6, hearing.Surroundings.Around), Name(hearing.Conductor.Band.Now));
         var coming = Coming();
         foreach (var s in songs)
         {
             h = Mix(h, coming.Contains(s) ? 1 : 0);
             for (int part = 0; part < s.Parts.Count; part++)
-                h = Mix(h, ears.Band.Level(s, part));
+                h = Mix(h, hearing.Conductor.Band.Level(s, part));
         }
         return h;
     }

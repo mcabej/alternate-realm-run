@@ -18,6 +18,9 @@ namespace RealmRun
 
         public Cue Swing(Blow b) => swing ?? (b.IsWave ? Cues.Wave : b.Foe.Voice.Swing);
 
+        /// <summary>In decibels: under a warning it steps back, so you hear what to do.</summary>
+        public double SwingLouder(Blow b) => Warning != null && !b.Far ? -3 : 0;
+
         public Cue Landing(Blow b) => b.Leaps ? b.Foe.Voice.Landing : lands;
     }
 }
