@@ -25,6 +25,9 @@ namespace RealmRun
         /// <summary>What he throws this blow with. nth: how many blows of this attack came before. far: he throws it from down the hall.</summary>
         public abstract Swing SwingOf(BlowKind blow, int nth, bool far);
 
+        /// <summary>Somebody with this body comes into sight. What he is in the middle of is kept there, from one frame to the next.</summary>
+        internal virtual Fighter Appear() => new Fighter();
+
         /// <summary>The clip for what he is doing. time: seconds into the gate.</summary>
         public abstract void Pose(Figure f, Foe foe, Fighter stance, double time);
 

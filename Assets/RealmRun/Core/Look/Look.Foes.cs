@@ -58,7 +58,7 @@ namespace RealmRun
                 D = d + e.Z;
             var body = e.Body;
             if (!stances.TryGetValue(e, out var o))
-                stances[e] = o = new Fighter();
+                stances[e] = o = body.Appear();
             var m = o.Moves;
             bool parried = e.Recoil > o.Recoil + 1e-6,
                 struck = !parried && e.Flinch > o.Flinch + 1e-6;
