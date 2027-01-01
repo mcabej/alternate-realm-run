@@ -8,7 +8,7 @@ mergeInto(LibraryManager.library, {
   // It cannot be made longer or stronger, and Apple may stop it at any time; anywhere else it does nothing
   RealmRunBuzz: function (ms) {
     try {
-      if (typeof navigator.vibrate === 'function') { navigator.vibrate(ms); return; }
+      if (typeof navigator.vibrate === 'function') { Module.realmRunBuzzed = navigator.vibrate(ms) ? 'yes' : 'refused'; return; }
       if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
       var tick = Module.realmRunTick;
       if (!tick) {
@@ -18,7 +18,15 @@ mergeInto(LibraryManager.library, {
         var box = document.createElement('input'); box.type = 'checkbox'; box.setAttribute('switch', ''); box.tabIndex = -1;
         tick.appendChild(box); document.body.appendChild(tick); Module.realmRunTick = tick;
       }
-      tick.click();
-    } catch (e) { }
+      tick.click(); Module.realmRunBuzzed = 'ticked';
+    } catch (e) { Module.realmRunBuzzed = 'failed: ' + e; }
+  },
+
+  // What stands in the way of a buzz, for the dev menu
+  RealmRunBuzzStatus: function () {
+    var n = navigator, s = typeof n.vibrate === 'function' ? 'Browser can vibrate' : /iPhone|iPad|iPod/.test(n.userAgent) ? 'iPhone: no vibrate, only the switch tick' : 'This browser cannot vibrate';
+    if (n.userActivation) s += n.userActivation.hasBeenActive ? '. Page touched' : '. Page not touched yet, so it may refuse';
+    s += '. Last buzz: ' + (Module.realmRunBuzzed || 'none yet');
+    var size = lengthBytesUTF8(s) + 1, buf = _malloc(size); stringToUTF8(s, buf, size); return buf;
   },
 });
