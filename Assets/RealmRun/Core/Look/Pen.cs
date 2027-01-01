@@ -227,6 +227,15 @@ namespace RealmRun
                     Place = Base * Mat.Of(x, y, z, rx, ry, rz, w, h, l),
                 }
             );
+
+        /// <summary>The same model side by side across w metres, each stretched a little so they fill it.</summary>
+        public void Row(Part part, double x, double w, double y, double z)
+        {
+            int n = Math.Max(1, (int)Math.Round(w));
+            double one = w / n;
+            for (int i = 0; i < n; i++)
+                Put(part, x - w / 2 + (i + 0.5) * one, y, z, one);
+        }
     }
 
     /// <summary>Grey is the world, red hurts and cannot be parried, yellow is a guard and the chance you get when it breaks.</summary>
@@ -256,6 +265,7 @@ namespace RealmRun
             Open = 0xb09a55,
             Dust = 0xf1f2f4,
             White = 0xffffff,
+            Shaded = 0x9aa0b4, // the side of a stone, next to a top in White
             Shade = 0xa6abb1,
             Boss = 0x3c4148,
             BossDark = 0x2b2f35,

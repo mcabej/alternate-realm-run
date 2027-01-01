@@ -1,8 +1,8 @@
 using System.Linq;
 using RealmRun;
 
-/// <summary>A realm of one piece and nothing else.</summary>
-sealed class OnePiece : Realm
+/// <summary>A stone hall of one piece and nothing else.</summary>
+sealed class OnePiece : StoneHall
 {
     public const double Start = 40;
     readonly Piece piece;
@@ -16,7 +16,7 @@ sealed class OnePiece : Realm
 
     protected override Course Build(Visit visit, Chance chance)
     {
-        bool duel = StoneHall.Kit.Duels.Contains(piece);
+        bool duel = Kit.Duels.Contains(piece);
         double size = duel ? CourseBuilder.DuelSize(visit.Gate) : 1;
         var course = new Course { End = Start + piece.Length * size };
         var tempers = new Tempers(chance.Copy());

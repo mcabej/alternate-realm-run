@@ -1,0 +1,27 @@
+using System;
+using static RealmRun.Tuning;
+
+namespace RealmRun
+{
+    /// <summary>
+    /// The sides of a course as they are drawn. The rules let his middle reach HalfWidth. The sides stand further out, so all of him fits,
+    /// and whatever reaches HalfWidth is drawn up to them.
+    /// </summary>
+    public static class Edges
+    {
+        internal const double Spare = 0.7;
+        public const double Room = HalfWidth + Spare;
+
+        internal static bool AtWall(double x) => Math.Abs(x) > HalfWidth - 0.01;
+
+        internal static double ToWall(double x) => AtWall(x) ? Math.Sign(x) * Room : x;
+
+        internal static void Sides(double from, double to, out double w, out double x)
+        {
+            double m = ToWall(from),
+                n = ToWall(to);
+            w = n - m;
+            x = (m + n) / 2;
+        }
+    }
+}

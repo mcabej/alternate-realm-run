@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using static RealmRun.Maths;
-using static RealmRun.Tuning;
 
 namespace RealmRun
 {
@@ -56,6 +55,7 @@ namespace RealmRun
         }
 
         List<Bit> bits = new List<Bit>();
+        Scenery scenery;
 
         /// <summary>Steps taken, two to each whole number, so a foot lands at every half.</summary>
         public double Steps => phase;
@@ -91,20 +91,6 @@ namespace RealmRun
             crowd.Clear();
         }
 
-        // The rules let his middle reach HalfWidth. The walls stand further out, so all of him fits. Anything that reaches HalfWidth is drawn up to the wall
-        const double Spare = 0.7;
-        public const double Room = HalfWidth + Spare;
-
-        internal static double ToWall(double x) => Math.Abs(x) > HalfWidth - 0.01 ? Math.Sign(x) * Room : x;
-
-        internal static void Sides(double from, double to, out double w, out double x)
-        {
-            double m = ToWall(from),
-                n = ToWall(to);
-            w = n - m;
-            x = (m + n) / 2;
-        }
-
         // ---------- One frame ----------
         /// <summary>pace: how fast the game is going, so the bodies slow down along with the rules.</summary>
         public void Draw(Run s, double dt, double pace = 1)
@@ -118,7 +104,9 @@ namespace RealmRun
             hook = Math.Max(0, hook - dt);
             punch = Math.Max(0, punch - dt);
             shake = Math.Max(0, shake - dt);
-            Hall(s);
+            if (scenery?.Course != s.Course)
+                scenery = s.Realm.Dress(s.Course);
+            scenery.Draw(Pen, s.You.D - Behind, s.You.D + ViewDistance, s.Time);
             for (int n = s.Course.First; n < s.Course.Items.Count; n++)
             {
                 var i = s.Course.Items[n];
@@ -131,7 +119,7 @@ namespace RealmRun
             {
                 Pen.Home();
                 Circle(s, s.You.D, s.Fight.Boss != null);
-                Pen.Box(Palette.Line, 0, 0.012, -(s.You.D + 1.6), Room * 2, 0.02, 8);
+                Pen.Box(Palette.Line, 0, 0.012, -(s.You.D + 1.6), Edges.Room * 2, 0.02, 8);
                 foreach (var e in s.Fight.Foes)
                     DrawFoe(s, s.Fight, e, s.You.D);
             }
@@ -142,7 +130,7 @@ namespace RealmRun
             bits.RemoveAll(b => (b.T -= live) <= 0);
             foreach (var b in bits)
             {
-                b.X = Clamp(b.X + b.Vx * live, -Room + 0.3, Room - 0.3);
+                b.X = Clamp(b.X + b.Vx * live, -Edges.Room + 0.3, Edges.Room - 0.3);
                 b.Vy -= 20 * live;
                 b.Y = Math.Max(b.Low != 0 ? b.Low : 0.2, b.Y + b.Vy * live);
                 b.D += b.Vd * live;

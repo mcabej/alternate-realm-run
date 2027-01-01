@@ -138,7 +138,7 @@ namespace RealmRun
 
             if (onWall)
             {
-                m.Cling = Ease(m.Cling, Spare - 0.25, 18, dt);
+                m.Cling = Ease(m.Cling, Edges.Spare - 0.25, 18, dt);
                 Pen.At(s.You.X + s.You.Wall * m.Cling, y, s.You.D, -0.12, 0, s.You.Wall * 0.95);
             }
             else
