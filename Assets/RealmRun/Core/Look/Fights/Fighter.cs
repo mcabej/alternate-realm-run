@@ -61,6 +61,7 @@ namespace RealmRun
         public void HoldOff()
         {
             Caught = Snap + Clash.HoldFor(false);
+            after = 0;
             rang = false;
         }
 
@@ -133,7 +134,7 @@ namespace RealmRun
             var act = ActIn(b);
             if (act != m.Act || blow != Blow && (act == Act.Wind || act == Act.Strike))
             {
-                bool on = act == Act.Strike && m.Act == Act.Wind && blow == Blow || act == Act.Clash; // the same clip goes on
+                bool on = act == Act.Strike && m.Act == Act.Wind && blow == Blow; // the same clip goes on
                 if (blow != null && blow != Blow)
                 {
                     Swing = b.Foe.Body.SwingOf(blow.Kind, b.Next.Nth, blow.Leaps);
@@ -144,8 +145,6 @@ namespace RealmRun
                 {
                     m.Act = act;
                     m.Since = 0;
-                    if (act == Act.Clash)
-                        m.Cue++;
                 }
                 else
                     m.Start(act);

@@ -47,8 +47,8 @@ namespace RealmRun
             this.caught = caught;
         }
 
-        /// <summary>legs: what the rest of him is at. hand: the side the blow you meet comes from. two: it takes both hands.</summary>
-        public void Pass(FrameTime time, Act legs, int hand, bool two, bool fight)
+        /// <summary>legs: what the rest of him is at. hand: the side the blow you meet comes from.</summary>
+        public void Pass(FrameTime time, Act legs, int hand, Weapon weapon, bool fight)
         {
             Keen = false;
             Pushed = 0;
@@ -78,11 +78,11 @@ namespace RealmRun
                     : cut >= 0
                         ? Act.Strike
                         : legs;
-            bool parried = parry >= 0 && parry <= time.Beat;
+            bool parried = parry >= 0 && parry <= time.Beat && (time.Beat > 0 || moves.Act != Act.Clash);
             if (parried)
-                moves.Swing = Wielding.ParryOf(caught || hand > 0, two);
+                moves.Swing = Wielding.ParryOf(caught || hand > 0, weapon);
             if (act == Act.Strike && fresh)
-                moves.Swing = Wielding.CutOf(way, cuts++, two);
+                moves.Swing = Wielding.CutOf(way, cuts++, weapon);
             if (act != moves.Act && !(act == Act.Follow && moves.Act == Act.Clash) || fresh || parried)
                 moves.Start(act);
             else
@@ -99,27 +99,21 @@ namespace RealmRun
                 moves.At = cut < quick ? 1.3 + cut / quick * 0.7 : Swing.Along(2, cut - quick, 0.1);
         }
 
-        double Ease => moves.Act == Act.Clash ? Snap : quick;
-
-        /// <summary>The whole of him is in it.</summary>
-        public void Play(Person f) => f.Play(moves.Swing.Clip, moves.Swing.Time(moves.At), Ease);
+        /// <summary>The whole of him is in it. His blade is there at once, and his legs follow.</summary>
+        public void Play(Person f) => f.Play(moves.Swing.Clip, moves.Swing.Time(moves.At), 0.12);
 
         /// <summary>His arms do it over whatever clip he plays. met: where the blades are against each other.</summary>
         public void Lead(Person f, Vec met)
         {
             var swing = moves.Swing;
             if (f.Move != swing.Clip)
-            {
                 f.Above(swing.Clip, swing.Time(moves.At));
-                f.Ease = Ease;
-            }
-            f.Lefty = swing.Two && swing.From < 0;
+            f.ArmsEase = moves.Act == Act.Clash ? Snap : quick;
             f.Grip = swing.Two ? 1 : 0;
+            f.Gaze = 0.6;
             f.Aimed = moves.Act == Act.Clash ? 1 : 0;
             f.Through = met;
-            bool cutting = moves.Act == Act.Strike && moves.At > 1 && moves.At < 3;
-            f.TrailRight = cutting && !f.Lefty;
-            f.TrailLeft = cutting && f.Lefty;
+            f.TrailRight = moves.Act == Act.Strike && moves.At > 1 && moves.At < 3;
         }
     }
 }

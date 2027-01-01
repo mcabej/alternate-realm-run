@@ -28,7 +28,8 @@ namespace RealmRun
                 Air,
                 Slid,
                 Won,
-                Dodge;
+                Dodge,
+                Up = 9; // seconds since he was on his back
             public Foe Foe;
             public int Aside;
             public readonly HeroArms Arms = new HeroArms();
@@ -41,6 +42,9 @@ namespace RealmRun
             }
         }
 
+        const double rise = 0.26, // seconds from the end of a slide to his next stride
+            footing = 0.93; // where in the run that is: the clip ends in it, and a jump comes down in it, left foot first
+
         readonly Pen pen;
         readonly Cast cast;
         readonly Debris debris;
@@ -49,6 +53,7 @@ namespace RealmRun
         readonly HookChain chain = new HookChain();
         HeroStance me; // nothing until you have been seen
         bool cutLeft;
+        double strides;
 
         public HeroLook(Pen pen, Cast cast, Debris debris, CameraWork camera, Clash clash)
         {
@@ -59,8 +64,8 @@ namespace RealmRun
             this.clash = clash;
         }
 
-        /// <summary>Steps taken, two to each whole number, so a foot lands at every half.</summary>
-        public double Steps { get; private set; }
+        /// <summary>How often a foot of his came down on the run. Even: the left one.</summary>
+        public int Steps { get; private set; }
 
         /// <summary>How far he sinks into his knees as he lands.</summary>
         public double Dip => me.Bend * me.Hard * 0.3;
@@ -133,7 +138,7 @@ namespace RealmRun
             chain.Pass(cast.Time.Real);
             var m = me ?? (me = new HeroStance(s.You.X));
             bool run = s.Mode == Mode.Run,
-                fight = s.Fight != null,
+                fight = s.Fight != null && s.Mode != Mode.Win,
                 onWall = s.You.Wall != 0,
                 lifted = s.You.Carried,
                 air = !s.You.Grounded && !onWall && !lifted;
@@ -168,12 +173,23 @@ namespace RealmRun
                 d = s.You.D + m.Oz - m.Slip,
                 y = s.You.Y;
 
-            bool striding = run && !air && !sliding && !lifted;
+            bool low = m.Slid > 0 && !sliding && run && !air && !lifted;
+            m.Up =
+                low ? 0
+                : sliding || air || lifted || !run ? 9
+                : m.Up + dt;
+            bool rising = m.Up < rise; // out of a slide he pushes himself up off his hand and over his front foot
+            bool striding = run && !air && !sliding && !lifted && !rising;
+            if (rising || run && air)
+                strides = Math.Floor(strides) + footing;
             double stride = 3.1 + s.You.Speed * 0.16,
-                was = Steps;
+                was = strides;
             if (striding)
-                Steps += s.You.Speed * dt / stride;
-            if (striding && !onWall && Math.Abs(m.Vx) > 5 && Math.Floor(Steps * 2) > Math.Floor(was * 2))
+                strides += s.You.Speed * dt / stride;
+            bool steps = striding && Math.Floor(strides * 2) > Math.Floor(was * 2);
+            if (steps)
+                Steps += ((int)Math.Floor(strides * 2) - Steps) % 2 == 0 ? 2 : 1;
+            if (steps && !onWall && Math.Abs(m.Vx) > 5)
                 debris.Dust(x, y, d + 0.3, 2, 2, s.You.Speed * 0.5);
             if (sliding && (m.Trail += dt) > 0.025)
             {
@@ -221,7 +237,7 @@ namespace RealmRun
                 pen.At(x, s.Mode == Mode.Lose ? Math.Max(y, 0) : y, d, m.Pitch, m.Yaw, m.Roll);
             var f = cast.Enter(this, Roles.Hero, pen.Base);
             f.Floor = floor;
-            f.Aloft = onWall;
+            f.Aloft = onWall || lifted; // what he is pulled up onto is above his feet for a while
             f.Rise = SlopeAt(s, floor);
             f.Hidden = s.Health.Safe > 0 && s.Time * 16 % 2 < 0.8 && s.Active; // blinks after a hit
             f.Right = Wielding.InHand(s.Gear.Weapon);
@@ -237,7 +253,7 @@ namespace RealmRun
                 : s.Mode == Mode.Win ? Act.Wait
                 : Act.Run;
             var arms = m.Arms;
-            arms.Pass(cast.Time, legs, clash.Hand, s.Gear.Weapon == Weapon.Hammer, fight);
+            arms.Pass(cast.Time, legs, clash.Hand, s.Gear.Weapon, fight);
             if (arms.Pushed > 0)
                 m.Slip = arms.Pushed;
             f.Cue = arms.Cue;
@@ -255,7 +271,7 @@ namespace RealmRun
                 return;
             }
             if (sliding)
-                f.Play(Clips.SlideIn, m.Slid < 0.15 ? 0.2 + m.Slid * 2 : Math.Min(0.6, 0.5 + (m.Slid - 0.15) * 0.2), 0.09);
+                f.Play(Clips.SlideIn, m.Slid < 0.26 ? 0.14 + m.Slid * 1.4 : Math.Min(0.6, 0.5 + (m.Slid - 0.26) * 0.2), 0.18);
             else if (duck)
                 f.Play(Clips.DodgeLeft, 0.12 + Math.Min(0.28, m.Slid * 2.4), 0.06);
             else if (lifted)
@@ -267,9 +283,14 @@ namespace RealmRun
                 else
                     f.Play(Clips.JumpDown, 0.5, 0.22);
             }
+            else if (rising)
+            {
+                f.Play(Clips.SlideOut, 0.15 + m.Up / rise * 0.35, 0.05);
+                f.Gaze = 0.5;
+            }
             else if (run)
             {
-                f.Play(Clips.Run, Clips.RunAt(Steps, stride), 0.14);
+                f.Play(Clips.Run, Clips.RunAt(strides, stride), 0.14);
                 f.Gaze = 0.5;
             }
             else if (s.Mode == Mode.Win && !arms.Busy)
@@ -277,11 +298,11 @@ namespace RealmRun
                 if (m.Won < 1.9)
                 {
                     f.Play(Clips.Cheer, m.Won, 0.25);
+                    f.Raised = Clamp(Math.Min(m.Won, 1.3 - m.Won) / 0.3, 0, 1);
                     if (m.Won > 1.1)
                     {
-                        f.Arms = Clips.AtEase;
-                        f.ArmsAt = m.Won;
-                        f.Ease = 0.4;
+                        f.Above(Clips.AtEase, m.Won);
+                        f.ArmsEase = 0.4;
                     }
                 }
                 else
@@ -296,20 +317,26 @@ namespace RealmRun
             }
             else
             {
-                f.Loop(Clips.Ready, s.Time * 1.2, 0.24);
+                Wielding.Stand(f, s.Gear.Weapon, s.Time);
                 f.Gaze = 0.4;
             }
 
             if (arms.Busy)
                 arms.Lead(f, clash.At);
-            else if (s.Gear.Weapon == Weapon.Hammer && !fight)
-                f.Rest = 1;
             else if (fight && !duck)
                 Wielding.OnGuard(f, s.Gear.Weapon, s.Time);
             else if (run && !sliding)
-                Wielding.Carry(f, s.Gear.Weapon, Steps, air || lifted);
+                Wielding.Carry(f, s.Gear.Weapon, s.Time);
             if (m.Land > 0)
-                f.Sink = m.Bend * 0.3 * m.Hard;
+                f.Sink =
+                    m.Bend
+                    * (
+                        run ? 0.16
+                        : m.Dodge > 0 ? 0.12
+                        : 0.3
+                    )
+                    * m.Hard
+                    * Math.Max(0, 1 - m.Slid / 0.08);
             if (m.Brake > 0 && fight && !arms.Busy)
                 f.Sink = Math.Max(f.Sink, Math.Min(1, m.Brake * 5) * 0.16);
             if (s.Gear.Weapon == Weapon.Hook && chain.Out)

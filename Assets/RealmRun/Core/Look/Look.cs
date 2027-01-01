@@ -60,8 +60,8 @@ namespace RealmRun
             set => camera.Aspect = value;
         }
 
-        /// <summary>Steps you have taken, two to each whole number, so a foot lands at every half.</summary>
-        public double Steps => hero.Steps;
+        /// <summary>How often a foot of yours came down on the run. Even: the left one.</summary>
+        public int Steps => hero.Steps;
 
         /// <summary>Another run begins.</summary>
         public void Clear()

@@ -15,6 +15,11 @@ namespace RealmRun
         readonly List<object> gone = new List<object>();
         readonly Material shadow;
 
+        /// <summary>Who the hero looks like.</summary>
+        public PersonRole Hero = Roles.Hero;
+
+        Role Seen(Role r) => r == Roles.Hero ? Hero : r;
+
         public Troupe(Transform parent, ModelDrawer models)
         {
             this.parent = parent;
@@ -68,7 +73,7 @@ namespace RealmRun
                 p.Seen = false;
             foreach (var f in cast)
             {
-                if (on.TryGetValue(f.Who, out var p) && p.Role != f.Role)
+                if (on.TryGetValue(f.Who, out var p) && p.Role != Seen(f.Role))
                 {
                     Rest(p);
                     on.Remove(f.Who);
@@ -76,7 +81,8 @@ namespace RealmRun
                 }
                 if (p == null)
                 {
-                    p = Waiting(f.Role).Count > 0 ? Waiting(f.Role).Pop() : Make(f.Role);
+                    var waiting = Waiting(Seen(f.Role));
+                    p = waiting.Count > 0 ? waiting.Pop() : Make(Seen(f.Role));
                     on[f.Who] = p;
                     p.Show(true);
                 }

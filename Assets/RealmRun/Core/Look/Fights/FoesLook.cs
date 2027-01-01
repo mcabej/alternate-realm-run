@@ -169,6 +169,7 @@ namespace RealmRun
             if (o.Caught > 0) // your cut stops on his blade
             {
                 clash.Meet(who.Body.Apply(body.Shield.X, body.Shield.Y, body.Shield.Z));
+                body.Ward(who, clash.At);
                 who.Beat = time.Beat;
                 if (o.RingsAsHeld(time.Beat))
                     clash.Ring(true, 0);

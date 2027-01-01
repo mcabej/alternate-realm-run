@@ -10,6 +10,7 @@ namespace RealmRun
     sealed class Transition
     {
         readonly Settle[] settles;
+        readonly float[] same;
         readonly Quaternion[] last,
             before;
         Vector3 hipsLast,
@@ -20,15 +21,26 @@ namespace RealmRun
         public Transition(int bones)
         {
             settles = new Settle[bones];
+            same = new float[bones];
             last = new Quaternion[bones];
             before = new Quaternion[bones];
         }
 
-        /// <summary>
-        /// pose, hips: how the clip has him, changed into how he is. turned: this is another clip than a frame ago. ease: the seconds he gets for
-        /// that. fresh: he was not there a frame ago. dt: 0 while nothing moves.
-        /// </summary>
+        /// <summary>To another clip this bone goes from how it was seen, and not from how the clip before had it.</summary>
+        public void From(int bone, Quaternion seen) => before[bone] = last[bone] = seen;
+
+        /// <summary>All of him in as many seconds.</summary>
         public void Apply(Quaternion[] pose, ref Vector3 hips, bool turned, float ease, bool fresh, float dt)
+        {
+            Array.Fill(same, ease);
+            Apply(pose, ref hips, turned, same, fresh, dt);
+        }
+
+        /// <summary>
+        /// pose, hips: how the clip has him, changed into how he is. turned: this is another clip than a frame ago. eases: the seconds each bone gets
+        /// for that, the hips first. fresh: he was not there a frame ago. dt: 0 while nothing moves.
+        /// </summary>
+        public void Apply(Quaternion[] pose, ref Vector3 hips, bool turned, float[] eases, bool fresh, float dt)
         {
             if (fresh)
             {
@@ -44,11 +56,11 @@ namespace RealmRun
                     var was = before[i] * undo;
                     float earlier = 2 * Mathf.Atan2(Vector3.Dot(new Vector3(was.x, was.y, was.z), axis), was.w);
                     earlier = Mathf.Repeat(earlier + Mathf.PI, 2 * Mathf.PI) - Mathf.PI;
-                    settles[i] = Settle.Begin(axis, angle, earlier, lastStep, ease);
+                    settles[i] = Settle.Begin(axis, angle, earlier, lastStep, eases[i]);
                 }
                 Vector3 gap = hipsLast - hips,
                     way = gap.normalized;
-                hipsSettle = Settle.Begin(way, gap.magnitude, Vector3.Dot(hipsBefore - hips, way), lastStep, ease);
+                hipsSettle = Settle.Begin(way, gap.magnitude, Vector3.Dot(hipsBefore - hips, way), lastStep, eases[0]);
             }
             for (int i = 0; i < pose.Length; i++)
             {
@@ -74,7 +86,8 @@ namespace RealmRun
             lastStep = dt;
         }
 
-        static void Spin(Quaternion q, out Vector3 axis, out float angle)
+        /// <summary>A turn as an axis and an angle, the short way round.</summary>
+        public static void Spin(Quaternion q, out Vector3 axis, out float angle)
         {
             if (q.w < 0)
                 q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
