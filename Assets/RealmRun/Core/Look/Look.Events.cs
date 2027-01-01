@@ -9,7 +9,7 @@ namespace RealmRun
         // ---------- Things that just happened ----------
         double Off(double by) => (random() - 0.5) * by;
 
-        void Dust(double x, double y, double d, int n, double up = 2, double back = 0, double size = 0.13)
+        internal void Dust(double x, double y, double d, int n, double up = 2, double back = 0, double size = 0.13)
         {
             for (int i = 0; i < n; i++)
             {
@@ -87,7 +87,7 @@ namespace RealmRun
 
         bool cutLeft;
 
-        void Shake(double by) => shake = Math.Max(shake, by);
+        internal void Shake(double by) => shake = Math.Max(shake, by);
 
         public void Seen(Run s, GameEvent e)
         {
@@ -200,29 +200,7 @@ namespace RealmRun
                     }
                     break;
                 case EventKind.Swing:
-                    if (e.Blow == BlowKind.Slam)
-                    {
-                        Shake(0.2);
-                        if (!e.Flag && s.Fight?.Front != null)
-                            Dust(s.Fight.Front.X, 0, s.You.D + 0.7, 10, 3, 0, 0.16);
-                    }
-                    if (e.Flag)
-                    {
-                        Shake(0.32);
-                        var f = s.Fight;
-                        Dust(
-                            f == null ? 0
-                                : f.Attack != null ? f.Attack.Aim
-                                : f.Front != null ? f.Front.X
-                                : 0,
-                            0,
-                            s.You.D + 1.6,
-                            18,
-                            4,
-                            0,
-                            0.2
-                        );
-                    }
+                    e.Blow.Look.Land(this, s, e.Flag);
                     break;
                 case EventKind.Break:
                     punch = 0.2;

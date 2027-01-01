@@ -45,6 +45,9 @@ namespace RealmRun
         /// <summary>He has seen you and you are still ahead of him. away: metres until you reach him. soon: seconds.</summary>
         internal abstract void Come(Crowd crowd, double away, double soon, double dt);
 
+        /// <summary>He may be given any Mood, a duel among them, and knows what to do in it.</summary>
+        internal virtual bool Moody => false;
+
         /// <summary>For the dev menu: he lets go of whatever he was about to do to you.</summary>
         public virtual void Calm() { }
 
@@ -60,10 +63,10 @@ namespace RealmRun
         /// <summary>What you hear as he is cut down. x: where he is across the hall.</summary>
         internal abstract void Dies(Ears ears, double x);
 
-        /// <summary>Run close enough past him and you cut him down.</summary>
+        /// <summary>Run close enough past him and you cut him down, unless he blocks it.</summary>
         internal override void Meet(Run run, double away, double gap, double dt)
         {
-            if (InReach(run, away, gap))
+            if (InReach(run, away, gap) && !(Mood == Mood.Block && run.Duels.Clash(this)))
                 run.Cutter.Cut(this);
         }
 

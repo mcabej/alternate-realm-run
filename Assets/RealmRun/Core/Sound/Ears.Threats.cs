@@ -54,21 +54,22 @@ namespace RealmRun
                 threat = new Threat();
             }
             threat.Left = left; // a lesson has just slowed time down, so his swing starts again
-            bool red = b.Kind != BlowKind.Cut,
-                leap = b.Far && b.Kind == BlowKind.Slam;
-            if (red && !threat.Warned)
-                threat.Warned = Ahead(Cues.Warn, left, dt, 0, 0);
+            var sound = b.Kind.Sound;
+            if (sound.Warning != null && !threat.Warned)
+                threat.Warned = Ahead(sound.Warning, left, dt, 0, 0);
             if (!threat.Called && left < 0.46)
             {
                 threat.Called = true;
                 b.Foe.Voice.Strains(this, x, f.Attack.Flurry > 0 ? 0.6 : 1);
             }
             if (!threat.Swung)
-                threat.Swung = Ahead(b.Far && !leap ? Cues.Wave : b.Foe.Voice.Swing, left, dt, red && !b.Far ? -3 : 0, x);
-            if (b.Kind == BlowKind.Slam && !threat.Landed && left < dt)
+                threat.Swung = Ahead(sound.Swing(b), left, dt, sound.Warning != null && !b.Far ? -3 : 0, x);
+            if (!threat.Landed && left < dt)
             {
                 threat.Landed = true;
-                Say(leap ? b.Foe.Voice.Landing : Cues.Slam, 0, x, delay: Math.Max(0, left));
+                var lands = sound.Landing(b);
+                if (lands != null)
+                    Say(lands, 0, x, delay: Math.Max(0, left));
             }
         }
 

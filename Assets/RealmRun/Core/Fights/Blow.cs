@@ -1,14 +1,5 @@
 namespace RealmRun
 {
-    /// <summary>A Cut can be parried. The others are red: jump a Low one, slide under a High one, step off a Slam.</summary>
-    public enum BlowKind
-    {
-        Cut,
-        Low,
-        High,
-        Slam,
-    }
-
     // Beaten: you were out of its way as it landed
     public sealed class Blow
     {
@@ -17,5 +8,11 @@ namespace RealmRun
         public bool Far,
             Beaten;
         public double After;
+
+        /// <summary>He throws it from down the hall and comes flying in with it.</summary>
+        public bool Leaps => Far && Kind.Leaps;
+
+        /// <summary>He throws it from down the hall and stays there.</summary>
+        public bool IsWave => Far && !Kind.Leaps;
     }
 }

@@ -34,6 +34,7 @@ namespace RealmRun
         public void Break(Foe e)
         {
             e.Guard = 0;
+            e.Y = 0;
             fight.StepUp(e);
             fight.Attack = null;
             fight.Combo = new Combo { Foe = e, Left = e.BrokenFor };

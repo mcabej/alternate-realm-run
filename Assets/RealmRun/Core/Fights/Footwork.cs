@@ -11,7 +11,7 @@ namespace RealmRun
         public static void LeapIn(Foe e, Fight fight, Runner you, double dt)
         {
             var a = fight.Attack;
-            if (a != null && a.Now.Kind == BlowKind.Slam && a.Left < LeapTime)
+            if (a != null && a.Now.Leaps && a.Left < LeapTime)
             {
                 double p = Clamp(1 - a.Left / LeapTime, 0, 1);
                 e.X = Lerp(e.X, a.Aim, p);

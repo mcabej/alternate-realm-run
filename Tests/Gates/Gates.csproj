@@ -10,6 +10,8 @@
   <ItemGroup>
     <Compile Include="Gates.cs" />
     <Compile Include="Ahead.cs" />
+    <Compile Include="Habit.cs" />
+    <Compile Include="Sparring.cs" />
     <Compile Include="$(Core)/**/*.cs" />
   </ItemGroup>
 </Project>

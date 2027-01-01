@@ -155,33 +155,10 @@ static class BossPace
                     wrong = dice.NextDouble() < p.Wrong;
                     did = false;
                 }
-                if (
-                    b != null
-                    && !did
-                    && left
-                        <= (
-                            b.Kind == BlowKind.Cut ? 0.05
-                            : b.Kind == BlowKind.Slam ? 0.42
-                            : 0.2
-                        ) + off
-                )
+                if (b != null && !did && left <= Habit.Against(b).Before + off)
                 {
                     did = true;
-                    if (wrong)
-                    {
-                        if (b.Kind == BlowKind.Low)
-                            s.Slide();
-                        else if (b.Kind == BlowKind.High)
-                            s.Jump();
-                    }
-                    else if (b.Kind == BlowKind.Cut)
-                        s.Tap();
-                    else if (b.Kind == BlowKind.Low)
-                        s.Jump();
-                    else if (b.Kind == BlowKind.High)
-                        s.Slide();
-                    else
-                        s.You.TargetX = a.Aim + (a.Aim > 0 ? -1.7 : 1.7);
+                    Habit.Against(b).Act(s, wrong);
                 }
                 if (b == null)
                     s.You.TargetX = 0;
