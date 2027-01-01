@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,14 +8,20 @@ using RealmRun;
 /// <summary>A copy of a run to try things out in, without the run itself noticing. It has only what is close enough to matter on the run.</summary>
 static class Ahead
 {
-    const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     static readonly Func<object, object> clone =
-        (Func<object, object>)typeof(object).GetMethod("MemberwiseClone", Any).CreateDelegate(typeof(Func<object, object>));
+        (Func<object, object>)
+            typeof(object)
+                .GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic)
+                .CreateDelegate(typeof(Func<object, object>));
+
+    // These never change while you run. Everything else a run can reach gets a copy of its own
+    static readonly Type[] shared = { typeof(string), typeof(GateTuning), typeof(Hunter), typeof(Realm) };
     static readonly ConcurrentDictionary<Type, FieldInfo[]> parts = new ConcurrentDictionary<Type, FieldInfo[]>();
 
     public static Run Of(Run run)
     {
         var near = new Course { End = run.Course.End, Asleep = run.Course.Asleep };
+        var done = new Dictionary<object, object>(ReferenceEqualityComparer.Instance) { [run.Course] = near };
         near.Pits.AddRange(run.Course.Pits);
         near.Decks.AddRange(run.Course.Decks);
         for (int n = run.First; n < run.Course.Items.Count; n++)
@@ -25,35 +30,37 @@ static class Ahead
             if (i.D > run.You.D + run.You.Speed * 1.7 + 6)
                 break;
             if (!i.Done && !(i is Arena))
-                near.Items.Add((Item)clone(i));
+                near.Items.Add((Item)Copy(i, done));
         }
-        var copy = (Run)Copy(run, new Dictionary<object, object>(ReferenceEqualityComparer.Instance) { [run.Course] = near });
+        var copy = (Run)Copy(run, done);
         copy.First = 0;
         return copy;
     }
 
     static object Copy(object old, Dictionary<object, object> done)
     {
-        if (done.TryGetValue(old, out var made))
-            return made;
-        if (old is IList list)
-        {
-            var same = (IList)Activator.CreateInstance(old.GetType());
-            done[old] = same;
-            foreach (var x in list)
-                same.Add(x);
-            return same;
-        }
-        var copy = done[old] = clone(old);
-        foreach (var part in parts.GetOrAdd(old.GetType(), Parts))
-            if (part.GetValue(old) is object value)
-                part.SetValue(copy, Copy(value, done));
+        if (old == null || shared.Any(s => s.IsInstanceOfType(old)))
+            return old;
+        if (done.TryGetValue(old, out var copy))
+            return copy;
+        copy = done[old] = clone(old);
+        if (copy is object[] list)
+            for (int i = 0; i < list.Length; i++)
+                list[i] = Copy(list[i], done);
+        else if (!(copy is Array))
+            foreach (var part in parts.GetOrAdd(old.GetType(), Parts))
+                part.SetValue(copy, Copy(part.GetValue(old), done));
         return copy;
     }
 
-    // Everything a run holds gets a copy of its own, but for what never changes while you run
-    static FieldInfo[] Parts(Type type) =>
-        type.GetFields(Any).Where(f => f.FieldType.IsClass && !shared.Any(s => s.IsAssignableFrom(f.FieldType))).ToArray();
-
-    static readonly Type[] shared = { typeof(string), typeof(GateTuning), typeof(Hunter), typeof(Realm) };
+    static FieldInfo[] Parts(Type type)
+    {
+        var found = new List<FieldInfo>();
+        for (; type != null; type = type.BaseType)
+            found.AddRange(
+                type.GetFields(BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic)
+                    .Where(f => !f.FieldType.IsValueType)
+            );
+        return found.ToArray();
+    }
 }

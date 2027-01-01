@@ -11,8 +11,8 @@ namespace RealmRun
         const double FightWidth = 3.1; // how far to the side you can go in a fight
 
         public double D { get; set; }
-        public double TargetX,
-            Speed;
+        public double TargetX;
+        public double Speed { get; internal set; }
         public double X { get; private set; }
         public double Y { get; private set; }
         public double UpSpeed { get; private set; }
