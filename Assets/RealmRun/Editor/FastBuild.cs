@@ -22,6 +22,9 @@ namespace RealmRun
         {
             bool releaseLto = HasFlag("-releaseLto");
             bool development = HasFlag("-development");
+            // Staging is the playtest build on the apps box; it defines REALMRUN_STAGING so developer tooling
+            // can be compiled in there and left out of live. Set for this build only, never saved to the project.
+            bool staging = HasFlag("-staging");
             string buildPath = GetArg("-customBuildPath") ?? GetArg("-buildPath");
             string buildVersion = GetArg("-buildVersion");
             string androidVersionCode = GetArg("-androidVersionCode");
@@ -91,9 +94,10 @@ namespace RealmRun
                 target = target,
                 targetGroup = group,
                 options = development ? BuildOptions.Development : BuildOptions.None,
+                extraScriptingDefines = staging ? new[] { "REALMRUN_STAGING" } : null,
             };
 
-            Debug.Log($"[FastBuild] Building {target} -> {buildPath} (releaseLto={releaseLto}, dev={development})");
+            Debug.Log($"[FastBuild] Building {target} -> {buildPath} (releaseLto={releaseLto}, dev={development}, staging={staging})");
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
 

@@ -1,6 +1,8 @@
 # Builds the game on GitHub Actions:
-# - Push to master: fast WebGL build -> GitHub Pages.
-# - Manual run (Actions tab) or version tag (v*): can also build Android APK and/or release-LTO WebGL.
+# - Push to master: fast staging WebGL build (REALMRUN_STAGING) -> artifact staging-web, which app-follow on
+#   agent-007 puts on the playtest site, https://alternate-realm-run.joshmccabe.dev. Live is not touched.
+# - Version tag (v*), or a manual run with publish_live: release build (no staging define) -> GitHub Pages (live).
+# - Manual run (Actions tab) or version tag: can also build the Android APK and/or release-LTO WebGL.
 # Needs two repository secrets, UNITY_EMAIL and UNITY_PASSWORD, for a Unity account with a Personal license.
 name: Build and deploy
 
@@ -22,12 +24,18 @@ on:
         description: 'Use DiskSizeLTO for smallest WebGL download (slower build)'
         type: boolean
         default: false
+      publish_live:
+        description: 'Promote to live (GitHub Pages) instead of updating staging'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# Live shares the group with publish-pages.yml, so only one Pages deploy runs at a time.
+# Staging has its own, so a newer staging build replaces an older one without ever cancelling a live deploy.
 concurrency:
-  group: deploy
+  group: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.publish_live) && 'deploy' || 'staging' }}
   cancel-in-progress: true
 
 jobs:
@@ -54,15 +62,29 @@ jobs:
         with:
           targetPlatform: WebGL
           buildMethod: RealmRun.FastBuild.BuildWebGL
-          customParameters: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.release_lto) && '-releaseLto' || '' }}
+          customParameters: >-
+            ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.release_lto) && '-releaseLto' || '' }}
+            ${{ !(startsWith(github.ref, 'refs/tags/v') || inputs.publish_live) && '-staging' || '' }}
 
-      - uses: actions/upload-pages-artifact@v5
+      - name: Keep it for staging
+        if: ${{ !(startsWith(github.ref, 'refs/tags/v') || inputs.publish_live) }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: staging-web
+          path: build/WebGL/WebGL
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Keep it for live
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publish_live }}
+        uses: actions/upload-pages-artifact@v5
         with:
           path: build/WebGL/WebGL
 
   pages:
     name: Put it on GitHub Pages
     needs: web
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_live
     runs-on: ubuntu-latest
     permissions:
       pages: write
