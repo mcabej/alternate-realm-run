@@ -252,7 +252,7 @@ namespace RealmRun
                 case Act.Strike:
                     m.At =
                         i.Due <= 0 ? Along(2, -i.Due, 0.09)
-                        : swing == Pounce ? 2 - left / Springs
+                        : swing.Springs ? 2 - left / Springs
                         : 1 + go;
                     break;
                 case Act.Follow:

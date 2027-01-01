@@ -13,7 +13,7 @@ namespace RealmRun
             HeavyBack = new Swing(Clips.HeavyBack, -1, 0, 0.38, 0.60, 0.71) { Two = true, Point = new Vec(-0.58, 1.87, -0.8) },
             Slam = new Swing(Clips.Slam, 1, 0, 0.50, 0.74, 0.83) { Two = true, Point = new Vec(0.06, 2.56, -0.6) },
             Leap = new Swing(Clips.Leap, 1, 0.3, 0.96, 1.25, 1.33) { Point = new Vec(-0.32, 2.3, -1.04) },
-            Pounce = new Swing(Clips.Leap, 1, 0.1, 0.46, 1.25, 1.33) { Point = new Vec(-0.32, 2.3, -1.04) }, // Leap starts in the air, Pounce on his feet
+            Pounce = new Swing(Clips.Leap, 1, 0.1, 0.46, 1.25, 1.33) { Springs = true, Point = new Vec(-0.32, 2.3, -1.04) }, // Leap starts in the air, Pounce on his feet
             PairRight = new Swing(Clips.Pair, 1, 0, 0.23, 0.38, 0.46) { Point = new Vec(0.1, 2.25, -0.1) },
             PairLeft = new Swing(Clips.Pair, -1, 0.42, 0.50, 0.67, 0.75) { Point = new Vec(0.13, 1.9, -0.19) },
             PairThrust = new Swing(Clips.Pair, 1, 0.8, 1.10, 1.23, 1.30) { Point = new Vec(0.3, 1.05, 0.81) },
