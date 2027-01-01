@@ -1,0 +1,2 @@
+import bpy,sys,os; import numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from parts import pixels
+d=sys.argv[-1]+'/out/'; n=sys.argv[sys.argv.index('--')+2:-1]; ims=[pixels(bpy.data.images.load(d+x+'_look.png')) for x in n][::-1]; g=np.concatenate(ims,0); r=bpy.data.images.new('r',g.shape[1],g.shape[0],alpha=False); r.pixels.foreach_set(g.ravel()); r.filepath_raw=d+sys.argv[sys.argv.index('--')+1]+'.png'; r.file_format='PNG'; r.save()

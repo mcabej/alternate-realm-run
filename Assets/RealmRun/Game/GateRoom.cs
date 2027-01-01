@@ -21,7 +21,7 @@ namespace RealmRun
         const float Through = 0.86f;
         public readonly Pen Pen = new Pen();
         public readonly List<Figure> Cast = new List<Figure>();
-        readonly Person hero = new Person { Role = Roles.Hero, Away = true };
+        readonly Person hero = new Person();
         double time,
             step,
             landed = 9,

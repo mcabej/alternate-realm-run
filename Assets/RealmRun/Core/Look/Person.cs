@@ -8,7 +8,8 @@ namespace RealmRun
     {
         // what his upper half does instead, if there is any. Seconds into the clip
         public Clip Arms;
-        public double ArmsAt;
+        public double ArmsAt,
+            ArmsEase; // the same as Ease, if it is faster or slower than his legs
 
         // Planted: a foot on the floor stays where it is. Sink: how far his hips drop
         public bool Planted;
@@ -19,10 +20,9 @@ namespace RealmRun
             Nod,
             Gaze; // on top of the clip: the chest turned to his left, forward and to his right, the head down, and how much he keeps looking ahead
 
-        // what is in each hand. Lefty: the clip is a mirror, so his left hand leads on a weapon for two
+        // what is in each hand
         public HeldModel Left,
             Right;
-        public bool Lefty;
         public double Grip; // 1: both hands are on it
 
         // EdgeRight: which way the knuckles of his right hand face, and with them the edge of what it holds. Nothing: however the clip has it. Hold: 1 takes a hand out of the clip and puts it in this spot, with what it holds pointing that way
@@ -33,13 +33,12 @@ namespace RealmRun
             EdgeRight;
         public double HoldLeft,
             HoldRight;
-        public bool Near; // that spot for his right hand is measured from his chest instead of from the floor he stands on, so it dips and leans along with him
         public bool Stuck; // that spot stays where it is while he goes past, so his hand follows it at once
-        public double Rest; // 1: what is in his right hand lies on that shoulder, and goes wherever the shoulder goes
 
         // 1: his blade passes through this spot, wherever the clip has it. Other: the one in his left hand
         public Vec Through;
         public double Aimed;
+        public double Raised; // how far he points what is in his right hand at the sky, as far as his wrist goes. The clip he cheers with has an empty hand
         public bool Other;
         public double Long; // stretches what he holds
 
@@ -48,15 +47,15 @@ namespace RealmRun
             TrailRight;
         public int Trail;
 
-        internal override void Clear()
+        public override void Clear()
         {
             base.Clear();
             Arms = null;
             Left = Right = null;
             HandLeft = HandRight = AimLeft = AimRight = EdgeRight = Through = default;
-            ArmsAt = Sink = Twist = Bow = Side = Nod = Gaze = Grip = HoldLeft = HoldRight = Rest = Aimed = 0;
+            ArmsAt = Sink = Twist = Bow = Side = Nod = Gaze = Grip = HoldLeft = HoldRight = Aimed = Raised = ArmsEase = 0;
             Long = 1;
-            Planted = Lefty = Near = Stuck = Other = TrailLeft = TrailRight = false;
+            Planted = Stuck = Other = TrailLeft = TrailRight = false;
             Trail = Palette.Steel;
         }
 
