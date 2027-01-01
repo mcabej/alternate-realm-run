@@ -17,8 +17,8 @@ namespace RealmRun
             Weapon("Sword", 1);
             Weapon("Hammer", 1);
             Weapon("Hook", 1);
-            Face(Role.Hero, 0.52f, -24);
-            Face(Role.King, 0.56f, 24);
+            Face("Hero", 0.52f, -24);
+            Face("King", 0.56f, 24);
             Letters();
             AssetDatabase.Refresh();
         }
@@ -162,11 +162,11 @@ namespace RealmRun
             return points.ToArray();
         }
 
-        static void Face(Role role, float high, float side)
+        static void Face(string role, float high, float side)
         {
             var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role));
             var skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
-            skin.sharedMaterial = Dress(role.ToString(), 0, Color.white);
+            skin.sharedMaterial = Dress(role, 0, Color.white);
             body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             Transform Bone(string n) => body.GetComponentsInChildren<Transform>().First(t => t.name == n);
             var left = Bone("thighL").position - Bone("thighR").position;

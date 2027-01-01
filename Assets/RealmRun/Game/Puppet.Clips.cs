@@ -20,7 +20,7 @@ namespace RealmRun
                     foreach (var c in Resources.LoadAll<AnimationClip>("Moves"))
                         clips[c.name] = c;
                 }
-                var made = AnimationClipPlayable.Create(graph, clips[Clips.FileOf(clip)]);
+                var made = AnimationClipPlayable.Create(graph, clips[clip.Take]);
                 made.SetApplyFootIK(false);
                 made.SetApplyPlayableIK(false);
                 n = inputs[clip] = mixer.AddInput(made, 0);

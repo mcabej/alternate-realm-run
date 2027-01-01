@@ -39,12 +39,12 @@ namespace RealmRun
             bool aside = Math.Abs(MovedX) > Math.Abs(MovedD) * 1.4;
             var way = aside
                 ? MovedX > 0
-                    ? Clip.StrafeLeft
-                    : Clip.StrafeRight
+                    ? Clips.StrafeLeft
+                    : Clips.StrafeRight
                 : MovedD > 0
-                    ? Clip.Back
-                    : Clip.Jog;
-            f.Play(way, (Steps - Math.Floor(Steps)) * Clips.LengthOf(way), 0.18);
+                    ? Clips.Back
+                    : Clips.Jog;
+            f.Play(way, (Steps - Math.Floor(Steps)) * way.Length, 0.18);
             f.Planted = false;
         }
     }

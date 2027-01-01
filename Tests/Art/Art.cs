@@ -9,15 +9,15 @@ using System.Threading.Tasks;
 using RealmRun;
 
 /// <summary>
-/// Every part the code names is there to be drawn: the mesh in its file, the picture in Textures, and the part itself in a list that is got
-/// ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, and nothing may be drawn that was not ready. Unity would only
+/// Every part, everybody and every clip the code names is there to be drawn: the mesh in its file, the picture in Textures, the take as long
+/// as the code says, and the part or the person in a list that is got ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, and nothing may be drawn that was not ready. Unity would only
 /// say so once somebody sees the gap.
 /// dotnet run -c Release
 /// </summary>
 static class ArtTest
 {
     static readonly string resources = Find("Assets/RealmRun/Resources");
-    static readonly Dictionary<string, ILookup<string, string>> files = new Dictionary<string, ILookup<string, string>>();
+    static readonly Dictionary<string, Fbx> files = new Dictionary<string, Fbx>();
     static readonly HashSet<string> wrong = new HashSet<string>();
 
     static int Main()
@@ -29,16 +29,28 @@ static class ArtTest
             There(realm.GetType().Name, part);
 
         var ready = Parts.All.Concat(Realms.All.SelectMany(r => r.MadeOf)).ToHashSet();
-        foreach (var (name, part) in Named())
+        foreach (var (name, part) in Named<Part>())
             if (!ready.Contains(part))
                 Wrong($"{name} is not in Parts.All or in what its realm is MadeOf");
+        var roles = Realms.All.SelectMany(r => r.Cast).Append(Roles.Hero).ToHashSet();
+        foreach (var (name, role) in Named<Role>())
+            if (!roles.Contains(role))
+                Wrong($"{name} is in no realm's Cast");
+        foreach (var role in roles)
+            There(role);
+        foreach (var (name, clip) in Named<Clip>())
+            There(name, clip);
         foreach (var realm in Realms.All)
         {
             Parallel.For(0, Tuning.Gates.Length, tier => Play(realm, realm, tier, $"gate {Tuning.Gates[tier].Name}"));
             Parallel.ForEach(realm.Kit.Pieces.Concat(realm.Kit.Duels), p => Play(realm, new OnePiece(realm, p, false), 0, p.Name));
             Play(realm, new EveryFight(realm), 0, "a fight with everybody");
         }
-        Console.WriteLine(wrong.Count == 0 ? $"{ready.Count} parts, and all of them are there" : $"{wrong.Count} things are wrong");
+        Console.WriteLine(
+            wrong.Count == 0
+                ? $"{ready.Count} parts and {roles.Count} kinds of people, and all of them are there"
+                : $"{wrong.Count} things are wrong"
+        );
         return wrong.Count == 0 ? 0 : 1;
     }
 
@@ -47,6 +59,7 @@ static class ArtTest
     {
         const double dt = 1 / 60.0;
         var ready = Parts.All.Concat(realm.MadeOf).ToHashSet();
+        var cast = realm.Cast.Append(Roles.Hero).ToHashSet();
         var run = new Run(tier, (Weapon)((tier + what.Length) % 3), (uint)tier + 1, null, to);
         var look = new Look(new Random(tier).NextDouble);
         var player = new GateTest.Player
@@ -76,17 +89,36 @@ static class ArtTest
             foreach (var part in look.Pen.Models.Select(m => m.Part).Concat(look.Cast.SelectMany(f => new Part[] { f.Left, f.Right })))
                 if (part != null && !ready.Contains(part))
                     Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
+            foreach (var f in look.Cast)
+                if (!cast.Contains(f.Role))
+                    Wrong($"{realm.GetType().Name} has a {f.Role} in it, who is not in its Cast");
         }
         if (!Over())
             Wrong($"nobody got to the end of {what} in {realm.GetType().Name}, so what comes there was not looked at");
     }
 
-    static IEnumerable<(string, Part)> Named() =>
-        from type in typeof(Part).Assembly.GetTypes()
+    static IEnumerable<(string, T)> Named<T>() =>
+        from type in typeof(T).Assembly.GetTypes()
         where !type.ContainsGenericParameters
         from field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-        where typeof(Part).IsAssignableFrom(field.FieldType)
-        select ($"{type.Name}.{field.Name}", (Part)field.GetValue(null));
+        where typeof(T).IsAssignableFrom(field.FieldType)
+        select ($"{type.Name}.{field.Name}", (T)field.GetValue(null));
+
+    static void There(Role role)
+    {
+        if (!In("Models/" + role.Name).There)
+            Wrong($"there is no Models/{role.Name}.fbx");
+        Picture(role.Name, role.Name);
+    }
+
+    static void There(string name, Clip clip)
+    {
+        string take = clip.Take.Replace(" mirrored", ""); // ArtImport makes those itself
+        if (!In("Moves/Moves").Takes.TryGetValue(take, out double length))
+            Wrong($"there is no take called {take} in Moves/Moves.fbx for {name}");
+        else if (Math.Abs(length - clip.Length) > 0.001)
+            Wrong($"{name} says it takes {clip.Length} seconds, and {take} takes {length:0.000}");
+    }
 
     static void There(string list, Part part)
     {
@@ -97,7 +129,7 @@ static class ArtTest
         }
         if (part is Model m)
         {
-            int many = MeshesIn(m.File)[m.Name].Count();
+            int many = In("Models/" + m.File).Meshes.GetValueOrDefault(m.Name);
             if (many != 1)
                 Wrong($"there are {many} meshes called {m.Name} in Models/{m.File}.fbx");
             Picture(m.Name, m.Picture);
@@ -120,19 +152,7 @@ static class ArtTest
     static string Named(string file, string folder) =>
         Path.ChangeExtension(Path.GetRelativePath(Path.Combine(resources, folder), file), null).Replace('\\', '/');
 
-    static ILookup<string, string> MeshesIn(string file)
-    {
-        if (files.TryGetValue(file, out var names))
-            return names;
-        string path = Path.Combine(resources, "Models", file + ".fbx");
-        // How a binary fbx writes down a mesh
-        return files[file] = !File.Exists(path)
-            ? new string[0].ToLookup(n => n)
-            : Regex
-                .Matches(Encoding.Latin1.GetString(File.ReadAllBytes(path)), "([\\w. -]+)\0\u0001ModelS\u0004\0\0\0Mesh")
-                .Select(m => m.Groups[1].Value)
-                .ToLookup(n => n);
-    }
+    static Fbx In(string file) => files.TryGetValue(file, out var f) ? f : files[file] = new Fbx(Path.Combine(resources, file + ".fbx"));
 
     static void Wrong(string what)
     {

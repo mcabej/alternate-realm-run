@@ -194,8 +194,8 @@ static class SameTest
                 Vec v => Mix(h, v),
                 Mat v => Mix(h, v),
                 bool v => Mix(h, v ? 1 : 0),
-                var v when field.Name == "Left" || field.Name == "Right" => Mix(h, Name(v)),
-                var v => Mix(h, Convert.ToUInt64(v)),
+                int v => Mix(h, (ulong)v),
+                var v => Mix(h, Name(v)),
             };
         var s = look.Shot;
         return Mix(Mix(Mix(Mix(Mix(h, s.Position), s.Right), s.Up), s.Back), s.Fov);

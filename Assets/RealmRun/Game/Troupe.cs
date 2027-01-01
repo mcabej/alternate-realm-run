@@ -19,51 +19,41 @@ namespace RealmRun
         {
             this.parent = parent;
             this.models = models;
-            shadow = new Material(Resources.Load<Shader>("Shadow"));
-            shadow.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            // ready before the run, so nothing stutters
-            foreach (Role r in Enum.GetValues(typeof(Role)))
-            {
-                resting[r] = new Stack<Puppet>();
-                for (
-                    int i = 0;
-                    i
-                        < (
-                            r == Role.Grunt ? 8
-                            : r == Role.Blade ? 4
-                            : r == Role.Twin ? 3
-                            : r == Role.Hero || r == Role.King ? 1
-                            : 2
-                        );
-                    i++
-                )
-                    Rest(Make(r));
-            }
+            shadow = Materials.Shadow();
+            shadow.enableInstancing = false;
+            Ready(new[] { Roles.Hero });
         }
 
-        Puppet Make(Role r)
+        /// <summary>Makes as many of everybody as are often in sight at once.</summary>
+        public void Ready(IEnumerable<Role> roles)
         {
-            if (!dress.TryGetValue(r, out var set))
+            foreach (var role in roles)
+                if (!resting.ContainsKey(role))
+                    for (int i = 0; i < role.Many; i++)
+                        Rest(Make(role));
+        }
+
+        Puppet Make(Role role)
+        {
+            if (!dress.TryGetValue(role, out var set))
             {
-                var m = new Material(Resources.Load<Material>("Figure"))
-                {
-                    mainTexture = Resources.Load<Texture2D>("Textures/" + r),
-                    enableInstancing = false,
-                };
-                m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f));
-                m.SetFloat("_Fire", 0.45f);
-                m.SetColor("_Edge", r == Role.Hero ? new Color(0.30f, 0.78f, 1.05f) : new Color(1.45f, 1.15f, 0.95f));
-                m.SetFloat("_Lift", r == Role.Hero ? 1.3f : 2.4f); /* by night he is edged in ice and everybody else in bone */
-                PartMaker.Air(m);
-                dress[r] = set = new[] { m, shadow };
+                dress[role] = set = new[] { Materials.Of(role.Finish, role.Name), shadow };
+                set[0].enableInstancing = false; // Unity draws every skin by itself
             }
-            return new Puppet(r, set, parent);
+            return new Puppet(role, set, parent);
         }
 
         void Rest(Puppet p)
         {
             p.Show(false);
-            resting[p.Role].Push(p);
+            Waiting(p.Role).Push(p);
+        }
+
+        Stack<Puppet> Waiting(Role role)
+        {
+            if (!resting.TryGetValue(role, out var all))
+                resting[role] = all = new Stack<Puppet>();
+            return all;
         }
 
         public void Draw(List<Figure> cast, float dt)
@@ -80,7 +70,7 @@ namespace RealmRun
                 }
                 if (p == null)
                 {
-                    p = resting[f.Role].Count > 0 ? resting[f.Role].Pop() : Make(f.Role);
+                    p = Waiting(f.Role).Count > 0 ? Waiting(f.Role).Pop() : Make(f.Role);
                     on[f.Who] = p;
                     p.Show(true);
                 }

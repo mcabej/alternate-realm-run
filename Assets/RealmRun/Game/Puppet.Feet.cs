@@ -25,7 +25,7 @@ namespace RealmRun
         // a step, one foot at a time
         void Stand(Leg l, Leg other, Figure f, float floor)
         {
-            bool runs = f.Move == Clip.Run;
+            bool runs = f.Move == Clips.Run;
             Vector3 ankle = l.Limb.C.position,
                 ball = l.Limb.C.rotation * l.Ball * size,
                 foot = ankle + ball;

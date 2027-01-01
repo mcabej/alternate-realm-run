@@ -21,11 +21,25 @@ namespace RealmRun
             own: BruteCues.All.Concat(TwinCues.All).Concat(KingCues.All).ToArray()
         );
 
+        static readonly Role[] cast =
+        {
+            Roles.Grunt,
+            Roles.Shieldman,
+            Roles.Lancer,
+            Roles.Climber,
+            Roles.Blade,
+            Roles.Twin,
+            BruteBody.Brute,
+            KingBody.King,
+        };
+
         public override Kit Kit => kit;
 
         internal override Scenery Dress(Course course) => new StoneScenery(course);
 
         public override IReadOnlyList<Part> MadeOf => StoneParts.All;
+
+        public override IReadOnlyList<Role> Cast => cast;
 
         public override Lighting Light(int tier) => StoneLights.ByTier[tier];
 

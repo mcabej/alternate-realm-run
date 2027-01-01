@@ -157,8 +157,8 @@ namespace RealmRun
             if (going < 0)
             {
                 f.Body = Mat.Of(0, 0, 0, 0, Math.PI + Turned, 0, 1, 1, 1);
-                f.Move = Clip.Folded;
-                f.At = time % Clips.LengthOf(Clip.Folded);
+                f.Move = Clips.Folded;
+                f.At = time % Clips.Folded.Length;
                 f.Ease = 0.3;
                 Waiting();
             }
@@ -169,7 +169,7 @@ namespace RealmRun
                     on = Push / 2 * t * t,
                     steps = on / Stride;
                 f.Body = Mat.Of(0, 0, -on, 0, Maths.Lerp(Math.PI + Turned, Math.PI * 2, k), 0, 1, 1, 1);
-                f.Move = Clip.Run;
+                f.Move = Clips.Run;
                 f.At = Clips.RunAt(0.05 + Math.Max(going * 1.1, steps), Stride);
                 f.Ease = 0.2;
                 var (grip, way, lean, turn) = Waits();
