@@ -5,7 +5,7 @@ namespace RealmRun
     {
         public Vec Watches; // which way it turns its head, whatever its body does. The longer, up to 1, the more of it
 
-        internal override void Clear()
+        public override void Clear()
         {
             base.Clear();
             Watches = default;

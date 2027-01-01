@@ -33,7 +33,8 @@ namespace RealmRun
                 Air,
                 Slid,
                 Won,
-                Dodge;
+                Dodge,
+                Up = 9;
             public char Way;
             public bool Fresh,
                 Clean,
@@ -56,7 +57,7 @@ namespace RealmRun
         {
             var m = me ?? (me = new HeroStance(s.You.X));
             bool run = s.Mode == Mode.Run,
-                fight = s.Fight != null,
+                fight = s.Fight != null && s.Mode != Mode.Win,
                 onWall = s.You.Wall != 0,
                 lifted = s.You.Carried,
                 air = !s.You.Grounded && !onWall && !lifted;
@@ -92,12 +93,23 @@ namespace RealmRun
                 d = s.You.D + m.Oz - m.Slip,
                 y = s.You.Y;
 
-            bool striding = run && !air && !sliding && !lifted;
+            bool low = m.Slid > 0 && !sliding && run && !air && !lifted;
+            m.Up =
+                low ? 0
+                : sliding || air || lifted || !run ? 9
+                : m.Up + dt;
+            bool rising = m.Up < Rise; // out of a slide he pushes himself up off his hand and over his front foot
+            bool striding = run && !air && !sliding && !lifted && !rising;
+            if (rising || run && air)
+                phase = Math.Floor(phase) + Footing;
             double stride = 3.1 + s.You.Speed * 0.16,
                 was = phase;
             if (striding)
                 phase += s.You.Speed * dt / stride;
-            if (striding && !onWall && Math.Abs(m.Vx) > 5 && Math.Floor(phase * 2) > Math.Floor(was * 2))
+            bool steps = striding && Math.Floor(phase * 2) > Math.Floor(was * 2);
+            if (steps)
+                Steps += ((int)Math.Floor(phase * 2) - Steps) % 2 == 0 ? 2 : 1;
+            if (steps && !onWall && Math.Abs(m.Vx) > 5)
                 Dust(x, y, d + 0.3, 2, 2, s.You.Speed * 0.5);
             if (sliding && (m.Trail += dt) > 0.025)
             {
@@ -145,7 +157,7 @@ namespace RealmRun
                 Pen.At(x, s.Mode == Mode.Lose ? Math.Max(y, 0) : y, d, m.Pitch, m.Yaw, m.Roll);
             var f = Enter(this, Roles.Hero, Pen.Base);
             f.Floor = floor;
-            f.Aloft = onWall;
+            f.Aloft = onWall || lifted; // what he is pulled up onto is above his feet for a while
             f.Rise = SlopeAt(s, floor);
             f.Hidden = s.Health.Safe > 0 && s.Time * 16 % 2 < 0.8 && s.Active; // blinks after a hit
             f.Right = InHand(s);
@@ -170,7 +182,7 @@ namespace RealmRun
                 return;
             }
             if (sliding)
-                f.Play(Clips.SlideIn, m.Slid < 0.15 ? 0.2 + m.Slid * 2 : Math.Min(0.6, 0.5 + (m.Slid - 0.15) * 0.2), 0.09);
+                f.Play(Clips.SlideIn, m.Slid < 0.26 ? 0.14 + m.Slid * 1.4 : Math.Min(0.6, 0.5 + (m.Slid - 0.26) * 0.2), 0.18);
             else if (duck)
                 f.Play(Clips.DodgeLeft, 0.12 + Math.Min(0.28, m.Slid * 2.4), 0.06);
             else if (lifted)
@@ -182,6 +194,11 @@ namespace RealmRun
                 else
                     f.Play(Clips.JumpDown, 0.5, 0.22);
             }
+            else if (rising)
+            {
+                f.Play(Clips.SlideOut, 0.15 + m.Up / Rise * 0.35, 0.05);
+                f.Gaze = 0.5;
+            }
             else if (run)
             {
                 f.Play(Clips.Run, Clips.RunAt(phase, stride), 0.14);
@@ -192,20 +209,19 @@ namespace RealmRun
                 if (m.Won < 1.9)
                 {
                     f.Play(Clips.Cheer, m.Won, 0.25);
+                    f.Raised = Clamp(Math.Min(m.Won, 1.3 - m.Won) / 0.3, 0, 1);
                     if (m.Won > 1.1)
                     {
                         f.Arms = Clips.AtEase;
                         f.ArmsAt = m.Won;
-                        f.Ease = 0.4;
+                        f.ArmsEase = 0.4;
                     }
                 }
                 else
                     f.Loop(Clips.AtEase, m.Won, 0.4);
             }
             else if (busy)
-            {
-                f.Play(v.Swing.Clip, v.Swing.Time(v.At), act == Act.Clash ? Snap : Quick);
-            }
+                f.Play(v.Swing.Clip, v.Swing.Time(v.At), 0.12); // his blade is there at once, and his legs follow
             else if (m.Dodge > 0)
             {
                 f.Play(m.Aside < 0 ? Clips.DodgeLeft : Clips.DodgeRight, 0.1 + (0.34 - m.Dodge) * 1.7, 0.07);
@@ -213,34 +229,45 @@ namespace RealmRun
             }
             else
             {
-                f.Loop(Clips.Ready, s.Time * 1.2, 0.24);
+                if (s.Gear.Weapon != Weapon.Hook)
+                    f.Loop(GuardOf(s.Gear.Weapon), s.Time, 0.24);
+                else
+                    f.Loop(Clips.Ready, s.Time * 1.2, 0.24);
                 f.Gaze = 0.4;
             }
 
-            if (busy && f.Move != v.Swing.Clip)
+            if (busy)
             {
-                f.Arms = v.Swing.Clip;
-                f.ArmsAt = v.Swing.Time(v.At);
-                f.Ease = act == Act.Clash ? Snap : Quick;
+                f.ArmsEase = act == Act.Clash ? Snap : Quick;
+                if (f.Move != v.Swing.Clip)
+                {
+                    f.Arms = v.Swing.Clip;
+                    f.ArmsAt = v.Swing.Time(v.At);
+                }
             }
             if (busy)
             {
-                f.Lefty = v.Swing.Two && v.Swing.From < 0;
                 f.Grip = v.Swing.Two ? 1 : 0;
+                f.Gaze = 0.6;
                 f.Aimed = act == Act.Clash ? 1 : 0;
                 f.Through = clashAt;
                 bool cuts = act == Act.Strike && v.At > 1 && v.At < 3;
-                f.TrailRight = cuts && !f.Lefty;
-                f.TrailLeft = cuts && f.Lefty;
+                f.TrailRight = cuts;
             }
-            else if (s.Gear.Weapon == Weapon.Hammer && !fight)
-                f.Rest = 1;
             else if (fight && !duck)
                 OnGuard(s, f);
             else if (run && !sliding)
-                Carry(f, s.Gear.Weapon, phase, air || lifted);
+                Carry(f, s.Gear.Weapon, s.Time);
             if (m.Land > 0)
-                f.Sink = Math.Sin(m.Land / 0.2 * Math.PI) * 0.3 * m.Hard;
+                f.Sink =
+                    Math.Sin(m.Land / 0.2 * Math.PI)
+                    * (
+                        run ? 0.16
+                        : m.Dodge > 0 ? 0.12
+                        : 0.3
+                    )
+                    * m.Hard
+                    * Math.Max(0, 1 - m.Slid / 0.08);
             if (m.Brake > 0 && fight && !busy)
                 f.Sink = Math.Max(f.Sink, Math.Min(1, m.Brake * 5) * 0.16);
             if (s.Gear.Weapon == Weapon.Hook && hook > 0)
@@ -255,45 +282,42 @@ namespace RealmRun
             return Math.Abs(rise) < 0.3 && Math.Abs(fell) < 0.3 ? (rise + fell) / 0.6 : 0;
         }
 
-        // In a fight he has it ready: the sword and the hook between him and them, the hammer up by his shoulder in both hands, and all of it breathes along with him
+        const double Rise = 0.26,
+            Footing = 0.93; // seconds from the end of a slide to his next stride, and where in the run that is: the clip ends in it, and a jump comes down in it, left foot first
+
+        static Clip GuardOf(Weapon w) => w == Weapon.Hammer ? Clips.Hasso : Clips.Chudan;
+
+        // In a fight he has it ready, each in a guard of its own: the sword in both hands with its point at them, the hammer in both hands up by his shoulder, the hook in one hand before him
         void OnGuard(Run s, Person f)
         {
-            double breath = Math.Sin(s.Time * 2.6) * 0.012;
-            f.Near = true; // all of it from his chest
-            if (s.Gear.Weapon == Weapon.Hammer)
+            if (s.Gear.Weapon == Weapon.Hook)
+                return;
+            var guard = GuardOf(s.Gear.Weapon);
+            f.Grip = 1;
+            if (f.Move != guard)
             {
-                Hold(f, new Vec(0.22, breath, -0.43), new Vec(0.40, 0.88, 0.16), new Vec(0, 0.1, -1));
-                f.Grip = 1;
+                f.Arms = guard;
+                f.ArmsAt = s.Time % guard.Length;
             }
-            else if (s.Gear.Weapon == Weapon.Hook)
-                Hold(f, new Vec(0.46, 0.03 + breath, -0.39), new Vec(0.34, 0.90, -0.10), new Vec(-0.5, 0, -0.85));
-            else
-                Hold(f, new Vec(0.44, -0.09 + breath, -0.41), new Vec(0.02, 0.60, -0.80), new Vec(0.71, -0.57, -0.42));
         }
 
-        // On the run a blade trails behind him instead of pumping up and down with his fist, but his arm still moves with his shoulders
-        public static void Carry(Person f, Weapon w, double phase, bool air = false)
+        // On the run he has a sword or a hammer in both hands up by his right shoulder, as a swordsman charges, so every cut starts from where a cut starts. A hook he holds ready in front of him, as in a fight
+        const double Recover = 0.28; // seconds from the end of a cut until it is back up. In half of that the blade whips round faster than in the cut itself
+
+        public static void Carry(Person f, Weapon w, double time)
         {
-            double pump = air ? 0 : Math.Sin((phase + 0.08) * Math.PI * 2),
-                hop = air ? 0.08 : Math.Cos(phase * Math.PI * 4) * 0.02;
-            if (w == Weapon.Hammer)
-                f.Rest = 1;
-            else if (w == Weapon.Hook)
-                Hold(
-                    f,
-                    new Vec(0.52, 1.0 + hop + pump * 0.03, 0.02 - pump * 0.10),
-                    new Vec(0.66, 0.42 + pump * 0.06, 0.60),
-                    new Vec(0.2, -0.8, -0.5),
-                    0.9
-                );
-            else
-                Hold(
-                    f,
-                    new Vec(0.50, 0.96 + hop + pump * 0.03, 0.10 - pump * 0.12),
-                    new Vec(0.34, -0.16 + pump * 0.06, 0.92),
-                    new Vec(-0.87, 0.5, 0),
-                    0.9
-                ); // the edge is where his wrist has to turn least
+            bool runs = f.Move == Clips.Run;
+            if (runs)
+                f.ArmsEase = Math.Max(f.Ease, Recover);
+            if (w == Weapon.Hook)
+            {
+                f.Arms = Clips.Ready;
+                f.ArmsAt = time * 1.2 % Clips.Ready.Length;
+                return;
+            }
+            f.Arms = runs ? Clips.SwordRun : Clips.Hasso;
+            f.ArmsAt = runs ? f.At : 0.6;
+            f.Grip = 1;
         }
 
         void Throw(Run s, Person f) // the chain flies out to whatever it caught
@@ -302,9 +326,7 @@ namespace RealmRun
             double n = Math.Max(0.5, Hypot(way.X, way.Z));
             f.AimRight = way * (1 / n);
             f.HandRight = Pen.Base.Apply(0.28, 1.25, -0.42);
-            f.EdgeRight = Turned(f.Body, new Vec(0, -1, 0));
             f.HoldRight = 1;
-            f.Near = false;
             f.Right = null;
             f.TrailRight = false;
             Pen.Home();
@@ -329,17 +351,21 @@ namespace RealmRun
 
         // His cuts to either side, taking turns
         static readonly Swing[] cutLeftward =  { SlashRight, Overhead },
-            cutRightward =  { Sweep, SlashLeft };
+            cutRightward =  { Sweep, SlashLeft },
+            twoLeftward =  { KesaLeft, LowLeft },
+            twoRightward =  { LevelRight, KesaRight };
 
-        static Swing CutOf(char way, int nth, bool two) =>
-            two
+        static Swing CutOf(char way, int nth, Weapon w) =>
+            w != Weapon.Hook
                 ? way == 'l'
-                    ? Heavy
+                    ? twoLeftward[nth / 2 % 2]
                     : way == 'r'
-                        ? HeavyBack
+                        ? twoRightward[nth / 2 % 2]
                         : way == 'u'
-                            ? Rising
-                            : Slam
+                            ? Kiriage
+                            : w == Weapon.Hammer
+                                ? Slam
+                                : Kiri
                 : way == 'l'
                     ? cutLeftward[nth / 2 % 2]
                     : way == 'r'
@@ -353,7 +379,7 @@ namespace RealmRun
             var v = m.Moves;
             m.Keen = false;
             double hold = HoldFor(m.Clean);
-            bool two = s.Gear.Weapon == Weapon.Hammer;
+            bool two = s.Gear.Weapon != Weapon.Hook;
             if (m.Parry >= 0)
             {
                 bool locked = m.Parry <= hold;
@@ -391,19 +417,19 @@ namespace RealmRun
                                             : s.Mode == Mode.Win
                                                 ? Act.Wait
                                                 : Act.Run;
-            bool parried = m.Parry >= 0 && m.Parry <= beat;
+            bool parried = m.Parry >= 0 && m.Parry <= beat && (beat > 0 || v.Act != Act.Clash);
             // he meets a blow with one from the same side, and throws it out wide
             if (parried)
                 v.Swing =
                     m.Caught || clashHand > 0
                         ? two
-                            ? Heavy
+                            ? KesaLeft
                             : SlashRight
                         : two
-                            ? HeavyBack
+                            ? KesaRight
                             : SlashLeft;
             if (act == Act.Strike && m.Fresh)
-                v.Swing = CutOf(m.Way, m.Cuts++, two);
+                v.Swing = CutOf(m.Way, m.Cuts++, s.Gear.Weapon);
             if (act != v.Act && !(act == Act.Follow && v.Act == Act.Clash) || m.Fresh || parried)
                 v.Start(act);
             else

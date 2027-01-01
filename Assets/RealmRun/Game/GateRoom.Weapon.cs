@@ -144,14 +144,12 @@ namespace RealmRun
                 Push = 36,
                 Stride = 5; // seconds to turn and until he gets going, how hard he sets off, and metres for two steps
             var f = hero;
+            f.Clear();
             f.Who = this;
+            f.Role = Roles.Hero;
+            f.Away = true;
             f.Floor = 0;
             f.Beat = step;
-            f.Cue = 0;
-            f.HoldRight = f.Rest = 0;
-            f.Stuck = false;
-            f.EdgeRight = default;
-            f.Right = null;
             f.Gaze = 0.4;
             f.Planted = going < 0;
             if (going < 0)
@@ -177,7 +175,7 @@ namespace RealmRun
                 {
                     Waiting();
                     f.Stuck = true;
-                    f.HandRight = grip;
+                    f.HandRight = (Weapon)weapon == Weapon.Sword ? grip + way * Puppet.Under : grip;
                     f.AimRight = way;
                     f.EdgeRight = EdgeOf(lean, turn);
                     f.HoldRight = Smooth((going - 0.06) / (Pulls - 0.08));
@@ -185,7 +183,7 @@ namespace RealmRun
                 else
                 {
                     f.Right = InHand;
-                    Look.Carry(f, (Weapon)weapon, steps);
+                    Look.Carry(f, (Weapon)weapon, time);
                     if (OnChain)
                         Chain(grip, (going - Pulls) * (going - Pulls) * 90);
                 } // he has it, and brings it up to how he carries it on the run. The chain goes back up

@@ -8,22 +8,26 @@ namespace RealmRun
         /// <summary>What it is called in the file it comes from.</summary>
         public readonly string Take;
 
-        /// <summary>In seconds.</summary>
+        /// <summary>In seconds, as far as it is played.</summary>
         public readonly double Length;
 
         /// <summary>That file, in Resources. Anything but a person has its clips in the file of its model.</summary>
         public readonly string File;
 
+        /// <summary>Seconds at the end of the take that are never played.</summary>
+        public readonly double Spare;
+
         const double frames = 24; // a second
         readonly double[] paws;
 
         /// <summary>paws: for every frame of it, how far the lowest of its paws is off the floor. People need none: their feet are planted.</summary>
-        public Clip(string take, double length, string file = "Moves/Moves", double[] paws = null)
+        public Clip(string take, double length, string file = "Moves/Moves", double[] paws = null, double spare = 0)
         {
             this.paws = paws;
             Take = take;
             Length = length;
             File = file;
+            Spare = spare;
         }
 
         /// <summary>How far the lowest of its paws is off the floor so many seconds into it: metres, as it was modelled.</summary>

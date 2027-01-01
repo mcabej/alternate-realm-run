@@ -22,6 +22,8 @@ namespace RealmRun
                 var king in Realms.All.Select(r => r.Cast.Select(c => c.Role).First(c => c.Name == r.Kit.King(0, 0, 1).Face)).Distinct()
             )
                 Face(king, 24);
+            foreach (var one in LineUp.All)
+                Face(one, -24);
             Letters();
             AssetDatabase.Refresh();
         }
@@ -175,6 +177,7 @@ namespace RealmRun
             var at = role.FaceAt(new Vec(head.x, head.y, head.z));
             var middle = new Vector3((float)at.X, (float)at.Y, (float)at.Z);
             var eye = Quaternion.Euler(0, side, 0) * Vector3.forward; // Doll.Place turns every model as if it was made looking that way
+            Directory.CreateDirectory(Folder + "Cast");
             Take(body, role.Name + " face", 320, 320, middle + eye * 5, Quaternion.LookRotation(-eye), (float)role.Face / 2);
         }
 

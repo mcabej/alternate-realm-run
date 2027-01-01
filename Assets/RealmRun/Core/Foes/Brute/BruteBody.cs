@@ -13,9 +13,9 @@ namespace RealmRun
         protected override bool TwoHanded => true;
 
         public override Swing SwingOf(BlowKind blow, int nth, bool far) =>
-            blow == BlowKind.Low ? Rising
+            blow == BlowKind.Low ? Kiriage
             : blow == BlowKind.Slam ? Slam
-            : nth % 2 == 1 ? HeavyBack
-            : Heavy;
+            : nth % 2 == 1 ? KesaRight
+            : KesaLeft;
     }
 }

@@ -7,7 +7,7 @@ sealed class Steady
 {
     const double back = 0.08, // seconds his clip may go back in a frame
         drop = 0.25, // metres he may go up or down in one
-        floor = 0.2; // metres over it that nothing glints
+        feet = 0.3; // metres around where he stands that nothing glints in: his weapon may be low, but not there
 
     readonly Foe king;
     readonly Findings findings;
@@ -42,8 +42,11 @@ sealed class Steady
         if (king.Body is FourLegged)
             Stand(f, goesOn);
         foreach (var glint in look.Pen.Models.Where(m => m.Part == Parts.Glint))
-            if (glint.Place.M13 < floor)
-                findings.Wrong($"{king.Name}: a blow glints on the floor or under it, with {f.Move}");
+            if (
+                glint.Place.M13 < 0
+                || Maths.Hypot(glint.Place.M03 - f.Body.M03, glint.Place.M23 - f.Body.M23) < feet && glint.Place.M13 < f.Body.M13 + feet
+            )
+                findings.Wrong($"{king.Name}: a blow glints at his feet or under the floor, with {f.Move}");
             else
                 findings.Saw($"{king.Name} glinted");
         clip = f.Move;

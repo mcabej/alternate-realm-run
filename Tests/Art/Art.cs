@@ -21,7 +21,7 @@ static class ArtTest
     static readonly Dictionary<string, Fbx> files = new Dictionary<string, Fbx>();
     static readonly HashSet<string> wrong = new HashSet<string>();
     static readonly HashSet<Clip> played = new HashSet<Clip>(),
-        struck = new HashSet<Clip>(); // by somebody with a blow on its way
+        struck = new HashSet<Clip>(); // by you, or by somebody with a blow on its way
     static readonly Swing[] spare = { Swings.Cross }; // for blows from above that no twin throws yet
     static readonly HashSet<string> credited = new HashSet<string>(); // what is in the game, as the credits call it
 
@@ -55,15 +55,16 @@ static class ArtTest
         foreach (var (name, role) in Named<Role>())
             if (!roles.Contains(role))
                 Wrong($"{name} is in no realm's Cast");
-        foreach (var role in roles)
+        foreach (var role in roles.Concat(LineUp.All))
             if (role == null)
                 Wrong("a Creature has a Role that is not made yet: what it is made of stands below it");
             else
             {
                 There(role);
-                if (role != Roles.Hero && !credited.Any(use => use == role.Name || use.StartsWith(role.Name + " and ")))
+                string called = role.Name.Split('/').Last(); // without the folder
+                if (role != Roles.Hero && !credited.Any(use => use == called || use.StartsWith(called + " and ")))
                     Wrong(
-                        $"no row in Credits says who made the {role.Name}: under 'In the game' it has to say '{role.Name}', or '{role.Name} and' what else"
+                        $"no row in Credits says who made the {called}: under 'In the game' it has to say '{called}', or '{called} and' what else"
                     );
             }
         foreach (var (name, clip) in Named<Clip>())
@@ -138,7 +139,7 @@ static class ArtTest
                 if (f.Move == null)
                     Wrong($"{f.Role} is seen without a clip to play");
                 moves.UnionWith(new[] { f.Move, (f as Person)?.Arms }.Where(c => c != null));
-                if (run.Fight?.Attack is Attack a && a.Foe.Body.Role == f.Role)
+                if (f.Role == Roles.Hero || run.Fight?.Attack is Attack a && a.Foe.Body.Role == f.Role)
                     blows.Add(f.Move);
             }
         }
@@ -189,11 +190,10 @@ static class ArtTest
             Wrong($"{name} is not made yet: what it is made of stands below it");
             return;
         }
-        string take = clip.Take == Clips.Mirrored ? Clips.BothWays : clip.Take;
-        if (!In(clip.File).Takes.TryGetValue(take, out double length))
-            Wrong($"there is no take called {take} in {clip.File}.fbx for {name}");
-        else if (Math.Abs(length - clip.Length) > 0.001)
-            Wrong($"{name} says it takes {clip.Length} seconds, and {take} takes {length:0.000}");
+        if (!In(clip.File).Takes.TryGetValue(clip.Take, out double length))
+            Wrong($"there is no take called {clip.Take} in {clip.File}.fbx for {name}");
+        else if (Math.Abs(length - clip.Length - clip.Spare) > 0.001)
+            Wrong($"{name} says it takes {clip.Length + clip.Spare} seconds, and {clip.Take} takes {length:0.000}");
     }
 
     // Art/clips.py writes down which file it measured
@@ -240,7 +240,7 @@ static class ArtTest
     }
 
     // Read, and found to allow a game that is sold
-    static readonly string[] allowed = { "CC0", "CC BY 4.0", "OFL 1.1", "ElevenLabs paid plan" };
+    static readonly string[] allowed = { "CC0", "CC BY 4.0", "OFL 1.1", "ElevenLabs paid plan", "CMU, also for a product that is sold" };
 
     static void Credited()
     {

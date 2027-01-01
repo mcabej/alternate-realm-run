@@ -37,6 +37,9 @@ namespace RealmRun
         /// <summary>You parried him: his weapon and yours meet at this spot.</summary>
         public virtual void Lock(Figure f, Fighter stance, Vec at) { }
 
+        /// <summary>He holds off your cut: it stops on what he carries at this spot.</summary>
+        public virtual void Ward(Figure f, Vec at) { }
+
         /// <summary>What his blow leaves behind in the air. cuts: it is under way. red: it is one you cannot parry.</summary>
         public virtual void Streak(Figure f, Fighter stance, bool cuts, bool red) { }
     }

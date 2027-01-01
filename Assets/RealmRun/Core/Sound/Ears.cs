@@ -113,11 +113,11 @@ namespace RealmRun
                 seen = null;
                 threat = null;
                 threats.Clear();
-                foot = (int)Math.Floor(session.Look.Steps * 2);
+                foot = session.Look.Steps;
             }
             if (moving)
             {
-                int feet = (int)Math.Floor(session.Look.Steps * 2);
+                int feet = session.Look.Steps;
                 if (feet != foot)
                 {
                     foot = feet;
