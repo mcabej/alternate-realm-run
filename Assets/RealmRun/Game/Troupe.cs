@@ -4,13 +4,13 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>Hands out puppets to whoever is in sight, and takes them back.</summary>
-    public sealed class Troupe : IDisposable
+    /// <summary>Hands out bodies to whoever is in sight, and takes them back.</summary>
+    sealed class Troupe : IDisposable
     {
         readonly Transform parent;
         readonly ModelDrawer models;
-        readonly Dictionary<object, Puppet> on = new Dictionary<object, Puppet>();
-        readonly Dictionary<Role, Stack<Puppet>> resting = new Dictionary<Role, Stack<Puppet>>();
+        readonly Dictionary<object, Actor> on = new Dictionary<object, Actor>();
+        readonly Dictionary<Role, Stack<Actor>> resting = new Dictionary<Role, Stack<Actor>>();
         readonly Dictionary<Role, Material[]> dress = new Dictionary<Role, Material[]>();
         readonly List<object> gone = new List<object>();
         readonly Material shadow;
@@ -33,26 +33,26 @@ namespace RealmRun
                         Rest(Make(role));
         }
 
-        Puppet Make(Role role)
+        Actor Make(Role role)
         {
             if (!dress.TryGetValue(role, out var set))
             {
                 dress[role] = set = new[] { Materials.Of(role.Finish, role.Name), shadow };
                 set[0].enableInstancing = false; // Unity draws every skin by itself
             }
-            return new Puppet(role, set, parent);
+            return new Puppet((PersonRole)role, new Doll(role, set, parent));
         }
 
-        void Rest(Puppet p)
+        void Rest(Actor p)
         {
             p.Show(false);
             Waiting(p.Role).Push(p);
         }
 
-        Stack<Puppet> Waiting(Role role)
+        Stack<Actor> Waiting(Role role)
         {
             if (!resting.TryGetValue(role, out var all))
-                resting[role] = all = new Stack<Puppet>();
+                resting[role] = all = new Stack<Actor>();
             return all;
         }
 

@@ -3,12 +3,12 @@ namespace RealmRun
     /// <summary>The hero, and those who turn up in more than one kind of place. Anybody else is with his own kind.</summary>
     public static class Roles
     {
-        public static readonly Role Hero = Role.Hero("Hero"),
-            Grunt = Role.Enemy("Grunt", 8),
-            Shieldman = Role.Enemy("Shieldman", 2),
-            Lancer = Role.Enemy("Lancer", 2),
-            Climber = Role.Enemy("Climber", 2),
-            Blade = Role.Enemy("Blade", 4),
-            Twin = Role.Enemy("Twin", 3);
+        public static readonly PersonRole Hero = new PersonRole("Hero", 1, Finish.Ice, null),
+            Grunt = new PersonRole("Grunt", 8),
+            Shieldman = new PersonRole("Shieldman", 2),
+            Lancer = new PersonRole("Lancer", 2),
+            Climber = new PersonRole("Climber", 2),
+            Blade = new PersonRole("Blade", 4),
+            Twin = new PersonRole("Twin", 3);
     }
 }

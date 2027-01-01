@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RealmRun
 {
     /// <summary>Step 3: feet.</summary>
-    public sealed partial class Puppet
+    sealed partial class Puppet
     {
         // Ball and Heel: from his ankle, in the foot's own space. Held: the spot he stands on. Off: how far from the clip his foot still is while it steps, Go: how much of that step is left, and Late: how long he has stood on a spot that is not quite right
         sealed class Leg
@@ -23,7 +23,7 @@ namespace RealmRun
         // ---------- 3. Feet ----------
         // The ball of a foot that is down stays where it is while he turns, leans, is pushed or lifts his heel. When it has fallen too far behind he takes
         // a step, one foot at a time
-        void Stand(Leg l, Leg other, Figure f, float floor)
+        void Stand(Leg l, Leg other, Person f, float floor)
         {
             bool runs = f.Move == Clips.Run;
             Vector3 ankle = l.Limb.C.position,
@@ -48,13 +48,13 @@ namespace RealmRun
             {
                 var own = foot - root.position;
                 float speed = beat > 0 ? Vector3.ProjectOnPlane(own - l.Was, Vector3.up).magnitude / beat : 0;
-                if (beat > 0 || fresh)
+                if (beat > 0 || Fresh)
                 {
                     l.Down = ankle.y + (float)f.Sink * size + low < floor + (runs ? 0.03f : 0.05f) * size && (runs || speed < 1.6f * size);
                     l.Was = own;
                 }
                 bool down = l.Down;
-                if (fresh)
+                if (Fresh)
                 {
                     l.On = down;
                     l.Held = foot;

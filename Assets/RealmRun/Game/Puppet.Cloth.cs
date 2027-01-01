@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RealmRun
 {
     /// <summary>Step 5: cloth.</summary>
-    public sealed partial class Puppet
+    sealed partial class Puppet
     {
         sealed class Cloth
         {
@@ -22,7 +22,7 @@ namespace RealmRun
         {
             if (cloths.Count == 0)
                 return;
-            Vector3 moved = fresh ? Vector3.zero : hip - lastHip;
+            Vector3 moved = Fresh ? Vector3.zero : hip - lastHip;
             if (moved.magnitude > 3)
                 moved = Vector3.zero;
             float h = Mathf.Clamp(dt, 0, 0.034f);
@@ -32,7 +32,7 @@ namespace RealmRun
                 Vector3 At(int i) => hip + q * (c.Rest[i] - hipsAt) * size;
                 Vector3 outward = q * c.Out;
                 float step = c.Step * size;
-                if (fresh)
+                if (Fresh)
                     for (int i = 0; i < 4; i++)
                         c.Now[i] = c.Was[i] = At(i);
                 else if (dt > 0)
@@ -46,7 +46,7 @@ namespace RealmRun
                         c.Now[i] = p + Vector3.ClampMagnitude((p - last) * 0.90f, 0.3f) + pull * (h * h);
                     }
                 c.Now[0] = At(0);
-                if (dt > 0 || fresh)
+                if (dt > 0 || Fresh)
                     for (int turns = 0; turns < 2; turns++)
                     for (int i = 1; i < 4; i++)
                     {

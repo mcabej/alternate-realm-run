@@ -34,7 +34,7 @@ namespace RealmRun
         }
 
         /// <summary>Whichever way he goes, he keeps facing you.</summary>
-        public void Walk(Figure f)
+        public void Walk(Person f)
         {
             bool aside = Math.Abs(MovedX) > Math.Abs(MovedD) * 1.4;
             var way = aside

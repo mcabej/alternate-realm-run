@@ -90,14 +90,18 @@ static class ArtTest
                 look.Seen(run, e);
             run.Moment.Events.Clear();
             look.Draw(run, dt);
-            foreach (var part in look.Pen.Models.Select(m => m.Part).Concat(look.Cast.SelectMany(f => new Part[] { f.Left, f.Right })))
+            foreach (
+                var part in look
+                    .Pen.Models.Select(m => m.Part)
+                    .Concat(look.Cast.OfType<Person>().SelectMany(f => new Part[] { f.Left, f.Right }))
+            )
                 if (part != null && !ready.Contains(part))
                     Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
             foreach (var f in look.Cast)
             {
                 if (!cast.Contains(f.Role))
                     Wrong($"{realm.GetType().Name} has a {f.Role} in it, who is not in its Cast");
-                moves.UnionWith(new[] { f.Move, f.Arms }.Where(c => c != null));
+                moves.UnionWith(new[] { f.Move, (f as Person)?.Arms }.Where(c => c != null));
             }
         }
         lock (played)

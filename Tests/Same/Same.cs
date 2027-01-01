@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -176,9 +177,13 @@ static class SameTest
         return h;
     }
 
-    static readonly FieldInfo[] figure = typeof(Figure).GetFields().Where(f => f.FieldType != typeof(object)).ToArray();
+    static readonly ConcurrentDictionary<Type, FieldInfo[]> fields = new ConcurrentDictionary<Type, FieldInfo[]>();
 
-    // By name, so it does not matter in which order they are, or what kind of thing one is
+    // By name, so it does not matter in which order they are
+    static FieldInfo[] FieldsOf(Type type) =>
+        type.GetFields().Where(f => f.FieldType != typeof(object)).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
+
+    // By name, so it does not matter what kind of thing one is
     static string Name(object thing) => thing?.ToString() ?? "None";
 
     static ulong Picture(Look look)
@@ -187,7 +192,7 @@ static class SameTest
         foreach (var m in look.Pen.Models)
             h = Mix(Mix(Mix(Mix(h, Name(m.Part)), m.Color), m.Glow), m.Place);
         foreach (var f in look.Cast)
-        foreach (var field in figure)
+        foreach (var field in fields.GetOrAdd(f.GetType(), FieldsOf))
             h = field.GetValue(f) switch
             {
                 double v => Mix(h, v),

@@ -4,9 +4,9 @@ namespace RealmRun
 {
     sealed class BruteBody : Humanoid
     {
-        public static readonly Role Brute = Role.Enemy("Brute", 2);
+        public static readonly PersonRole Brute = new PersonRole("Brute", 2);
 
-        public override Role Role => Brute;
+        public override PersonRole Role => Brute;
         protected override HeldModel Right => Parts.Greatsword;
         protected override bool TwoHanded => true;
 
