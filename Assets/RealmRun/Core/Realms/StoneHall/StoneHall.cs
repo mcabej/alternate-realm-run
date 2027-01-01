@@ -18,7 +18,10 @@ namespace RealmRun
         static readonly Soundscape sound = new Soundscape(
             step: Cues.Step,
             around: "loop_hall",
-            own: BruteCues.All.Concat(TwinCues.All).Concat(KingCues.All).ToArray()
+            own: BruteCues.All.Concat(TwinCues.All).Concat(KingCues.All).ToArray(),
+            run: Songs.Run,
+            king: Songs.King,
+            last: Songs.Last
         );
 
         static readonly Role[] cast =

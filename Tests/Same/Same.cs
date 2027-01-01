@@ -215,7 +215,7 @@ static class SameTest
             h = Mix(h, v);
         h = Mix(Mix(h, ears.SawPan), ears.Music);
         foreach (var s in ears.Band.Starts)
-            h = Mix(Mix(Mix(Mix(h, (ulong)s.Song), s.Part), s.At), s.From);
+            h = Mix(Mix(Mix(h, Name(s.Song.Parts[s.Part])), s.At), s.From);
         ears.Hush = false;
         ears.Plays.Clear();
         ears.Band.Starts.Clear();

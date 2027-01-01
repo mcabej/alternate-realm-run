@@ -17,6 +17,11 @@ static class SoundTest
     static readonly string folder = Find("Assets/RealmRun/Resources");
     static readonly HashSet<Cue> known = Cues.All.Concat(Realms.All.SelectMany(r => r.Sound.Own.Append(r.Sound.Step))).ToHashSet();
 
+    static readonly Song[] songs = new[] { Songs.Menu, Songs.Win, Songs.Lose }
+        .Concat(Realms.All.SelectMany(r => new[] { r.Sound.Run, r.Sound.King, r.Sound.Last }))
+        .Distinct()
+        .ToArray();
+
     static string Find(string path)
     {
         for (var d = new DirectoryInfo(Directory.GetCurrentDirectory()); d != null; d = d.Parent)
@@ -32,10 +37,11 @@ static class SoundTest
         if (args.Length > 1 && args[0] == "write")
         {
             using var w = new StreamWriter(args[1]);
+            w.WriteLine("parts " + string.Join(" ", songs.SelectMany(s => s.Parts)));
             Listen(args.Length > 2 ? int.Parse(args[2]) : 1, 5, w);
             return 0;
         }
-        int wrong = Files() + Listed();
+        int wrong = Files() + Listed() + Shared();
         wrong += Realms.All.Sum(Check);
         Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG");
         return wrong;
@@ -98,10 +104,9 @@ static class SoundTest
         want.Add("Sounds/" + Ears.Menu);
         foreach (var realm in Realms.All)
             want.Add("Sounds/" + realm.Sound.Around);
-        foreach (Song s in Enum.GetValues(typeof(Song)))
-            if (s != Song.None)
-                foreach (var p in Band.Of(s).Parts)
-                    want.Add("Music/" + p);
+        foreach (var s in songs)
+        foreach (string p in s.Parts)
+            want.Add("Music/" + p);
         var have = new[] { "Sounds", "Music" }
             .SelectMany(f =>
                 Directory.GetFiles(Path.Combine(folder, f), "*.ogg").Select(x => f + "/" + Path.GetFileNameWithoutExtension(x))
@@ -112,6 +117,15 @@ static class SoundTest
         foreach (var x in have.Except(want))
             Console.WriteLine("not used: " + x);
         return want.SetEquals(have) ? 0 : 1;
+    }
+
+    // A song that is over is taken out of memory with its files, so no other may still be playing them
+    static int Shared()
+    {
+        var shared = songs.SelectMany(s => s.Parts).GroupBy(p => p).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        foreach (string part in shared)
+            Console.WriteLine("in more than one song: " + part);
+        return shared.Count;
     }
 
     // A cue in no list is only read from its file as it is first needed, and by then it is too late
@@ -221,7 +235,7 @@ static class SoundTest
             {
                 if (s.Part == 0 && s.Copy == 0)
                     t.Songs[s.Song] = t.Songs.TryGetValue(s.Song, out int n) ? n + 1 : 1;
-                to?.WriteLine($"song {N(s.At)} {Band.Of(s.Song).Parts[s.Part]} {N(s.From)}");
+                to?.WriteLine($"song {N(s.At)} {s.Song.Parts[s.Part]} {N(s.From)}");
             }
             ears.Band.Starts.Clear();
             if (to == null)
@@ -231,10 +245,9 @@ static class SoundTest
                 to.Write(" " + N(b));
             foreach (double l in ears.Loops)
                 to.Write(" " + N(l));
-            foreach (Song s in Enum.GetValues(typeof(Song)))
-                if (s != Song.None)
-                    for (int p = 0; p < Band.Of(s).Parts.Length; p++)
-                        to.Write(" " + N(ears.Band.Level(s, p) * ears.Music));
+            foreach (var s in songs)
+                for (int p = 0; p < s.Parts.Count; p++)
+                    to.Write(" " + N(ears.Band.Level(s, p) * ears.Music));
             to.WriteLine();
         }
 

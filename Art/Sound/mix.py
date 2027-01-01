@@ -7,7 +7,7 @@ import sys, os, collections, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.signal import resample_poly
 
 SR = 48000; HERE = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(HERE, '../../Assets/RealmRun/Resources')
-PARTS = ['menu', 'run_body', 'run_drums', 'king_body', 'king_drums', 'king_last', 'win', 'lose']; LOOPS = ['around', 'wind', 'saw', 'portal', 'heart']; BUSES = 6
+LOOPS = ['around', 'wind', 'saw', 'portal', 'heart']; BUSES = 6
 cache = {}
 def load(folder, name):
     if name not in cache: x, sr = sf.read(f'{RES}/{folder}/{name}.ogg', dtype='float32'); x = x if x.ndim == 2 else np.stack([x, x], 1); cache[name] = x if sr == SR else resample_poly(x, 160, 147, axis=0).astype('f4')
@@ -16,7 +16,8 @@ def load(folder, name):
 plays, songs, hushes, arounds, rows = [], [], [], [], []
 for line in open(sys.argv[1]):
     kind, *v = line.split()
-    if kind == 'play': plays.append((float(v[0]), v[1], *map(float, v[2:])))
+    if kind == 'parts': PARTS = v
+    elif kind == 'play': plays.append((float(v[0]), v[1], *map(float, v[2:])))
     elif kind == 'song': songs.append((float(v[0]), v[1], float(v[2])))
     elif kind == 'around': arounds.append((int(float(v[0]) * SR), v[1]))
     elif kind == 'hush': hushes.append(float(v[0]))

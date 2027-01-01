@@ -140,7 +140,7 @@ namespace RealmRun
             Night.Falls(lit, session.Paused || held ? 0 : (float)dt);
             if (session.Run == null)
             {
-                Enter(Realms.Behind(session.Shown)); // while he still stands in front of its gate, so the run does not stutter
+                Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
                 room.Draw((int)session.Save.Weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {
