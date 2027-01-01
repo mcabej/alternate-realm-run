@@ -78,13 +78,13 @@ namespace RealmRun
                 i.X += x;
         }
 
-        /// <summary>He keeps to his own floor, and out of traps, walls and the others.</summary>
+        /// <summary>He keeps to his own floor unless he flies, and out of traps, walls and the others.</summary>
         internal bool Clear(Mob i, double x, double d)
         {
             if (
                 Math.Abs(x) > HalfWidth - 0.4
-                || Math.Abs(course.FloorAt(x, d - 0.3) - i.Y) > 0.05
-                || Math.Abs(course.FloorAt(x, d) - i.Y) > 0.05
+                || !i.CanBeOver(course.FloorAt(x, d - 0.3))
+                || !i.CanBeOver(course.FloorAt(x, d))
                 || course.Solid(x, d - 0.4)
             )
                 return false;

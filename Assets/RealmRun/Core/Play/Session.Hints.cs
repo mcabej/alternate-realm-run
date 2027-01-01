@@ -20,101 +20,74 @@ namespace RealmRun
 
         sealed class Lesson
         {
-            public string Name,
-                Words;
-            public Func<Session, bool> When;
-            public bool AboutBlow;
+            public readonly Advice Advice;
+            public readonly Func<Session, bool> When;
 
-            public Lesson(string name, Func<Session, bool> when, string words, bool aboutBlow = false)
+            public Lesson(Advice advice, Func<Session, bool> when)
             {
-                Name = name;
+                Advice = advice;
                 When = when;
-                Words = words;
-                AboutBlow = aboutBlow;
             }
         }
 
         static readonly Lesson[] lessons =
         {
-            new Lesson("steer", s => s.Run.Time > 0.3, "Drag anywhere to steer. You cut whoever you run into."),
-            new Lesson("low", s => s.Ahead<Barrier>(), "Flick up to jump"),
-            new Lesson("high", s => s.Ahead<Beam>(), "Flick down to slide"),
-            new Lesson("shield", s => s.Ahead<Shieldman>(), "Shield: slide under it, or jump on it"),
-            new Lesson("pit", s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
+            new Lesson(new Advice("steer", "Drag anywhere to steer. You cut whoever you run into."), s => s.Run.Time > 0.3),
+            new Lesson(new Advice("low", "Flick up to jump"), s => s.Ahead<Barrier>()),
+            new Lesson(new Advice("high", "Flick down to slide"), s => s.Ahead<Beam>()),
+            new Lesson(new Advice("shield", "Shield: slide under it, or jump on it"), s => s.Ahead<Shieldman>()),
+            new Lesson(new Advice("pit", "Jump the gap"), s => s.GapAhead(jumps: true)),
+            new Lesson(new Advice("wall", "Too wide. Jump, then push into a side wall to run on it"), s => s.GapAhead(jumps: false)),
             new Lesson(
-                "wall",
-                s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)),
-                "Too wide. Jump, then push into a side wall to run on it"
+                new Advice("lancer", "Get off the red line"),
+                s => s.Run.Course.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done)
             ),
-            new Lesson("lancer", s => s.Run.Course.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done), "Get off the red line"),
             new Lesson(
-                "striker",
+                new Advice("striker", "Red swing: pass just beside him to cut him"),
                 s =>
                     s.Run.Course.Items.Exists(i =>
-                        i is Grunt g
-                        && g.Mood == Mood.Strike
-                        && g.Alert
+                        i is Mob m
+                        && m.Mood == Mood.Strike
+                        && m.Alert
                         && !i.Done
                         && i.D > s.Run.You.D
                         && i.D - s.Run.You.D < s.Run.You.Speed
                         && Math.Abs(i.X - s.Run.You.X) < 1.6
-                    ),
-                "Red swing: pass just beside him to cut him"
+                    )
             ),
             new Lesson(
-                "clash",
-                s => s.Run.Duels.Incoming != null && s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8,
-                "He blocked you. Tap as he strikes back"
+                new Advice("clash", "He blocked you. Tap as he strikes back"),
+                s => s.Run.Duels.Incoming != null && s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8
             ),
             new Lesson(
-                "duel",
-                s => s.Run.Duels.Incoming != null && !s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8,
-                "He strikes back. Tap as his blade lands to parry"
+                new Advice("duel", "He strikes back. Tap as his blade lands to parry"),
+                s => s.Run.Duels.Incoming != null && !s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8
             ),
             new Lesson(
-                "hit",
-                s => s.Run.Fight != null && s.Run.Fight.Time > 0.3 && s.Run.Fight.Attack == null && s.Combo == null,
-                "Tap to hit the one in front. The pale ones are waiting."
+                new Advice("hit", "Tap to hit the one in front. The pale ones are waiting."),
+                s => s.Run.Fight != null && s.Run.Fight.Time > 0.3 && s.Run.Fight.Attack == null && s.Combo == null
             ),
             new Lesson(
-                "open",
+                new Advice("open", "He’s open. Hit him now!"),
                 s =>
                     s.Run.Fight != null
                     && s.Combo == null
                     && s.Run.Fight.Attack == null
-                    && s.Run.Fight.Foes.Exists(e => !e.Dead && e.Open > 0.4),
-                "He’s open. Hit him now!"
+                    && s.Run.Fight.Foes.Exists(e => !e.Dead && e.Open > 0.4)
             ),
             new Lesson(
-                "press",
-                s => s.Run.Fight != null && s.Combo == null && s.Run.Fight.CanPress(s.Run.Fight.Front) && s.Run.Fight.Attack.Left > 0.75,
-                "He’s winding up. Get a hit in, then get ready"
+                new Advice("press", "He’s winding up. Get a hit in, then get ready"),
+                s => s.Run.Fight != null && s.Combo == null && s.Run.Fight.CanPress(s.Run.Fight.Front) && s.Run.Fight.Attack.Left > 0.75
             ),
-            new Lesson(
-                "wave",
-                s => s.Due(BlowKind.Cut, 0.6) && s.Run.Fight.Attack.Now.Far,
-                "A white wave can be parried. Send it back!",
-                true
-            ),
-            new Lesson(
-                "side",
-                s => s.Due(BlowKind.Cut, 0.6) && s.Run.Fight.Attack.Foe != s.Run.Fight.Front,
-                "One cuts in from the side. Tap as it lands",
-                true
-            ),
-            new Lesson("parry", s => s.Due(BlowKind.Cut, 0.5), "Tap as the blow lands to parry", true),
-            new Lesson("by-low", s => s.Due(BlowKind.Low, 0.75), "Red can’t be parried. Flick up!", true),
-            new Lesson("by-high", s => s.Due(BlowKind.High, 0.75), "Red can’t be parried. Flick down!", true),
-            new Lesson("by-slam", s => s.Due(BlowKind.Slam, 0.9), "Drag off the red floor", true),
         };
 
-        bool Due(BlowKind kind, double within)
-        {
-            var a = Run.Fight?.Attack;
-            return a != null && a.Now.Kind == kind && a.Left < within && Combo == null;
-        }
-
         bool Soon(double d) => d - Run.You.D > 2 && d - Run.You.D < Run.You.Speed * 1.7;
+
+        // jumps: one you can jump over, or one you need a wall for
+        bool GapAhead(bool jumps) => Run.Course.Pits.Exists(p => p.To - p.From > 6 && Soon(p.D) && CanJump(p) == jumps);
+
+        // Without walls there are only gaps you can jump: see Piece.NeedsWall
+        bool CanJump(Pit p) => !Run.Realm.Walled || Tuning.CanJump(p.Len, Run.Gate.Speed);
 
         // one of these is next, and it is you it stands in front of
         bool Ahead<T>()
@@ -128,28 +101,26 @@ namespace RealmRun
             if (Hint == null || Hint.Blow == null && now != null)
             {
                 foreach (var l in lessons)
-                    if (New(l.Name) && l.When(this))
+                    if (New(l.Advice) && l.When(this))
                     {
-                        bool gentle = l.Name == "steer" || l.Name == "hit";
-                        Tell(
-                            l.Name,
-                            l.Words,
-                            l.AboutBlow ? 4
-                                : gentle ? 2.6
-                                : 1.5,
-                            l.AboutBlow ? now : null,
-                            !gentle
-                        );
+                        bool gentle = l.Advice.Name == "steer" || l.Advice.Name == "hit";
+                        Tell(l.Advice, gentle ? 2.6 : 1.5, null, !gentle);
                         return HintPace;
                     }
+                var due = now != null && Combo == null ? AboutNow() : null;
+                if (due != null)
+                {
+                    Tell(due, 4, now, true);
+                    return HintPace;
+                }
             }
             if (Hint == null && Run.Fight == null)
                 for (int n = Run.Course.First; n < Run.Course.Items.Count; n++)
                 {
                     var i = Run.Course.Items[n];
-                    if (i.Done || !(i.Advice is Advice a) || !New(a.Name))
+                    if (i.Done || !(i.Advice is Advice a) || !New(a))
                         continue;
-                    Tell(a.Name, a.Words, 1.5, null, true);
+                    Tell(a, 1.5, null, true);
                     break;
                 }
             return HintPace;
@@ -160,19 +131,29 @@ namespace RealmRun
             : Hint.Blow != null ? 0.4
             : 0.55;
 
-        bool New(string name) => Save.Known(name) < 2 && !told.Contains(name);
-
-        void Tell(string name, string words, double time, Blow about, bool slow)
+        // what you have to know about the blow on its way, or nothing
+        Advice AboutNow()
         {
-            told.Add(name);
+            var hints = Run.Fight.Attack.Now.Kind.Hints;
+            for (int n = 0; n < hints.Count; n++)
+                if (New(hints[n].Advice) && hints[n].Fits(Run.Fight))
+                    return hints[n].Advice;
+            return null;
+        }
+
+        bool New(Advice advice) => Save.Known(advice.Name) < 2 && !told.Contains(advice.Name);
+
+        void Tell(Advice advice, double time, Blow about, bool slow)
+        {
+            told.Add(advice.Name);
             Hint = new Hint
             {
-                Words = words,
+                Words = advice.Words,
                 Time = time,
                 Blow = about,
-                Slow = slow && Save.Known(name) == 0,
+                Slow = slow && Save.Known(advice.Name) == 0,
             };
-            Save.Learn(name);
+            Save.Learn(advice.Name);
             Saved?.Invoke();
         }
     }

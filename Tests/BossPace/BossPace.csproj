@@ -9,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="BossPace.cs" />
+    <Compile Include="../Gates/Habit.cs" />
+    <Compile Include="../Gates/Sparring.cs" />
     <Compile Include="$(Core)/**/*.cs" />
   </ItemGroup>
 </Project>

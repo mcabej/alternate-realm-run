@@ -8,7 +8,7 @@ namespace RealmRun
             Pace = 1,
             Ease;
         public double Drift; // how fast he is thrown back
-        public double Lands, // seconds until he hits the floor, until he crumbles into light, and how long that takes
+        public double Lands, // seconds until he lies flat, once he is no longer in the air, until he crumbles into light, and how long that takes
             Stays,
             Fades;
         public bool Heavy; // the hall feels it

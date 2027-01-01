@@ -60,7 +60,7 @@ namespace RealmRun
             Attack != null && e != null && e.Presses && Attack.Foe == e && !Attack.Now.Far && Attack.Left >= Spoil;
 
         /// <summary>He has jumped away down the hall, and attacks from there.</summary>
-        internal bool IsAway(Foe e) => Attack != null && Attack.Far && Attack.Foe == e;
+        internal bool IsAway(Foe e) => Attack != null && Attack.Foe == e && Attack.Now.Far;
 
         internal void StepUp(Foe e)
         {

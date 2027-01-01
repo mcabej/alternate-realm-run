@@ -55,6 +55,36 @@ namespace RealmRun
             return f;
         }
 
+        /// <summary>The same, but the very sides of the road are as what is next to them. FloorAt has no pits there.</summary>
+        public double FloorWithin(double x, double d)
+        {
+            const double side = Tuning.HalfWidth - 0.01;
+            return FloorAt(Clamp(x, -side, side), d);
+        }
+
+        /// <summary>The most metres in a row without any floor from side to side.</summary>
+        internal double WidestGap()
+        {
+            const double step = 0.25;
+            double widest = 0,
+                gap = 0,
+                end = Pits.Count > 0 ? Pits.Max(p => p.D + p.Len) : 0;
+            for (double d = 0; d < end; d += step)
+            {
+                gap = HasFloor(d) ? 0 : gap + step;
+                widest = Math.Max(widest, gap);
+            }
+            return widest;
+        }
+
+        bool HasFloor(double d)
+        {
+            for (double x = -Tuning.HalfWidth + 0.1; x < Tuning.HalfWidth; x += 0.4)
+                if (FloorAt(x, d) > Bottomless)
+                    return true;
+            return false;
+        }
+
         /// <summary>There is a wall at this spot that nobody can steer into.</summary>
         public bool Solid(double x, double d)
         {

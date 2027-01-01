@@ -21,6 +21,8 @@ namespace RealmRun
 
         static readonly string[] numbers = { "none", "one", "two", "three", "four", "five", "six", "seven", "eight" };
 
+        static string InWords(int n) => n < numbers.Length ? numbers[n] : n.ToString();
+
         void Announce(GameEvent e, bool flurry)
         {
             switch (e.Kind)
@@ -52,7 +54,7 @@ namespace RealmRun
                     break;
                 case EventKind.Wind:
                     if (e.IsFlurry)
-                        Say($"Parry all {numbers[e.Number]}", 1.1, true);
+                        Say($"Parry all {InWords(e.Number)}", 1.1, true);
                     break;
                 case EventKind.Flurry:
                     Say("Parried them all", 1.1, true);
@@ -70,7 +72,7 @@ namespace RealmRun
                     );
                     break;
                 case EventKind.Dodge:
-                    if (e.Blow != BlowKind.Cut && e.Flag)
+                    if (e.Flag)
                         Say("He’s open");
                     break;
             }

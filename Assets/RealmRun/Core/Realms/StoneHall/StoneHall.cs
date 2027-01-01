@@ -39,6 +39,8 @@ namespace RealmRun
 
         public override Kit Kit => kit;
 
+        public override bool Walled => true;
+
         internal override Scenery Dress(Course course) => new StoneScenery(course);
 
         public override IReadOnlyList<Part> MadeOf => StoneParts.All;

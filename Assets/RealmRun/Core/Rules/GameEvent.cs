@@ -42,8 +42,8 @@ namespace RealmRun
     }
 
     /// <summary>
-    /// Something that just happened, for the picture, the words and the buzzes. In a fight X and Z are where he stands:
-    /// across the hall, and how far in front of you.
+    /// Something that just happened, for the picture, the words and the buzzes. In a fight X, Y and Z are where he stands:
+    /// across the hall, how high, and how far in front of you. X of a Swing is where it lands.
     /// </summary>
     public struct GameEvent
     {
@@ -55,7 +55,7 @@ namespace RealmRun
         public int Number; // Fight: first strike, percent. Wind: how many blows
         public Mob Mob; // Cut
         public Foe Foe; // Kill, Join, Front, Wind, Stage, and Clash in a fight
-        public BlowKind Blow; // Dodge, Swing
+        public BlowKind Blow; // Swing
         public string Why; // Hurt
         public ComboKind? Combo; // Combo: nothing if it was dropped
         public char Way; // Slash: l, r, u or d

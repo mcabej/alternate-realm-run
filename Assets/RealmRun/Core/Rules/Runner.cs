@@ -29,16 +29,19 @@ namespace RealmRun
 
         readonly Gear gear;
         readonly Moment moment;
+        readonly bool walled;
         double carriedTo,
             wallTime,
             wantJump;
         int airJumps,
             lastWall;
 
-        internal Runner(Gear gear, double speed, double topSpeed, Moment moment)
+        /// <summary>walled: there are walls along the course to run on.</summary>
+        internal Runner(Gear gear, double speed, double topSpeed, Moment moment, bool walled)
         {
             this.gear = gear;
             this.moment = moment;
+            this.walled = walled;
             Speed = speed;
             TopSpeed = topSpeed;
         }
@@ -155,9 +158,13 @@ namespace RealmRun
             moment.Say(EventKind.Jump);
         }
 
+        /// <summary>How high the floor is under you, or so many metres ahead. Beside a wall there is a foothold over any pit.</summary>
+        internal double FloorUnder(Course course, double ahead = 0) =>
+            walled ? course.FloorAt(X, D + ahead) : course.FloorWithin(X, D + ahead);
+
         void Fall(Course course, double dt)
         {
-            double floor = course.FloorAt(X, D);
+            double floor = FloorUnder(course);
             UpSpeed -= (UpSpeed > 0 ? Tuning.Rise : Tuning.Fall) * dt;
             Y += UpSpeed * dt;
             bool near = Grounded && floor > -9 && Y - floor < 0.6 && UpSpeed <= 0; // stay on the floor down a ramp
@@ -186,7 +193,8 @@ namespace RealmRun
 
         // ---------- Walls ----------
         bool CanGrabWall() =>
-            !Grounded
+            walled
+            && !Grounded
             && Y > 0.15
             && UpSpeed < 7.5
             && Math.Abs(X) > HalfWidth - 0.3

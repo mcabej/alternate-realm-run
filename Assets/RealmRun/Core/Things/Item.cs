@@ -19,6 +19,9 @@ namespace RealmRun
         /// <summary>It hums, louder as you come near.</summary>
         public virtual bool Hums => false;
 
+        /// <summary>It hangs on the wall beside the road, so it can only be where there is one.</summary>
+        internal virtual bool NeedsWall => false;
+
         /// <summary>It is put in a hall that is the other way round.</summary>
         internal virtual void Mirror() => X = -X;
 

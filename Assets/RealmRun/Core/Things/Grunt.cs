@@ -7,6 +7,8 @@ namespace RealmRun
     /// <summary>Most of the crowd. His Mood says how he fights.</summary>
     public sealed class Grunt : Mob
     {
+        internal override bool Moody => true;
+
         internal override void Come(Crowd crowd, double away, double soon, double dt)
         {
             if (Mood == Mood.Strike)
@@ -66,8 +68,8 @@ namespace RealmRun
                 if (away < 1.1 && run.Health.Hurt("You ran straight into a red swing. Pass beside him and you cut him."))
                     Done = true;
             }
-            else if (InReach(run, away, gap) && !(Mood == Mood.Block && run.Duels.Clash(this)))
-                run.Cutter.Cut(this);
+            else
+                base.Meet(run, away, gap, dt);
         }
 
         // Straight in front of him is where his red swing lands. Over it or beside it he is yours
