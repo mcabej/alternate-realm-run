@@ -11,6 +11,7 @@ namespace RealmRun
         static readonly Move[] moves = { new Move((Cut, 1.15)) };
 
         internal override Body Body { get; } = new GoonBody();
+        internal override Voice Voice { get; } = new GoonVoice();
 
         public override bool Frail => true;
 

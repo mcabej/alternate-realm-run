@@ -23,12 +23,6 @@ namespace RealmRun
         readonly Dictionary<Mob, Threat> threats = new Dictionary<Mob, Threat>();
         readonly List<Mob> gone = new List<Mob>();
 
-        static Cue SwingOf(Foe foe) =>
-            foe is King ? Cue.WindKing
-            : foe is Brute ? Cue.WindHeavy
-            : foe is Blade ? Cue.WindBlade
-            : Cue.WindLight;
-
         // Starts a cue so that its peak falls as the blow lands. If there is no longer time for all of it, the front is left off
         bool Ahead(Cue cue, double left, double dt, double louder, double x)
         {
@@ -66,10 +60,10 @@ namespace RealmRun
             if (!threat.Called && left < 0.46)
             {
                 threat.Called = true;
-                Effort(b.Foe, x, f.Attack.Flurry > 0 ? 0.6 : 1);
+                b.Foe.Voice.Strains(this, x, f.Attack.Flurry > 0 ? 0.6 : 1);
             }
             if (!threat.Swung)
-                threat.Swung = Ahead(b.Far && !leap ? Cue.Wave : SwingOf(b.Foe), left, dt, red && !b.Far ? -3 : 0, x);
+                threat.Swung = Ahead(b.Far && !leap ? Cue.Wave : b.Foe.Voice.Swing, left, dt, red && !b.Far ? -3 : 0, x);
             if (b.Kind == BlowKind.Slam && !threat.Landed && left < dt)
             {
                 threat.Landed = true;

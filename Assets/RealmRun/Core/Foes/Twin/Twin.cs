@@ -16,6 +16,7 @@ namespace RealmRun
         };
 
         internal override Body Body { get; } = new TwinBody();
+        internal override Voice Voice { get; } = new TwinVoice();
 
         internal override Move Next(GateTuning gate, Chance chance) => chance.Pick(moves);
     }

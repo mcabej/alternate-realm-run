@@ -17,6 +17,7 @@ namespace RealmRun
         };
 
         internal override Body Body { get; } = new BruteBody();
+        internal override Voice Voice { get; } = new BruteVoice();
 
         internal override Move Next(GateTuning gate, Chance chance) => chance.Pick(moves);
     }

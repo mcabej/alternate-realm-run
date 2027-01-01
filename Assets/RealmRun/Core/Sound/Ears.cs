@@ -110,9 +110,12 @@ namespace RealmRun
             return o[turn[cue]++];
         }
 
-        bool Together(Cue other) => clock - last[(int)other] < 0.05; // two big ones at once are louder than either was meant to be
+        /// <summary>You heard this less than so many seconds ago.</summary>
+        internal bool Lately(Cue cue, double seconds) => clock - last[(int)cue] < seconds;
 
-        bool Chance(double p) => dice.NextDouble() < p;
+        bool Together(Cue other) => Lately(other, 0.05); // two big ones at once are louder than either was meant to be
+
+        internal bool Chance(double p) => dice.NextDouble() < p;
 
         // ---------- Once a frame ----------
         double walked,
@@ -168,23 +171,22 @@ namespace RealmRun
             Conduct(run, f, going, now, dt, ready);
         }
 
-        // The brute and the king are heavy enough to hear as they move. The king you can also hear breathe
         void Walk(Fight f)
         {
-            var big = f.Front;
-            if (big == null || big.Dead || !big.Presses)
+            var foe = f.Front;
+            if (foe == null || foe.Dead || !foe.Voice.Treads)
                 return;
-            if (big.Y < 0.05 && big.Thrown <= 0)
-                walked += Math.Min(0.5, Math.Abs(big.X - wasX) + Math.Abs(big.Z - wasZ));
-            wasX = big.X;
-            wasZ = big.Z;
+            if (foe.Y < 0.05 && foe.Thrown <= 0)
+                walked += Math.Min(0.5, Math.Abs(foe.X - wasX) + Math.Abs(foe.Z - wasZ));
+            wasX = foe.X;
+            wasZ = foe.Z;
             if (walked > 1.25)
             {
                 walked = 0;
-                Say(Cue.GiantStep, big is King ? 1 : 0, big.X, big is King ? -1 : 0.5);
+                foe.Voice.Steps(this, foe.X);
             }
-            if (big is King && (f.Attack == null || f.Attack.Left > 1.2) && clock - last[(int)Cue.KingRoar] > 4)
-                Say(Cue.KingBreath, 0, big.X);
+            if (f.Attack == null || f.Attack.Left > 1.2)
+                foe.Voice.Breathes(this, foe.X);
         }
     }
 }
