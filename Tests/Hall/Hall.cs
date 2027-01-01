@@ -90,7 +90,7 @@ static class HallTest
             if (
                 Math.Abs(i.X) > Tuning.HalfWidth
                 || i is Span s && !Across(s.From, s.To)
-                || i is Saw w && Math.Abs(w.Middle) + w.Swing > Wall
+                || i is Saw w && (w.Swing < 0 || Math.Abs(w.Middle) + w.Swing > Wall)
             )
                 Wrong($"{what} sticks out of the hall{way}");
             if (i is Mob m && (m.Home != m.X || m.Nerve == 0))

@@ -9,6 +9,7 @@ For fast local builds (about 30 seconds warm) using your installed Unity editor,
 
 - `.\scripts\build.ps1 web` — incremental WebGL build in a persistent warm cache (`%LOCALAPPDATA%\RealmRunBuild`)
 - `.\scripts\build.ps1 web -Staging` — builds whatever is checked out, any branch, even uncommitted, and puts it on staging. It sends the build to `agent-007` with the key `%USERPROFILE%\.ssh\realmrun-staging`, which `agent-007` lets run only `app-receive` (see [agent-boxes](https://github.com/mcabej/agent-boxes)), so that key cannot open a shell there
+- `.\scripts\build.ps1 web -Staging -NoUpload -OutDir <folder>` — the same build, dev menu and all, copied to that folder. Nothing is uploaded, so whatever is on staging stays there
 - `.\scripts\build.ps1 web -Deploy` — promotes to live: verifies a clean checkout matching `origin/master`, builds WebGL locally, and pushes it to `gh-pages`, where `.github/workflows/publish-pages.yml` puts it live on GitHub Pages in ~15 seconds (pass `-Preview` to deploy an unmerged branch)
 - `.\scripts\build.ps1 web -Release -Deploy` — smaller shipping WebGL build (`DiskSizeLTO`)
 - `.\scripts\build.ps1 android` — incremental Android `.apk` build
