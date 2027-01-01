@@ -64,7 +64,7 @@ namespace RealmRun
                 s => s.Run.Duels.Incoming != null && !s.Run.Duels.Incoming.Bounced && s.Run.Duels.Incoming.Due < 0.8
             ),
             new Lesson(
-                new Advice("hit", "Tap to hit the one in front. The pale ones are waiting."),
+                new Advice("hit", "Tap to hit the one in front. The others wait their turn."),
                 s => s.Run.Fight != null && s.Run.Fight.Time > 0.3 && s.Run.Fight.Attack == null && s.Combo == null
             ),
             new Lesson(
