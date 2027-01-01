@@ -1,7 +1,7 @@
 namespace RealmRun
 {
     /// <summary>A low bar.</summary>
-    sealed class BarrierLook : ItemLook<Barrier>
+    sealed class StoneBarrierLook : ItemLook<Barrier>
     {
         protected override void Draw(Look look, Pen pen, Run s, Barrier bar)
         {

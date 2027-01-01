@@ -5,7 +5,7 @@ namespace RealmRun
     /// <summary>A hall of stone with a wall on either side.</summary>
     public class StoneHall : Realm
     {
-        public static readonly Kit Kit = new Kit(
+        static readonly Kit kit = new Kit(
             pieces: GentlePieces.All.Concat(MiddlingPieces.All).Concat(HardPieces.All).ToArray(),
             garrisons: StoneGarrisons.All,
             king: (x, z, tough, hardy) => new King(x, z, tough, hardy),
@@ -14,10 +14,10 @@ namespace RealmRun
             duels: DuelPieces.All
         );
 
-        public override Scenery Dress(Course course) => new StoneScenery(course);
+        public override Kit Kit => kit;
+
+        internal override Scenery Dress(Course course) => new StoneScenery(course);
 
         public override Lighting Light(int tier) => StoneLights.ByTier[tier];
-
-        protected override Course Build(Visit visit, Chance chance) => new CourseBuilder(Kit, visit, chance).Build();
     }
 }

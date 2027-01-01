@@ -3,7 +3,7 @@ using System;
 namespace RealmRun
 {
     /// <summary>A high bar, on posts where it does not reach the wall.</summary>
-    sealed class BeamLook : ItemLook<Beam>
+    sealed class StoneBeamLook : ItemLook<Beam>
     {
         protected override void Draw(Look look, Pen pen, Run s, Beam beam)
         {

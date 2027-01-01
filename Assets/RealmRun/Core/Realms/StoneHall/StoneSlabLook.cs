@@ -1,7 +1,7 @@
 namespace RealmRun
 {
     /// <summary>A block of dressed stone with a carved face.</summary>
-    sealed class SlabLook : ItemLook<Slab>
+    sealed class StoneSlabLook : ItemLook<Slab>
     {
         protected override void Draw(Look look, Pen pen, Run s, Slab slab)
         {
