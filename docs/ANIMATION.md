@@ -10,7 +10,7 @@ How things move in this game, and the standard every new movement has to meet. R
 2. **From one clip to the next.** The new clip takes over at once, and what is left of the old one dies out along one smooth curve ([inertialization](https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions), made for Gears of War 4). No second clip to play, no foot dragged between two poses.
 3. **What the moment adds.** A lean, a jolt, his eyes on where he goes. Small, and on top.
 4. **Feet.** The ball of a foot that is down stays where it is. When he has moved too far for it, he takes a step.
-5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm. The same goes for what somebody carries while his clip has empty hands: the sword that trails behind on the run, the hammer over a shoulder, a lance. Only that hand is placed, never the rest of him.
+5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm. The same goes for what somebody carries while his clip has empty hands: the sword that trails behind on the run, the sword pointed at whoever he fights, a lance. Only that hand is placed, never the rest of him. What lies on a shoulder goes by the shoulder itself (`Rest`), and what he holds ready in a fight by his chest (`Near`), so it moves along with him.
 6. **Cloth**, last, since it hangs from all of the above.
 
 `Puppet.cs` does them in that order. The order matters: each one works on what the one before it left behind.
@@ -41,6 +41,9 @@ What goes wrong:
 - **Our own models were made with their arms down.** `Human.cs` works out how each would stand in a T-pose. A new model needs the same bone names, and nothing else.
 - **The clips stay in place.** Where somebody goes is up to the rules. Nothing may come out of a clip.
 - **A weapon for two changes hands after a mirrored swing.** The game only says which hand leads (`Lefty`); `Puppet` passes the hilt over. Never move it in one frame.
+- **Say which way the edge faces** (`EdgeRight`), or the wrist flips over halfway through a stride, and a hook spins around its own handle. Measure a few directions and take the one his wrist has to turn least for. The sword's came out at 30 degrees instead of 170.
+- **A weapon has to have something to hold.** The first hook was a blade without a handle, and no pose could save that. A fist sits at the origin of the model, the point goes down -Y and the knuckles face +Z.
+- **Look at a weapon from the game's own camera too.** What he holds in front of his belly is hidden behind his back.
 - **Somebody in the air still has a floor.** Say `Aloft`, and leave `Floor` where the ground is, or his shadow goes missing.
 - **Arms from one clip over running legs** keep the legs' hips. A clip that lunges deep looks fine like that and folds him to the floor once the whole of it plays.
 - **A clip that jumps has its own height.** Do not let him hang in the wind-up: `pounce` waits crouched on the floor and jumps when the blow comes.
