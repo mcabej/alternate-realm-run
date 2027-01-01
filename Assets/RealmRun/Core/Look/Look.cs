@@ -95,9 +95,9 @@ namespace RealmRun
         const double Spare = 0.7;
         public const double Room = HalfWidth + Spare;
 
-        static double ToWall(double x) => Math.Abs(x) > HalfWidth - 0.01 ? Math.Sign(x) * Room : x;
+        internal static double ToWall(double x) => Math.Abs(x) > HalfWidth - 0.01 ? Math.Sign(x) * Room : x;
 
-        static void Sides(double from, double to, out double w, out double x)
+        internal static void Sides(double from, double to, out double w, out double x)
         {
             double m = ToWall(from),
                 n = ToWall(to);

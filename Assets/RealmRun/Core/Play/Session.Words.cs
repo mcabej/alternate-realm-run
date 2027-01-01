@@ -109,22 +109,6 @@ namespace RealmRun
         public string EndWords =>
             Run.Mode == Mode.Win
                 ? $"{(Run.Pot != Run.BasePay ? $"That makes {Run.Pot} so far. " : "")}{(Gain.Opened >= 0 ? $"{Gates[Gain.Opened].Title} is open. " : "")}Take the coins now, or run {In(Math.Min(Gates.Length - 1, Run.Tier + 1))} for {NextPayTimes}× pay. Fall there and you lose the coins."
-                : why[(int)Run.Why] + (Run.Pot > 0 ? $" You lost {Run.Pot} coins." : "");
-
-        static readonly string[] why = // in the order of HurtBy
-        {
-            "You fell down a pit.",
-            "You hit a low bar. Flick up to jump it.",
-            "You hit a high bar. Flick down to slide under it.",
-            "You ran into a wall.",
-            "You ran into a shield. Slide under it or jump on it.",
-            "A lancer ran you down. Get off the red line.",
-            "You ran into a saw.",
-            "You ran straight into a red swing. Pass beside him and you cut him.",
-            "You were cut. Tap just as the blow lands to parry it.",
-            "A low red blow caught you. Flick up to jump it.",
-            "A high red blow caught you. Flick down to slide under it.",
-            "A slam caught you. Drag off the red floor.",
-        };
+                : Run.Why + (Run.Pot > 0 ? $" You lost {Run.Pot} coins." : "");
     }
 }

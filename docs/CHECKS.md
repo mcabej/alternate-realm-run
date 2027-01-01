@@ -1,6 +1,6 @@
 # Checks
 
-`Tests/check.sh` runs all five below side by side and says which failed. `Tests/check.sh save sound` runs only those. GitHub runs them on every pull request too, with a check that the C# is formatted. They need .NET 8, and the last one also Node. None needs Unity, so they run on any machine.
+`Tests/check.sh` runs six checks side by side and says which failed: the five below, and that the C# is formatted. `Tests/check.sh save sound` runs only those. GitHub runs all six on every pull request too. They need .NET 8, and the last one also Node. None needs Unity, so they run on any machine.
 
 To format the C#: `dotnet tool restore` once, then `dotnet csharpier format Assets Tests Prototype/parity`.
 

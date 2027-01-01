@@ -92,7 +92,7 @@ namespace RealmRun
             Demo = new Run(0, Save.Weapon, 7);
             Demo.Pits.Clear();
             Demo.Decks.Clear();
-            Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
+            Demo.Items = Demo.Items.Where(i => i is Grunt && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
             Look.Clear();
             Page = Page.Menu;
             PageChanged?.Invoke();
@@ -265,11 +265,11 @@ namespace RealmRun
         }
 
         /// <summary>The next pair of powers to choose between, once it is close enough to read.</summary>
-        public Item NextGate() =>
+        public PowerGate NextGate() =>
             Run == null || Run.Fight != null
                 ? null
-                : Run.Items.Find(i => i.Kind == ItemKind.Gate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
+                : (PowerGate)Run.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
 
-        public Power PowerOn(int side, Item gate) => Run.Items.Find(i => i.Kind == ItemKind.Gate && i.D == gate.D && i.Side == side).Power;
+        public Power PowerOn(int side, PowerGate gate) => Run.Items.OfType<PowerGate>().First(g => g.D == gate.D && g.Side == side).Power;
     }
 }

@@ -521,7 +521,7 @@ namespace RealmRun
             Close();
             if (stop < 0)
                 return;
-            var at = Run.Items.FindAll(i => i.Kind == ItemKind.Arena)[stop];
+            var at = Run.Items.FindAll(i => i is Arena)[stop];
             Run.D = at.D - 12;
             // there is nothing in the last stretch before a fight
             foreach (var i in Run.Items)
@@ -651,21 +651,17 @@ namespace RealmRun
                 if (i.D - Run.D > 60)
                     break;
                 // he aims and aims
-                if (i.Kind == ItemKind.Lancer)
+                if (i is Lancer l && l.Charge > 0)
                 {
-                    if (i.Charge > 0)
-                    {
-                        i.Charge = 1;
-                        i.Aimed = -1;
-                    }
-                    continue;
+                    l.Charge = 1;
+                    l.Aimed = -1;
                 }
-                if (i.Kind != ItemKind.Enemy)
+                if (!(i is Grunt g))
                     continue;
-                if (i.Beaten > 0)
-                    i.Done = true;
-                i.Mood = Mood.None;
-                i.Coming = false;
+                if (g.Beaten > 0)
+                    g.Done = true;
+                g.Mood = Mood.None;
+                g.Coming = false;
             }
             var f = Run.Fight;
             if (f == null)

@@ -34,8 +34,8 @@ static class SameTest
     {
         var plays = new List<(int gate, uint seed, bool wild)>();
         for (int gate = 0; gate < Tuning.Gates.Length; gate++)
-            for (uint seed = 1; seed <= 4; seed++)
-                plays.Add((gate, seed, seed > 2));
+        for (uint seed = 1; seed <= 4; seed++)
+            plays.Add((gate, seed, seed > 2));
         var lines = new List<string>[plays.Count];
         var met = new SortedDictionary<string, int>();
         Parallel.For(
@@ -51,7 +51,9 @@ static class SameTest
             }
         );
         File.WriteAllLines(file, lines.SelectMany(l => l));
-        Console.WriteLine($"{lines.Sum(l => l.Count)} frames. What happened in them: {string.Join(", ", met.Select(m => $"{m.Key} {m.Value}"))}");
+        Console.WriteLine(
+            $"{lines.Sum(l => l.Count)} frames. What happened in them: {string.Join(", ", met.Select(m => $"{m.Key} {m.Value}"))}"
+        );
         return 0;
     }
 
@@ -84,7 +86,9 @@ static class SameTest
             session.Frame(dt);
             clock += dt;
             ears.Frame(dt, 0, clock, s => true);
-            lines.Add($"{gate} {seed} {lines.Count} {Mix(Rules(session), happened):x} {Picture(session.Look):x} {Sound(ears):x} {Words(session):x}");
+            lines.Add(
+                $"{gate} {seed} {lines.Count} {Mix(Rules(session), happened):x} {Picture(session.Look):x} {Sound(ears):x} {Words(session):x}"
+            );
         }
 
         for (int i = 0; i < 120; i++) // the hall behind the menu
@@ -178,20 +182,20 @@ static class SameTest
     {
         ulong h = 2;
         foreach (var list in new[] { look.Pen.Boxes, look.Pen.Discs })
-            foreach (var b in list)
-                h = Mix(Mix(Mix(h, b.Color), b.Plain ? 1 : 0), b.Place);
+        foreach (var b in list)
+            h = Mix(Mix(Mix(h, b.Color), b.Plain ? 1 : 0), b.Place);
         foreach (var m in look.Pen.Models)
             h = Mix(Mix(Mix(Mix(h, (ulong)m.Part), m.Color), m.Glow), m.Place);
         foreach (var f in look.Cast)
-            foreach (var field in figure)
-                h = field.GetValue(f) switch
-                {
-                    double v => Mix(h, v),
-                    Vec v => Mix(h, v),
-                    Mat v => Mix(h, v),
-                    bool v => Mix(h, v ? 1 : 0),
-                    var v => Mix(h, Convert.ToUInt64(v)),
-                };
+        foreach (var field in figure)
+            h = field.GetValue(f) switch
+            {
+                double v => Mix(h, v),
+                Vec v => Mix(h, v),
+                Mat v => Mix(h, v),
+                bool v => Mix(h, v ? 1 : 0),
+                var v => Mix(h, Convert.ToUInt64(v)),
+            };
         var s = look.Shot;
         return Mix(Mix(Mix(Mix(Mix(h, s.Position), s.Right), s.Up), s.Back), s.Fov);
     }
@@ -220,7 +224,8 @@ static class SameTest
         if (s.Run == null) // most of them are about a run
             return h;
         foreach (var w in words)
-            h = Mix(h, (string)w.GetValue(s));
+            if (s.Page == Page.End || !w.Name.StartsWith("End")) // those are only for the end screen
+                h = Mix(h, (string)w.GetValue(s));
         var gate = s.NextGate();
         return gate == null ? h : Mix(Mix(h, (ulong)s.PowerOn(-1, gate)), (ulong)s.PowerOn(1, gate));
     }

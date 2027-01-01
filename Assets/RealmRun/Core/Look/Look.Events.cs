@@ -116,7 +116,7 @@ namespace RealmRun
                     Shard(s, e.X, e.Y + 1.25, e.Z, 0.62, 0.8, 0.36, Palette.Man, 5);
                     Shard(s, e.X, e.Y + 0.45, e.Z, 0.5, 0.75, 0.3, Palette.ManDark, 2);
                     Fell(e.X, e.Z, (e.X - s.X) * 1.6 + (e.X < s.X ? -1.2 : 1.2), 4.5, s.Speed * 0.75, 0.75);
-                    if (e.Item == ItemKind.Shield)
+                    if (e.Mob is Shieldman)
                         Shard(s, e.X, e.Y + 0.9, e.Z, 1.2, 1.3, 0.12, Palette.Plate, 4);
                     // sparks, if you caught him mid-swing
                     if (e.Flag)

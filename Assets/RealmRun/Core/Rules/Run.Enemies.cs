@@ -286,7 +286,7 @@ namespace RealmRun
                     }
                 }
             }
-            else if (Hurt(HurtBy.CutBlow + (int)b.Kind))
+            else if (Hurt(b.Kind))
             {
                 Blows++;
                 late = b.Kind == BlowKind.Cut ? 0.16 : 0;

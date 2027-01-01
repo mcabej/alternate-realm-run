@@ -29,7 +29,7 @@ namespace RealmRun
         bool Solid(double x, double d)
         {
             foreach (var i in Items)
-                if (i.Kind == ItemKind.Tall && d > i.D - 0.2 && d < i.D + i.Len && x > i.From - 0.35 && x < i.To + 0.35)
+                if (i.Solid(x, d))
                     return true;
             return false;
         }
@@ -167,7 +167,7 @@ namespace RealmRun
                     break;
                 }
             Safe = 0;
-            Hurt(HurtBy.Pit);
+            Hurt("You fell down a pit.");
             Carry = far + 1.5;
             Y = -1;
             Wall = 0;
@@ -184,126 +184,34 @@ namespace RealmRun
                     break;
                 if (i.Done)
                     continue;
-                if (Lively && i.Cuttable)
+                if (Lively && i is Mob m)
                 {
-                    Act(i, dt);
-                    if (i.Done || i.Coming || i.Beaten > 0 || i.Past)
+                    Act(m, dt);
+                    if (m.Done || m.Coming || m.Beaten > 0 || m.Past)
                     {
                         if (Mode != Mode.Run)
                             return;
                         continue;
                     }
                 }
-                double away = i.D - D;
-                double gap = Math.Abs(i.X - X);
-                switch (i.Kind)
-                {
-                    case ItemKind.Arena:
-                        if (away <= 0)
-                            StartFight(i);
-                        break;
-                    case ItemKind.Enemy:
-                    case ItemKind.Climber:
-                        if (InSwing(i, away, gap))
-                        {
-                            if (away < 1.1 && Hurt(HurtBy.Striker))
-                                i.Done = true;
-                        }
-                        else if (away < 1.5 && away > -0.8 && gap < Reach && Math.Abs(Y - i.Y) < 1.7 && !(i.Mood == Mood.Block && Clash(i)))
-                            Cut(i);
-                        break;
-                    case ItemKind.Shield:
-                        MeetShield(i, away, gap);
-                        break;
-                    case ItemKind.Lancer:
-                        MeetLancer(i, away, gap, dt);
-                        break;
-                    case ItemKind.Low:
-                        if (Math.Abs(away) < 0.45 && X > i.From - 0.2 && X < i.To + 0.2 && Y < 0.7)
-                            Hurt(HurtBy.Low);
-                        break;
-                    case ItemKind.High:
-                        if (Math.Abs(away) < 0.45 && X > i.From - 0.1 && X < i.To + 0.1 && Y + Height > 1.1 && Y < 2.3)
-                            Hurt(HurtBy.High);
-                        break;
-                    case ItemKind.Tall:
-                        if (away < 0.2 && away > -i.Len && X > i.From - 0.25 && X < i.To + 0.25 && Y < 3)
-                            Hurt(HurtBy.Tall);
-                        break;
-                    case ItemKind.Saw:
-                        i.X = i.X0 + Math.Sin(i.Phase + Time * 2.3) * i.Swing;
-                        if (Math.Abs(away) < 0.55 && Math.Abs(i.X - X) < 0.95 && Y - i.Y < 1.35 && Y - i.Y > -1)
-                            Hurt(HurtBy.Saw);
-                        break;
-                    case ItemKind.Gate:
-                        if (away < 0 && (X < 0 ? -1 : 1) == i.Side)
-                            PassGate(i);
-                        break;
-                }
+                i.Meet(this, i.D - D, Math.Abs(i.X - X), dt);
                 if (Mode != Mode.Run)
                     return;
             }
         }
 
-        void MeetShield(Item i, double away, double gap)
+        /// <summary>Thrown up off whatever he landed on, with his jumps back.</summary>
+        internal void Bounce()
         {
-            if (away > 1.4 || away < -0.6)
-                return;
-            double up = Y - i.Y;
-            if (Math.Abs(up) > 2.2)
-                return;
-            if (gap < 1.15 && (Smashes || SlideLeft > 0 && up < 0.8 || up > 0.75 && UpSpeed < 0))
-            {
-                Cut(i);
-                if (up > 0.75)
-                {
-                    UpSpeed = 7.2;
-                    airJumps = 0;
-                }
-            }
-            else if (gap < 0.85 && away < 0.7 && up < 1.3 && Hurt(HurtBy.Shield))
-                i.Done = true;
+            UpSpeed = 7.2;
+            airJumps = 0;
         }
 
-        // He marks a line at where you are, then charges down it. Slip past him close enough and you cut him
-        void MeetLancer(Item i, double away, double gap, double dt)
+        internal void Gain(Power p)
         {
-            if (i.Charge == 0 && away < Speed * 1.35)
-            {
-                i.Charge = 1;
-                i.Aimed = 0;
-                i.Aim = Clamp(X, -2.9, 2.9);
-                Say(EventKind.Aim);
-            }
-            if (i.Charge == 1)
-            {
-                i.Aimed += dt;
-                i.X = Lerp(i.X, i.Aim, 1 - Math.Exp(-12 * dt));
-                if (i.Aimed > 0.5)
-                    i.Charge = 2;
-            }
-            if (i.Charge == 2)
-                i.D -= 11 * dt;
-            double a = i.D - D;
-            if (a >= 1.2 || a <= -1)
-                return;
-            if (gap < 0.75 && Y < 1.15 && a < 0.9)
-            {
-                if (Hurt(HurtBy.Lancer))
-                    i.Done = true;
-            }
-            else if (gap < Math.Max(1.75, Reach) && a < 0.35)
-                Cut(i);
-        }
-
-        void PassGate(Item i)
-        {
-            foreach (var o in Items)
-                if (o.Kind == ItemKind.Gate && Math.Abs(o.D - i.D) < 1)
-                    o.Done = true;
-            Powers.Add(i.Power);
+            Powers.Add(p);
             Lives = Math.Min(Lives, MaxLives);
-            Events.Add(new GameEvent { Kind = EventKind.Power, Power = i.Power });
+            Events.Add(new GameEvent { Kind = EventKind.Power, Power = p });
         }
     }
 }

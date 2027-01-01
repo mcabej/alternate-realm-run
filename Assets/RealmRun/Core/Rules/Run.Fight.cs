@@ -24,14 +24,9 @@ namespace RealmRun
             late;
 
         // ---------- Starting and finishing ----------
-        Item MakeArena(double d, int section, double level)
+        Arena MakeArena(double d, int section, double level)
         {
-            var i = new Item
-            {
-                Kind = ItemKind.Arena,
-                D = d,
-                Boss = section == Sections - 1,
-            };
+            var i = new Arena { D = d, Boss = section == Sections - 1 };
             if (section == 2)
             {
                 i.Foes = new List<Foe> { new Foe(FoeKind.King, 0, 3.3, Gate.Tough, Gate.KingHp * (1 + (Depth - 1) * 0.12)) };
@@ -50,7 +45,7 @@ namespace RealmRun
             return i;
         }
 
-        void StartFight(Item stop)
+        internal void StartFight(Arena stop)
         {
             double share = Charge / FullCharge * Gate.First;
             stop.Done = true;

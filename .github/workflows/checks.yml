@@ -1,6 +1,6 @@
 # Runs the checks that need no Unity (Tests/check.sh) on every pull request and on every push to master.
 # The last job, "checks", passes only if all of them did, so it is the one to make required.
-# Nothing is cached: the only downloads are the formatter and one npm package for parity, about a second each.
+# Nothing is cached: the downloads are .NET, the formatter and, for parity, Node and one npm package. They take seconds.
 name: Checks
 
 on:
@@ -27,6 +27,16 @@ jobs:
         check: [format, save, sound, bosspace, gates, parity]
     steps:
       - uses: actions/checkout@v7
+
+      # Asked for by version, so a newer runner image cannot take them away
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/setup-node@v7
+        if: matrix.check == 'parity'
+        with:
+          node-version: 24
 
       - run: Tests/check.sh ${{ matrix.check }}
 
