@@ -248,7 +248,7 @@ static class GateTest
         double think,
             goal,
             off;
-        Item seen;
+        Mob seen;
         bool again,
             did,
             missed;
@@ -270,7 +270,7 @@ static class GateTest
                 var i = s.Items[n];
                 if (i.D > s.D + s.Speed * 1.7 + 6)
                     break;
-                if (!i.Done && i.Kind != ItemKind.Arena)
+                if (!i.Done && !(i is Arena))
                     near.Add((Item)clone.Invoke(i, null));
             }
             c.Items = near;

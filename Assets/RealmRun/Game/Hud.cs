@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace RealmRun
 {
-    /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Growing.cs has the hunter, and every room of the base is a RoomPage. It only reads the session.</summary>
+    /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Every screen has its own Hud file, and every room of the base is a RoomPage. It only reads the session.</summary>
     public sealed partial class Hud
     {
         const float Points = 390,

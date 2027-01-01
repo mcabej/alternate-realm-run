@@ -41,22 +41,6 @@ namespace RealmRun
         Clash,
     }
 
-    public enum HurtBy
-    {
-        Pit,
-        Low,
-        High,
-        Tall,
-        Shield,
-        Lancer,
-        Saw,
-        Striker,
-        CutBlow,
-        LowBlow,
-        HighBlow,
-        SlamBlow,
-    }
-
     /// <summary>
     /// Something that just happened, for the picture, the words and the buzzes. In a fight X and Z are where he stands:
     /// across the hall, and how far in front of you.
@@ -69,10 +53,10 @@ namespace RealmRun
             Z;
         public bool Flag; // Fight: the king. Cut: he was mid-swing. Hit: he was open. Parry: perfect. Slash, Combo: on the beat. Dodge: he is open now. Swing: the king landed a leap
         public int Number; // Fight: first strike, percent. Stage: which one
-        public ItemKind Item; // Cut
+        public Mob Mob; // Cut
         public FoeKind Foe; // Kill, Join, Front
         public BlowKind Blow; // Dodge, Swing
-        public HurtBy Why; // Hurt
+        public string Why; // Hurt
         public ComboKind? Combo; // Combo: nothing if it was dropped
         public char Way; // Slash: l, r, u or d
         public Power Power;

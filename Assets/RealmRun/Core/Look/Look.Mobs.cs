@@ -8,7 +8,7 @@ namespace RealmRun
     /// <summary>The crowd on the run, and the real fighters among them.</summary>
     public sealed partial class Look
     {
-        sealed class Mob : Stance
+        sealed class Walker : Stance
         {
             // Clash: seconds since your blades met. Settling: seconds until he is drawn just where the rules have him again. Ahead: how far in front of you he is drawn
             public Swing Swing;
@@ -28,7 +28,7 @@ namespace RealmRun
                 Caught;
         }
 
-        readonly Dictionary<Item, Mob> crowd = new Dictionary<Item, Mob>();
+        readonly Dictionary<Mob, Walker> crowd = new Dictionary<Mob, Walker>();
 
         // Coming at you he really runs. Any other way he goes, he walks
         static void Legs(Figure f, Stance o, double movedX, double movedD, double k)
@@ -46,8 +46,8 @@ namespace RealmRun
             f.ArmsAt = at;
         }
 
-        // One of the crowd on the run, on his own two feet. The rules are in Rules/Mobs.cs
-        void DrawMob(Run s, Item i)
+        // One of the crowd on the run, on his own two feet. The rules are in Rules/Run.Mobs.cs
+        internal void DrawMob(Run s, Mob i)
         {
             if (i.Mood == Mood.Duel || i.Mood == Mood.Block)
             {
@@ -55,14 +55,14 @@ namespace RealmRun
                 return;
             }
             bool strike = i.Mood == Mood.Strike,
-                shield = i.Kind == ItemKind.Shield,
+                shield = i is Shieldman,
                 red = strike && i.Alert,
                 springs = i.Leap > 0 && i.Mood == Mood.Dodge;
             double away = i.D - s.D,
                 y = i.Y + (i.Leap > 0 ? Math.Sin(i.Leap / SpringTime * Math.PI) * (springs ? 0.12 : 0.3) : 0),
                 t = s.Time + i.Nerve * 9;
             if (!crowd.TryGetValue(i, out var o))
-                crowd[i] = o = new Mob();
+                crowd[i] = o = new Walker();
             var m = o.Moves;
             GoTo(o, i.X, i.D, 1, tick, out double movedX, out double movedD);
 
@@ -160,8 +160,8 @@ namespace RealmRun
 
         const double Springs = 0.44; // seconds a fighter on the run is in the air before his blow lands
 
-        // A real fighter on the run, drawn as the ones you meet in the group fights. The rules are in Rules/Duels.cs
-        void DrawDuel(Run s, Item i)
+        // A real fighter on the run, drawn as the ones you meet in the group fights. The rules are in Rules/Run.Duels.cs
+        void DrawDuel(Run s, Mob i)
         {
             bool twin = i.Mood == Mood.Block,
                 coming = i.Coming;
@@ -173,7 +173,7 @@ namespace RealmRun
             double go = coming && left < lead ? Math.Pow(1 - left / lead, 2.2) : 0,
                 thrown = coming && i.Bounced ? Clamp(1 - u * 2.4, 0, 1) : 0;
             if (!crowd.TryGetValue(i, out var o))
-                crowd[i] = o = new Mob
+                crowd[i] = o = new Walker
                 {
                     X = i.X,
                     Swing =

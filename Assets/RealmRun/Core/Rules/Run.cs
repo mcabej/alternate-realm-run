@@ -14,7 +14,7 @@ namespace RealmRun
 
     /// <summary>
     /// One trip through the gates, with no drawing in here. Steer with TargetX, call Jump, Slide, Tap and Flick, then Step.
-    /// This half is the running. Fight.cs is the fighting and Hall.cs builds what you run through.
+    /// This file is what there is. Run.Step.cs is the running, Run.Fight.cs the fighting, and Run.Hall.cs builds what you run through.
     /// </summary>
     public sealed partial class Run
     {
@@ -50,7 +50,7 @@ namespace RealmRun
             Combos,
             Pay,
             BasePay;
-        public HurtBy Why;
+        public string Why; // what the last thing that hurt you has to say, for the end screen
         public double ChainLeft,
             Charge;
 
@@ -87,8 +87,8 @@ namespace RealmRun
         public bool Active => Mode == Mode.Run || Mode == Mode.Fight;
         public double ChainTime => Gate.Hold * Hand.Hold;
         public bool Smashes => Hand.Smash || Has(Power.Smash);
-        double Height => SlideLeft > 0 ? Low : Tall;
-        double Reach => Hand.Reach + (Has(Power.Reach) ? 0.8 : 0);
+        internal double Height => SlideLeft > 0 ? Low : Tall;
+        internal double Reach => Hand.Reach + (Has(Power.Reach) ? 0.8 : 0);
 
         public Run(int tier, Weapon weapon, uint seed, Hunter hunter = null)
         {
@@ -147,7 +147,7 @@ namespace RealmRun
 
         T Choose<T>(IReadOnlyList<T> list) => list[(int)Math.Floor(Rand() * list.Count)];
 
-        void Say(EventKind kind) => Events.Add(new GameEvent { Kind = kind });
+        internal void Say(EventKind kind) => Events.Add(new GameEvent { Kind = kind });
 
         // ---------- What you can do ----------
         public void Jump()

@@ -64,7 +64,7 @@ namespace RealmRun
         string shownKeys;
         bool shownFight;
         Page lastPage;
-        Item shownGate;
+        PowerGate shownGate;
         bool? shownSide;
         float lost,
             grew,
@@ -181,7 +181,7 @@ namespace RealmRun
             var r = session.Run;
             int n = 0;
             foreach (var i in r.Items)
-                if (i.Kind == ItemKind.Arena)
+                if (i is Arena arena)
                 {
                     if (n == marks.Count)
                     {
@@ -192,11 +192,11 @@ namespace RealmRun
                     }
                     var m = marks[n++];
                     m.At = i.D;
-                    float size = i.Boss ? 14 : 9;
+                    float size = arena.Boss ? 14 : 9;
                     var t = m.Stone.rectTransform;
                     t.anchorMin = t.anchorMax = new Vector2(Mathf.Lerp(0.02f, 0.98f, (float)(i.D / r.End)), 0.5f);
                     t.sizeDelta = new Vector2(size, size);
-                    t.anchoredPosition = i.Boss ? new Vector2(-9, 0) : Vector2.zero;
+                    t.anchoredPosition = arena.Boss ? new Vector2(-9, 0) : Vector2.zero;
                 }
             for (int i = 0; i < marks.Count; i++)
                 On(marks[i].Stone, i < n);
@@ -276,7 +276,7 @@ namespace RealmRun
             }
         }
 
-        void ShowChoices(Item gate)
+        void ShowChoices(PowerGate gate)
         {
             bool right = session.Run.X >= 0;
             if (gate == shownGate && right == shownSide)

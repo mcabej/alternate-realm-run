@@ -99,9 +99,7 @@ namespace RealmRun
                 var fight = s.Fight; // somebody who does everything there is to do, and not all of it well
                 if (fight == null)
                 {
-                    var next = s
-                        .Items.Skip(s.First)
-                        .FirstOrDefault(i => !i.Done && i.D > s.D + 1 && i.D < s.D + 14 && i.Kind != ItemKind.Arena);
+                    var next = s.Items.Skip(s.First).FirstOrDefault(i => !i.Done && i.D > s.D + 1 && i.D < s.D + 14 && !(i is Arena));
                     if (next != null)
                         s.TargetX += Math.Max(-0.2, Math.Min(0.2, next.X - s.TargetX));
                     if (s.Incoming != null && s.Incoming.Due < 0.05 && dice.NextDouble() < 0.3)

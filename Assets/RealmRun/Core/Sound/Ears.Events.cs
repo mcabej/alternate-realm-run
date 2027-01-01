@@ -160,17 +160,17 @@ namespace RealmRun
         void CutDown(GameEvent e, Run run)
         {
             Say(Swing, -4, e.X);
-            switch (e.Item)
+            switch (e.Mob)
             {
-                case ItemKind.Shield:
+                case Shieldman _:
                     Say(Cue.CutPlate, 0, e.X, Heft);
                     Say(Cue.Bones, 0, e.X, delay: 0.03);
                     break;
-                case ItemKind.Lancer:
+                case Lancer _:
                     Say(Cue.CutPlate, 1, e.X, Heft - 1);
                     Say(Cue.BladeDie, -1, e.X, 1, 0.03);
                     break;
-                case ItemKind.Climber:
+                case Climber _:
                     Say(Cue.Cut, 0, e.X, Heft + 1.5);
                     Say(Cue.MinionDie, 0, e.X, delay: 0.02);
                     break;

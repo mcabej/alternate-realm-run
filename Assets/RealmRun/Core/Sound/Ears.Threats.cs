@@ -20,8 +20,8 @@ namespace RealmRun
 
         Blow seen;
         Threat threat;
-        readonly Dictionary<Item, Threat> threats = new Dictionary<Item, Threat>();
-        readonly List<Item> gone = new List<Item>();
+        readonly Dictionary<Mob, Threat> threats = new Dictionary<Mob, Threat>();
+        readonly List<Mob> gone = new List<Mob>();
 
         static Cue SwingOf(FoeKind k) =>
             k == FoeKind.King ? Cue.WindKing
@@ -84,24 +84,24 @@ namespace RealmRun
                 pan = 0;
             for (int n = run.First; n < run.Items.Count; n++)
             {
-                var i = run.Items[n];
-                double away = i.D - run.D;
+                var it = run.Items[n];
+                double away = it.D - run.D;
                 if (away > 60)
                     break;
-                if (i.Done)
+                if (it.Done)
                     continue;
-                if (i.Kind == ItemKind.Saw)
+                if (it.Hums)
                 {
                     double near = Clamp(1 - Math.Abs(away) / (away > 0 ? 26 : 9), 0, 1);
                     near *= near;
                     if (near > saw)
                     {
                         saw = near;
-                        pan = Clamp((i.X - run.X) / HalfWidth, -1, 1) * 0.6;
+                        pan = Clamp((it.X - run.X) / HalfWidth, -1, 1) * 0.6;
                     }
                     continue;
                 }
-                if (away < -3 || i.Kind > ItemKind.Climber)
+                if (away < -3 || !(it is Mob i))
                     continue;
                 threats.TryGetValue(i, out var t);
                 if (i.Coming)
@@ -112,7 +112,7 @@ namespace RealmRun
                     if (left < 0.4 && !t.Called)
                     {
                         t.Called = true;
-                        if (i.Kind == ItemKind.Enemy)
+                        if (i is Grunt)
                             Effort(FoeKind.Goon, i.X, 0.5);
                     }
                     if (!t.Swung)
@@ -123,13 +123,13 @@ namespace RealmRun
                     threats[i] = new Threat { Swung = true };
                     if (Math.Abs(i.X - run.X) < 2.6)
                     {
-                        if (i.Kind == ItemKind.Climber)
+                        if (i is Climber)
                             Say(Cue.MinionHiss, 0, i.X);
                         else
                             Say(Cue.WindLight, -2, i.X - run.X, -2);
                     }
                 }
-                else if (i.Kind == ItemKind.Lancer && i.Charge == 2 && t == null)
+                else if (i is Lancer l && l.Charge == 2 && t == null)
                 {
                     threats[i] = new Threat();
                     Say(Cue.Charge, 0, i.X);

@@ -1,0 +1,3 @@
+# The move to Unity
+
+- 2026-12-31: user: "I think I'm ready to move this game to Unity instead of the prototype". Their repo is github.com/mcabej/alternate-realm-run (private); they also started a separate thread for it on another computer, which could not be reached that day (its name for that machine is unknown; repo then held only a README). Ported Grey run to C# in branch grey-run-port, local copy ~/code/alternate-realm-run: rules, hints, touch and drawing match the prototype frame by frame (Prototype/parity/check.sh), Unity layer compiles against 6000.3.30f1 but had not been opened in a Unity editor yet (needs their licence). Menu title there is Alternate Realm Run. Fight rebuild still has no verdict; new game work belongs in the Unity repo now.

@@ -37,26 +37,23 @@ namespace RealmRun
         static readonly Lesson[] lessons =
         {
             new Lesson("steer", s => s.Run.Time > 0.3, "Drag anywhere to steer. You cut whoever you run into."),
-            new Lesson("low", s => s.Ahead(ItemKind.Low), "Flick up to jump"),
-            new Lesson("high", s => s.Ahead(ItemKind.High), "Flick down to slide"),
-            new Lesson("shield", s => s.Ahead(ItemKind.Shield), "Shield: slide under it, or jump on it"),
+            new Lesson("low", s => s.Ahead<Barrier>(), "Flick up to jump"),
+            new Lesson("high", s => s.Ahead<Beam>(), "Flick down to slide"),
+            new Lesson("shield", s => s.Ahead<Shieldman>(), "Shield: slide under it, or jump on it"),
             new Lesson("pit", s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
             new Lesson(
                 "wall",
                 s => s.Run.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)),
                 "Too wide. Jump, then push into a side wall to run on it"
             ),
-            new Lesson(
-                "lancer",
-                s => s.Run.Items.Exists(i => i.Kind == ItemKind.Lancer && i.Charge > 0 && !i.Done),
-                "Get off the red line"
-            ),
+            new Lesson("lancer", s => s.Run.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done), "Get off the red line"),
             new Lesson(
                 "striker",
                 s =>
                     s.Run.Items.Exists(i =>
-                        i.Mood == Mood.Strike
-                        && i.Alert
+                        i is Grunt g
+                        && g.Mood == Mood.Strike
+                        && g.Alert
                         && !i.Done
                         && i.D > s.Run.D
                         && i.D - s.Run.D < s.Run.Speed
@@ -119,13 +116,9 @@ namespace RealmRun
 
         bool Soon(double d) => d - Run.D > 2 && d - Run.D < Run.Speed * 1.7;
 
-        bool Ahead(ItemKind kind) =>
-            Run.Items.Exists(i =>
-                i.Kind == kind
-                && !i.Done
-                && Soon(i.D)
-                && (kind == ItemKind.Shield ? Math.Abs(i.X - Run.X) < 1.6 && !Run.Smashes : Run.X > i.From - 0.5 && Run.X < i.To + 0.5)
-            );
+        // one of these is next, and it is you it stands in front of
+        bool Ahead<T>()
+            where T : Item => Run.Items.Exists(i => i is T && !i.Done && Soon(i.D) && i.Faces(Run));
 
         double Teach(double dt) // gives back how fast time should go while a new hint is up
         {

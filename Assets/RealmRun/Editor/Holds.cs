@@ -41,10 +41,10 @@ namespace RealmRun
                         Foe(p, (FoeKind)Enum.Parse(typeof(FoeKind), kind));
         }
 
-        static Run Empty(Weapon w, out Item stop)
+        static Run Empty(Weapon w, out Arena stop)
         {
             var s = new Run(0, w, 7);
-            stop = s.Items.Last(i => i.Kind == ItemKind.Arena);
+            stop = s.Items.OfType<Arena>().Last();
             stop.Foes = new List<Foe> { new Foe(FoeKind.Blade, 0, 3, 500) };
             stop.More = new List<FoeKind>();
             foreach (var i in s.Items)

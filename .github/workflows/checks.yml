@@ -1,0 +1,50 @@
+# Runs the checks that need no Unity (Tests/check.sh) on every pull request and on every push to master.
+# The last job, "checks", passes only if all of them did, so it is the one to make required.
+# Nothing is cached: the downloads are .NET, the formatter and, for parity, Node and one npm package. They take seconds.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run before it. Every push to master keeps its own.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [format, save, sound, hall, bosspace, gates, parity]
+    steps:
+      - uses: actions/checkout@v7
+
+      # Asked for by version, so a newer runner image cannot take them away
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/setup-node@v7
+        if: matrix.check == 'parity'
+        with:
+          node-version: 24
+
+      - run: Tests/check.sh ${{ matrix.check }}
+
+  checks:
+    name: checks
+    needs: check
+    if: always() # without this it would be skipped after a failure, and a skipped job counts as passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: '[ "${{ needs.check.result }}" = success ]'

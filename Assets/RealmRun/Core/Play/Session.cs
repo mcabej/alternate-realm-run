@@ -26,7 +26,7 @@ namespace RealmRun
 
     /// <summary>
     /// Everything between the player and the rules: which screen is up, the slow motion, the hints and the words. Tell it about
-    /// fingers and keys, call Frame once a frame, then show its state. Touch.cs has the fingers and Words.cs the words.
+    /// fingers and keys, call Frame once a frame, then show its state. Session.Touch.cs has the fingers and Session.Words.cs the words.
     /// </summary>
     public sealed partial class Session
     {
@@ -101,7 +101,7 @@ namespace RealmRun
             Demo = new Run(0, Save.Weapon, 7);
             Demo.Pits.Clear();
             Demo.Decks.Clear();
-            Demo.Items = Demo.Items.Where(i => i.Kind == ItemKind.Enemy && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
+            Demo.Items = Demo.Items.Where(i => i is Grunt && i.Y < 1.5 && Math.Abs(i.X) > 1.5).ToList();
             Look.Clear();
             Page = Page.Menu;
             PageChanged?.Invoke();
@@ -284,11 +284,12 @@ namespace RealmRun
         }
 
         /// <summary>The next pair of powers to choose between, once it is close enough to read.</summary>
-        public Item NextGate() =>
+        public PowerGate NextGate() =>
             Run == null || Run.Fight != null
                 ? null
-                : Run.Items.Find(i => i.Kind == ItemKind.Gate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
+                : (PowerGate)Run.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
 
-        public Power PowerOn(int side, Item gate) => Run.Items.Find(i => i.Kind == ItemKind.Gate && i.D == gate.D && i.Side == side).Power;
+        public Power PowerOn(int side, PowerGate gate) =>
+            ((PowerGate)Run.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;
     }
 }

@@ -82,12 +82,9 @@ namespace RealmRun
             ("idle-foldarms", 2.458),
             ("one-hand-slash-combo", 1.75),
             ("sword-attack", 1.875),
+            // these two without their last frame, which snaps to another pose
             ("sword-regular-a", 0.375),
-            (
-                "sword-regular-b",
-                0.5
-            ) /* each without its last frame, which snaps to another pose */
-            ,
+            ("sword-regular-b", 0.5),
             ("sword-regular-c", 1.667),
             ("two-handed-overhead-slam", 1.792),
             ("jump-attack", 2.417),
