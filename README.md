@@ -18,7 +18,14 @@ To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` file
 
 ## Builds
 
-Every push to `master` builds the game on GitHub (`.github/workflows/deploy.yml`, using [GameCI](https://game.ci)). The web build goes up on GitHub Pages, and the Android `.apk` can be downloaded from the run's page under Artifacts. You can also start a run by hand from the Actions tab.
+For fast local builds (about 30 seconds warm) using your installed Unity editor, run:
+
+- `.\scripts\build.ps1 web` — incremental WebGL build in a persistent warm cache (`%LOCALAPPDATA%\RealmRunBuild`)
+- `.\scripts\build.ps1 web -Deploy` — builds WebGL locally and pushes it to `gh-pages`, where `.github/workflows/publish-pages.yml` puts it live on GitHub Pages in ~12 seconds
+- `.\scripts\build.ps1 web -Release -Deploy` — smaller shipping WebGL build (`DiskSizeLTO`)
+- `.\scripts\build.ps1 android` — incremental Android `.apk` build
+
+Every push to `master` also runs `.github/workflows/deploy.yml` on GitHub (using [GameCI](https://game.ci)) to build WebGL and update GitHub Pages. Android `.apk` builds (and optional `DiskSizeLTO` web builds) run on `v*` version tags or by hand from the Actions tab.
 
 It needs this set up once:
 

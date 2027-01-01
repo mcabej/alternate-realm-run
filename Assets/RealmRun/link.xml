@@ -1,0 +1,4 @@
+<linker>
+  <assembly fullname="RealmRun.Core" preserve="all" />
+  <assembly fullname="RealmRun.Game" preserve="all" />
+</linker>
