@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace RealmRun
@@ -31,6 +30,7 @@ namespace RealmRun
         readonly Predicate<AudioClip> heard;
         string around;
         readonly HashSet<Song> wanted = new HashSet<Song>();
+        readonly List<Song> gone = new List<Song>();
 
         public Sounds(Session session, Transform parent)
         {
@@ -115,7 +115,7 @@ namespace RealmRun
             if (!Audible())
             {
                 ears.Plays.Clear();
-                Songs(now);
+                Music();
                 return;
             }
             ears.Frame(dt, going, now, ready);
@@ -161,7 +161,7 @@ namespace RealmRun
                 if (l == (int)Loop.Saw)
                     s.panStereo = (float)ears.SawPan;
             }
-            Songs(now);
+            Music();
         }
 
         void Play(Ears.Play p, double now)
@@ -211,14 +211,18 @@ namespace RealmRun
         }
 
         // Only what is playing or comes next is kept loaded: in a browser a minute of music takes 20 MB
-        void Songs(double now)
+        void Music()
         {
             wanted.Clear();
-            wanted.UnionWith(ears.Coming());
+            ears.Coming(wanted);
             foreach (var song in wanted)
                 if (!songs.ContainsKey(song))
                     songs[song] = Take(song);
-            foreach (var song in songs.Keys.Where(s => !wanted.Contains(s) && !ears.Band.IsOn(s)).ToList())
+            gone.Clear();
+            foreach (var song in songs.Keys)
+                if (!wanted.Contains(song) && !ears.Band.IsOn(song))
+                    gone.Add(song);
+            foreach (var song in gone)
             {
                 Drop(songs[song]);
                 songs.Remove(song);

@@ -5,33 +5,12 @@ namespace RealmRun
     {
         const double Bar = 60 / 140.0 * 4;
 
-        public static readonly Song Menu = new Song("menu")
-            {
-                Length = 2 + 16 * 2 * Bar,
-                Lead = 2,
-                Bar = 2 * Bar,
-            },
-            Win = new Song("win") { Loops = false },
-            Lose = new Song("lose") { Loops = false };
+        public static readonly Song Menu = new Song("menu", bars: 16, bar: 2 * Bar, lead: 2),
+            Win = new Song("win"),
+            Lose = new Song("lose");
 
-        public static readonly Song Run = new Song("run_body", "run_drums")
-            {
-                Length = 32.5 * Bar,
-                Lead = Bar / 2,
-                Bar = Bar,
-            },
-            King = new Song("king_body", "king_drums")
-            {
-                Length = 32.5 * Bar,
-                Lead = Bar / 2,
-                Bar = Bar,
-            },
-            Last = new Song("king_last")
-            {
-                Length = 16.5 * Bar,
-                Lead = Bar / 2,
-                Bar = Bar,
-                After = King,
-            };
+        public static readonly Song Run = new Song("run_body", bars: 32, bar: Bar, lead: Bar / 2, drums: "run_drums"),
+            King = new Song("king_body", bars: 32, bar: Bar, lead: Bar / 2, drums: "king_drums"),
+            Last = new Song("king_last", bars: 16, bar: Bar, lead: Bar / 2, after: King);
     }
 }

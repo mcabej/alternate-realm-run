@@ -116,29 +116,29 @@ namespace RealmRun
             Band.Frame(now, dt, want, fade, first, second, ready);
             // a blow on the drums carries one over into the other
             foreach (var s in Band.Starts)
-                if (s.Song.After != null && s.From > 0 && Band.IsOn(s.Song.After))
+                if (s.Part == 0 && s.Song.After != null && s.From > 0 && Band.IsOn(s.Song.After))
                     Say(Cues.Fight, -3, delay: s.At - now);
         }
 
-        /// <summary>The songs that may be wanted soon, so they should be loaded.</summary>
-        public IEnumerable<Song> Coming()
+        /// <summary>Puts in the songs that may be wanted soon, so they should be loaded.</summary>
+        public void Coming(ISet<Song> songs)
         {
             var run = session.Run;
             var realm = (run?.Realm ?? session.Behind).Sound;
             bool playing = run != null && run.Active;
             double far = run != null && run.Course.End > 0 ? run.You.D / run.Course.End : 0;
             if (!playing)
-                yield return Songs.Menu;
+                songs.Add(Songs.Menu);
             if (run?.Fight?.Boss == null)
-                yield return realm.Run;
+                songs.Add(realm.Run);
             if (playing && far > 0.4 && run.Fight?.Boss?.LastStage != true)
-                yield return realm.King;
+                songs.Add(realm.King);
             if (playing && far > 0.9)
-                yield return realm.Last;
+                songs.Add(realm.Last);
             if (run != null && (run.Mode == Mode.Win || playing && far > 0.9))
-                yield return Songs.Win;
+                songs.Add(Songs.Win);
             if (run != null && run.Mode != Mode.Win)
-                yield return Songs.Lose;
+                songs.Add(Songs.Lose);
         }
     }
 }

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using RealmRun;
 
 /// <summary>
@@ -41,7 +42,7 @@ static class SoundTest
             Listen(args.Length > 2 ? int.Parse(args[2]) : 1, 5, w);
             return 0;
         }
-        int wrong = Files() + Listed() + Shared();
+        int wrong = Files() + Listed() + Shared() + Cut();
         wrong += Realms.All.Sum(Check);
         Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG");
         return wrong;
@@ -87,6 +88,13 @@ static class SoundTest
                     all.Heard.OrderByDescending(h => h.Value).Take(14).Select(h => $"{h.Key} {h.Value / (all.Time / 60):0}")
                 )
         );
+        if (all.Unloaded + fights.Unloaded > 0)
+        {
+            wrong++;
+            Console.WriteLine(
+                $"{all.Unloaded + fights.Unloaded} times a song came on in {realm.GetType().Name} that Ears.Coming had not asked for"
+            );
+        }
         if (late[(int)(late.Count * 0.95)] > 0.035 || all.Silent > late.Count * 0.02 || all.NoWarning > 0 || all.Twice > 0)
             wrong++;
         return wrong;
@@ -128,6 +136,31 @@ static class SoundTest
         return shared.Count;
     }
 
+    // How long a song is said to be decides when it goes round, so a wrong number leaves a hole or doubles it
+    static int Cut()
+    {
+        int off = 0;
+        foreach (var s in songs.Where(s => s.Loops))
+        foreach (string part in s.Parts)
+        {
+            double real = Seconds(Path.Combine(folder, "Music", part + ".ogg"));
+            if (Math.Abs(real - s.Length) < 0.001)
+                continue;
+            off++;
+            Console.WriteLine($"{part} is {real:0.000} seconds long, but its song says {s.Length:0.000}");
+        }
+        return off;
+    }
+
+    // From an Ogg Vorbis file: the last page says how many samples there are, the first how many go in a second
+    static double Seconds(string file)
+    {
+        var bytes = File.ReadAllBytes(file);
+        int last = bytes.AsSpan().LastIndexOf(Encoding.ASCII.GetBytes("OggS")),
+            first = bytes.AsSpan().IndexOf(Encoding.ASCII.GetBytes("vorbis"));
+        return BitConverter.ToInt64(bytes, last + 6) / (double)BitConverter.ToInt32(bytes, first + 11);
+    }
+
     // A cue in no list is only read from its file as it is first needed, and by then it is too late
     static int Listed()
     {
@@ -151,7 +184,8 @@ static class SoundTest
             Silent,
             Reds,
             NoWarning,
-            Twice;
+            Twice,
+            Unloaded;
         public List<double> Errors = new List<double>();
         public Dictionary<Cue, int> Heard = new Dictionary<Cue, int>();
         public Dictionary<Song, int> Songs = new Dictionary<Song, int>();
@@ -192,12 +226,23 @@ static class SoundTest
         double due = 9;
 
         string around = null;
+        var soon = new HashSet<Song>();
+        ears.Coming(soon);
+
+        bool Loaded(Song song)
+        {
+            if (!soon.Contains(song))
+                t.Unloaded++;
+            return true;
+        }
 
         void Frame()
         {
             session.Frame(dt);
             clock += dt;
-            ears.Frame(dt, going, clock, s => true);
+            ears.Frame(dt, going, clock, Loaded);
+            soon.Clear();
+            ears.Coming(soon);
             if (around != ears.Around)
             {
                 around = ears.Around;
