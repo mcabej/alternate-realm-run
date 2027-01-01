@@ -18,8 +18,13 @@ namespace RealmRun
             Weapon("Hammer", 1);
             Weapon("Hook", 1);
             Face("Hero", 0.52f, -24);
-            foreach (string king in Realms.All.Select(r => r.Kit.King(0, 0, 1).Face).Distinct())
-                Face(king, 0.56f, 24);
+            foreach (
+                var king in Realms.All.Select(r => r.Cast.Select(c => c.Role).First(c => c.Name == r.Kit.King(0, 0, 1).Face)).Distinct()
+            )
+                if (king is BeastRole beast)
+                    Face(king.Name, 1.4f, 24, new Vector3(0, (float)beast.Eye.Y, (float)beast.Eye.Z));
+                else
+                    Face(king.Name, 0.56f, 24);
             Letters();
             AssetDatabase.Refresh();
         }
@@ -163,26 +168,16 @@ namespace RealmRun
             return points.ToArray();
         }
 
-        static void Face(string role, float high, float side)
+        static void Face(string role, float high, float side, Vector3? eyes = null)
         {
             var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role));
             var skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
             skin.sharedMaterial = Dress(role, 0, Color.white);
             body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            Transform Bone(string n) => body.GetComponentsInChildren<Transform>().First(t => t.name == n);
-            var left = Bone("thighL").position - Bone("thighR").position;
-            left.y = 0;
-            var ahead = Vector3.Cross(Vector3.up, left.normalized); // the same way Puppet finds it
-            var eye = Quaternion.Euler(0, side, 0) * ahead;
-            Take(
-                body,
-                role + " face",
-                320,
-                320,
-                Bone("head").position + Vector3.up * high * 0.12f + eye * 5,
-                Quaternion.LookRotation(-eye),
-                high / 2
-            );
+            var head = body.GetComponentsInChildren<Transform>().First(t => t.name == "head").position;
+            var middle = eyes is Vector3 front ? (head + front) / 2 : head + Vector3.up * high * 0.12f; // a muzzle stands out in front of the head
+            var eye = Quaternion.Euler(0, side, 0) * Vector3.forward; // Doll.Place turns every model as if it was made looking that way
+            Take(body, role + " face", 320, 320, middle + eye * 5, Quaternion.LookRotation(-eye), high / 2);
         }
 
         // Once on black and once on white: what differs between the two is how much you see through it
