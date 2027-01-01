@@ -294,7 +294,7 @@ namespace RealmRun
                 var at = ShapeDrawer.Flip(m.Place);
                 Vector4 color = ShapeDrawer.ToColor(m.Part == Part.Strip ? Night.Warns(m.Color) : m.Color);
                 float glow = (float)m.Glow;
-                if (Night.Now != null)
+                if (Night.On)
                     Glow(m, ref at, color, glow);
                 if (p.Light)
                 {
@@ -311,7 +311,7 @@ namespace RealmRun
                 {
                     p.Places.Add(at * p.Fix);
                     p.Tints.Add(color);
-                    p.Overs.Add(m.Part == Part.Flame && Night.Now != null ? Night.Flame : default);
+                    p.Overs.Add(m.Part == Part.Flame && Night.On ? Night.Flame : default);
                     p.Mores.Add(new Vector4(glow, 0, 0));
                 }
             }

@@ -18,7 +18,7 @@ namespace RealmRun
 
         static int Id(string name) => Shader.PropertyToID("_Night" + name);
 
-        static readonly int on = Id(""),
+        static readonly int lit = Id(""),
             fill = Id("Fill"),
             moon = Id("Moon"),
             fire = Id("Fire"),
@@ -34,18 +34,20 @@ namespace RealmRun
             lampAt = Id("LampAt"),
             lampColor = Id("LampColor");
 
-        /// <summary>What the run is lit in right now, or nothing by plain light.</summary>
-        public static Lighting Now { get; private set; }
+        static Lighting now; // what the run is lit in, or nothing by plain light
+
+        /// <summary>Anything but the plain light.</summary>
+        internal static bool On => now != null;
 
         /// <summary>Lights this run's hall, or puts the plain light back when there is no run.</summary>
         public static void Falls(Run run, float dt)
         {
             var night = run?.Realm.Light(run.Tier);
             lamps.Clear();
-            if (night != Now)
+            if (night != now)
             {
-                Now = night;
-                Shader.SetGlobalFloat(on, night == null ? 0 : 1);
+                now = night;
+                Shader.SetGlobalFloat(lit, night == null ? 0 : 1);
             }
             if (night == null)
             {
@@ -107,8 +109,8 @@ namespace RealmRun
             lastFlash;
 
         /// <summary>What a flame is drawn in, and the air round it.</summary>
-        internal static Vector4 Flame => ToColor(Now.Flame);
-        internal static Vector4 Air => With(ToColor(Now.Air), 1);
+        internal static Vector4 Flame => ToColor(now.Flame);
+        internal static Vector4 Air => With(ToColor(now.Air), 1);
 
         static Color ToColor(Tint t) => new Color(t.R, t.G, t.B, t.A);
 
@@ -139,7 +141,7 @@ namespace RealmRun
         /// <summary>A light for this one frame. across: it runs from wall to wall.</summary>
         public static void Lamp(Vector3 at, float reach, Color color, float strength, bool across = false)
         {
-            if (Now == null || strength <= 0.01f || at.z - z > seen + 16)
+            if (!On || strength <= 0.01f || at.z - z > seen + 16)
                 return;
             lamps.Add(
                 new Light
@@ -168,7 +170,7 @@ namespace RealmRun
         /// <summary>Hands the brightest of them to the shaders, once all of a frame is in.</summary>
         internal static void Shine()
         {
-            if (Now == null)
+            if (!On)
                 return;
             lamps.Sort((a, b) => b.Counts.CompareTo(a.Counts));
             int n = Mathf.Min(Most, lamps.Count);
@@ -184,7 +186,7 @@ namespace RealmRun
 
         /// <summary>A warning on the floor. By plain light the part that is still to fill is the paler one. In the dark it has to be the dimmer one, and the full part the brightest thing on the floor.</summary>
         public static int Warns(int color) =>
-            Now == null ? color
+            !On ? color
             : color == Palette.Red ? 0xff3a1e
             : color == Palette.Pale ? 0x94261c
             : color;

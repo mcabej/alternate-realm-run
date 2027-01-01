@@ -284,7 +284,7 @@ namespace RealmRun
             if (cuts && !still)
                 h.Trail.Add(grip - home, grip + aim * (models.LengthOf(part) * far) - home);
             h.Trail.Draw(home, ShapeDrawer.ToColor(f.Trail), beat, f.Hidden ? null : models);
-            if (Night.Now == null || f.Hidden)
+            if (!Night.On || f.Hidden)
                 return;
             var point = grip + aim * (models.LengthOf(part) * far * 0.8f); // a blade that cuts, or glows with heat, lights what is round it
             if (f.Heat > 0)

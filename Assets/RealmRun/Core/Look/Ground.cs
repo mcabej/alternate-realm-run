@@ -40,8 +40,8 @@ namespace RealmRun
             foreach (var p in course.Pits)
                 if (d > p.D && d < p.D + p.Len)
                 {
-                    double from = Edges.ToWall(p.From),
-                        to = Edges.ToWall(p.To);
+                    double from = Edges.ToSide(p.From),
+                        to = Edges.ToSide(p.To);
                     cut.Clear();
                     foreach (var (a, b) in open)
                     {

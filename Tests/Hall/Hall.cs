@@ -30,6 +30,7 @@ static class HallTest
     static int Main(string[] only)
     {
         Kinds();
+        Lights();
         var pieces = StoneHall.Kit.Pieces.Concat(StoneHall.Kit.Duels).ToList();
         foreach (var twice in pieces.GroupBy(p => p.Name).Where(g => g.Count() > 1))
             Wrong($"two pieces are called {twice.Key}");
@@ -52,6 +53,14 @@ static class HallTest
         foreach (var kind in typeof(Item).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Item)) && !t.IsAbstract))
             if (!drawn.Contains(kind))
                 Wrong($"{kind.Name} is not in the list in Look.Things.cs, so the game would stop as it came into sight");
+    }
+
+    // Every gate leads to a realm that knows how to light it
+    static void Lights()
+    {
+        for (int tier = 0; tier < Tuning.Gates.Length; tier++)
+            if (Realms.Behind(tier).Light(tier) == null)
+                Wrong($"gate {Tuning.Gates[tier].Name} has no light");
     }
 
     static Run Lay(Piece piece, int gate, Weapon weapon, uint seed, bool mirrored)

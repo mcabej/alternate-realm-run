@@ -153,8 +153,8 @@ namespace RealmRun
             foreach (var p in Course.Pits)
                 if (p.D < b && p.D + p.Len > a)
                 {
-                    double from = Edges.ToWall(p.From),
-                        to = Edges.ToWall(p.To),
+                    double from = Edges.ToSide(p.From),
+                        to = Edges.ToSide(p.To),
                         w = to - from;
                     int n = Math.Max(1, (int)Math.Round(w));
                     double one = w / n;
@@ -180,7 +180,7 @@ namespace RealmRun
                     for (int q = -1; q < 2; q += 2)
                     {
                         double edge = q < 0 ? k.From : k.To;
-                        if (Edges.AtWall(edge))
+                        if (Edges.AtSide(edge))
                             continue;
                         for (int i = 0; i < n; i++)
                             pen.Put(Part.Lip, edge + q * 0.05, k.Height + 0.03, -(from + (i + 0.5) * one), one, 1, 1, 0, q * Quarter);

@@ -87,6 +87,7 @@ namespace RealmRun
             hook = shake = lift = near = orbit = punch = tilt = aside = away = look = 0;
             sparkOn = false;
             me = null;
+            scenery = null;
             stances.Clear();
             crowd.Clear();
         }
