@@ -9,7 +9,7 @@ namespace RealmRun
     sealed class TileDrawer : Drawer
     {
         const float Gap = 9,
-            Tallest = 138,
+            Tallest = 158,
             Shape = 0.8f; // how wide a tile is for its height
         readonly SideRow row;
         readonly List<Tile> tiles = new List<Tile>();

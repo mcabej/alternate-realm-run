@@ -37,7 +37,8 @@ namespace RealmRun
         static readonly int color = Shader.PropertyToID("_Color"),
             flares = Shader.PropertyToID("_Flare"),
             rank = Shader.PropertyToID("_Rank"),
-            closed = Shader.PropertyToID("_Shut");
+            closed = Shader.PropertyToID("_Shut"),
+            blank = Shader.PropertyToID("_Blank");
 
         public GateRoom(Transform parent)
         {
@@ -119,6 +120,7 @@ namespace RealmRun
             water.SetFloat(flares, (float)((1 - flare) * (1 - flare)) * (shut ? 0.3f : 1) + Going * 0.8f);
             water.SetFloat(rank, gate);
             water.SetFloat(closed, dark);
+            water.SetFloat(blank, mirror.Here); // half a letter over his head says nothing
             Pen.Clear();
             Reflect(dt);
             Room();

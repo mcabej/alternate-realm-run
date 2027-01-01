@@ -6,7 +6,7 @@ namespace RealmRun
     /// <summary>The gate room while you choose how you look: the camera comes to him, his weapon goes up out of the way, and he can be turned round.</summary>
     public sealed partial class GateRoom
     {
-        const float Shines = 0.75f; // seconds the light takes to run up him
+        const float Shines = 0.85f; // seconds the light takes to run up him
 
         /// <summary>From the floor to the middle of his head, in metres.</summary>
         public float HeadHeight = 1.6f;
@@ -79,9 +79,9 @@ namespace RealmRun
             f.Tint = light;
             f.Tinted = Math.Min(0.85, shine * 1.1) * left * left * left;
             double high = up * (HeadHeight + 0.35),
-                wide = 1.5 + 0.5 * left;
+                wide = 0.85 + 0.35 * left;
             Pen.Put(Parts.Ring, 0, high, 0, wide, wide, 1, -Math.PI / 2, 0, 0, light, shine * left * 0.9);
-            Pen.Put(Parts.Ring, 0, 0.04, 0, 1 + up * 3.4, 1 + up * 3.4, 1, -Math.PI / 2, 0, 0, light, shine * left * left * 0.5);
+            Pen.Put(Parts.Ring, 0, 0.04, 0, 0.8 + up * 2, 0.8 + up * 2, 1, -Math.PI / 2, 0, 0, light, shine * left * left * 0.5);
             int sparks = (int)(26 * shine);
             for (int n = 0; n < sparks; n++)
             {

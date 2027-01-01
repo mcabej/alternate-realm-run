@@ -7,7 +7,7 @@ namespace RealmRun
     /// <summary>A list of slides. What stands at the end he leans to is lit.</summary>
     sealed class SlideDrawer : Drawer
     {
-        const float High = 54;
+        const float High = 48;
 
         sealed class Line
         {

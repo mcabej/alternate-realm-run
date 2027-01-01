@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +9,7 @@ namespace RealmRun
     public sealed class MirrorPage : RoomPage
     {
         const float Share = 0.42f, // of the screen's height, at most
-            Most = 318,
+            Most = 330,
             Side = 18,
             Line = 38;
         readonly Mirror mirror;
@@ -88,17 +89,24 @@ namespace RealmRun
             Place(tray, from, room, 0);
             foreach (var pair in lines)
                 pair.Value.Box.Row(0, Line);
-            foreach (var d in drawers.Values)
-                Lay(d);
+            foreach (var pair in drawers)
+                Lay(pair.Key, pair.Value);
             gateRoom.Free = new Vector2((all + 26) / high, 1 - (top + 6) / high);
             if (Here)
                 Show();
         }
 
-        void Lay(Drawer d)
+        // A tab with one word under it says nothing its sign does not say
+        static bool Worded(Tab t) => t.Sections.Count > 1;
+
+        void Lay(Section s, Drawer d)
         {
-            d.Box.Fill(0, Line + 2);
-            d.Fit(room - Line - 2);
+            float line = 0;
+            foreach (var t in Tab.All)
+                if (Worded(t) && t.Sections.Contains(s))
+                    line = Line + 2;
+            d.Box.Fill(0, line);
+            d.Fit(room - line);
         }
 
         public override void Open()
@@ -117,7 +125,7 @@ namespace RealmRun
             if (!lines.ContainsKey(to))
                 (lines[to] = new SectionLine(mirror, to, tray, Open)).Box.Row(0, Line);
             foreach (var pair in lines)
-                pair.Value.Box.gameObject.SetActive(pair.Key == to);
+                pair.Value.Box.gameObject.SetActive(pair.Key == to && Worded(to));
             Open(last.TryGetValue(to, out var s) && s.Wanted(mirror.Looks) ? s : to.Sections[0]);
         }
 
@@ -125,7 +133,7 @@ namespace RealmRun
         {
             section = last[tab] = to;
             if (!drawers.ContainsKey(to))
-                Lay(drawers[to] = to.Open(mirror, tray));
+                Lay(to, drawers[to] = to.Open(mirror, tray));
             foreach (var pair in drawers)
                 pair.Value.Box.gameObject.SetActive(pair.Key == to);
             gateRoom.Present(to.View, to.Turn);

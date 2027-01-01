@@ -29,6 +29,9 @@ namespace RealmRun
             var top = Ui.Group("Top", hunter); // who he is, and next to that how he looks
             Ui.Tall(top, 104);
             hunterTitle = Ui.Title("Title", top, 30, Ui.White).Row(0, 38, 0, 112);
+            hunterTitle.resizeTextForBestFit = true;
+            hunterTitle.resizeTextMaxSize = 30;
+            hunterTitle.verticalOverflow = VerticalWrapMode.Truncate;
             hunterBar = Ui.Track("XP", top, Ui.Gold).Row(45, 12, 0, 112);
             hunterXp = Ui.Words("XP", top, 15, Ui.Soft).Row(63, 40, 0, 112);
             toMirror = Ui.Choice("To the mirror", top, "Your look", 15, Ui.Blade, FaceOf("Hero"), () => session.Visit(session.Mirror));

@@ -165,7 +165,7 @@ namespace RealmRun
             mesh.Clear();
             var box = rectTransform.rect;
             var brush = new Brush(mesh, this);
-            float y = box.yMin + 17,
+            float y = box.yMin + 14,
                 l = Along(-100),
                 r = Along(100),
                 m = Along(0),
@@ -192,10 +192,10 @@ namespace RealmRun
             brush.Fill(some ? Ui.Hex(0x93a2d2) : Ui.Blade, Stone(m, 3.2f, 7));
             float k = 1 + 0.18f * grown;
             var halo = Ui.Hex(0x74e0ff, 0.16f + 0.16f * grown);
-            brush.Fill(halo, Stone(x, 17 * k, 21 * k));
-            brush.Fill(Ui.Hex(0x080b18), Stone(x, 12.4f * k, 16.4f * k));
-            float w = 10.4f * k,
-                h = 14 * k;
+            brush.Fill(halo, Stone(x, 16 * k, 18 * k));
+            brush.Fill(Ui.Hex(0x080b18), Stone(x, 11.4f * k, 14 * k));
+            float w = 9.4f * k,
+                h = 11.6f * k;
             Vector2 left = new Vector2(x - w, y),
                 up = new Vector2(x, y + h),
                 right = new Vector2(x + w, y),
