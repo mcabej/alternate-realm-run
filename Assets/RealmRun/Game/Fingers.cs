@@ -10,9 +10,17 @@ namespace RealmRun
     public sealed class Fingers
     {
         const int Mouse = -1;
-        readonly Session session; readonly Func<Vector2, bool> covered; float height; double now;
+        readonly Session session;
+        readonly Func<Vector2, bool> covered;
+        float height;
+        double now;
+
         /// <summary>covered: whether a button is under this spot, so the game leaves that finger alone.</summary>
-        public Fingers(Session session, Func<Vector2, bool> covered) { this.session = session; this.covered = covered; }
+        public Fingers(Session session, Func<Vector2, bool> covered)
+        {
+            this.session = session;
+            this.covered = covered;
+        }
 
         /// <summary>Escape, or the back button on Android, went down this frame.</summary>
         public bool Back { get; private set; }
@@ -20,40 +28,80 @@ namespace RealmRun
         public void LetGo() => session.HoldLeft = session.HoldRight = false;
 
         // The session wants Y to go down the screen
-        void Press(int id, Vector2 at) { if (!covered(at)) session.Press(id, at.x, height - at.y, now); }
+        void Press(int id, Vector2 at)
+        {
+            if (!covered(at))
+                session.Press(id, at.x, height - at.y, now);
+        }
+
         void Drag(int id, Vector2 at) => session.Drag(id, at.x, height - at.y, now);
 
         void Key(char key, bool pressed, bool released)
         {
             if (pressed)
             {
-                bool flick = session.Combo != null; session.Key(key); if (flick) return; // a combo flick does not start steering
-                if (key == 'l') session.HoldLeft = true; if (key == 'r') session.HoldRight = true;
+                bool flick = session.Combo != null;
+                session.Key(key);
+                // a combo flick does not start steering
+                if (flick)
+                    return;
+                if (key == 'l')
+                    session.HoldLeft = true;
+                if (key == 'r')
+                    session.HoldRight = true;
             }
-            if (released) { if (key == 'l') session.HoldLeft = false; if (key == 'r') session.HoldRight = false; }
+            if (released)
+            {
+                if (key == 'l')
+                    session.HoldLeft = false;
+                if (key == 'r')
+                    session.HoldRight = false;
+            }
         }
 
 #if ENABLE_INPUT_SYSTEM && REALMRUN_INPUT_SYSTEM
         public void Read(float screenHeight)
         {
-            height = screenHeight; now = Time.realtimeSinceStartupAsDouble * 1000;
+            height = screenHeight;
+            now = Time.realtimeSinceStartupAsDouble * 1000;
             var screen = Touchscreen.current;
-            if (screen != null) foreach (var t in screen.touches)
-            {
-                int id = t.touchId.ReadValue(); var at = t.position.ReadValue();
-                if (t.press.wasPressedThisFrame) Press(id, at); else if (t.press.isPressed || t.press.wasReleasedThisFrame) Drag(id, at);
-                if (t.press.wasReleasedThisFrame) session.Release(id);
-            }
+            if (screen != null)
+                foreach (var t in screen.touches)
+                {
+                    int id = t.touchId.ReadValue();
+                    var at = t.position.ReadValue();
+                    if (t.press.wasPressedThisFrame)
+                        Press(id, at);
+                    else if (t.press.isPressed || t.press.wasReleasedThisFrame)
+                        Drag(id, at);
+                    if (t.press.wasReleasedThisFrame)
+                        session.Release(id);
+                }
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (mouse != null)
             {
                 var at = mouse.position.ReadValue();
-                if (mouse.leftButton.wasPressedThisFrame) Press(Mouse, at); else if (mouse.leftButton.isPressed) Drag(Mouse, at);
-                if (mouse.leftButton.wasReleasedThisFrame) session.Release(Mouse);
+                if (mouse.leftButton.wasPressedThisFrame)
+                    Press(Mouse, at);
+                else if (mouse.leftButton.isPressed)
+                    Drag(Mouse, at);
+                if (mouse.leftButton.wasReleasedThisFrame)
+                    session.Release(Mouse);
             }
-            var k = Keyboard.current; if (k == null) return; Back = k.escapeKey.wasPressedThisFrame;
-            Key('l', k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame, k.leftArrowKey.wasReleasedThisFrame || k.aKey.wasReleasedThisFrame);
-            Key('r', k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame, k.rightArrowKey.wasReleasedThisFrame || k.dKey.wasReleasedThisFrame);
+            var k = Keyboard.current;
+            if (k == null)
+                return;
+            Back = k.escapeKey.wasPressedThisFrame;
+            Key(
+                'l',
+                k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame,
+                k.leftArrowKey.wasReleasedThisFrame || k.aKey.wasReleasedThisFrame
+            );
+            Key(
+                'r',
+                k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame,
+                k.rightArrowKey.wasReleasedThisFrame || k.dKey.wasReleasedThisFrame
+            );
             Key('u', k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame, false);
             Key('d', k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame, false);
             Key('x', k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame, false);
@@ -61,18 +109,36 @@ namespace RealmRun
 #else
         public void Read(float screenHeight)
         {
-            height = screenHeight; now = Time.realtimeSinceStartupAsDouble * 1000; Input.simulateMouseWithTouches = false; Back = Input.GetKeyDown(KeyCode.Escape);
+            height = screenHeight;
+            now = Time.realtimeSinceStartupAsDouble * 1000;
+            Input.simulateMouseWithTouches = false;
+            Back = Input.GetKeyDown(KeyCode.Escape);
             for (int i = 0; i < Input.touchCount; i++)
             {
-                var t = Input.GetTouch(i); bool over = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
-                if (t.phase == TouchPhase.Began) Press(t.fingerId, t.position); else Drag(t.fingerId, t.position);
-                if (over) session.Release(t.fingerId);
+                var t = Input.GetTouch(i);
+                bool over = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
+                if (t.phase == TouchPhase.Began)
+                    Press(t.fingerId, t.position);
+                else
+                    Drag(t.fingerId, t.position);
+                if (over)
+                    session.Release(t.fingerId);
             }
-            if (Input.GetMouseButtonDown(0)) Press(Mouse, Input.mousePosition); else if (Input.GetMouseButton(0)) Drag(Mouse, Input.mousePosition);
-            if (Input.GetMouseButtonUp(0)) session.Release(Mouse);
-            Read('l', KeyCode.LeftArrow, KeyCode.A); Read('r', KeyCode.RightArrow, KeyCode.D); Read('u', KeyCode.UpArrow, KeyCode.W); Read('d', KeyCode.DownArrow, KeyCode.S); Read('x', KeyCode.Space, KeyCode.Return);
+            if (Input.GetMouseButtonDown(0))
+                Press(Mouse, Input.mousePosition);
+            else if (Input.GetMouseButton(0))
+                Drag(Mouse, Input.mousePosition);
+            if (Input.GetMouseButtonUp(0))
+                session.Release(Mouse);
+            Read('l', KeyCode.LeftArrow, KeyCode.A);
+            Read('r', KeyCode.RightArrow, KeyCode.D);
+            Read('u', KeyCode.UpArrow, KeyCode.W);
+            Read('d', KeyCode.DownArrow, KeyCode.S);
+            Read('x', KeyCode.Space, KeyCode.Return);
         }
-        void Read(char key, KeyCode a, KeyCode b) => Key(key, Input.GetKeyDown(a) || Input.GetKeyDown(b), Input.GetKeyUp(a) || Input.GetKeyUp(b));
+
+        void Read(char key, KeyCode a, KeyCode b) =>
+            Key(key, Input.GetKeyDown(a) || Input.GetKeyDown(b), Input.GetKeyUp(a) || Input.GetKeyUp(b));
 #endif
     }
 }

@@ -1,0 +1,5 @@
+# One statement to a line, so two people changing different things do not collide. Run: dotnet csharpier format Assets Tests Prototype/parity
+printWidth: 140
+useTabs: false
+tabWidth: 4
+endOfLine: auto

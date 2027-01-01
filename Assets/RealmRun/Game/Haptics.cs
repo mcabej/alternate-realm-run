@@ -12,14 +12,25 @@ namespace RealmRun
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         const int UsageMedia = 19; // android.os.VibrationAttributes.USAGE_MEDIA (API 33+; Android's documented usage for games)
-        const int EffectClick = 0, EffectDoubleClick = 1, EffectHeavyClick = 5; // android.os.VibrationEffect (API 29+)
-        const int PrimClick = 1, PrimThud = 2, PrimQuickFall = 6, PrimLowTick = 8; // VibrationEffect.Composition (Click/QuickFall API 30+, Thud/LowTick API 31+)
+        const int EffectClick = 0,
+            EffectDoubleClick = 1,
+            EffectHeavyClick = 5; // android.os.VibrationEffect (API 29+)
+        const int PrimClick = 1,
+            PrimThud = 2,
+            PrimQuickFall = 6,
+            PrimLowTick = 8; // VibrationEffect.Composition (Click/QuickFall API 30+, Thud/LowTick API 31+)
 
-        static AndroidJavaObject vibrator, attrs;
+        static AndroidJavaObject vibrator,
+            attrs;
         static AndroidJavaObject[] cached;
-        static bool tried, hasAmplitude;
+        static bool tried,
+            hasAmplitude;
         static int sdk;
-        static string trouble = "", last = "none yet", route = "", mode = "", durations = "";
+        static string trouble = "",
+            last = "none yet",
+            route = "",
+            mode = "",
+            durations = "";
 
         static AndroidJavaObject Activity()
         {
@@ -61,7 +72,11 @@ namespace RealmRun
         static void BuildEffects()
         {
             cached = new AndroidJavaObject[Enum.GetValues(typeof(Feel)).Length];
-            if (sdk < 26) { mode = "legacy"; return; }
+            if (sdk < 26)
+            {
+                mode = "legacy";
+                return;
+            }
 
             if (sdk >= 30)
             {
@@ -135,19 +150,36 @@ namespace RealmRun
             tried = true;
             try
             {
-                using (var version = new AndroidJavaClass("android.os.Build$VERSION")) sdk = version.GetStatic<int>("SDK_INT");
+                using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
+                    sdk = version.GetStatic<int>("SDK_INT");
                 using (var activity = Activity())
                 {
-                    if (activity == null) { trouble = "no Android activity"; return; }
+                    if (activity == null)
+                    {
+                        trouble = "no Android activity";
+                        return;
+                    }
                     if (sdk >= 31)
                     {
                         using (var mgr = activity.Call<AndroidJavaObject>("getSystemService", "vibrator_manager"))
-                            if (mgr != null) vibrator = mgr.Call<AndroidJavaObject>("getDefaultVibrator");
+                            if (mgr != null)
+                                vibrator = mgr.Call<AndroidJavaObject>("getDefaultVibrator");
                     }
-                    if (vibrator == null) vibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator");
-                    if (vibrator == null) { trouble = "no vibrator service"; return; }
-                    if (!vibrator.Call<bool>("hasVibrator")) { vibrator = null; trouble = "this phone has no vibrator"; return; }
-                    if (sdk >= 26) hasAmplitude = vibrator.Call<bool>("hasAmplitudeControl");
+                    if (vibrator == null)
+                        vibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator");
+                    if (vibrator == null)
+                    {
+                        trouble = "no vibrator service";
+                        return;
+                    }
+                    if (!vibrator.Call<bool>("hasVibrator"))
+                    {
+                        vibrator = null;
+                        trouble = "this phone has no vibrator";
+                        return;
+                    }
+                    if (sdk >= 26)
+                        hasAmplitude = vibrator.Call<bool>("hasAmplitudeControl");
 
                     if (sdk >= 33)
                     {
@@ -165,29 +197,63 @@ namespace RealmRun
                     BuildEffects();
                 }
             }
-            catch (Exception e) { vibrator = null; trouble = e.Message; }
-            if (Application.isEditor) Handheld.Vibrate(); // never runs, but it makes Unity ask for the vibrate permission
+            catch (Exception e)
+            {
+                vibrator = null;
+                trouble = e.Message;
+            }
+            if (Application.isEditor)
+                Handheld.Vibrate(); // never runs, but it makes Unity ask for the vibrate permission
         }
 
         /// <summary>Warms up the Android vibrator and pre-builds effects at startup so the first parry pays no JNI cost.</summary>
-        public static void Warm() { if (!tried) Find(); }
+        public static void Warm()
+        {
+            if (!tried)
+                Find();
+        }
 
         public static void Play(Feel feel)
         {
-            if (!tried) Find(); if (vibrator == null) return;
+            if (!tried)
+                Find();
+            if (vibrator == null)
+                return;
             try
             {
-                if (sdk < 26) { vibrator.Call("vibrate", feel == Feel.Parry ? 20L : 30L); last = feel.ToString(); return; }
-                var effect = cached[(int)feel]; if (effect == null) return;
+                if (sdk < 26)
+                {
+                    vibrator.Call("vibrate", feel == Feel.Parry ? 20L : 30L);
+                    last = feel.ToString();
+                    return;
+                }
+                var effect = cached[(int)feel];
+                if (effect == null)
+                    return;
                 if (attrs != null)
                 {
-                    try { vibrator.Call("vibrate", effect, attrs); last = feel.ToString(); return; }
-                    catch { attrs = null; route = "plain"; }
+                    try
+                    {
+                        vibrator.Call("vibrate", effect, attrs);
+                        last = feel.ToString();
+                        return;
+                    }
+                    catch
+                    {
+                        attrs = null;
+                        route = "plain";
+                    }
                 }
                 vibrator.Call("vibrate", effect);
                 last = feel.ToString();
             }
-            catch (Exception e) { vibrator = null; trouble = e.Message; last = "failed: " + e.Message; Debug.LogWarning("No haptics on this phone: " + e.Message); }
+            catch (Exception e)
+            {
+                vibrator = null;
+                trouble = e.Message;
+                last = "failed: " + e.Message;
+                Debug.LogWarning("No haptics on this phone: " + e.Message);
+            }
         }
 
 #if UNITY_EDITOR || REALMRUN_STAGING
@@ -215,8 +281,11 @@ namespace RealmRun
         }
 #endif
 #elif UNITY_WEBGL && !UNITY_EDITOR
-        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void RealmRunFeel(int feel);
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void RealmRunFeel(int feel);
+
         public static void Warm() { }
+
         public static void Play(Feel feel) => RealmRunFeel((int)feel);
 #if UNITY_EDITOR || REALMRUN_STAGING
         [System.Runtime.InteropServices.DllImport("__Internal")] static extern string RealmRunBuzzStatus();
@@ -224,7 +293,9 @@ namespace RealmRun
 #endif
 #else
         public static void Warm() { }
+
         public static void Play(Feel feel) { }
+
 #if UNITY_EDITOR || REALMRUN_STAGING
         public static string Status() => "No haptics here: only on a phone";
 #endif
