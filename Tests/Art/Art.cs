@@ -53,8 +53,10 @@ static class ArtTest
             else
             {
                 There(role);
-                if (!credited.Any(use => use.StartsWith(role.Name)))
-                    Wrong($"no list in Credits says who made the {role.Name}");
+                if (role != Roles.Hero && !credited.Any(use => use == role.Name || use.StartsWith(role.Name + " and ")))
+                    Wrong(
+                        $"no row in Credits says who made the {role.Name}: under 'In the game' it has to say '{role.Name}', or '{role.Name} and' what else"
+                    );
             }
         foreach (var (name, clip) in Named<Clip>())
             There(name, clip);
