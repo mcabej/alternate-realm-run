@@ -304,7 +304,7 @@ namespace RealmRun
             f.EdgeRight = Turned(f.Body, new Vec(0, -1, 0));
             f.HoldRight = 1;
             f.Near = false;
-            f.Right = Part.None;
+            f.Right = null;
             f.TrailRight = false;
             Pen.Home();
             double turn = Math.Atan2(way.X, way.Z),
@@ -313,18 +313,18 @@ namespace RealmRun
             for (int i = 0; i < links; i++)
             {
                 double k = 0.4 + (i + 0.5) * reach / links;
-                Pen.Put(Part.Chain, s.You.X + way.X / n * k, s.You.Y + 1.15, -s.You.D + way.Z / n * k, 2, 2, reach / links, 0, turn);
+                Pen.Put(Parts.Chain, s.You.X + way.X / n * k, s.You.Y + 1.15, -s.You.D + way.Z / n * k, 2, 2, reach / links, 0, turn);
             }
-            Pen.Put(Part.Hook, s.You.X + way.X / n * (n - 0.35), s.You.Y + 1.15, -s.You.D + way.Z / n * (n - 0.35), 1, 1, 1, 0, turn);
+            Pen.Put(Parts.Hook, s.You.X + way.X / n * (n - 0.35), s.You.Y + 1.15, -s.You.D + way.Z / n * (n - 0.35), 1, 1, 1, 0, turn);
         }
 
         // ---------- What his arms are doing ----------
         const double Quick = 0.05; // seconds from a tap to his blade being on them
 
-        static Part InHand(Run s) =>
-            s.Gear.Weapon == Weapon.Sword ? Part.Sword
-            : s.Gear.Weapon == Weapon.Hammer ? Part.Hammer
-            : Part.Hook;
+        static HeldModel InHand(Run s) =>
+            s.Gear.Weapon == Weapon.Sword ? Parts.Sword
+            : s.Gear.Weapon == Weapon.Hammer ? Parts.Hammer
+            : Parts.Hook;
 
         // His cuts to either side, taking turns
         static readonly Swing[] cutLeftward =  { SlashRight, Overhead },

@@ -15,7 +15,7 @@ namespace RealmRun
                 if (len > 0)
                 {
                     int color = man.Charge == 1 && s.Time * 12 % 2 < 1 ? Palette.Pale : Palette.Red;
-                    look.Flat(Part.Strip, man.Aim, 0.05, from + len / 2, 1.5, len, color, 0.8);
+                    look.Flat(Parts.Strip, man.Aim, 0.05, from + len / 2, 1.5, len, color, 0.8);
                 }
             }
             pen.At(man.X, man.Y, man.D);
@@ -25,7 +25,7 @@ namespace RealmRun
             double beat = s.Time * 2;
             var f = look.Stand(man, Role.Lancer, man.Y);
             f.Planted = !runs;
-            f.Right = Part.Lance;
+            f.Right = Parts.Lance;
             f.Gaze = 0.6;
             f.Bow = man.Charge == 1 ? 0.2 : 0;
             if (man.Charge > 0)

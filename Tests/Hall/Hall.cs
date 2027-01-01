@@ -65,7 +65,7 @@ static class HallTest
     // A realm that is not in the list would never be checked
     static void Listed()
     {
-        foreach (var realm in Real<Realm>().Where(t => t != typeof(OnePiece) && Realms.All.All(r => r.GetType() != t)))
+        foreach (var realm in Real<Realm>().Where(t => !t.IsSubclassOf(typeof(Inside)) && Realms.All.All(r => r.GetType() != t)))
             Wrong($"{realm.Name} is not in Realms.All");
         for (int tier = 0; tier < Tuning.Gates.Length; tier++)
             if (!Realms.All.Contains(Realms.Behind(tier)))

@@ -141,7 +141,7 @@ namespace RealmRun
             int light = Hex(Light);
             double pulse = 1 + 0.08 * Math.Sin(time * 2.1) + (1 - flare) * 0.9;
             const double wide = Edges.Room;
-            Pen.Put(Part.Ground, 0, -1.5, -8, wide * 2, 3, 40);
+            Pen.Put(StoneParts.Ground, 0, -1.5, -8, wide * 2, 3, 40);
             for (int side = -1; side < 2; side += 2)
             {
                 double x = side * wide,
@@ -149,20 +149,20 @@ namespace RealmRun
                 for (int n = -1; n < 4; n++)
                 {
                     double z = -n * 5;
-                    Pen.Put(Part.Wall, x, 0, z, 1, 1, 1, 0, turn);
-                    Pen.Put(Part.Cornice, x, 0, z, 1, 1, 1, 0, turn);
-                    Pen.Put(Part.Skirting, x, 0, z, 1, 1, 1, 0, turn);
-                    Pen.Put(Part.Pillar, x, 0, z - 2.5, 1, 1, 1, 0, turn);
+                    Pen.Put(StoneParts.Wall, x, 0, z, 1, 1, 1, 0, turn);
+                    Pen.Put(StoneParts.Cornice, x, 0, z, 1, 1, 1, 0, turn);
+                    Pen.Put(StoneParts.Skirting, x, 0, z, 1, 1, 1, 0, turn);
+                    Pen.Put(StoneParts.Pillar, x, 0, z - 2.5, 1, 1, 1, 0, turn);
                     double flick = 1 + Math.Sin(time * 13 + n * 2.1 + side) * 0.1 + Math.Sin(time * 21 + n) * 0.06;
-                    Pen.Put(Part.Torch, x - side * 0.18, 3.3, z - 2.5, 1, 1, 1, 0, turn);
-                    Pen.Put(Part.Flame, x - side * 0.498, 3.74, z - 2.5, 1.05, flick * 1.1, 1.05, 0, time * 2 + n, 0, 0xffffff, 1);
+                    Pen.Put(StoneParts.Torch, x - side * 0.18, 3.3, z - 2.5, 1, 1, 1, 0, turn);
+                    Pen.Put(Parts.Flame, x - side * 0.498, 3.74, z - 2.5, 1.05, flick * 1.1, 1.05, 0, time * 2 + n, 0, 0xffffff, 1);
                 }
-                Pen.Put(Part.Statue, side * 3.0, 0, -Gate + 1.9, 1.05, 1.05, 1.05, 0, side * -0.35);
-                Pen.Put(Part.Crystals, side * 2.15, 0, -Gate + 2.5, 1.1, 1.1, 1.1, 0, side * 0.8, 0, light, 0.8);
-                Pen.Put(Part.Crystals, side * 3.9, 0, -Gate + 3.2, 0.8, 0.8, 0.8, 0, side * 2, 0, light, 0.8);
+                Pen.Put(Parts.Statue, side * 3.0, 0, -Gate + 1.9, 1.05, 1.05, 1.05, 0, side * -0.35);
+                Pen.Put(Parts.Crystals, side * 2.15, 0, -Gate + 2.5, 1.1, 1.1, 1.1, 0, side * 0.8, 0, light, 0.8);
+                Pen.Put(Parts.Crystals, side * 3.9, 0, -Gate + 3.2, 0.8, 0.8, 0.8, 0, side * 2, 0, light, 0.8);
             }
-            Pen.Put(Part.Portal, 0, 0, -Gate, 1, 1, 1);
-            Pen.Put(Part.Sigil, 0, 0.03, -0.2, 4.6, 4.6, 1, -Math.PI / 2, 0, 0, light, 1.1 * pulse);
+            Pen.Put(Parts.Portal, 0, 0, -Gate, 1, 1, 1);
+            Pen.Put(Parts.Sigil, 0, 0.03, -0.2, 4.6, 4.6, 1, -Math.PI / 2, 0, 0, light, 1.1 * pulse);
             for (int n = 0; n < 34; n++) // sparks that drift out of the gate
             {
                 double life = (time * (0.10 + 0.10 * Drift(n, 3.1)) + Drift(n, 7.7)) % 1,
@@ -170,7 +170,7 @@ namespace RealmRun
                     far = 0.4 + life * 2.6,
                     size = (0.05 + 0.07 * Drift(n, 5.9)) * Math.Sin(life * Math.PI);
                 Pen.Put(
-                    Part.Puff,
+                    Parts.Puff,
                     Math.Sin(a) * far,
                     0.6 + Drift(n, 9.2) * 3.4 + life * 1.1,
                     -Gate + 0.6 + life * (Gate + 1.6),

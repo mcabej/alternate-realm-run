@@ -5,7 +5,7 @@ namespace RealmRun
     sealed class GoonBody : Humanoid
     {
         public override Role Role => Role.Grunt;
-        protected override Part Right => Part.Cleaver;
+        protected override HeldModel Right => Parts.Cleaver;
 
         public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
             blow == BlowKind.Low ? Rising

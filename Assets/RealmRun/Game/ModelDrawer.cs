@@ -6,10 +6,9 @@ using UnityEngine.Rendering;
 namespace RealmRun
 {
     /// <summary>
-    /// Draws every model in a Pen in a few calls: the hall, the traps, the weapons and everything made of light. The models live in
-    /// Resources/Models/Parts, one mesh for each name in <see cref="Part"/>.
+    /// Draws every model in a Pen in a few calls: the hall, the traps, the weapons and everything made of light.
     /// </summary>
-    public sealed partial class ModelDrawer : IDisposable
+    public sealed class ModelDrawer : IDisposable
     {
         const int Batch = 250;
         static readonly int tint = Shader.PropertyToID("_Tint"),
@@ -17,46 +16,16 @@ namespace RealmRun
             more = Shader.PropertyToID("_More"),
             floorAt = Shader.PropertyToID("_Floor");
 
-        sealed class Pile
-        {
-            public Mesh Mesh;
-            public Material Material;
-            public Matrix4x4 Fix = Matrix4x4.identity;
-            public bool Turns,
-                Light;
-            public readonly List<Matrix4x4> Places = new List<Matrix4x4>();
-            public readonly List<Vector4> Tints = new List<Vector4>(),
-                Overs = new List<Vector4>(),
-                Mores = new List<Vector4>();
-
-            public void Add(Matrix4x4 place, Vector4 color, Vector4 how)
-            {
-                Places.Add(place);
-                Tints.Add(color);
-                Overs.Add(default);
-                Mores.Add(how);
-            }
-
-            public void Clear()
-            {
-                Places.Clear();
-                Tints.Clear();
-                Overs.Clear();
-                Mores.Clear();
-            }
-        }
-
         readonly Camera camera;
         readonly Material sky,
             streak,
             shadow;
         readonly Pile spill,
             halo;
-        readonly Dictionary<Part, float> lengths = new Dictionary<Part, float>();
+        readonly Dictionary<HeldModel, float> lengths = new Dictionary<HeldModel, float>();
         readonly MaterialPropertyBlock paint = new MaterialPropertyBlock();
-        readonly Mesh card;
+        readonly PartMaker maker = new PartMaker();
         readonly Dictionary<Part, Pile> piles = new Dictionary<Part, Pile>();
-        readonly List<UnityEngine.Object> made = new List<UnityEngine.Object>();
         readonly Matrix4x4[] places = new Matrix4x4[Batch];
         readonly Vector4[] tints = new Vector4[Batch],
             overs = new Vector4[Batch],
@@ -68,191 +37,47 @@ namespace RealmRun
         public ModelDrawer(Camera camera)
         {
             this.camera = camera;
-            var about = Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0)); // Unity turns models round as it reads them
-            var stone = Make("Figure", "Parts");
-            stone.SetFloat("_Alpha", 1);
-            stone.SetFloat("_Rim", 0.35f);
-            Dusk(stone);
-            var brick = Make("Figure", "Brick");
-            brick.SetFloat("_Alpha", 2);
-            brick.SetFloat("_Rim", 0);
-            Dusk(brick);
-            var trim = Make("Figure", "Deck");
-            trim.SetFloat("_Alpha", 2);
-            trim.SetFloat("_Rim", 0.2f);
-            Dusk(trim);
-            var steel = Make("Figure", "Parts");
-            steel.SetFloat("_Alpha", 1);
-            steel.SetFloat("_Rim", 1);
-            steel.SetColor("_Edge", new Color(0.55f, 0.66f, 0.80f));
-            steel.SetFloat("_Lift", 2);
-            var threat = Make("Figure", "Parts");
-            threat.SetFloat("_Alpha", 1);
-            threat.SetFloat("_Rim", 0.35f);
-            Dusk(threat);
-            threat.SetColor("_Edge", new Color(0.75f, 0.20f, 0.14f, 0.6f));
-            threat.SetFloat("_Lift", 2.2f);
-            threat.SetFloat("_Beacon", 0.9f); // what is in your way
-            var brink = Make("Figure", "Deck");
-            brink.SetFloat("_Alpha", 2);
-            brink.SetFloat("_Rim", 0.2f);
-            Dusk(brink);
-            brink.SetColor("_Edge", new Color(0.16f, 0.26f, 0.38f, 0));
-            brink.SetFloat("_Lift", 2); // where the floor stops
-            var charged = Make("Figure", "Parts");
-            charged.SetFloat("_Alpha", 1);
-            charged.SetColor("_Shade", new Color(0.8f, 1.7f, 2.3f));
-            var parts = Resources.Load<GameObject>("Models/Parts");
-            if (parts != null)
-                foreach (var f in parts.GetComponentsInChildren<MeshFilter>(true))
-                    if (Enum.TryParse(f.name, out Part part))
-                    {
-                        bool held = part <= Part.Chain;
-                        piles[part] = new Pile
-                        {
-                            Mesh = f.sharedMesh,
-                            Material =
-                                part == Part.Wall ? brick
-                                : part == Part.Lip ? brink
-                                : part == Part.Cornice || part == Part.Skirting ? trim
-                                : part >= Part.Barrier && part <= Part.Track ? threat
-                                : part == Part.Chain ? charged
-                                : held ? steel
-                                : stone,
-                            Fix = about * f.transform.localToWorldMatrix,
-                        };
-                    }
-
-            var cube = MakeCube();
-            foreach (
-                var (part, picture, size) in new[] { (Part.Ground, "Floor", 4f), (Part.Dressed, "Deck", 2.5f), (Part.Void, "Deck", 9f) }
-            )
-            {
-                var m = Make("Figure", picture);
-                m.SetFloat("_World", size);
-                m.SetFloat("_Rim", 0);
-                Dusk(m);
-                piles[part] = new Pile { Mesh = cube, Material = m };
-            }
-            var card = MakeCard();
-            foreach (
-                var (part, kind) in new[]
-                {
-                    (Part.Slash, 0),
-                    (Part.Wave, 1),
-                    (Part.Glint, 2),
-                    (Part.Burst, 3),
-                    (Part.Ring, 4),
-                    (Part.Reticle, 5),
-                    (Part.Sigil, 6),
-                    (Part.Strip, 7),
-                    (Part.Alert, 8),
-                    (Part.Bar, 9),
-                    (Part.Puff, 10),
-                    (Part.Veil, 11),
-                }
-            )
-            {
-                var m = Make("Light", null);
-                m.SetFloat("_Kind", kind);
-                m.renderQueue =
-                    3000
-                    + (
-                        part == Part.Sigil ? -30
-                        : part == Part.Reticle ? -25
-                        : part == Part.Strip ? -20
-                        : part == Part.Veil || part == Part.Puff ? 0
-                        : 10
-                    );
-                piles[part] = new Pile
-                {
-                    Mesh = card,
-                    Material = m,
-                    Light = true,
-                    Turns = part == Part.Puff,
-                };
-            }
+            Ready(Parts.All);
             spill = Shine(14, 2975);
             halo = Shine(15, 2990);
-            Pile Shine(int kind, int queue)
+            sky = maker.Light(12, 2501); // after all that is solid, so it only costs where it shows
+            streak = maker.Light(13, 3005);
+            shadow = maker.Shadow();
+        }
+
+        Pile Shine(int kind, int queue) =>
+            new Pile
             {
-                var m = Make("Light", null);
-                m.SetFloat("_Kind", kind);
-                m.renderQueue = queue;
-                return new Pile
-                {
-                    Mesh = card,
-                    Material = m,
-                    Light = true,
-                };
-            }
-            sky = Make("Light", null);
-            sky.SetFloat("_Kind", 12);
-            sky.renderQueue = 2501; /* after all that is solid, so it only costs where it shows */
-            this.card = card;
-            shadow = new Material(Resources.Load<Material>("Shadow")) { enableInstancing = true }; /* a saved one, or a build leaves out the shader for many at once */
-            shadow.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            made.Add(shadow);
-            streak = Make("Light", null);
-            streak.SetFloat("_Kind", 13);
-            streak.renderQueue = 3005;
-            // held things point down their own -Z
-            foreach (var pair in piles)
-                if (pair.Key <= Part.Chain && pair.Value.Mesh != null)
-                {
-                    var b = pair.Value.Mesh.bounds;
-                    float far = 0;
-                    for (int i = 0; i < 8; i++)
-                        far = Mathf.Max(
-                            far,
-                            -pair
-                                .Value.Fix.MultiplyPoint3x4(
-                                    b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))
-                                )
-                                .z
-                        );
-                    lengths[pair.Key] = far;
-                }
-            var spark = Make("Figure", null);
-            spark.SetFloat("_Alpha", 1);
-            spark.SetFloat("_Rim", 0);
-            piles[Part.Gem] = new Pile { Mesh = MakeGem(), Material = spark }; // no picture, so all of it glows
+                Mesh = maker.Card,
+                Material = maker.Light(kind, queue),
+                Light = true,
+            };
+
+        /// <summary>Gets these ready, so that none of them has to be made in the middle of a run.</summary>
+        public void Ready(IEnumerable<Part> parts)
+        {
+            foreach (var part in parts)
+                PileOf(part);
         }
 
-        Material Make(string look, string picture)
+        Pile PileOf(Part part)
         {
-            var m = new Material(Resources.Load<Material>(look)) { enableInstancing = true };
-            made.Add(m);
-            if (picture != null)
-                m.mainTexture = Resources.Load<Texture2D>("Textures/" + picture);
-            Air(m);
-            return m;
+            if (!piles.TryGetValue(part, out var p))
+                piles[part] = p = maker.Make(part);
+            return p;
         }
 
-        /// <summary>Tells a material about the mist and the torches.</summary>
-        internal static void Air(Material m)
-        {
-            m.SetVector("_FogColor", ToUnity.Color(Palette.Mist));
-            m.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            m.SetVector("_Torch", new Vector4((float)Edges.Room - 0.5f, 3.9f, 10));
-        }
-
-        static void Dusk(Material m)
-        {
-            m.SetColor("_Shade", new Color(0.60f, 0.64f, 0.84f));
-            m.SetFloat("_Fire", 1);
-        }
-
-        public void Dispose()
-        {
-            foreach (var m in made)
-                UnityEngine.Object.Destroy(m);
-        }
+        public void Dispose() => maker.Dispose();
 
         /// <summary>From the fist to the point of a weapon.</summary>
-        public float LengthOf(Part part) => lengths.TryGetValue(part, out var n) ? n : 1;
+        public float LengthOf(HeldModel part)
+        {
+            if (!lengths.TryGetValue(part, out float far))
+                lengths[part] = far = PileOf(part).Reach();
+            return far;
+        }
 
-        internal void Keep(Mesh m) => made.Add(m);
+        internal void Keep(Mesh m) => maker.Keep(m);
 
         internal void Streak(Mesh mesh, Color color)
         {
@@ -274,10 +99,9 @@ namespace RealmRun
         }
 
         /// <summary>Something held in a hand, already in Unity's space.</summary>
-        public void Add(Part part, Matrix4x4 place, Color wash, float glow, float heat, float gone)
+        public void Add(HeldModel part, Matrix4x4 place, Color wash, float glow, float heat, float gone)
         {
-            if (!piles.TryGetValue(part, out var p) || p.Mesh == null)
-                return;
+            var p = PileOf(part);
             p.Places.Add(place * p.Fix);
             p.Tints.Add(Vector4.one);
             p.Overs.Add(wash);
@@ -289,10 +113,9 @@ namespace RealmRun
         {
             foreach (var m in pen.Models)
             {
-                if (!piles.TryGetValue(m.Part, out var p) || p.Mesh == null)
-                    continue;
+                var p = PileOf(m.Part);
                 var at = ToUnity.Place(m.Place);
-                Vector4 color = ToUnity.Color(m.Part == Part.Strip ? Night.Warns(m.Color) : m.Color);
+                Vector4 color = ToUnity.Color(m.Part == Parts.Strip ? Night.Warns(m.Color) : m.Color);
                 float glow = (float)m.Glow;
                 if (Night.On)
                     Glow(m, ref at, color, glow);
@@ -311,7 +134,7 @@ namespace RealmRun
                 {
                     p.Places.Add(at * p.Fix);
                     p.Tints.Add(color);
-                    p.Overs.Add(m.Part == Part.Flame && Night.On ? Night.Flame : default);
+                    p.Overs.Add(m.Part == Parts.Flame && Night.On ? Night.Flame : default);
                     p.Mores.Add(new Vector4(glow, 0, 0));
                 }
             }
@@ -319,15 +142,15 @@ namespace RealmRun
             var eye = camera.transform;
             Graphics.RenderMesh(
                 new RenderParams(sky) { camera = camera, worldBounds = new Bounds(eye.position, Vector3.one * 400) },
-                card,
+                maker.Card,
                 0,
                 Matrix4x4.TRS(eye.position + eye.forward * 100, eye.rotation, new Vector3(400, 400, 1))
             );
             used = 0;
             if (floor is float ground)
-                foreach (var pair in piles)
-                    if (pair.Key <= Part.Chain)
-                        Shade(pair.Value, ground);
+                foreach (var p in piles.Values)
+                    if (p.Shades)
+                        Shade(p, ground);
             foreach (var p in piles.Values)
                 Send(p);
             Send(spill);
@@ -369,30 +192,30 @@ namespace RealmRun
         void Glow(Placed m, ref Matrix4x4 at, Vector4 color, float glow)
         {
             Vector3 here = at.GetColumn(3);
-            switch (m.Part)
+            switch ((m.Part as LightCard)?.Kind)
             {
-                case Part.Burst:
+                case LightKind.Burst:
                     // two blades meet
                     Night.Flash(here, m.Color == 0xffd24a, color, glow);
                     break;
-                case Part.Wave:
+                case LightKind.Wave:
                     // a red blow, or what the king throws
                     if (Mathf.Abs(at.GetColumn(1).y) > 0.1f)
                         Night.Lamp(here, 6.5f, color, glow < 1 ? 0.3f : 1.1f, true);
                     break;
-                case Part.Ring:
+                case LightKind.Ring:
                     // he is open to a combo
                     if (m.Color == Palette.White)
                         Night.Lamp(here, 5, new Color(1, 0.72f, 0.22f), 0.7f);
                     break;
-                case Part.Sigil:
+                case LightKind.Sigil:
                     Night.Lamp(here + Vector3.up * 0.7f, at.GetColumn(0).magnitude * 1.05f, color, 0.5f * glow);
                     break;
-                case Part.Veil:
+                case LightKind.Veil:
                     Night.Lamp(here, 7, color, 0.9f);
                     break;
             }
-            if (m.Part == Part.Strip && m.Color == Palette.Red)
+            if (m.Part == Parts.Strip && m.Color == Palette.Red)
             {
                 const float margin = 0.9f;
                 float w = at.GetColumn(0).magnitude,
@@ -403,7 +226,7 @@ namespace RealmRun
                     new Vector4(0.55f, w + margin * 2, h + margin * 2)
                 );
             }
-            if (m.Part == Part.Flame)
+            if (m.Part == Parts.Flame)
             {
                 float burns = Night.Burns(here.z);
                 at *= Matrix4x4.Scale(Vector3.one * Mathf.Min(1.5f, Mathf.Sqrt(burns)));
@@ -449,6 +272,8 @@ namespace RealmRun
 
         void Send(Pile p)
         {
+            if (p.Mesh == null)
+                return;
             for (int start = 0; start < p.Places.Count; start += Batch)
             {
                 int n = Math.Min(Batch, p.Places.Count - start);

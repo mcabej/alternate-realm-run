@@ -32,7 +32,7 @@ namespace RealmRun
                         H = w,
                         L = w * 2.5,
                         Color = good && i % 2 == 0 ? Palette.Gold : Palette.White,
-                        Part = Part.Gem,
+                        Part = Parts.Gem,
                         Vx = Off(9) - clashHand * 2,
                         Vy = 1.5 + random() * 5,
                         Vd = along * 0.8 + Off(7),
@@ -57,18 +57,18 @@ namespace RealmRun
             sparkAt.Z -= sparkAlong * live;
             Pen.Home();
             double r = (sparkBig ? 2.9 : 1.8) * (0.7 + 0.3 * t);
-            Pen.Put(Part.Burst, sparkAt.X, sparkAt.Y, sparkAt.Z + 0.1, r, r, 1, 0, 0, sparkAt.X, sparkBig ? 0xffd24a : 0xbfe8ff, t);
+            Pen.Put(Parts.Burst, sparkAt.X, sparkAt.Y, sparkAt.Z + 0.1, r, r, 1, 0, 0, sparkAt.X, sparkBig ? 0xffd24a : 0xbfe8ff, t);
             if (t < 0.4)
             {
                 double g = (sparkBig ? 1.9 : 1.2) * (1 - t * 2);
-                Pen.Put(Part.Glint, sparkAt.X, sparkAt.Y, sparkAt.Z + 0.14, g, g, 1, 0, 0, 0.5, 0xffffff, 1);
+                Pen.Put(Parts.Glint, sparkAt.X, sparkAt.Y, sparkAt.Z + 0.14, g, g, 1, 0, 0, 0.5, 0xffffff, 1);
             }
         }
 
         void Bar(int color, double x, double y, double d, double h, double part)
         {
             const double w = 1.15;
-            Pen.Put(Part.Bar, x, y, -d + 0.03, w + 0.06, h + 0.06, 1, 0, 0, 0, color, Clamp(part, 0, 1));
+            Pen.Put(Parts.Bar, x, y, -d + 0.03, w + 0.06, h + 0.06, 1, 0, 0, 0, color, Clamp(part, 0, 1));
         }
 
         // Red blows show where they will pass, pale first and then red
@@ -93,15 +93,15 @@ namespace RealmRun
                     if (t < 1.25)
                     {
                         double g = Clamp(1 - t / 1.25, 0, 1);
-                        Flat(Part.Strip, a.Aim, 0.05, d + 0.9, 2.1, 3.4, Palette.Pale, 0.7);
-                        Flat(Part.Strip, a.Aim, 0.065, d + 0.9, 2.1 * g, 3.4 * g, Palette.Red);
+                        Flat(Parts.Strip, a.Aim, 0.05, d + 0.9, 2.1, 3.4, Palette.Pale, 0.7);
+                        Flat(Parts.Strip, a.Aim, 0.065, d + 0.9, 2.1 * g, 3.4 * g, Palette.Red);
                     }
                 }
                 else if (t < WaveTime)
                 {
                     double z = Lerp(0.75, AwayAt - 1, t / WaveTime);
                     Pen.Put(
-                        Part.Wave,
+                        Parts.Wave,
                         0,
                         HeightOf(w.Kind),
                         -(d + z),
@@ -115,7 +115,7 @@ namespace RealmRun
                         1
                     );
                     if (w.Kind == BlowKind.Low)
-                        Flat(Part.Wave, 0, 0.04, d + z, Edges.Room * 2, 1.2, 0xff5a4a, 0.5);
+                        Flat(Parts.Wave, 0, 0.04, d + z, Edges.Room * 2, 1.2, 0xff5a4a, 0.5);
                 }
             }
         }
@@ -125,14 +125,14 @@ namespace RealmRun
             if (b.Kind == BlowKind.Slam)
             {
                 double g = Clamp(a.Time / b.After, 0, 1);
-                Flat(Part.Strip, a.Aim, 0.05, d + 0.4, 1.9, 3.6, Palette.Pale, 0.7);
+                Flat(Parts.Strip, a.Aim, 0.05, d + 0.4, 1.9, 3.6, Palette.Pale, 0.7);
                 if (g > 0.01)
-                    Flat(Part.Strip, a.Aim, 0.065, d + 2.2 - 1.8 * g, 1.9, 3.6 * g, Palette.Red);
+                    Flat(Parts.Strip, a.Aim, 0.065, d + 2.2 - 1.8 * g, 1.9, 3.6 * g, Palette.Red);
                 return;
             }
             double w = Edges.Room * 2 * (on ? Clamp(go * 1.5 + 0.15, 0, 1) : 1);
             Pen.Put(
-                Part.Wave,
+                Parts.Wave,
                 on ? -Edges.Room + w / 2 : 0,
                 HeightOf(b.Kind),
                 -(d + 0.75),
@@ -148,7 +148,7 @@ namespace RealmRun
         }
 
         void Ring(int color, double x, double y, double d, double r, double t) =>
-            Pen.Put(Part.Ring, x, y, -d + 0.76, r * 2.4, r * 2.4, 1, 0, 0, 0, color, t / r);
+            Pen.Put(Parts.Ring, x, y, -d + 0.76, r * 2.4, r * 2.4, 1, 0, 0, 0, color, t / r);
 
         // The beat: a ring closing on him. Flick when it meets the inner one
         void DrawBeat(Run s, Combo c, double x, double y, double d)

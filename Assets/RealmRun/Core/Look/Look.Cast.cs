@@ -21,7 +21,7 @@ namespace RealmRun
             f.Size = size;
             f.Away = role == Role.Hero;
             f.AimLeft = f.AimRight = default;
-            f.Left = f.Right = Part.None;
+            f.Left = f.Right = null;
             f.Move = f.Arms = Clip.None;
             f.At = f.ArmsAt = 0;
             f.Cue = 0;

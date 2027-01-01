@@ -7,7 +7,7 @@ namespace RealmRun
         {
             pen.Home();
             Edges.Sides(bar.From, bar.To, out double w, out double x);
-            pen.Row(Part.Barrier, x, w, 0, -bar.D);
+            pen.Row(StoneParts.Barrier, x, w, 0, -bar.D);
         }
     }
 }

@@ -240,7 +240,7 @@ namespace RealmRun
 
             Pen.Home();
             if (f != null && f.Combo == null && f.Target() == e && e.Z < 5)
-                Flat(Part.Reticle, px, 0.05, pd, 1.7 * k, 1.7 * k, Palette.White);
+                Flat(Parts.Reticle, px, 0.05, pd, 1.7 * k, 1.7 * k, Palette.White);
             Pen.At(px, e.Y, pd, 0, o.Face, -o.Sway, k);
             var who = Enter(e, body.Role, Pen.Base, k);
             who.Floor = 0;
@@ -301,16 +301,16 @@ namespace RealmRun
                 Ring(o.Clean, 0);
             }
             if (warn != null && !red && s.Gate.Glint && warnLeft < lead + 0.02 && warnLeft > lead - 0.11 && o.Clash < 0)
-                Pen.Put(Part.Glint, tip.X, tip.Y, tip.Z + 0.12, 1.1, 1.1, 1, 0, 0, 0, 0xffffff, 1);
+                Pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.12, 1.1, 1.1, 1, 0, 0, 0, 0xffffff, 1);
             if (f == null || e.Dead)
                 return;
 
             double top = 2.35 * k + 0.1;
             if (a != null && f.Front != e && !broken) // one cutting in from the side gets a mark and a line to you
             {
-                Pen.Put(Part.Alert, px, top + 0.28, -pd, 0.8, 0.8, 1, 0, 0, 0, 0xffffff, 1);
+                Pen.Put(Parts.Alert, px, top + 0.28, -pd, 0.8, 0.8, 1, 0, 0, 0, 0xffffff, 1);
                 Pen.Put(
-                    Part.Strip,
+                    Parts.Strip,
                     (e.X + s.You.X) / 2,
                     0.05,
                     -(d + e.Z / 2),
