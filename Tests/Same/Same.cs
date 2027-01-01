@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 using RealmRun;
 
 /// <summary>
-/// Made-up players play whole gates, and every frame is boiled down to four numbers: where everything is, what is drawn, what is heard and
-/// what is written. Two copies of the game that give the same numbers are the same game. Tests/same.sh plays both and holds them together.
+/// Made-up players play whole gates, others wander over every screen, and every frame is boiled down to a few numbers: where everything is,
+/// what is drawn, what is heard, what is written, and for the wanderers what is saved. Two copies of the game that give the same numbers are the same game. Tests/same.sh plays both and holds them together.
 /// Same write file     plays this copy and writes the numbers down
 /// Same hold old new   says where two of those files first differ
 /// Each copy writes with its own Same.cs, so a change to what is written shows up as a difference and never hides one.
@@ -17,8 +17,9 @@ using RealmRun;
 static class SameTest
 {
     const double dt = 1 / 60.0;
+    const int wanderers = 14;
     const int most = 60 * 150; // frames of each play
-    static readonly string[] sides = { "rules", "picture", "sound", "words" };
+    static readonly string[] sides = { "rules", "picture", "sound", "words", "save" };
 
     static int Main(string[] args)
     {
@@ -37,15 +38,18 @@ static class SameTest
         for (int gate = 0; gate < Tuning.Gates.Length; gate++)
         for (uint seed = 1; seed <= 4; seed++)
             plays.Add((gate, seed, seed > 2));
-        var lines = new List<string>[plays.Count];
+        var lines = new List<string>[plays.Count + wanderers];
         var met = new SortedDictionary<string, int>();
         Parallel.For(
             0,
-            plays.Count,
+            lines.Length,
             i =>
             {
                 var seen = new Dictionary<string, int>();
-                lines[i] = Play(plays[i].gate, plays[i].seed, plays[i].wild, seen);
+                lines[i] =
+                    i < plays.Count
+                        ? Play(plays[i].gate, plays[i].seed, plays[i].wild, seen)
+                        : Wander.Play((uint)(i - plays.Count + 1), seen);
                 lock (met)
                     foreach (var s in seen)
                         met[s.Key] = met.GetValueOrDefault(s.Key) + s.Value;
@@ -137,15 +141,15 @@ static class SameTest
     }
 
     // ---------- Boiling a frame down ----------
-    static ulong Mix(ulong h, ulong v)
+    internal static ulong Mix(ulong h, ulong v)
     {
         h = (h ^ v) * 0x9E3779B97F4A7C15;
         return h ^ (h >> 29);
     }
 
-    static ulong Mix(ulong h, double v) => Mix(h, (ulong)BitConverter.DoubleToInt64Bits(v));
+    internal static ulong Mix(ulong h, double v) => Mix(h, (ulong)BitConverter.DoubleToInt64Bits(v));
 
-    static ulong Mix(ulong h, string s)
+    internal static ulong Mix(ulong h, string s)
     {
         foreach (char c in s ?? "-")
             h = Mix(h, c);
@@ -161,7 +165,7 @@ static class SameTest
 
     static ulong Mix(ulong h, Vec v) => Mix(Mix(Mix(h, v.X), v.Y), v.Z);
 
-    static ulong Rules(Session s)
+    internal static ulong Rules(Session s)
     {
         var r = s.Run ?? s.Demo;
         ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.You.D), r.You.X), r.You.Y), r.You.Speed), r.Time), r.Tally.Charge);
@@ -186,7 +190,7 @@ static class SameTest
     // By name, so it does not matter what kind of thing one is
     static string Name(object thing) => thing?.ToString() ?? "None";
 
-    static ulong Picture(Look look)
+    internal static ulong Picture(Look look)
     {
         ulong h = 2;
         foreach (var m in look.Pen.Models)
@@ -206,7 +210,7 @@ static class SameTest
         return Mix(Mix(Mix(Mix(Mix(h, s.Position), s.Right), s.Up), s.Back), s.Fov);
     }
 
-    static ulong Sound(Ears ears)
+    internal static ulong Sound(Ears ears)
     {
         ulong h = ears.Hush ? 4u : 3u;
         foreach (var p in ears.Plays)
@@ -239,29 +243,43 @@ static class SameTest
     // ---------- Holding two together ----------
     static int Hold(string oldFile, string newFile)
     {
-        string[] was = File.ReadAllLines(oldFile),
-            now = File.ReadAllLines(newFile);
-        int bad = was.Length == now.Length ? 0 : 1;
-        if (bad > 0)
-            Console.WriteLine($"{was.Length} frames before, {now.Length} now");
-        var told = new HashSet<string>();
-        for (int i = 0; i < Math.Min(was.Length, now.Length); i++)
-        {
-            if (was[i] == now[i])
-                continue;
-            string[] a = was[i].Split(' '),
-                b = now[i].Split(' ');
-            string play = $"gate {a[0]}, player {a[1]}";
-            if (a[0] != b[0] || a[1] != b[1])
-                break; // one of them ended sooner, and that has been told already
-            for (int s = 0; s < sides.Length; s++)
-                if (a[3 + s] != b[3 + s] && told.Add(play + s))
-                {
-                    bad++;
-                    Console.WriteLine($"{play}: the {sides[s]} differ from frame {a[2]} on, {int.Parse(a[2]) * dt:0.0} seconds in");
-                }
-        }
-        Console.WriteLine(bad == 0 ? $"The same game: {now.Length} frames, and nothing differs" : "NOT the same game");
+        var old = Plays(oldFile);
+        var now = Plays(newFile);
+        int bad = 0,
+            added = now.Keys.Except(old.Keys).Count();
+        foreach (var play in old)
+            if (!now.TryGetValue(play.Key, out var lines))
+            {
+                bad++;
+                Console.WriteLine($"{play.Key}: not played any more");
+            }
+            else
+                bad += Differences(play.Key, play.Value, lines);
+        if (added > 0)
+            Console.WriteLine($"{added} plays are new, so there is nothing to hold them against");
+        Console.WriteLine(bad == 0 ? $"The same game: {old.Values.Sum(l => l.Count)} frames, and nothing differs" : "NOT the same game");
         return bad == 0 ? 0 : 1;
+    }
+
+    static Dictionary<string, List<string[]>> Plays(string file) =>
+        File.ReadLines(file).Select(l => l.Split(' ')).GroupBy(f => $"{f[0]} {f[1]}").ToDictionary(g => g.Key, g => g.ToList());
+
+    static int Differences(string play, List<string[]> was, List<string[]> now)
+    {
+        int bad = 0;
+        if (was.Count != now.Count)
+        {
+            bad++;
+            Console.WriteLine($"{play}: {was.Count} frames before, {now.Count} now");
+        }
+        for (int side = 3; side < was[0].Length; side++)
+        {
+            int at = was.Zip(now).TakeWhile(f => f.First[side] == f.Second[side]).Count();
+            if (at == Math.Min(was.Count, now.Count))
+                continue;
+            bad++;
+            Console.WriteLine($"{play}: the {sides[side - 3]} differ from frame {at} on");
+        }
+        return bad;
     }
 }
