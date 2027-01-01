@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using RealmRun;
+
+/// <summary>
+/// Made-up players play whole gates while the sound logic listens, to check what you would hear without opening Unity.
+/// dotnet run -c Release                  checks: every file is there, blows land on the loudest moment, nothing repeats or piles up
+/// dotnet run -c Release write out.txt 1  writes down everything one run plays, on gate 1, for Art/Sound/mix.py to turn into one you can listen to
+/// </summary>
+static class SoundTest
+{
+    const double dt = 1 / 60.0;
+    static readonly string folder = Find("Assets/RealmRun/Resources");
+    static string Find(string path) { for (var d = new DirectoryInfo(Directory.GetCurrentDirectory()); d != null; d = d.Parent) if (Directory.Exists(Path.Combine(d.FullName, path))) return Path.Combine(d.FullName, path); throw new DirectoryNotFoundException(path); }
+    static string N(double v) => v.ToString("0.####", CultureInfo.InvariantCulture);
+
+    static int Main(string[] args)
+    {
+        if (args.Length > 1 && args[0] == "write") { using var w = new StreamWriter(args[1]); Listen(args.Length > 2 ? int.Parse(args[2]) : 1, 5, w); return 0; }
+        int wrong = Files(); var all = new Tally(); foreach (int gate in new[] { 0, 2, 4, 6 }) for (uint seed = 1; seed <= 6; seed++) Listen(Math.Min(gate, Tuning.Gates.Length - 1), seed, null, all);
+        Console.WriteLine($"{all.Time / 60:0} minutes of play, {all.Plays} sounds, {all.Plays / all.Time:0.0} a second, at most {all.Most} started within a tenth of a second");
+        var late = all.Errors.Select(Math.Abs).OrderBy(e => e).ToList(); Console.WriteLine($"{late.Count} blows: the swing peaks within {1000 * late[late.Count / 2]:0} ms of the blow for half, {1000 * late[(int)(late.Count * 0.95)]:0} ms for 95%, {1000 * late[^1]:0} ms at worst. {all.Short} of them had their start left off, {all.Silent} came with no swing");
+        Console.WriteLine($"red blows with no warning: {all.NoWarning} of {all.Reds}. The same take twice running: {all.Twice}. Music: {string.Join(", ", all.Songs.Select(s => $"{s.Key} {s.Value}"))}");
+        foreach (var c in Cues.All) if (!all.Heard.ContainsKey(c) && Cues.Of(c).Bus != Bus.Screens && c != Cue.Portal) Console.WriteLine($"never heard: {c}");
+        Console.WriteLine("most heard a minute: " + string.Join(", ", all.Heard.OrderByDescending(h => h.Value).Take(14).Select(h => $"{h.Key} {h.Value / (all.Time / 60):0}")));
+        if (late[(int)(late.Count * 0.95)] > 0.035 || all.Silent > late.Count * 0.02 || all.NoWarning > 0 || all.Twice > 0) wrong++;
+        Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG"); return wrong;
+    }
+
+    static int Files()
+    {
+        var want = new HashSet<string>(); foreach (var c in Cues.All) for (int i = 0; i < Cues.Of(c).Takes; i++) want.Add("Sounds/" + Cues.File(c, i)); foreach (Loop l in Enum.GetValues(typeof(Loop))) want.Add("Sounds/" + Cues.File(l));
+        foreach (Song s in Enum.GetValues(typeof(Song))) if (s != Song.None) foreach (var p in Band.Of(s).Parts) want.Add("Music/" + p);
+        var have = new[] { "Sounds", "Music" }.SelectMany(f => Directory.GetFiles(Path.Combine(folder, f), "*.ogg").Select(x => f + "/" + Path.GetFileNameWithoutExtension(x))).ToHashSet();
+        foreach (var x in want.Except(have)) Console.WriteLine("missing: " + x); foreach (var x in have.Except(want)) Console.WriteLine("not used: " + x); return want.SetEquals(have) ? 0 : 1;
+    }
+
+    sealed class Tally { public double Time; public int Plays, Most, Short, Silent, Reds, NoWarning, Twice; public List<double> Errors = new List<double>(); public Dictionary<Cue, int> Heard = new Dictionary<Cue, int>(); public Dictionary<Song, int> Songs = new Dictionary<Song, int>(); }
+
+    static void Listen(int gate, uint seed, TextWriter to, Tally t = null)
+    {
+        t ??= new Tally(); var save = new SaveData { xp = Growth.XpFor(Math.Max(1, Tuning.Gates[gate].For)) }; save.paid = save.paid.Select((_, i) => i < gate ? 1 : 0).ToArray(); save.gate = gate; save.Repair(); save.weapons.AddRange(new[] { 1, 2 }); save.weapon = to != null ? 0 : (int)(seed % 3);
+        for (int p = save.Points, k = 0; k < p; k++) if (k % 3 == 0) save.strength++; else if (k % 3 == 1) save.vitality++; else save.senses++;
+        foreach (string known in new[] { "steer" }) save.Learn(known); var session = new Session(save, new Look(), () => seed); var ears = new Ears(session, (int)seed); double clock = 0, going = 0; var lastTake = new Dictionary<Cue, int>(); var recent = new Queue<double>();
+        // Every swing, by when it peaks, to hold against when the blows land
+        var swings = new List<double>(); var warns = new List<double>(); var lands = new List<(double at, bool red)>(); Blow blow = null; double left = 9; Item duel = null; double due = 9;
+
+        void Frame()
+        {
+            session.Frame(dt); clock += dt; ears.Frame(dt, going, clock, s => true);
+            foreach (var p in ears.Plays)
+            {
+                t.Plays++; t.Heard[p.Cue] = t.Heard.TryGetValue(p.Cue, out int n) ? n + 1 : 1; if (Cues.Of(p.Cue).Takes > 1 && lastTake.TryGetValue(p.Cue, out int was) && was == p.Take) t.Twice++; lastTake[p.Cue] = p.Take;
+                recent.Enqueue(clock); while (recent.Peek() < clock - 0.1) recent.Dequeue(); t.Most = Math.Max(t.Most, recent.Count);
+                double peak = clock + p.Delay + (Cues.Of(p.Cue).Peak - p.Skip) ; if (p.Cue >= Cue.WindLight && p.Cue <= Cue.WindKing || p.Cue == Cue.Wave) { swings.Add(peak); if (p.Skip > 0.03) t.Short++; } if (p.Cue == Cue.Warn) warns.Add(peak);
+                to?.WriteLine($"play {N(clock + p.Delay)} {Cues.File(p.Cue, p.Take)} {N(p.Volume)} {N(p.Pitch)} {N(p.Pan)} {N(p.Skip)} {(int)Cues.Of(p.Cue).Bus}");
+            }
+            if (ears.Hush) to?.WriteLine($"hush {N(clock)}"); ears.Hush = false; ears.Plays.Clear();
+            foreach (var s in ears.Band.Starts) { if (s.Part == 0 && s.Copy == 0) t.Songs[s.Song] = t.Songs.TryGetValue(s.Song, out int n) ? n + 1 : 1; to?.WriteLine($"song {N(s.At)} {Band.Of(s.Song).Parts[s.Part]} {N(s.From)}"); } ears.Band.Starts.Clear();
+            if (to == null) return;
+            to.Write($"level {N(clock)}"); foreach (double b in ears.Buses) to.Write(" " + N(b)); foreach (double l in ears.Loops) to.Write(" " + N(l)); foreach (Song s in Enum.GetValues(typeof(Song))) if (s != Song.None) for (int p = 0; p < Band.Of(s).Parts.Length; p++) to.Write(" " + N(ears.Band.Level(s, p) * ears.Music)); to.WriteLine();
+        }
+
+        if (to != null) { for (int i = 0; i < 60 * 9; i++) Frame(); for (int i = 0; i < 33; i++) { going = i / 33.0; Frame(); } going = 0; }
+        session.StartRun(); var run = session.Run; var player = new GateTest.Player { Name = "good", Slow = 0.08, Off = 0.03, Wrong = to != null ? 0.06 : 0.02 }; var runner = new GateTest.Runner(player, (int)seed); var fighter = new GateTest.Fighter(player, (int)seed); double began = clock;
+        while (session.Page == Page.Playing && clock < began + 600)
+        {
+            if (run.Active) { if (run.Fight == null) runner.Play(run, clock); else fighter.Play(run, clock); if (run.Lives < 2 && (to == null || run.D < run.End * 0.9)) run.Lives = run.MaxLives; }
+            var a = run.Fight?.Attack; var before = a?.Now; bool parried = a != null && a.Parried; var ahead = run.Fight == null ? run.Incoming : null; if (before != null) { blow = before; left = a.Left; } if (ahead != null) { duel = ahead; due = ahead.Due; }
+            Frame();
+            a = run.Fight?.Attack; var now = a?.Now; // a blow lands as its time runs out, unless it was parried or called off first
+            if (blow != null && before == blow && !parried && left > 0 && (now == blow ? a.Left <= 0 && !a.Parried : left < dt)) { lands.Add((clock + (now == blow ? a.Left : 0) / session.Pace, blow.Kind != BlowKind.Cut)); blow = null; }
+            if (duel != null && ahead == duel && due > 0 && duel.Coming && duel.Due <= 0) { lands.Add((clock + duel.Due, false)); duel = null; }
+        }
+        t.Time += clock - began; if (to != null) for (int i = 0; i < 60 * 12; i++) Frame();
+        foreach (var (at, red) in lands) { double near = swings.Count > 0 ? swings.Min(s => Math.Abs(s - at)) : 9; if (near > 0.15) { t.Silent++; Console.WriteLine($"no swing: gate {gate}, seed {seed}, {at - began:0.00} seconds in"); continue; } t.Errors.Add(near); if (red) { t.Reds++; if (!warns.Any(w => Math.Abs(w - at) < 0.15)) t.NoWarning++; } }
+        if (to != null) Console.WriteLine($"{N(clock)} seconds, {run.Mode}, {run.Cuts} cut");
+    }
+}

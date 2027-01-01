@@ -19,11 +19,16 @@ namespace RealmRun
         public Page Page { get; private set; }
         public Run Demo { get; private set; } // the hall that rolls by behind the menu
         public double RedFlash { get; private set; } // 1 just after a hit, fading to 0
-        public event Action Saved, PageChanged; public event Action<int> Buzz; // Buzz: milliseconds
+        public event Action Saved, PageChanged; public event Action<int> Buzz; public event Action<GameEvent> Happened; // Buzz: milliseconds
 
         readonly Func<uint> newSeed; double wait, slow, pace = 1;
+        /// <summary>How fast the rules run against the clock on the wall: less than 1 in slow motion.</summary>
+        public double Pace => pace;
 
         public Session(SaveData save, Look look, Func<uint> newSeed) { Save = save; Look = look; this.newSeed = newSeed; save.Repair(); ShowMenu(); }
+
+        /// <summary>Writes the save down. For a switch somebody has just flicked.</summary>
+        public void Keep() => Saved?.Invoke();
 
         bool Playing => Run != null && Run.Active && !Paused;
         public Combo Combo => Run?.Fight?.Combo;
@@ -44,7 +49,7 @@ namespace RealmRun
 
         public void PickGate(int gate) { locked = Save.Open(gate) ? -1 : gate; if (locked < 0) { Save.gate = gate; Saved?.Invoke(); } PageChanged?.Invoke(); }
         public void PickWeapon(Weapon weapon) { if (!Save.weapons.Contains((int)weapon)) { ShowForge(); return; } Save.weapon = (int)weapon; Saved?.Invoke(); PageChanged?.Invoke(); }
-        int locked = -1; // a gate you tapped that is not open yet
+        int locked = -1; public int Locked => locked; // a gate you tapped that is not open yet, or -1
 
         /// <summary>After a win: run a harder gate with the pot at stake.</summary>
         public void GoDeeper() { Run.GoDeeper(); Begin(Run); }
@@ -88,7 +93,7 @@ namespace RealmRun
             callTime -= dt; bool flurry = Run.Events.Any(e => e.Kind == EventKind.Flurry);
             foreach (var e in Run.Events)
             {
-                Look.Seen(Run, e); Announce(e, flurry);
+                Look.Seen(Run, e); Announce(e, flurry); Happened?.Invoke(e);
                 switch (e.Kind)
                 {
                     case EventKind.Parry: Buzz?.Invoke(e.Flag ? 25 : 12); break;

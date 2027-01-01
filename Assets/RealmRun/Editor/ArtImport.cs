@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>Reads the models and pictures in Resources the way the game wants them, so nobody has to set them by hand.</summary>
+    /// <summary>Reads the models, pictures and sounds in Resources the way the game wants them, so nobody has to set them by hand.</summary>
     sealed class ArtImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 8; // one more, and everything is read again
+        public override uint GetVersion() => 9; // one more, and everything is read again
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 
         const string Mirrored = "two-handed-horizontal-swing"; // is there a second time, from the other side
@@ -31,6 +31,13 @@ namespace RealmRun
             if (!Ours("Models")) return; var m = (ModelImporter)assetImporter;
             m.materialImportMode = ModelImporterMaterialImportMode.None; m.importAnimation = false; m.importCameras = m.importLights = m.importBlendShapes = false; m.animationType = assetPath.EndsWith("Parts.fbx") ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic; m.avatarSetup = ModelImporterAvatarSetup.NoAvatar; m.optimizeGameObjects = false;
             m.importNormals = ModelImporterNormals.Import; m.importTangents = ModelImporterTangents.None; m.isReadable = false; m.meshCompression = ModelImporterMeshCompression.Low; m.optimizeMeshPolygons = m.optimizeMeshVertices = true;
+        }
+
+        // Music is read from the disk as it plays, and short sounds are ready in memory so they start at once. In a browser Unity keeps all of it in memory and plays it to the sample, so it needs no settings of its own
+        void OnPreprocessAudio()
+        {
+            bool music = Ours("Music"), loop = assetPath.Contains("/loop_"); if (!music && !Ours("Sounds")) return; var a = (AudioImporter)assetImporter; a.loadInBackground = true;
+            var s = a.defaultSampleSettings; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = music || loop ? 0.55f : 0.7f; s.preloadAudioData = !music; s.loadType = music ? AudioClipLoadType.Streaming : loop ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad; a.defaultSampleSettings = s;
         }
 
         void OnPreprocessTexture()
