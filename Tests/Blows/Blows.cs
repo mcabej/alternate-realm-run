@@ -7,11 +7,14 @@ using RealmRun;
 
 /// <summary>
 /// Every kind of blow there is can be answered, hurts if it is not, and tells you in time. No hint hides another by having its name.
-/// Charge is a kind the game knows nothing about, and is only in Charge.cs. That it works in a whole fight shows that nothing else needs to be told.
+/// Charge and Dive are kinds the game knows nothing about, each only in its own file. That they work in a whole fight shows that nothing else needs to be told.
 /// dotnet run -c Release
 /// </summary>
 static class BlowsTest
 {
+    // Seconds of a blow it takes to read a hint. A hint slows time down to 0.4, so you have a whole second
+    const double reading = 0.4;
+
     static int wrong;
 
     static void Wrong(string what)
@@ -31,6 +34,7 @@ static class BlowsTest
         }
         Apart(Told(kinds));
         NewKind();
+        ParriedLeap();
         LongFlurry();
         Console.WriteLine(wrong == 0 ? $"{kinds.Count} kinds of blow, and all is well with them" : $"{wrong} things are wrong");
         return wrong == 0 ? 0 : 1;
@@ -73,14 +77,15 @@ static class BlowsTest
     static void Fair(BlowKind kind, bool far)
     {
         string name = kind.GetType().Name + (far ? " from down the hall" : "");
-        if (Habit.Find(kind, far) == null)
+        var habit = Habit.Find(kind, far);
+        if (habit == null)
             Wrong($"{name} cannot be answered by a tap, a jump, a slide or a step aside. Does it Commit in time, or has it to Leap?");
         var run = Sparring.Meet(new Move((kind, 1.5)) { Far = far });
         var attack = run.Fight.Attack;
         bool told = false;
-        while (run.Fight.Attack == attack)
+        while (run.Active && run.Fight.Attack == attack)
         {
-            told |= kind.Hints.Any(h => h.Advice.Words != "" && h.Fits(run.Fight));
+            told |= attack.Left >= (habit?.Before ?? 0) + reading && kind.Hints.Any(h => h.Advice.Words != "" && h.Fits(run.Fight));
             run.Step(1 / 60.0);
         }
         if (run.Tally.Blows == run.Tally.Answered)
@@ -88,7 +93,7 @@ static class BlowsTest
         if (run.Moment.Events.Exists(e => e.Kind == EventKind.Hurt && string.IsNullOrEmpty(e.Why)))
             Wrong($"{name} takes a life and does not say why");
         if (!told)
-            Wrong($"{name} lands and none of its Hints has said what to do");
+            Wrong($"none of the Hints of {name} says what to do while there is time to read it and do it");
     }
 
     // The save counts how often a hint was given by its name, so two with the same name are one to it
@@ -150,9 +155,50 @@ static class BlowsTest
 
         var run = Sparring.Meet(new Move((new Charge(), 1.5)));
         run.Health.Lives = 1;
-        while (run.Active)
+        for (double t = 0; run.Active && t < 20; t += 1 / 60.0)
             run.Step(1 / 60.0);
-        Must(run.Health.Why == Charge.Why, "the end screen does not say what it was");
+        Must(
+            run.Health.Why == Charge.Why,
+            run.Active ? "twenty seconds of it do not take your last life" : "the end screen does not say what it was"
+        );
+    }
+
+    // He flies in with it himself, so your blades meet as they do up close. Only a wave goes back down the hall
+    static void ParriedLeap()
+    {
+        void Must(bool so, string what)
+        {
+            if (!so)
+                Wrong("a blow he leaps in with, parried: " + what);
+        }
+        var near = Parried(far: false, guard: 1e6);
+        var leapt = Parried(far: true, guard: 1e6);
+        Must(near.Foe.Open > 0 && leapt.Foe.Open == near.Foe.Open, $"he is open for {leapt.Foe.Open}, and up close for {near.Foe.Open}");
+        Must(!leapt.Event.Far, "it is sent back down the hall like a wave");
+        var broken = Parried(far: true, guard: 1);
+        Must(broken.Run.Fight.Combo != null, "it does not break his guard");
+        Must(broken.Foe.Y == 0, $"he hangs {broken.Foe.Y:0.0} metres in the air while you cut him");
+
+        foreach (bool far in new[] { false, true })
+        {
+            var seen = new Watched(() => new Sparring(new Move((new Dive(), 1.5)) { Far = far }), wrong: 0, seconds: 12);
+            Must(seen.Blows > 2 && seen.Answered == seen.Blows, $"only {seen.Answered} of {seen.Blows} are answered");
+            Must(seen.Colors.Contains(far ? Dive.Afar : Dive.Near), "its mark is not seen");
+            Must(!seen.ColorsParried.Contains(Dive.Afar) && !seen.ColorsParried.Contains(Dive.Near), "its mark is still there afterwards");
+            Must(seen.Peaks.All(p => p.Cue != Cues.Wave), "a wave is heard");
+        }
+    }
+
+    static (Run Run, Foe Foe, GameEvent Event) Parried(bool far, double guard)
+    {
+        var run = Sparring.Meet(new Move((new Dive(), 1.5)) { Far = far });
+        var foe = run.Fight.Attack.Foe;
+        foe.Guard = guard;
+        while (run.Fight.Attack.Left > 0.05)
+            run.Step(1 / 60.0);
+        run.Tap();
+        run.Step(1 / 60.0);
+        return (run, foe, run.Moment.Events.Find(e => e.Kind == EventKind.Parry));
     }
 
     static void LongFlurry()

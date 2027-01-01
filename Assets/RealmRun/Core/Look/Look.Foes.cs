@@ -321,7 +321,7 @@ namespace RealmRun
             }
             if (now != null && now.Far)
                 DrawComing(a, d);
-            else if (now != null)
+            else if (now != null && !a.Parried)
                 now.Kind.Look.Warn(this, a, d, warnGo);
             if (broken)
                 DrawBeat(s, f.Combo, px, body.Middle * k, pd);

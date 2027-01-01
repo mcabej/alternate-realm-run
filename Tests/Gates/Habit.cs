@@ -42,7 +42,7 @@ sealed class Habit
         var run = Sparring.Meet(new Move((kind, 1.5)) { Far = far });
         var attack = run.Fight.Attack;
         bool did = false;
-        while (run.Fight.Attack == attack)
+        while (run.Active && run.Fight.Attack == attack)
         {
             if (!did && attack.Left <= Before)
             {

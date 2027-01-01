@@ -11,6 +11,9 @@ sealed class Watched
     public readonly HashSet<string> Words = new HashSet<string>();
     public readonly HashSet<int> Colors = new HashSet<int>();
 
+    /// <summary>Those to be seen after a blow was parried and before the next one is on its way.</summary>
+    public readonly HashSet<int> ColorsParried = new HashSet<int>();
+
     /// <summary>When each sound was at its loudest, and when each kind of blow landed.</summary>
     public readonly List<(Cue Cue, double At)> Peaks = new List<(Cue, double)>();
     public readonly List<(BlowKind Kind, double At)> Landed = new List<(BlowKind, double)>();
@@ -53,7 +56,10 @@ sealed class Watched
             ears.Band.Starts.Clear();
             Words.Add(session.Hint?.Words);
             Words.Add(session.Call);
-            Colors.UnionWith(session.Look.Pen.Models.Select(m => m.Color));
+            var colors = session.Look.Pen.Models.Select(m => m.Color);
+            Colors.UnionWith(colors);
+            if (run.Fight?.Attack?.Parried == true)
+                ColorsParried.UnionWith(colors);
             Widest = Math.Max(Widest, Math.Abs(run.You.X));
         }
         Won = run.Mode == Mode.Win;

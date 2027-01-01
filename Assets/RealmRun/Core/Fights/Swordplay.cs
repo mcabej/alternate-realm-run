@@ -175,7 +175,7 @@ namespace RealmRun
                     Z = e.Z,
                     Flag = perfect,
                     Blow = a.Now.Kind,
-                    Far = a.Now.Far,
+                    Far = a.Now.IsWave,
                 }
             );
             tally.AddBlow(true);
@@ -186,7 +186,7 @@ namespace RealmRun
                 return;
             }
             // his own wave goes back at him. It cannot break him while he is out of reach
-            if (a.Now.Far)
+            if (a.Now.IsWave)
             {
                 e.Guard = Math.Max(1, e.Guard - (perfect ? 5 : 3));
                 return;
