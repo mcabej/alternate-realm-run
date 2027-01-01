@@ -256,7 +256,7 @@ namespace RealmRun
 
             // The clips play on a Humanoid made from this very skeleton. The game says at what moment, so nothing here has a clock of its own
             doll.Animator.avatar = Human.Of(role, doll.Body, named, facing);
-            player = new ClipPlayer(doll.Animator, "Moves");
+            player = new ClipPlayer(doll.Animator);
             bones = Array.ConvertAll(joints, n => named[n]);
             pose = new Quaternion[bones.Length];
             arms = new Quaternion[bones.Length];
@@ -422,13 +422,7 @@ namespace RealmRun
             Vector3 ahead = q * Vector3.forward,
                 mid = head.position + q * new Vector3(0, 0.10f, 0.12f) * size,
                 side = q * Vector3.right * (0.045f * size);
-            models.Eyes(
-                mid - side,
-                mid + side,
-                ahead,
-                size,
-                Color.Lerp(ToUnity.Color(calm), new Color(1, 0.16f, 0.08f), (float)f.Heat * 2)
-            ); // red when his blow is one you cannot parry
+            models.Eyes(mid - side, mid + side, ahead, size, calm, f.Heat);
         }
 
         // Bends a limb of two bones so its end gets to a spot. The knee or elbow stays on the side it is on, as far as a knee or an elbow can be there. A limb that is nearly straight says nothing about

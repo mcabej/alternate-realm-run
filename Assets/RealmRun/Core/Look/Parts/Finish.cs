@@ -74,7 +74,8 @@ namespace RealmRun
         public static readonly Finish Ice = Alive(new Tint(0.30f, 0.78f, 1.05f), 1.3f),
             Bone = Alive(new Tint(1.45f, 1.15f, 0.95f), 2.4f);
 
-        static Finish Alive(Tint edge, float lift) =>
+        /// <summary>For somebody. edge: the light along his edges by night. lift: how much brighter than the place round him.</summary>
+        internal static Finish Alive(Tint edge, float lift) =>
             new Finish
             {
                 Alpha = Alpha.Cuts,

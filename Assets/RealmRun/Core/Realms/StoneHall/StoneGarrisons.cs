@@ -2,42 +2,81 @@ namespace RealmRun
 {
     static class StoneGarrisons
     {
-        static readonly FoeMaker Goon = (x, z, tough, hardy) => new Goon(x, z, tough, hardy);
-        static readonly FoeMaker Blade = (x, z, tough, hardy) => new Blade(x, z, tough, hardy);
-        static readonly FoeMaker Twin = (x, z, tough, hardy) => new Twin(x, z, tough, hardy);
-        static readonly FoeMaker Brute = (x, z, tough, hardy) => new Brute(x, z, tough, hardy);
-
         public static readonly Garrison[] All =
         {
             new Garrison(
                 1.3,
-                new Post(new[] { Goon, Goon }, new[] { Goon, Blade, Goon }),
-                new Post(new[] { Goon, Blade }, new[] { Goon, Brute, Goon }, new[] { Goon, Twin, Goon })
+                new Post(new[] { Guards.Goon, Guards.Goon }, new[] { Guards.Goon, Guards.Blade, Guards.Goon }),
+                new Post(
+                    new[] { Guards.Goon, Guards.Blade },
+                    new[] { Guards.Goon, Guards.Brute, Guards.Goon },
+                    new[] { Guards.Goon, Guards.Twin, Guards.Goon }
+                )
             ),
             new Garrison(
                 2.1,
-                new Post(new[] { Goon, Blade }, new[] { Goon, Blade, Goon }, new[] { Goon, Twin, Goon }),
-                new Post(new[] { Goon, Twin }, new[] { Goon, Brute, Blade }, new[] { Blade, Twin, Goon })
+                new Post(
+                    new[] { Guards.Goon, Guards.Blade },
+                    new[] { Guards.Goon, Guards.Blade, Guards.Goon },
+                    new[] { Guards.Goon, Guards.Twin, Guards.Goon }
+                ),
+                new Post(
+                    new[] { Guards.Goon, Guards.Twin },
+                    new[] { Guards.Goon, Guards.Brute, Guards.Blade },
+                    new[] { Guards.Blade, Guards.Twin, Guards.Goon }
+                )
             ),
             new Garrison(
                 2.9,
-                new Post(new[] { Goon, Twin }, new[] { Blade, Twin, Goon }, new[] { Goon, Brute, Goon }),
-                new Post(new[] { Goon, Blade, Goon }, new[] { Blade, Brute, Goon }, new[] { Twin, Brute, Goon })
+                new Post(
+                    new[] { Guards.Goon, Guards.Twin },
+                    new[] { Guards.Blade, Guards.Twin, Guards.Goon },
+                    new[] { Guards.Goon, Guards.Brute, Guards.Goon }
+                ),
+                new Post(
+                    new[] { Guards.Goon, Guards.Blade, Guards.Goon },
+                    new[] { Guards.Blade, Guards.Brute, Guards.Goon },
+                    new[] { Guards.Twin, Guards.Brute, Guards.Goon }
+                )
             ),
             new Garrison(
                 3.7,
-                new Post(new[] { Goon, Blade }, new[] { Blade, Twin, Goon }, new[] { Blade, Brute, Goon }),
-                new Post(new[] { Goon, Twin, Goon }, new[] { Twin, Brute, Blade }, new[] { Blade, Brute, Twin })
+                new Post(
+                    new[] { Guards.Goon, Guards.Blade },
+                    new[] { Guards.Blade, Guards.Twin, Guards.Goon },
+                    new[] { Guards.Blade, Guards.Brute, Guards.Goon }
+                ),
+                new Post(
+                    new[] { Guards.Goon, Guards.Twin, Guards.Goon },
+                    new[] { Guards.Twin, Guards.Brute, Guards.Blade },
+                    new[] { Guards.Blade, Guards.Brute, Guards.Twin }
+                )
             ),
             new Garrison(
                 4.7,
-                new Post(new[] { Goon, Blade, Goon }, new[] { Blade, Twin, Blade }, new[] { Blade, Brute, Twin }),
-                new Post(new[] { Blade, Goon, Twin }, new[] { Twin, Brute, Twin }, new[] { Blade, Brute, Twin })
+                new Post(
+                    new[] { Guards.Goon, Guards.Blade, Guards.Goon },
+                    new[] { Guards.Blade, Guards.Twin, Guards.Blade },
+                    new[] { Guards.Blade, Guards.Brute, Guards.Twin }
+                ),
+                new Post(
+                    new[] { Guards.Blade, Guards.Goon, Guards.Twin },
+                    new[] { Guards.Twin, Guards.Brute, Guards.Twin },
+                    new[] { Guards.Blade, Guards.Brute, Guards.Twin }
+                )
             ),
             new Garrison(
                 double.PositiveInfinity,
-                new Post(new[] { Blade, Goon, Twin }, new[] { Twin, Brute, Blade }, new[] { Twin, Brute, Twin }),
-                new Post(new[] { Twin, Blade, Goon, Blade }, new[] { Brute, Twin, Brute }, new[] { Twin, Brute, Brute })
+                new Post(
+                    new[] { Guards.Blade, Guards.Goon, Guards.Twin },
+                    new[] { Guards.Twin, Guards.Brute, Guards.Blade },
+                    new[] { Guards.Twin, Guards.Brute, Guards.Twin }
+                ),
+                new Post(
+                    new[] { Guards.Twin, Guards.Blade, Guards.Goon, Guards.Blade },
+                    new[] { Guards.Brute, Guards.Twin, Guards.Brute },
+                    new[] { Guards.Twin, Guards.Brute, Guards.Brute }
+                )
             ),
         };
     }

@@ -123,10 +123,10 @@ namespace RealmRun
                             Say(Cues.WindLight, -2, i.X - run.You.X, -2);
                     }
                 }
-                else if (i is Lancer l && l.Charge == 2 && t == null)
+                else if (i.Cry != null && t == null)
                 {
                     threats[i] = new Threat();
-                    Say(Cues.Charge, 0, i.X);
+                    Say(i.Cry, 0, i.X);
                 }
             }
             sawNear = saw;

@@ -43,6 +43,13 @@ namespace RealmRun
                 Animator = Body.AddComponent<Animator>();
         }
 
+        /// <summary>
+        /// From him as he was modelled to what one of his bones has. A model with clips does not stand that way to begin with, so only his skin
+        /// knows.
+        /// </summary>
+        public Matrix4x4 Modelled(Transform bone) =>
+            skin.sharedMesh.bindposes[System.Array.IndexOf(skin.bones, bone)] * skin.transform.worldToLocalMatrix * Root.localToWorldMatrix;
+
         public void Show(bool on)
         {
             if (Body.activeSelf != on)

@@ -8,6 +8,7 @@ namespace RealmRun
         /// <summary>Everybody in sight this frame.</summary>
         public readonly List<Figure> Cast = new List<Figure>();
         readonly Figures<Person> people = new Figures<Person>();
+        readonly Figures<Figure> beasts = new Figures<Figure>();
 
         internal Person Enter(object who, PersonRole role, Mat body, double size = 1)
         {
@@ -16,7 +17,8 @@ namespace RealmRun
             return Enter(f, who, role, body, size);
         }
 
-        internal Figure Enter(object who, Role role, Mat body, double size) => Enter(who, (PersonRole)role, body, size);
+        internal Figure Enter(object who, Role role, Mat body, double size = 1) =>
+            role is PersonRole person ? Enter(who, person, body, size) : Enter(beasts.Next(), who, role, body, size);
 
         T Enter<T>(T f, object who, Role role, Mat body, double size)
             where T : Figure

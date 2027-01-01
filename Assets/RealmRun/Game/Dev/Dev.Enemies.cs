@@ -40,18 +40,7 @@ namespace RealmRun
                 var i = Run.Course.Items[n];
                 if (i.D - Run.You.D > 60)
                     break;
-                // he aims and aims
-                if (i is Lancer l && l.Charge > 0)
-                {
-                    l.Charge = 1;
-                    l.Aimed = -1;
-                }
-                if (!(i is Grunt g))
-                    continue;
-                if (g.Beaten > 0)
-                    g.Done = true;
-                g.Mood = Mood.None;
-                g.Coming = false;
+                (i as Mob)?.Calm();
             }
             var f = Run.Fight;
             if (f == null)

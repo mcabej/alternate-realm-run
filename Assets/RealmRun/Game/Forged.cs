@@ -92,7 +92,7 @@ namespace RealmRun
 
         public override Material defaultMaterial =>
             forged != null ? forged : forged = new Material(Resources.Load<Shader>("Forged")) { hideFlags = HideFlags.HideAndDontSave };
-        public override Texture mainTexture => grain != null ? grain : grain = Resources.Load<Texture2D>("Textures/Deck");
+        public override Texture mainTexture => grain != null ? grain : grain = Resources.Load<Texture2D>("Textures/Tiles/Deck");
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
