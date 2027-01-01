@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace RealmRun
 {
@@ -39,9 +38,6 @@ namespace RealmRun
         // the hall that rolls by behind the menu
         public Run Demo { get; private set; }
 
-        /// <summary>1 just after a hit, fading to 0.</summary>
-        public double RedFlash => impact.RedFlash;
-        readonly Impact impact = new Impact();
         public event Action Saved,
             PageChanged;
         public event Action<Feel> Buzz;
@@ -50,10 +46,12 @@ namespace RealmRun
         /// <summary>Every gate leads here instead of to its own realm.</summary>
         public Realm OnlyRealm;
 
+        // What goes with the run
         readonly Func<uint> newSeed;
-
-        /// <summary>How fast the rules run against the clock on the wall: less than 1 in slow motion.</summary>
-        public double Pace { get; private set; } = 1;
+        readonly List<Foe> felled = new List<Foe>(); // in the fights of this gate
+        readonly Callouts callouts = new Callouts();
+        readonly Impact impact = new Impact();
+        Hints hints;
 
         public Session(SaveData save, Look look, Func<uint> newSeed, Func<long> clock = null)
         {
@@ -74,21 +72,36 @@ namespace RealmRun
         // Something was bought, chosen or moved: write it down and show it
         void Changed()
         {
-            Saved?.Invoke();
+            Keep();
             PageChanged?.Invoke();
         }
 
         bool Playing => Run != null && Run.Active && !Paused;
 
+        // ---------- What to show of the run ----------
         /// <summary>What to do about something new, or nothing.</summary>
         public Hint Hint => hints?.Now;
-        Hints hints;
 
         /// <summary>A word or two for what has just happened, or nothing.</summary>
         public string Call => callouts.Words;
         public bool CallBig => callouts.Big;
-        readonly Callouts callouts = new Callouts();
         public Combo Combo => Run?.Fight?.Combo;
+
+        /// <summary>1 just after a hit, fading to 0.</summary>
+        public double RedFlash => impact.RedFlash;
+
+        /// <summary>How fast the rules run against the clock on the wall: less than 1 in slow motion.</summary>
+        public double Pace { get; private set; } = 1;
+
+        /// <summary>The next pair of powers to choose between, once it is close enough to read.</summary>
+        public PowerGate NextGate() =>
+            Run == null || Run.Fight != null
+                ? null
+                : (PowerGate)
+                    Run.Course.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.You.D < Run.You.Speed * 2.6 && i.D > Run.You.D);
+
+        public Power PowerOn(int side, PowerGate gate) =>
+            ((PowerGate)Run.Course.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;
 
         // ---------- Screens ----------
         void Begin(Run run)
@@ -156,7 +169,7 @@ namespace RealmRun
         public void Bank()
         {
             Save.wallet.Add(Goods.Coins, Run.Pot);
-            Saved?.Invoke();
+            Keep();
             ShowMenu();
         }
 
@@ -250,9 +263,6 @@ namespace RealmRun
             Look.Draw(Run ?? Demo, dt, Playing ? Pace : 1);
         }
 
-        // felled: in the fights of this gate
-        readonly List<Foe> felled = new List<Foe>();
-
         void Tick(double dt)
         {
             Controls.Hold(Run, dt);
@@ -272,15 +282,5 @@ namespace RealmRun
                 Buzz?.Invoke(felt);
             Run.Moment.Events.Clear();
         }
-
-        /// <summary>The next pair of powers to choose between, once it is close enough to read.</summary>
-        public PowerGate NextGate() =>
-            Run == null || Run.Fight != null
-                ? null
-                : (PowerGate)
-                    Run.Course.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.You.D < Run.You.Speed * 2.6 && i.D > Run.You.D);
-
-        public Power PowerOn(int side, PowerGate gate) =>
-            ((PowerGate)Run.Course.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;
     }
 }
