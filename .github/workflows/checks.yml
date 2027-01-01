@@ -1,6 +1,6 @@
 # Runs the checks that need no Unity (Tests/check.sh) on every pull request and on every push to master.
 # The last job, "checks", passes only if all of them did, so it is the one to make required.
-# Nothing is cached: the C# projects use no packages, and parity's one npm package downloads in about a second.
+# Nothing is cached: the only downloads are the formatter and one npm package for parity, about a second each.
 name: Checks
 
 on:
@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [save, sound, bosspace, gates, parity]
+        check: [format, save, sound, bosspace, gates, parity]
     steps:
       - uses: actions/checkout@v7
 
