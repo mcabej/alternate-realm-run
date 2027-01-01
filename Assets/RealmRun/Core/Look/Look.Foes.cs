@@ -207,7 +207,7 @@ namespace RealmRun
                 m.At = 1.86;
 
             // the long one is in the air exactly as long as the rules have him there
-            if (o.Swing.Springs && blow != null && blow.Far && left > 0)
+            if (o.Swing.Springs && blow != null && blow == o.Blow && blow.Far && left > 0)
                 m.At = left > LeapTime ? Math.Min(1, m.At) : 2 - left / LeapTime;
 
             // Where he stands. He steps into a swing, and a parry sends him back
