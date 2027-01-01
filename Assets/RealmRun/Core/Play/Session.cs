@@ -8,6 +8,9 @@ namespace RealmRun
 {
     public enum Page { Menu, Playing, End, Hunter, Room }
 
+    /// <summary>The few combat moments that earn a physical tap. Ordered by priority so a stronger moment wins if two land in one frame.</summary>
+    public enum Feel { Parry, Clash, PerfectParry, Break, Hurt, Boss }
+
     /// <summary>
     /// Everything between the player and the rules: which screen is up, the slow motion, the hints and the words. Tell it about
     /// fingers and keys, call Frame once a frame, then show its state. Touch.cs has the fingers and Words.cs the words.
@@ -19,7 +22,7 @@ namespace RealmRun
         public Page Page { get; private set; }
         public Run Demo { get; private set; } // the hall that rolls by behind the menu
         public double RedFlash { get; private set; } // 1 just after a hit, fading to 0
-        public event Action Saved, PageChanged; public event Action<int> Buzz; public event Action<int, int, int> BuzzTwice; public event Action<GameEvent> Happened; // Buzz: milliseconds
+        public event Action Saved, PageChanged; public event Action<Feel> Buzz; public event Action<GameEvent> Happened;
 
         readonly Func<uint> newSeed; double wait, slow, pace = 1;
         /// <summary>How fast the rules run against the clock on the wall: less than 1 in slow motion.</summary>
@@ -95,26 +98,24 @@ namespace RealmRun
             if (HoldLeft) Steer(-13 * dt); if (HoldRight) Steer(13 * dt);
             int n = Math.Max(1, (int)Math.Ceiling(dt * 60 - 0.01)); for (int i = 0; i < n; i++) Run.Step(dt / n * pace);
             callTime -= dt; bool flurry = Run.Events.Any(e => e.Kind == EventKind.Flurry);
-            int b1 = 0, bg = 0, b2 = 0; // strongest buzz of this frame, so a light hit never cancels a parry or break
-            void Want(int first, int gap = 0, int second = 0) { if (first + second > b1 + b2) { b1 = first; bg = gap; b2 = second; } }
+            Feel? felt = null;
+            void Want(Feel f) { if (felt == null || f > felt.Value) felt = f; }
             foreach (var e in Run.Events)
             {
                 Look.Seen(Run, e); Announce(e, flurry); Happened?.Invoke(e);
                 switch (e.Kind)
                 {
-                    case EventKind.Parry: if (e.Flag) Want(45, 30, 75); else Want(50); break;
-                    case EventKind.Clash: Want(60); break;
-                    case EventKind.Break: Want(40, 25, 90); break;
-                    case EventKind.Hit: Want(e.Flag ? 35 : 25); break;
-                    case EventKind.Combo: Want(65); break;
-                    case EventKind.Cut: Want(25); break;
-                    case EventKind.Hurt: Want(140); red = 0.35; break;
-                    case EventKind.Kill: Want(e.Foe == FoeKind.King ? 70 : 55, e.Foe == FoeKind.King ? 40 : 0, e.Foe == FoeKind.King ? 120 : 0); felled[(int)e.Foe]++; if (e.Foe == FoeKind.King) slow = 0.9; else if (Run.Fight != null && Run.Fight.Done != 0) slow = 0.4; break; // the last one falls in slow motion
+                    case EventKind.Parry: Want(e.Flag ? Feel.PerfectParry : Feel.Parry); break;
+                    case EventKind.Clash: Want(Feel.Clash); break;
+                    case EventKind.Break: Want(Feel.Break); break;
+                    case EventKind.Hurt: Want(Feel.Hurt); red = 0.35; break;
+                    case EventKind.Stage: Want(Feel.Boss); break;
+                    case EventKind.Kill: if (e.Foe == FoeKind.King) Want(Feel.Boss); felled[(int)e.Foe]++; if (e.Foe == FoeKind.King) slow = 0.9; else if (Run.Fight != null && Run.Fight.Done != 0) slow = 0.4; break; // the last one falls in slow motion
                     case EventKind.Lose: wait = 0.45; break;
                     case EventKind.Win: wait = 1.2; break;
                 }
             }
-            if (b2 > 0) BuzzTwice?.Invoke(b1, bg, b2); else if (b1 > 0) Buzz?.Invoke(b1);
+            if (felt != null) Buzz?.Invoke(felt.Value);
             Run.Events.Clear();
         }
 

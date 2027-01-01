@@ -25,7 +25,7 @@ namespace RealmRun
             shapes = new ShapeDrawer(view); models = new ModelDrawer(view); troupe = new Troupe(transform, models);
 
             session = new Session(Storage.Load(), new Look(), () => (uint)UnityEngine.Random.Range(1, int.MaxValue));
-            session.Buzz += Haptics.Buzz; session.BuzzTwice += Haptics.Buzz; session.Saved += () => Storage.Keep(session.Save); session.PageChanged += () => { PlayerPrefs.Save(); hud.ShowPage(); };
+            session.Buzz += Haptics.Play; session.Saved += () => Storage.Keep(session.Save); session.PageChanged += () => { PlayerPrefs.Save(); hud.ShowPage(); };
             room = new GateRoom(transform); hud = new Hud(session, room, transform); fingers = new Fingers(session, Covers); sounds = new Sounds(session, transform); Ui.Tapped = sounds.Tapped;
             Made(); FitScreen(); hud.ShowPage();
         }
