@@ -4,11 +4,10 @@ using RealmRun;
 
 /// <summary>
 /// Somebody with quick thumbs at home: he looks at gates, buys, raises his points, flicks the switches, and runs a gate now and then, which he
-/// pauses, wins and loses. Most of a gate is skipped, because the other players see all of it. A song takes a while to load.
+/// pauses, leaves halfway, wins and loses. Most of a gate is skipped, because the other players see all of it. A song takes a while to load.
 /// </summary>
 sealed class Evening
 {
-    const double dt = 1 / 60.0;
     const int thinks = 20; // frames between two taps at home
 
     readonly Random dice;
@@ -17,9 +16,11 @@ sealed class Evening
     readonly GateTest.Fighter fighter;
     readonly Dictionary<Song, double> asked = new Dictionary<Song, double>();
     readonly double loading;
-    Run skipped;
-    double going;
-    bool falls;
+    Course skipped;
+    double going,
+        dt; // of this frame: a phone does not keep time
+    bool falls,
+        leaves;
 
     public Evening(uint seed)
     {
@@ -51,6 +52,7 @@ sealed class Evening
     {
         while (film.Lines.Count < frames)
         {
+            dt = 1 / (25 + dice.NextDouble() * 95);
             if (going > 0)
                 RunIn();
             else if (session.Page == Page.Playing)
@@ -79,7 +81,13 @@ sealed class Evening
         if (going < 1)
             return;
         going = 0;
+        Begin();
+    }
+
+    void Begin()
+    {
         falls = Chance(0.4);
+        leaves = Chance(0.5);
         session.StartRun();
     }
 
@@ -139,13 +147,26 @@ sealed class Evening
                 break;
             case Page.End:
                 if (session.Run.Mode != Mode.Win)
-                    session.StartRun();
+                    Begin();
                 else if (Chance(0.5))
+                {
+                    film.Seen["Deeper"] = film.Seen.GetValueOrDefault("Deeper") + 1;
                     session.GoDeeper();
+                }
                 else
                     session.Bank();
                 break;
         }
+    }
+
+    void GoOn()
+    {
+        if (!leaves)
+            session.Resume();
+        else if (Chance(0.5))
+            session.ShowMenu();
+        else
+            Begin();
     }
 
     void Play(Run run)
@@ -153,16 +174,16 @@ sealed class Evening
         if (session.Paused)
         {
             if (session.CountDown == 0 && Chance(0.05))
-                session.Resume();
+                GoOn();
             return;
         }
         if (!run.Active)
             return;
-        if (Chance(0.003))
+        if (leaves ? run.Fight?.Attack?.Left < 0.2 && Chance(0.1) : Chance(0.003)) // with his blow in the air, which must not be heard in the next run
             session.Pause();
-        if (skipped != run && run.You.D > 60)
+        if (skipped != run.Course && run.You.D > 60)
         {
-            skipped = run;
+            skipped = run.Course;
             run.You.D = run.Course.End - 50;
         }
         if (run.Fight != null)
