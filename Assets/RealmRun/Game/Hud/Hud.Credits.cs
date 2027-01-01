@@ -17,7 +17,7 @@ namespace RealmRun
 
         void MakeCredits()
         {
-            credits = Ui.Block("Credits", stage, Ui.Hex(0x0b0e1c, 0.88f)).Fill().rectTransform;
+            credits = Ui.Block("Credits", stage.Area, Ui.Hex(0x0b0e1c, 0.88f)).Fill().rectTransform;
             credits.GetComponent<Image>().raycastTarget = true;
             credits.gameObject.AddComponent<Rise>();
             creditsPage = Ui.Group("Page", credits);
@@ -58,7 +58,7 @@ namespace RealmRun
             Gap(list, 14);
             Ui.Press("Licence", list, "Read the CC BY 4.0 licence", false, 16, 48, () => Application.OpenURL(LicenceLink));
             Gap(list, 6);
-            On(credits, false);
+            Ui.On(credits, false);
         }
 
         void MakeMakers()
@@ -96,7 +96,7 @@ namespace RealmRun
 
         void ShowCredits()
         {
-            On(credits, true);
+            Ui.On(credits, true);
             creditsScroll.verticalNormalizedPosition = 1;
             ShowPage();
             if (!creditsMade)
@@ -105,7 +105,7 @@ namespace RealmRun
 
         void HideCredits()
         {
-            On(credits, false);
+            Ui.On(credits, false);
             ShowPage();
         }
     }

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RealmRun
 {
     /// <summary>The screen of one room of your base. Build it on Panel once, and Show puts the latest on it. The hud lists them all and opens the one you are in.</summary>
-    public abstract class RoomPage
+    abstract class RoomPage
     {
         protected readonly Session Session;
         protected SaveData Save => Session.Save;

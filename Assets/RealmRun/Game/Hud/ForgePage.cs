@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace RealmRun
 {
     /// <summary>The forge, where coins go.</summary>
-    public sealed class ForgePage : RoomPage
+    sealed class ForgePage : RoomPage
     {
         readonly Forge room;
         readonly Text coins,
@@ -19,7 +19,7 @@ namespace RealmRun
             public Image Picture;
         }
 
-        public ForgePage(Hud hud, Session session)
+        public ForgePage(Hud hud, Stage stage, Session session)
             : base(session, session.Forge)
         {
             room = session.Forge;
@@ -60,7 +60,7 @@ namespace RealmRun
                     Ui.Words("Words", w.Paper.transform, 13, Ui.Ink, text: t.Text).Row(56, 18, 12, 4);
                 }
             }
-            hud.Lit(Ui.Press("Back", forge, "Back", true, 26, 54, session.ShowMenu).GetComponent<Forged>());
+            stage.Lit(Ui.Press("Back", forge, "Back", true, 26, 54, session.ShowMenu).GetComponent<Forged>());
         }
 
         static Ware MakeWare(string name, Transform parent, UnityEngine.Events.UnityAction click)

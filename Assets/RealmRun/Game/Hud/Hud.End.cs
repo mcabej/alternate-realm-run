@@ -18,7 +18,7 @@ namespace RealmRun
             pause = MakePanel("Paused", 12);
             Ui.Title("Title", pause, 50, Ui.White, text: "Paused");
             atStake = Ui.Words("At stake", pause, 16, Ui.Soft);
-            lit.Add(
+            stage.Lit(
                 Ui.Press(
                         "Carry on",
                         pause,
@@ -76,7 +76,7 @@ namespace RealmRun
                     }
                 )
                 .GetComponentInChildren<Text>();
-            lit.Add(again.GetComponentInParent<Forged>());
+            stage.Lit(again.GetComponentInParent<Forged>());
             back = Ui.Press(
                     "Back",
                     end,

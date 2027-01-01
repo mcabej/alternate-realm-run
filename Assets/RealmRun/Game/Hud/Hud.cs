@@ -8,14 +8,12 @@ namespace RealmRun
     /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Every screen has its own Hud file, and every room of the base is a RoomPage. It only reads the session.</summary>
     public sealed partial class Hud
     {
-        const float Points = 390,
-            Foot = 116; // the play area is always this many points wide. Foot: how tall the menu's line of words and its buttons are
+        const float Foot = 116; // how tall the menu's line of words and its buttons are
 
         readonly Session session;
         readonly GateRoom room;
-        readonly Canvas canvas;
-        RectTransform stage,
-            play,
+        readonly Stage stage;
+        RectTransform play,
             menu,
             foot,
             pause,
@@ -25,7 +23,6 @@ namespace RealmRun
             crownGroup,
             switchGroup;
         readonly List<VerticalLayoutGroup> stacks = new List<VerticalLayoutGroup>();
-        readonly List<Forged> lit = new List<Forged>();
         readonly Image shade,
             flash,
             through;
@@ -45,47 +42,27 @@ namespace RealmRun
         {
             this.session = session;
             this.room = room;
-            var root = new GameObject("Screens", typeof(Canvas), typeof(GraphicRaycaster));
-            root.transform.SetParent(parent, false);
-            canvas = root.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.additionalShaderChannels |= AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2; // Forged.shader needs them
-            MakeEventSystem(parent);
-            stage = Ui.Group("Stage", root.transform);
-            stage.anchorMin = stage.anchorMax = stage.pivot = Vector2.zero;
+            stage = new Stage(parent);
 
-            shade = Ui.Picture("Top shade", stage, Ui.Hex(0x0d1122, 0.75f), Skin.Fade).Row(0, 190);
+            shade = Ui.Picture("Top shade", stage.Area, Ui.Hex(0x0d1122, 0.75f), Skin.Fade).Row(0, 190);
             shade.transform.localScale = new Vector3(1, -1, 1);
             shade.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            flash = Ui.Picture("Flash", stage, Ui.Red, Skin.Haze).Fill();
+            flash = Ui.Picture("Flash", stage.Area, Ui.Red, Skin.Haze).Fill();
             MakePlay();
             MakeMenu();
             MakeSwitches();
             MakePause();
             MakeEnd();
             MakeHunter();
-            rooms = new RoomPage[] { new ForgePage(this, session) };
+            rooms = new RoomPage[] { new ForgePage(this, stage, session) };
             MakeCredits();
-            through = Ui.Block("Through the gate", stage, Ui.Clear).Fill();
-        }
-
-        static void MakeEventSystem(Transform parent)
-        {
-            if (EventSystem.current != null)
-                return;
-            var e = new GameObject("Event system", typeof(EventSystem));
-            e.transform.SetParent(parent, false);
-#if ENABLE_INPUT_SYSTEM && REALMRUN_INPUT_SYSTEM
-            e.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
-#else
-            e.AddComponent<StandaloneInputModule>();
-#endif
+            through = Ui.Block("Through the gate", stage.Area, Ui.Clear).Fill();
         }
 
         // Rows stacked up from the bottom of the screen, on the dark the hall fades into
         internal RectTransform MakePanel(string name, float gap)
         {
-            var r = Ui.Group(name, stage);
+            var r = Ui.Group(name, stage.Area);
             r.anchorMin = Vector2.zero;
             r.anchorMax = new Vector2(1, 0);
             r.pivot = new Vector2(0.5f, 0);
@@ -108,33 +85,12 @@ namespace RealmRun
             return r;
         }
 
-        /// <summary>A button that glows in the colour of the gate.</summary>
-        internal void Lit(Forged button) => lit.Add(button);
-
-        // Somebody's face in a frame, a little larger than the frame
-        static Forged Portrait(string name, Transform parent, out Image face)
-        {
-            var frame = Ui.Plate(name, parent, Ui.Hex(0x39456f));
-            var hole = Ui.Group("Hole", frame.transform).Fill(4, 4, 4, 4);
-            hole.gameObject.AddComponent<RectMask2D>();
-            (face = Ui.Picture("Face", hole, Ui.White, null)).Fill(-1, 0, -1, -2);
-            return frame;
-        }
-
-        static Sprite FaceOf(string whose) => Resources.Load<Sprite>($"Icons/{whose} face");
-
         // ---------- Sizes ----------
         public void Fit(Rect area, Rect safe) // in pixels
         {
-            float k = area.width / Points;
-            canvas.scaleFactor = k;
-            stage.anchoredPosition = new Vector2(area.x / k, 0);
-            stage.sizeDelta = new Vector2(Points, area.height / k);
-            // a thumb wobbles further than a mouse
-            if (EventSystem.current != null)
-                EventSystem.current.pixelDragThreshold = Mathf.Max(10, Mathf.RoundToInt(8 * k));
-            float top = Mathf.Max(16, (area.height - safe.yMax) / k + 6),
-                bottom = safe.yMin / k;
+            stage.Fit(area, safe);
+            float top = stage.Top,
+                bottom = stage.Bottom;
             play.Fill(16, top, 16);
             switches.Row(top, 40, 16, 16);
             crown.Row(top - 4, 96);
@@ -159,12 +115,8 @@ namespace RealmRun
         /// <summary>Nothing flat at all, for a clean picture.</summary>
         public bool Hidden
         {
-            get => !canvas.enabled;
-            set
-            {
-                if (canvas.enabled == value)
-                    canvas.enabled = !value;
-            }
+            get => stage.Hidden;
+            set => stage.Hidden = value;
         }
 
         /// <summary>Whether the pause button is under this spot, in pixels.</summary>
@@ -189,24 +141,18 @@ namespace RealmRun
                 session.Pause();
         }
 
-        static void On(Component c, bool on)
-        {
-            if (c.gameObject.activeSelf != on)
-                c.gameObject.SetActive(on);
-        }
-
         // ---------- Pages ----------
         public void ShowPage()
         {
             bool named = credits.gameObject.activeSelf,
                 waiting = session.Paused && session.CountDown == 0;
-            On(menu, session.Page == Page.Menu && !named);
-            On(crown, session.Page == Page.Menu && !named);
-            On(pause, waiting);
-            On(end, session.Page == Page.End);
-            On(hunter, session.Page == Page.Hunter && !named);
+            Ui.On(menu, session.Page == Page.Menu && !named);
+            Ui.On(crown, session.Page == Page.Menu && !named);
+            Ui.On(pause, waiting);
+            Ui.On(end, session.Page == Page.End);
+            Ui.On(hunter, session.Page == Page.Hunter && !named);
             foreach (var r in rooms)
-                On(r.Panel, r.Here);
+                Ui.On(r.Panel, r.Here);
             shownLives = shownChain = shownStage = -1;
             shownCharge = -1;
             shownKeys = null;
@@ -214,8 +160,8 @@ namespace RealmRun
             shownSide = null;
             // only what he carries
             for (int i = 0; i < cards.Length; i++)
-                On(cards[i].Group, session.Save.Carries((ComboKind)i));
-            On(switches, waiting || session.Page == Page.Menu && !named);
+                Ui.On(cards[i].Group, session.Save.Carries((ComboKind)i));
+            Ui.On(switches, waiting || session.Page == Page.Menu && !named);
             bool bare = session.Page == Page.Menu;
             musicSwitch.Stand(46, bare);
             soundSwitch.Stand(0, bare);
@@ -254,29 +200,28 @@ namespace RealmRun
             var glow = Color.Lerp(light, Color.white, 0.45f);
             glow.a = Mathf.Max(Mathf.InverseLerp(0.75f, 1, going), blaze * blaze);
             through.color = glow;
-            On(through, glow.a > 0);
-            foreach (var piece in lit)
-                piece.Light = light;
+            Ui.On(through, glow.a > 0);
+            stage.Light = light;
             crownGroup.alpha = switchGroup.alpha = 1 - Mathf.Clamp01(going * 3);
             if (going > 0)
                 menuGroup.alpha = crownGroup.alpha;
             menuGroup.interactable = going <= 0;
-            On(play, running);
-            On(stopper, playing);
-            On(shade, running);
+            Ui.On(play, running);
+            Ui.On(stopper, playing);
+            Ui.On(shade, running);
             bool last = running && session.Run.Active && session.Run.Health.Lives == 1;
             flash.color = Ui.Hex(0xf0463a, Mathf.Max((float)session.RedFlash * 0.9f, last ? 0.24f + 0.06f * Mathf.Sin(beat * 5) : 0));
-            hint.Show(playing ? session.Hint?.Words : null, 20, Points - 40, dt);
-            call.Show(playing ? session.Call : null, session.CallBig ? 32 : 24, Points - 32, dt);
+            hint.Show(playing ? session.Hint?.Words : null, 20, Stage.Width - 40, dt);
+            call.Show(playing ? session.Call : null, session.CallBig ? 32 : 24, Stage.Width - 32, dt);
             ready.Show(session.Paused && session.CountDown > 0 ? session.CountDown.ToString() : null, 96, 200, dt);
             var c = playing ? session.Combo : null;
-            On(combos, c != null);
+            Ui.On(combos, c != null);
             if (c != null)
                 ShowCombo(c);
             else
                 shownKeys = null;
             var gate = playing ? session.NextGate() : null;
-            On(choices, gate != null);
+            Ui.On(choices, gate != null);
             if (gate != null)
                 ShowChoices(gate);
             if (!running)
@@ -297,9 +242,9 @@ namespace RealmRun
                 charge.Part = (float)(r.Tally.Charge / Tuning.FullCharge);
                 charge.Bright = 1;
             }
-            On(strike, f == null);
-            On(runBars, king == null);
-            On(bossBars, king != null);
+            Ui.On(strike, f == null);
+            Ui.On(runBars, king == null);
+            Ui.On(bossBars, king != null);
             if (king != null)
                 ShowKing(king, king.Stage + 1, dt);
             else
@@ -313,7 +258,7 @@ namespace RealmRun
                         : Ui.Ink;
             }
             bool chained = r.Tally.Chain > 0 && f == null;
-            On(chain, chained);
+            Ui.On(chain, chained);
             if (!chained)
                 return;
             if (r.Tally.Chain != shownChain)

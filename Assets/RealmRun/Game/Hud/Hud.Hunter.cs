@@ -50,7 +50,7 @@ namespace RealmRun
             var last = Ui.Group("Last row", hunter);
             Ui.Tall(last, 58);
             Ui.Press("Credits", last, "Credits", false, 15, 58, ShowCredits).Fill(262);
-            lit.Add(Ui.Press("Back", last, "Back", true, 28, 58, session.ShowMenu).GetComponent<Forged>().Fill(0, 0, 101));
+            stage.Lit(Ui.Press("Back", last, "Back", true, 28, 58, session.ShowMenu).GetComponent<Forged>().Fill(0, 0, 101));
         }
 
         static Forged MakeBar(Transform parent)
@@ -77,7 +77,7 @@ namespace RealmRun
                 stats[i].Press.interactable = can;
                 stats[i].More.Mark(can, !can);
             }
-            On(takeBack.transform.parent, save.strength + save.vitality + save.senses > 0);
+            Ui.On(takeBack.transform.parent, save.strength + save.vitality + save.senses > 0);
         }
     }
 }

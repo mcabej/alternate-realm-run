@@ -35,7 +35,7 @@ namespace RealmRun
         // ---------- The two switches, side by side on a plate each in the pause. On the menu only their pictures, one in each corner, clear of the name ----------
         void MakeSwitches()
         {
-            switches = Ui.Group("Switches", stage);
+            switches = Ui.Group("Switches", stage.Area);
             switchGroup = switches.gameObject.AddComponent<CanvasGroup>();
             musicSwitch = MakeSwitch(
                 "Music",

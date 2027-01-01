@@ -16,7 +16,7 @@ namespace RealmRun
         // The gate room is the menu: the gate shows its own rank, you swipe to turn to another, and he holds what you will fight with. Keep words and plates off it
         void MakeMenu()
         {
-            menu = Ui.Group("Menu", stage).Fill();
+            menu = Ui.Group("Menu", stage.Area).Fill();
             menu.gameObject.AddComponent<Rise>();
             menuGroup = menu.GetComponent<CanvasGroup>();
             var wipe = Ui.Block("Swipe", menu, Ui.Clear).Fill();
@@ -28,7 +28,7 @@ namespace RealmRun
             dusk.pivot = new Vector2(0.5f, 0);
             dusk.sizeDelta = new Vector2(0, 300);
             dusk.anchoredPosition = new Vector2(0, -30);
-            crown = Ui.Group("Name", stage);
+            crown = Ui.Group("Name", stage.Area);
             crownGroup = crown.gameObject.AddComponent<CanvasGroup>();
             crownGroup.blocksRaycasts = false;
             var logo = Ui.Picture("Name", crown, Ui.White, Resources.Load<Sprite>("Icons/Logo")).Fill();
@@ -71,7 +71,7 @@ namespace RealmRun
             toForge.Face.Put(270, 0, 84, 82);
             start = Ui.Press("Start", row, "", true, 42, 82, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(93, 0, 93);
             startWord = start.GetComponentInChildren<Text>();
-            lit.Add(start);
+            stage.Lit(start);
         }
 
         void ShowMenuPage()
@@ -79,8 +79,8 @@ namespace RealmRun
             var save = session.Save;
             bool shut = session.Shut;
             gateWords.text = session.GateWords;
-            On(turns[0], session.Shown > 0);
-            On(turns[1], session.Shown < Tuning.Gates.Length - 1);
+            Ui.On(turns[0], session.Shown > 0);
+            Ui.On(turns[1], session.Shown < Tuning.Gates.Length - 1);
             start.Kind = shut ? Forged.Shape.Plate : Forged.Shape.Gate;
             start.color = shut ? Ui.Stone : Ui.White;
             start.Bright = shut ? 0 : 0.9f;

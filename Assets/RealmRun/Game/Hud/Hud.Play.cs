@@ -77,9 +77,9 @@ namespace RealmRun
         // ---------- While you play ----------
         void MakePlay()
         {
-            play = Ui.Group("Play", stage);
-            face = Portrait("Hero face", play, out var hero);
-            hero.sprite = FaceOf("Hero");
+            play = Ui.Group("Play", stage.Area);
+            face = Ui.Portrait("Hero face", play, out var hero);
+            hero.sprite = Ui.FaceOf("Hero");
             face.Put(0, 0, 54, 54);
             lives = Ui.Group("Lives", play).Put(63, 1, 200, 26);
             strike = Ui.Group("First strike", play).Put(61, 32, 190, 20);
@@ -102,7 +102,7 @@ namespace RealmRun
             runBars = Ui.Group("Run bars", play).Row(64, 12);
             far = Ui.Track("Distance", runBars, Ui.Ink).Row(1, 10);
             bossBars = Ui.Group("King bars", play).Row(64, 62);
-            var frame = Portrait("King face", bossBars, out kingFace);
+            var frame = Ui.Portrait("King face", bossBars, out kingFace);
             frame.Light = Ui.Red;
             frame.Bright = 0.8f;
             var corner = frame.rectTransform;
@@ -119,7 +119,7 @@ namespace RealmRun
             chainWord = Ui.Title("Word", chain, 22, Ui.White, TextAnchor.LowerLeft, "chain");
             chainWord.GetComponent<Etch>().Lean = 0.16f;
             hold = Ui.Track("Time left", chain, Ui.Blade).Put(0, 66, 118, 12);
-            choices = Ui.Group("Choices", stage);
+            choices = Ui.Group("Choices", stage.Area);
             choices.anchorMin = new Vector2(0, 0.76f);
             choices.anchorMax = new Vector2(1, 0.76f);
             choices.pivot = new Vector2(0.5f, 1);
@@ -129,13 +129,13 @@ namespace RealmRun
             // like the two veils they belong to
             for (int i = 0; i < 2; i++)
                 sides[i] = MakeSide(Ui.Hex(i == 0 ? 0x5a8cff : 0xa066ff));
-            combos = Ui.Group("Combos", stage);
+            combos = Ui.Group("Combos", stage.Area);
             Ui.Columns(combos, 6);
             for (int i = 0; i < cards.Length; i++)
                 cards[i] = MakeCard(FightTuning.Combos[i]);
-            hint = new Bubble("Hint", stage, 0.83f, 16, 11, true);
-            call = new Bubble("Call", stage, 0.2f, 0, 0, false);
-            ready = new Bubble("Ready", stage, 0.42f, 0, 0, false);
+            hint = new Bubble("Hint", stage.Area, 0.83f, 16, 11, true);
+            call = new Bubble("Call", stage.Area, 0.2f, 0, 0, false);
+            ready = new Bubble("Ready", stage.Area, 0.42f, 0, 0, false);
         }
 
         Side MakeSide(Color light)
@@ -202,7 +202,7 @@ namespace RealmRun
                     t.anchoredPosition = arena.Boss ? new Vector2(-9, 0) : Vector2.zero;
                 }
             for (int i = 0; i < marks.Count; i++)
-                On(marks[i].Stone, i < n);
+                Ui.On(marks[i].Stone, i < n);
         }
 
         void NameKing()
@@ -211,7 +211,7 @@ namespace RealmRun
             if (king == null)
                 return;
             kingName.text = "The " + king.Name;
-            kingFace.sprite = FaceOf(king.Face);
+            kingFace.sprite = Ui.FaceOf(king.Face);
         }
 
         void ShowKing(Foe king, int stage, float dt)
@@ -244,7 +244,7 @@ namespace RealmRun
             }
             for (int i = 0; i < hearts.Count; i++)
             {
-                On(hearts[i], i < all);
+                Ui.On(hearts[i], i < all);
                 hearts[i].Part = i < left ? 1 : 0;
             }
             face.Light = left == 1 ? Ui.Red : Ui.Blade;
