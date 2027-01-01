@@ -112,6 +112,7 @@ namespace RealmRun
                 {
                     Kind = EventKind.Hit,
                     X = e.X,
+                    Y = e.Y,
                     Z = e.Z,
                     Flag = e.Open > 0,
                     Pressed = press && e.Open <= 0,

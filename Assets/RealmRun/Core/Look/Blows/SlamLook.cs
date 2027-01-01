@@ -24,18 +24,13 @@ namespace RealmRun
             look.Flat(Parts.Strip, a.Aim, 0.065, d + 0.9, 2.1 * g, 3.4 * g, Palette.Red);
         }
 
-        public override void Land(Look look, Run s, bool leapt)
+        public override void Land(Look look, double x, double d, bool leapt)
         {
-            var f = s.Fight;
+            look.Shake(leapt ? 0.32 : 0.2);
             if (leapt)
-            {
-                look.Shake(0.32);
-                look.Dust(f?.Attack?.Aim ?? f?.Front?.X ?? 0, 0, s.You.D + 1.6, 18, 4, 0, 0.2);
-                return;
-            }
-            look.Shake(0.2);
-            if (f?.Front != null)
-                look.Dust(f.Front.X, 0, s.You.D + 0.7, 10, 3, 0, 0.16);
+                look.Dust(x, 0, d + 1.6, 18, 4, 0, 0.2);
+            else
+                look.Dust(x, 0, d + 0.7, 10, 3, 0, 0.16);
         }
     }
 }

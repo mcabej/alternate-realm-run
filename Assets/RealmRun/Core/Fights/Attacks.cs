@@ -118,7 +118,6 @@ namespace RealmRun
                 Foe = e,
                 Aim = you.X,
                 Blows = blows,
-                Far = move.Far,
                 Flurry = move.Flurry ? blows.Count : 0,
             };
             moment.Add(

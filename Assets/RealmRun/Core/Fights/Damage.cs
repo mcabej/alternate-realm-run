@@ -46,6 +46,7 @@ namespace RealmRun
                 {
                     Kind = EventKind.Break,
                     X = e.X,
+                    Y = e.Y,
                     Z = e.Z,
                 }
             );
@@ -62,6 +63,7 @@ namespace RealmRun
                 {
                     Kind = EventKind.Kill,
                     X = e.X,
+                    Y = e.Y,
                     Z = e.Z,
                     Foe = e,
                 }

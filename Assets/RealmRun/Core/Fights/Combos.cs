@@ -54,6 +54,7 @@ namespace RealmRun
                 {
                     Kind = EventKind.Slash,
                     X = c.Foe.X,
+                    Y = c.Foe.Y,
                     Z = c.Foe.Z,
                     Flag = c.Sharp,
                     Way = way,
@@ -107,6 +108,7 @@ namespace RealmRun
                     Combo = kind,
                     Flag = sharp,
                     X = e.X,
+                    Y = e.Y,
                     Z = e.Z,
                 }
             );

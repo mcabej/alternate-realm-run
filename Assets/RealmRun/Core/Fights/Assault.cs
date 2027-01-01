@@ -127,6 +127,7 @@ namespace RealmRun
                 new GameEvent
                 {
                     Kind = EventKind.Swing,
+                    X = a.Aim,
                     Blow = b.Kind,
                     Flag = b.Leaps,
                 }

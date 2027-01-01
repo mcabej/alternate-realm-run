@@ -32,6 +32,7 @@ static class OpenTest
         Parallel.ForEach(cuts, c => falls.Play(c.gate, 1.0 / c.rate));
         GapHints.Check(findings, ledge, new WalledIn(ledge));
         MidLeap.Check(findings);
+        Flock.Check(findings, ledge);
         Parallel.For(0, Tuning.Gates.Length, gate => LikeWalls(gate));
         Grabs();
         findings.Expect(
@@ -46,6 +47,11 @@ static class OpenTest
             "edge of the road",
             "king's guard broken in his leap",
             "king killed after his leap",
+            "slam from the side",
+            "flyer hit",
+            "wave from a flyer",
+            "flyer struck in a duel",
+            "flyer picked for a duel",
             "you fell in a gap",
             "Harpy beaten",
             "Roc beaten",

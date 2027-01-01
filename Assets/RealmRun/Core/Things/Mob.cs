@@ -38,6 +38,9 @@ namespace RealmRun
         /// <summary>How many metres over the floor it flies, above whatever Y it is put at. 0: it walks.</summary>
         public virtual double Flies => 0;
 
+        /// <summary>How high the floor is that it belongs to.</summary>
+        internal double Level => Y - Flies;
+
         internal override void Placed(Chance chance) => Y += Flies;
 
         /// <summary>It can be where the floor is this high. One that flies only needs it to be below.</summary>

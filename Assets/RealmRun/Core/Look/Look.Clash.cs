@@ -89,10 +89,9 @@ namespace RealmRun
             {
                 if (j > a.Index)
                     left += a.Blows[j].After;
-                // you have sent that one back
-                if (j == a.Index && a.Parried)
-                    continue;
-                a.Blows[j].Kind.Look.Come(this, a, d, left);
+                bool sentBack = j == a.Index && a.Parried;
+                if (a.Blows[j].Far && !sentBack)
+                    a.Blows[j].Kind.Look.Come(this, a, d, left);
             }
         }
 

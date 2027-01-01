@@ -37,14 +37,14 @@ namespace RealmRun
             }
         }
 
-        void Chips(Run s, int n, double x, double z, int color, double up, double w = 0.16)
+        void Chips(Run s, int n, double x, double y, double z, int color, double up, double w = 0.16)
         {
             for (int i = 0; i < n; i++)
                 bits.Add(
                     new Bit
                     {
                         X = x + Off(0.5),
-                        Y = 1.2 + random() * 0.5,
+                        Y = y + 1.2 + random() * 0.5,
                         D = s.You.D + z - 0.3,
                         W = w,
                         H = w,
@@ -97,7 +97,7 @@ namespace RealmRun
                     Fell(e.Mob, (e.X - s.You.X) * 1.6 + (e.X < s.You.X ? -1.2 : 1.2), 4.5, s.You.Speed * 0.75, 0.75);
                     // sparks, if you caught him mid-swing
                     if (e.Flag)
-                        Chips(s, 6, e.X, e.Z - s.You.D, Palette.White, 6, 0.18);
+                        Chips(s, 6, e.X, e.Y, e.Z - s.You.D, Palette.White, 6, 0.18);
                     Slice((cutLeft = !cutLeft) ? 'l' : 'r');
                     if (s.Gear.Weapon == Weapon.Hook)
                     {
@@ -144,16 +144,16 @@ namespace RealmRun
                     break;
                 case EventKind.Hit:
                     Slice(s.Moment.SwingSide > 0 ? 'r' : 'l');
-                    Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3);
+                    Chips(s, e.Flag ? 7 : 2, e.X, e.Y, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3);
                     if (e.Flag)
                         punch = Math.Max(punch, 0.06);
                     if (e.Pressed)
-                        Chips(s, 4, e.X, e.Z, Palette.White, 4);
+                        Chips(s, 4, e.X, e.Y, e.Z, Palette.White, 4);
                     break;
                 case EventKind.Slash:
                     Slice(e.Way);
                     punch = 0.1;
-                    Chips(s, e.Flag ? 9 : 5, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Man, 5);
+                    Chips(s, e.Flag ? 9 : 5, e.X, e.Y, e.Z, e.Flag ? Palette.Gold : Palette.Man, 5);
                     break;
                 case EventKind.Parry: // Ring makes the sparks, once the blades have met
                     Meet(e.Flag, false);
@@ -196,26 +196,26 @@ namespace RealmRun
                     if (q != null)
                     {
                         Dust(q.X, 0, s.You.D + q.Z, 30, 5, -3, 0.2);
-                        Chips(s, 18, q.X, q.Z, Palette.Red, 9, 0.2);
+                        Chips(s, 18, q.X, q.Y, q.Z, Palette.Red, 9, 0.2);
                     }
                     break;
                 case EventKind.Swing:
-                    e.Blow.Look.Land(this, s, e.Flag);
+                    e.Blow.Look.Land(this, e.X, s.You.D, e.Flag);
                     break;
                 case EventKind.Break:
                     punch = 0.2;
-                    Chips(s, 16, e.X, e.Z, Palette.Gold, 7);
+                    Chips(s, 16, e.X, e.Y, e.Z, Palette.Gold, 7);
                     break;
                 case EventKind.Combo:
                     if (e.Combo != null)
                     {
                         Shake(0.18);
-                        Chips(s, 10, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Man, 7, 0.22);
+                        Chips(s, 10, e.X, e.Y, e.Z, e.Flag ? Palette.Gold : Palette.Man, 7, 0.22);
                     }
                     break;
                 case EventKind.Kill:
                     bool big = e.Foe.Body.Downfall.Heavy;
-                    Chips(s, big ? 16 : 5, e.X, e.Z, Palette.Man, big ? 8 : 5, big ? 0.22 : 0.14);
+                    Chips(s, big ? 16 : 5, e.X, e.Y, e.Z, Palette.Man, big ? 8 : 5, big ? 0.22 : 0.14);
                     if (big)
                         Shake(0.3);
                     break;
