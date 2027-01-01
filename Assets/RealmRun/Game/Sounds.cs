@@ -29,7 +29,8 @@ namespace RealmRun
         readonly Func<Song, bool> ready;
         readonly Predicate<AudioClip> heard;
         string around;
-        static readonly Song[] allSongs = (Song[])Enum.GetValues(typeof(Song));
+        readonly HashSet<Song> wanted = new HashSet<Song>();
+        readonly List<Song> gone = new List<Song>();
 
         public Sounds(Session session, Transform parent)
         {
@@ -114,7 +115,7 @@ namespace RealmRun
             if (!Audible())
             {
                 ears.Plays.Clear();
-                Songs(now);
+                Music();
                 return;
             }
             ears.Frame(dt, going, now, ready);
@@ -160,7 +161,7 @@ namespace RealmRun
                 if (l == (int)Loop.Saw)
                     s.panStereo = (float)ears.SawPan;
             }
-            Songs(now);
+            Music();
         }
 
         void Play(Ears.Play p, double now)
@@ -210,48 +211,22 @@ namespace RealmRun
         }
 
         // Only what is playing or comes next is kept loaded: in a browser a minute of music takes 20 MB
-        void Songs(double now)
+        void Music()
         {
-            foreach (var song in allSongs)
-                if (song != Song.None)
-                {
-                    bool need = ears.Needs(song),
-                        have = songs.TryGetValue(song, out var set);
-                    if (need && !have)
-                    {
-                        var parts = Band.Of(song).Parts;
-                        set = songs[song] = new AudioSource[parts.Length, 2];
-                        for (int p = 0; p < parts.Length; p++)
-                        {
-                            var clip = Load("Music/" + parts[p]);
-                            if (clip != null)
-                                clip.LoadAudioData();
-                            for (int c = 0; c < 2; c++)
-                            {
-                                var s = set[p, c] = Source(parts[p]);
-                                s.clip = clip;
-                                s.volume = 0;
-                                s.priority = 0;
-                            }
-                        }
-                    }
-                    else if (!need && have)
-                    {
-                        for (int p = 0; p < set.GetLength(0); p++)
-                        {
-                            var clip = set[p, 0].clip;
-                            for (int c = 0; c < 2; c++)
-                            {
-                                set[p, c].Stop();
-                                set[p, c].clip = null;
-                                UnityEngine.Object.Destroy(set[p, c].gameObject);
-                            }
-                            if (clip != null)
-                                clip.UnloadAudioData();
-                        }
-                        songs.Remove(song);
-                    }
-                }
+            wanted.Clear();
+            ears.Coming(wanted);
+            foreach (var song in wanted)
+                if (!songs.ContainsKey(song))
+                    songs[song] = Take(song);
+            gone.Clear();
+            foreach (var song in songs.Keys)
+                if (!wanted.Contains(song) && !ears.Band.IsOn(song))
+                    gone.Add(song);
+            foreach (var song in gone)
+            {
+                Drop(songs[song]);
+                songs.Remove(song);
+            }
             foreach (var s in ears.Band.Starts)
                 if (songs.TryGetValue(s.Song, out var set))
                 {
@@ -271,6 +246,42 @@ namespace RealmRun
                     if (!ears.Band.IsOn(pair.Key) && a.isPlaying)
                         a.Stop();
                 }
+        }
+
+        // Every part twice, so that one copy can start under the end of the other
+        AudioSource[,] Take(Song song)
+        {
+            var set = new AudioSource[song.Parts.Count, 2];
+            for (int p = 0; p < song.Parts.Count; p++)
+            {
+                var clip = Load("Music/" + song.Parts[p]);
+                if (clip != null)
+                    clip.LoadAudioData();
+                for (int c = 0; c < 2; c++)
+                {
+                    var s = set[p, c] = Source(song.Parts[p]);
+                    s.clip = clip;
+                    s.volume = 0;
+                    s.priority = 0;
+                }
+            }
+            return set;
+        }
+
+        static void Drop(AudioSource[,] set)
+        {
+            for (int p = 0; p < set.GetLength(0); p++)
+            {
+                var clip = set[p, 0].clip;
+                for (int c = 0; c < 2; c++)
+                {
+                    set[p, c].Stop();
+                    set[p, c].clip = null;
+                    UnityEngine.Object.Destroy(set[p, c].gameObject);
+                }
+                if (clip != null)
+                    clip.UnloadAudioData();
+            }
         }
 
         float Level(Song s, int part) => (float)(ears.Band.Level(s, part) * ears.Music);

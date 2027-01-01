@@ -132,6 +132,9 @@ namespace RealmRun
 
         /// <summary>The gate the menu stands in front of.</summary>
         public int Shown => locked >= 0 ? locked : Save.Gate;
+
+        /// <summary>The realm behind it.</summary>
+        public Realm Behind => OnlyRealm ?? Realms.Behind(Shown);
         public bool Shut => locked >= 0;
 
         // a gate you are looking at that is not open yet, or -1

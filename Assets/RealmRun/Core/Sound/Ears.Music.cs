@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using static RealmRun.Maths;
 
 namespace RealmRun
@@ -59,7 +60,7 @@ namespace RealmRun
 
         void Conduct(Run run, Fight f, double going, double now, double dt, Func<Song, bool> ready)
         {
-            Song want = Song.Menu;
+            Song want = Songs.Menu;
             double fade = 1.2,
                 first = 1 - going,
                 second = 0;
@@ -70,19 +71,19 @@ namespace RealmRun
                 if (f?.Boss != null)
                 {
                     bool final = f.Boss.LastStage;
-                    want = final ? Song.Last : Song.King;
+                    want = final ? run.Realm.Sound.Last : run.Realm.Sound.King;
                     fade = 0.25;
                     first = final ? 1 : Mixer.Gain(f.Boss.Stage == 0 ? -4 : 0);
                     second = Mixer.Gain(f.Boss.Stage == 0 ? -2.5 : 0);
                     if (f.Done != 0)
                     {
-                        want = Song.None;
+                        want = null;
                         fade = 0.5;
                     }
                 }
                 else
                 {
-                    want = Song.Run;
+                    want = run.Realm.Sound.Run;
                     fade = 0.35;
                     first = Mixer.Gain(f != null ? -5 : 0);
                     second = f != null ? 1 : Mixer.Gain(-9 + 9 * drums);
@@ -95,17 +96,17 @@ namespace RealmRun
                 first = 1;
                 if (over < wait)
                 {
-                    want = Song.None;
+                    want = null;
                     fade = 0.5;
                 }
                 else if (over < wait + (won ? 9.5 : 7.5))
                 {
-                    want = won ? Song.Win : Song.Lose;
+                    want = won ? Songs.Win : Songs.Lose;
                     fade = 0.03;
                 }
                 else
                 {
-                    want = Song.Menu;
+                    want = Songs.Menu;
                     fade = 3;
                     first = 0.6;
                 }
@@ -115,34 +116,29 @@ namespace RealmRun
             Band.Frame(now, dt, want, fade, first, second, ready);
             // a blow on the drums carries one over into the other
             foreach (var s in Band.Starts)
-                if (s.Song == Song.Last && s.From > 0 && Band.IsOn(Song.King))
+                if (s.Part == 0 && s.Song.After != null && s.From > 0 && Band.IsOn(s.Song.After))
                     Say(Cues.Fight, -3, delay: s.At - now);
         }
 
-        /// <summary>Whether a song is on or may be wanted soon, so it should be loaded.</summary>
-        public bool Needs(Song s)
+        /// <summary>Puts in the songs that may be wanted soon, so they should be loaded.</summary>
+        public void Coming(ISet<Song> songs)
         {
-            if (Band.IsOn(s))
-                return true;
             var run = session.Run;
+            var realm = (run?.Realm ?? session.Behind).Sound;
+            bool playing = run != null && run.Active;
             double far = run != null && run.Course.End > 0 ? run.You.D / run.Course.End : 0;
-            switch (s)
-            {
-                case Song.Menu:
-                    return run == null || !run.Active;
-                case Song.Run:
-                    return run == null || run.Fight?.Boss == null;
-                case Song.King:
-                    return run != null && run.Active && far > 0.4 && run.Fight?.Boss?.LastStage != true;
-                case Song.Last:
-                    return run != null && run.Active && far > 0.9;
-                case Song.Win:
-                    return run != null && (run.Mode == Mode.Win || run.Active && far > 0.9);
-                case Song.Lose:
-                    return run != null && run.Mode != Mode.Win;
-                default:
-                    return false;
-            }
+            if (!playing)
+                songs.Add(Songs.Menu);
+            if (run?.Fight?.Boss == null)
+                songs.Add(realm.Run);
+            if (playing && far > 0.4 && run.Fight?.Boss?.LastStage != true)
+                songs.Add(realm.King);
+            if (playing && far > 0.9)
+                songs.Add(realm.Last);
+            if (run != null && (run.Mode == Mode.Win || playing && far > 0.9))
+                songs.Add(Songs.Win);
+            if (run != null && run.Mode != Mode.Win)
+                songs.Add(Songs.Lose);
         }
     }
 }
