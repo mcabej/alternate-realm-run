@@ -19,10 +19,10 @@ namespace RealmRun
             f.Role = role;
             f.Body = body;
             f.Size = size;
-            f.Away = role == Role.Hero;
+            f.Away = role == Roles.Hero;
             f.AimLeft = f.AimRight = default;
             f.Left = f.Right = null;
-            f.Move = f.Arms = Clip.None;
+            f.Move = f.Arms = null;
             f.At = f.ArmsAt = 0;
             f.Cue = 0;
             f.Ease = 0.15;

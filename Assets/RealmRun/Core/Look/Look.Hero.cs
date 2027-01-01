@@ -143,7 +143,7 @@ namespace RealmRun
             }
             else
                 Pen.At(x, s.Mode == Mode.Lose ? Math.Max(y, 0) : y, d, m.Pitch, m.Yaw, m.Roll);
-            var f = Enter(this, Role.Hero, Pen.Base);
+            var f = Enter(this, Roles.Hero, Pen.Base);
             f.Floor = floor;
             f.Aloft = onWall;
             f.Rise = SlopeAt(s, floor);
@@ -163,43 +163,43 @@ namespace RealmRun
             if (s.Mode == Mode.Lose)
             {
                 m.Fell += dt;
-                f.Play(Clip.Fall, 0.12 + m.Fell * 1.2, 0.08);
+                f.Play(Clips.Fall, 0.12 + m.Fell * 1.2, 0.08);
                 f.Planted = false;
                 f.Floor = floor;
                 return;
             }
             if (sliding)
-                f.Play(Clip.SlideIn, m.Slid < 0.15 ? 0.2 + m.Slid * 2 : Math.Min(0.6, 0.5 + (m.Slid - 0.15) * 0.2), 0.09);
+                f.Play(Clips.SlideIn, m.Slid < 0.15 ? 0.2 + m.Slid * 2 : Math.Min(0.6, 0.5 + (m.Slid - 0.15) * 0.2), 0.09);
             else if (duck)
-                f.Play(Clip.DodgeLeft, 0.12 + Math.Min(0.28, m.Slid * 2.4), 0.06);
+                f.Play(Clips.DodgeLeft, 0.12 + Math.Min(0.28, m.Slid * 2.4), 0.06);
             else if (lifted)
-                f.Loop(Clip.JumpHang, s.Time, 0.15);
+                f.Loop(Clips.JumpHang, s.Time, 0.15);
             else if (air)
             {
                 if (s.You.UpSpeed > 1)
-                    f.Play(Clip.JumpUp, Math.Min(0.95, 0.24 + m.Air * 1.5), 0.08);
+                    f.Play(Clips.JumpUp, Math.Min(0.95, 0.24 + m.Air * 1.5), 0.08);
                 else
-                    f.Play(Clip.JumpDown, 0.5, 0.22);
+                    f.Play(Clips.JumpDown, 0.5, 0.22);
             }
             else if (run)
             {
-                f.Play(Clip.Run, Clips.RunAt(phase, stride), 0.14);
+                f.Play(Clips.Run, Clips.RunAt(phase, stride), 0.14);
                 f.Gaze = 0.5;
             }
             else if (s.Mode == Mode.Win && !busy)
             {
                 if (m.Won < 1.9)
                 {
-                    f.Play(Clip.Cheer, m.Won, 0.25);
+                    f.Play(Clips.Cheer, m.Won, 0.25);
                     if (m.Won > 1.1)
                     {
-                        f.Arms = Clip.AtEase;
+                        f.Arms = Clips.AtEase;
                         f.ArmsAt = m.Won;
                         f.Ease = 0.4;
                     }
                 }
                 else
-                    f.Loop(Clip.AtEase, m.Won, 0.4);
+                    f.Loop(Clips.AtEase, m.Won, 0.4);
             }
             else if (busy)
             {
@@ -207,12 +207,12 @@ namespace RealmRun
             }
             else if (m.Dodge > 0)
             {
-                f.Play(m.Aside < 0 ? Clip.DodgeLeft : Clip.DodgeRight, 0.1 + (0.34 - m.Dodge) * 1.7, 0.07);
+                f.Play(m.Aside < 0 ? Clips.DodgeLeft : Clips.DodgeRight, 0.1 + (0.34 - m.Dodge) * 1.7, 0.07);
                 f.Gaze = 0.5;
             }
             else
             {
-                f.Loop(Clip.Ready, s.Time * 1.2, 0.24);
+                f.Loop(Clips.Ready, s.Time * 1.2, 0.24);
                 f.Gaze = 0.4;
             }
 

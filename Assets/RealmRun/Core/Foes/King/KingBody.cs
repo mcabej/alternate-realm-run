@@ -4,14 +4,16 @@ namespace RealmRun
 {
     sealed class KingBody : Humanoid
     {
-        public override Role Role => Role.King;
+        public static readonly Role King = Role.Enemy("King", 1, eyes: new Tint(1, 0.30f, 0.16f));
+
+        public override Role Role => King;
         protected override HeldModel Right => Parts.KingSword;
         protected override bool TwoHanded => true;
         protected override bool Watchful => true;
         public override Downfall Downfall { get; } =
             new Downfall
             {
-                Clip = Clip.Crumple,
+                Clip = Clips.Crumple,
                 Ease = 0.25,
                 Drift = 1,
                 Lands = 1.5,
@@ -20,7 +22,7 @@ namespace RealmRun
                 Heavy = true,
             };
 
-        protected override void Broken(Figure f, double since) => f.Loop(Clip.Kneel, since, 0.3);
+        protected override void Broken(Figure f, double since) => f.Loop(Clips.Kneel, since, 0.3);
 
         public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
             blow == BlowKind.Low ? Rising

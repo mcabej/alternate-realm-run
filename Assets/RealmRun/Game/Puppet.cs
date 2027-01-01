@@ -115,8 +115,8 @@ namespace RealmRun
         public Puppet(Role role, Material[] materials, Transform parent)
         {
             Role = role;
-            body = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Models/" + role), parent);
-            body.name = role.ToString();
+            body = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Models/" + role.Name), parent);
+            body.name = role.Name;
             root = body.transform;
             root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
@@ -255,7 +255,7 @@ namespace RealmRun
             float floor = (float)f.Floor;
 
             Sample(f.Move, f.At, pose, out hipsPose);
-            if (f.Arms != Clip.None) // his legs do one thing and the rest of him another. The back goes by how it stands in the room, not by how the hips swing under it
+            if (f.Arms != null) // his legs do one thing and the rest of him another. The back goes by how it stands in the room, not by how the hips swing under it
             {
                 Sample(f.Arms, f.ArmsAt, arms, out _);
                 pose[Upper] = Quaternion.Inverse(pose[Hips]) * Quaternion.Slerp(pose[Hips] * pose[Upper], arms[Hips] * arms[Upper], 0.85f);
@@ -300,8 +300,8 @@ namespace RealmRun
             var hip = hips.position;
             Held(handR, f, f.Right, f.TrailRight, models, hip);
             Held(handL, f, f.Left, f.TrailLeft, models, hip);
-            if (Night.On && Role != Role.Hero && !f.Hidden && f.Gone <= 0 && f.Move != Clip.Fall && f.Move != Clip.Crumple)
-                Eyes(f, models);
+            if (Night.On && Role.Eyes is Tint eyes && !f.Hidden && f.Gone <= 0 && f.Move != Clips.Fall && f.Move != Clips.Crumple)
+                Eyes(f, eyes, models);
             Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor);
             fresh = false;
             lastHip = hip;
@@ -316,7 +316,7 @@ namespace RealmRun
                 skin.enabled = !f.Hidden;
         }
 
-        void Eyes(Figure f, ModelDrawer models)
+        void Eyes(Figure f, Tint calm, ModelDrawer models)
         {
             var q = head.rotation * Quaternion.Inverse(headTurn) * facing;
             Vector3 ahead = q * Vector3.forward,
@@ -327,11 +327,7 @@ namespace RealmRun
                 mid + side,
                 ahead,
                 size,
-                Color.Lerp(
-                    Role == Role.King ? new Color(1, 0.30f, 0.16f) : new Color(0.66f, 0.55f, 1),
-                    new Color(1, 0.16f, 0.08f),
-                    (float)f.Heat * 2
-                )
+                Color.Lerp(ToUnity.Color(calm), new Color(1, 0.16f, 0.08f), (float)f.Heat * 2)
             ); // red when his blow is one you cannot parry
         }
 

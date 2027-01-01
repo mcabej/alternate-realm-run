@@ -40,16 +40,16 @@ namespace RealmRun
             Ready(Parts.All);
             spill = Shine(14, 2975);
             halo = Shine(15, 2990);
-            sky = maker.Light(12, 2501); // after all that is solid, so it only costs where it shows
-            streak = maker.Light(13, 3005);
-            shadow = maker.Shadow();
+            sky = maker.Keep(Materials.Light(12, 2501)); // after all that is solid, so it only costs where it shows
+            streak = maker.Keep(Materials.Light(13, 3005));
+            shadow = maker.Keep(Materials.Shadow());
         }
 
         Pile Shine(int kind, int queue) =>
             new Pile
             {
                 Mesh = maker.Card,
-                Material = maker.Light(kind, queue),
+                Material = maker.Keep(Materials.Light(kind, queue)),
                 Light = true,
             };
 

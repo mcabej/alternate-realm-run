@@ -33,7 +33,7 @@ namespace RealmRun
                 LightCard c => new Pile
                 {
                     Mesh = Card,
-                    Material = Light((int)c.Kind, 3000 + c.Order),
+                    Material = Keep(Materials.Light((int)c.Kind, 3000 + c.Order)),
                     Light = true,
                     Turns = c.FacesYou,
                 },
@@ -72,67 +72,15 @@ namespace RealmRun
         Material Surface(Finish finish, string picture)
         {
             if (!surfaces.TryGetValue((finish, picture), out var m))
-                surfaces[(finish, picture)] = m = Dressed(finish, picture);
+                surfaces[(finish, picture)] = m = Keep(Materials.Of(finish, picture));
             return m;
         }
 
         Material Cover(Block b)
         {
-            var m = Dressed(Finish.Flat, b.Picture);
+            var m = Keep(Materials.Of(Finish.Flat, b.Picture));
             m.SetFloat("_World", b.Across);
             return m;
-        }
-
-        Material Dressed(Finish finish, string picture)
-        {
-            var m = Copy("Figure");
-            if (picture != null)
-            {
-                m.mainTexture = Resources.Load<Texture2D>("Textures/" + picture);
-                if (m.mainTexture == null)
-                    Debug.LogError($"There is no picture called {picture} in Textures");
-            }
-            m.SetFloat("_Alpha", (float)finish.Alpha);
-            m.SetFloat("_Rim", finish.Rim);
-            m.SetFloat("_Fire", finish.Fire);
-            m.SetFloat("_Lift", finish.Lift);
-            m.SetFloat("_Beacon", finish.Beacon);
-            m.SetColor("_Shade", ToUnity.Color(finish.Shade));
-            m.SetColor("_Edge", ToUnity.Color(finish.Edge));
-            return m;
-        }
-
-        /// <summary>One of the pictures in Light.shader.</summary>
-        public Material Light(int kind, int queue)
-        {
-            var m = Copy("Light");
-            m.SetFloat("_Kind", kind);
-            m.renderQueue = queue;
-            return m;
-        }
-
-        // Of a saved material, or a build leaves out the shader for many at once
-        Material Copy(string look)
-        {
-            var m = Keep(new Material(Resources.Load<Material>(look)) { enableInstancing = true });
-            Air(m);
-            return m;
-        }
-
-        /// <summary>What a weapon leaves on the floor.</summary>
-        public Material Shadow()
-        {
-            var m = Keep(new Material(Resources.Load<Material>("Shadow")) { enableInstancing = true });
-            m.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            return m;
-        }
-
-        /// <summary>Tells a material about the mist and the torches.</summary>
-        internal static void Air(Material m)
-        {
-            m.SetVector("_FogColor", ToUnity.Color(Palette.Mist));
-            m.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            m.SetVector("_Torch", new Vector4((float)Edges.Room - 0.5f, 3.9f, 10));
         }
 
         public T Keep<T>(T thing)

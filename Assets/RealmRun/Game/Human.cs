@@ -86,7 +86,7 @@ namespace RealmRun
                     legStretch = 0.05f,
                 }
             );
-            avatar.name = role.ToString();
+            avatar.name = role.Name;
             for (int i = 0; i < all.Length; i++)
                 all[i].SetLocalPositionAndRotation(was[i].at, was[i].turn);
             return known[role] = avatar;

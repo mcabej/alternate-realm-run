@@ -2,101 +2,55 @@ using System;
 
 namespace RealmRun
 {
-    /// <summary>A recorded movement. Each is a take in Resources/Moves/Moves.fbx, made from the file with the same name in Art/Moves.</summary>
-    public enum Clip
-    {
-        None,
-        Run,
-        Jog,
-        Back,
-        StrafeLeft,
-        StrafeRight,
-        PoleRun,
-        SlideIn,
-        JumpUp,
-        JumpHang,
-        JumpDown,
-        DodgeLeft,
-        DodgeRight, // getting about
-        Ready,
-        AtEase,
-        ReadyTwo,
-        ReadyPole,
-        ReadyShield,
-        Folded, // standing
-        Slash,
-        Overhead,
-        Rising,
-        Sweep,
-        Spin,
-        Heavy,
-        HeavyBack,
-        Slam,
-        Leap,
-        Pair,
-        Cross, // cutting. HeavyBack is Heavy in a mirror
-        Block,
-        BlockTwo,
-        Recoil,
-        Hurt,
-        Dazed,
-        Kneel,
-        Fall,
-        Crumple,
-        Climb,
-        Cheer,
-    }
-
-    /// <summary>What the game has to know about the clips. How they were measured, and what makes a good one, is in docs/ANIMATION.md.</summary>
+    /// <summary>
+    /// Every movement of a person, each a take in Resources/Moves/Moves.fbx made from the file with the same name in Art/Moves. How they were
+    /// measured, and what makes a good one, is in docs/ANIMATION.md.
+    /// </summary>
     public static class Clips
     {
-        static readonly (string file, double length)[] all =
-        {
-            (null, 1),
-            ("sprint", 0.792),
-            ("jog", 1.167),
-            ("walk-backwards", 0.958),
-            ("strafe-left", 0.958),
-            ("strafe-right", 0.958),
-            ("polearm-run", 0.792),
-            ("slide-start", 0.792),
-            ("ninjajump-start", 0.958),
-            ("ninjajump-idle", 1.958),
-            ("jump-running", 1.208),
-            ("dodge-left", 1),
-            ("dodge-right", 1),
-            ("idle-sword", 2.042),
-            ("one-hand-weapon-idle", 2.583),
-            ("two-handed-overhead-slam", 1.792),
-            ("polearm-idle", 2.583),
-            ("idle-shield", 2.458),
-            ("idle-foldarms", 2.458),
-            ("one-hand-slash-combo", 1.75),
-            ("sword-attack", 1.875),
-            ("sword-regular-a", 0.417),
-            ("sword-regular-b", 0.542),
-            ("sword-regular-c", 1.667),
-            ("two-handed-horizontal-swing", 1.625),
-            ("two-handed-horizontal-swing mirrored", 1.625),
-            ("two-handed-overhead-slam", 1.792),
-            ("jump-attack", 2.417),
-            ("dual-wield-combo", 2.208),
-            ("dual-wield-cross-slash", 1.625),
-            ("sword-block", 1.208),
-            ("weapon-block", 1.875),
-            ("idle-shield-break", 1.042),
-            ("hit-chest", 0.375),
-            ("dizzy", 2.375),
-            ("tired-kneeling", 0.75),
-            ("death-c", 2.5),
-            ("death-d", 2.167),
-            ("climb-wall", 2.042),
-            ("victory", 1.833),
-        };
+        /// <summary>The take that Unity makes a second time, from the other side, and what that one is called.</summary>
+        public const string BothWays = "two-handed-horizontal-swing",
+            Mirrored = BothWays + " mirrored";
 
-        public static string FileOf(Clip c) => all[(int)c].file;
-
-        public static double LengthOf(Clip c) => all[(int)c].length;
+        public static readonly Clip Run = new Clip("sprint", 0.792),
+            Jog = new Clip("jog", 1.167),
+            Back = new Clip("walk-backwards", 0.958),
+            StrafeLeft = new Clip("strafe-left", 0.958),
+            StrafeRight = new Clip("strafe-right", 0.958),
+            PoleRun = new Clip("polearm-run", 0.792),
+            SlideIn = new Clip("slide-start", 0.792),
+            JumpUp = new Clip("ninjajump-start", 0.958),
+            JumpHang = new Clip("ninjajump-idle", 1.958),
+            JumpDown = new Clip("jump-running", 1.208),
+            DodgeLeft = new Clip("dodge-left", 1),
+            DodgeRight = new Clip("dodge-right", 1),
+            Ready = new Clip("idle-sword", 2.042),
+            AtEase = new Clip("one-hand-weapon-idle", 2.583),
+            ReadyTwo = new Clip("two-handed-overhead-slam", 1.792),
+            ReadyPole = new Clip("polearm-idle", 2.583),
+            ReadyShield = new Clip("idle-shield", 2.458),
+            Folded = new Clip("idle-foldarms", 2.458),
+            Slash = new Clip("one-hand-slash-combo", 1.75),
+            Overhead = new Clip("sword-attack", 1.875),
+            Rising = new Clip("sword-regular-a", 0.417),
+            Sweep = new Clip("sword-regular-b", 0.542),
+            Spin = new Clip("sword-regular-c", 1.667),
+            Heavy = new Clip(BothWays, 1.625),
+            HeavyBack = new Clip(Mirrored, 1.625),
+            Slam = new Clip("two-handed-overhead-slam", 1.792),
+            Leap = new Clip("jump-attack", 2.417),
+            Pair = new Clip("dual-wield-combo", 2.208),
+            Cross = new Clip("dual-wield-cross-slash", 1.625),
+            Block = new Clip("sword-block", 1.208),
+            BlockTwo = new Clip("weapon-block", 1.875),
+            Recoil = new Clip("idle-shield-break", 1.042),
+            Hurt = new Clip("hit-chest", 0.375),
+            Dazed = new Clip("dizzy", 2.375),
+            Kneel = new Clip("tired-kneeling", 0.75),
+            Fall = new Clip("death-c", 2.5),
+            Crumple = new Clip("death-d", 2.167),
+            Climb = new Clip("climb-wall", 2.042),
+            Cheer = new Clip("victory", 1.833);
 
         /// <summary>
         /// Where in his run somebody is. Phase goes from 0 to 1 while he covers one stride of two steps. A foot on the floor has to go back exactly

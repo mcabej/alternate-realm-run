@@ -140,6 +140,7 @@ namespace RealmRun
             Night.Falls(lit, session.Paused || held ? 0 : (float)dt);
             if (session.Run == null)
             {
+                Enter(Realms.Behind(session.Shown)); // while he still stands in front of its gate, so the run does not stutter
                 room.Draw((int)session.Save.Weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {
@@ -151,11 +152,7 @@ namespace RealmRun
                 }
             }
             room.Show(false);
-            if (session.Run.Realm != realm)
-            {
-                realm = session.Run.Realm;
-                models.Ready(realm.MadeOf);
-            }
+            Enter(session.Run.Realm);
             if (session.Paused || held)
                 dt = 0;
             var look = session.Look;
@@ -164,6 +161,16 @@ namespace RealmRun
             view.fieldOfView = Mathf.Lerp(view.fieldOfView, 100, arrive * arrive);
             troupe.Draw(look.Cast, (float)dt);
             models.Draw(look.Pen);
+        }
+
+        // Gets a realm ready to be drawn
+        void Enter(Realm into)
+        {
+            if (into == realm)
+                return;
+            realm = into;
+            models.Ready(realm.MadeOf);
+            troupe.Ready(realm.Cast);
         }
 
         void Aim(Shot s)

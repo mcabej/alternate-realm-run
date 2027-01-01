@@ -12,7 +12,7 @@ namespace RealmRun
         /// <summary>He has it ready even while he waits.</summary>
         protected virtual bool Watchful => false;
 
-        protected virtual void Broken(Figure f, double since) => f.Loop(Clip.Dazed, since * 1.2, 0.22);
+        protected virtual void Broken(Figure f, double since) => f.Loop(Clips.Dazed, since * 1.2, 0.22);
 
         public override void Pose(Figure f, Foe e, Fighter o, double time)
         {
@@ -35,27 +35,27 @@ namespace RealmRun
                     f.Grip = o.Swing.Two ? 1 : 0;
                     return;
                 case Act.Stagger:
-                    f.Play(Clip.Recoil, 0.05 + m.Since * (o.Clean ? 0.75 : 1), 0.07);
+                    f.Play(Clips.Recoil, 0.05 + m.Since * (o.Clean ? 0.75 : 1), 0.07);
                     if (e.Thrown > 0)
                         f.Planted = false;
                     return; // thrown back by a combo, his heels drag
                 case Act.Block:
                     if (TwoHanded)
                     {
-                        f.Play(Clip.BlockTwo, 0.3 + m.Since, o.Caught > 0 ? Snap : 0.05);
+                        f.Play(Clips.BlockTwo, 0.3 + m.Since, o.Caught > 0 ? Snap : 0.05);
                         f.Grip = 1;
                     }
                     else
-                        f.Play(Clip.Block, 0.15 + m.Since * 0.5, o.Caught > 0 ? Snap : 0.05);
+                        f.Play(Clips.Block, 0.15 + m.Since * 0.5, o.Caught > 0 ? Snap : 0.05);
                     return;
                 case Act.Hurt:
-                    f.Play(Clip.Hurt, m.Since * 1.2, 0.04);
+                    f.Play(Clips.Hurt, m.Since * 1.2, 0.04);
                     return;
                 case Act.Broken:
                     Broken(f, m.Since);
                     return;
                 case Act.Open:
-                    f.Loop(Clip.Dazed, m.Since, 0.25);
+                    f.Loop(Clips.Dazed, m.Since, 0.25);
                     return;
             }
             f.Gaze = 0.5;
@@ -66,19 +66,19 @@ namespace RealmRun
                 o.Walk(f);
                 if (!TwoHanded)
                     return;
-                f.Arms = Clip.ReadyTwo;
+                f.Arms = Clips.ReadyTwo;
                 f.ArmsAt = 0.03;
                 f.Grip = 1;
                 return;
             }
             if (TwoHanded && (m.Act == Act.Guard || Watchful))
             {
-                f.Play(Clip.ReadyTwo, 0.04 + Math.Sin(t * 2.4) * 0.03, ease);
+                f.Play(Clips.ReadyTwo, 0.04 + Math.Sin(t * 2.4) * 0.03, ease);
                 f.Grip = 1;
                 f.Bow = 0.05 + Math.Sin(t * 2.4) * 0.02;
             }
             else
-                f.Loop(m.Act == Act.Guard ? Clip.Ready : Clip.AtEase, t, ease);
+                f.Loop(m.Act == Act.Guard ? Clips.Ready : Clips.AtEase, t, ease);
         }
     }
 }

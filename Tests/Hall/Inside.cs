@@ -14,6 +14,8 @@ abstract class Inside : Realm
 
     public override IReadOnlyList<Part> MadeOf => realm.MadeOf;
 
+    public override IReadOnlyList<Role> Cast => realm.Cast;
+
     public override Lighting Light(int tier) => realm.Light(tier);
 
     public override Soundscape Sound => realm.Sound;

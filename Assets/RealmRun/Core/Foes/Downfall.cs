@@ -16,7 +16,7 @@ namespace RealmRun
         /// <summary>Knocked flat on his back.</summary>
         public static readonly Downfall Flat = new Downfall
         {
-            Clip = Clip.Fall,
+            Clip = Clips.Fall,
             From = 0.1,
             Pace = 1.25,
             Ease = 0.08,
