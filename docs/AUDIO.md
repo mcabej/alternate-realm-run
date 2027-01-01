@@ -27,6 +27,7 @@ Nobody talks, laughs or sings. They only breathe, strain and fall.
 | Blade | Sharp breaths behind a closed visor |
 | Twin | Hardly anything, and higher |
 | Brute | A very large man in an iron helmet, footsteps you feel, a slab of iron through the air |
+| Wolf | A snarl as it crouches and a bark as it leaps, so you hear when to slide |
 | King | Not a man any more: low, hollow, with a second voice an octave under the first. He roars at the start and at each third of his health, and you hear him breathe between attacks |
 
 ## Two rules to keep

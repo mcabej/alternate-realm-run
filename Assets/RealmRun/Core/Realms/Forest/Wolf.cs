@@ -103,12 +103,15 @@ namespace RealmRun
 
         internal override Advice Advice => Hunt == Hunt.Crouching ? advice : null;
 
-        internal override Cue Cry => Hunt == Hunt.Crouching ? Cues.MinionHiss : null;
+        internal override Cue Cry =>
+            Hunt == Hunt.Crouching ? WolfCues.Snarl
+            : Hunt == Hunt.Leaping ? WolfCues.Bark
+            : null;
 
         internal override void Dies(Ears ears, double x)
         {
             ears.Say(Cues.Cut, 0, x, ears.Heft);
-            ears.Say(Cues.Bones, -3, x, delay: 0.03);
+            ears.Say(WolfCues.Die, 0, x, delay: 0.03);
         }
 
         internal override bool Busy(Runner you, double from, double to) => D > from && D < to + 12; // it comes to meet you
