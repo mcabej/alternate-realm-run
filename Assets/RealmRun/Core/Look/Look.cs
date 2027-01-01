@@ -17,7 +17,7 @@ namespace RealmRun
     /// Turns a Run into models, figures and a camera. Nothing in the rules knows about it. It only says who draws, and in which order.
     /// Prototype/parity compares the rules and the words, not the drawing.
     /// </summary>
-    public sealed partial class Look
+    public sealed class Look
     {
         public const double ViewDistance = 78,
             FogStart = 38;
@@ -31,6 +31,7 @@ namespace RealmRun
         readonly HeroLook hero;
         readonly DuelLook duels;
         readonly FallenMobs fallen;
+        readonly FoesLook foes;
         readonly ItemLooks everywhere;
         Scenery scenery;
 
@@ -44,7 +45,8 @@ namespace RealmRun
             hero = new HeroLook(Pen, cast, debris, camera, clash);
             duels = new DuelLook(Pen, cast, luck, debris, clash);
             fallen = new FallenMobs(cast, debris);
-            everywhere = new ItemLooks(new ArenaLook(this), new PowerGateLook());
+            foes = new FoesLook(Pen, cast, debris, camera, clash, hero);
+            everywhere = new ItemLooks(new ArenaLook(foes), new PowerGateLook());
         }
 
         /// <summary>Everybody in sight this frame.</summary>
@@ -70,7 +72,7 @@ namespace RealmRun
             clash.Clear();
             hero.Clear();
             fallen.Clear();
-            stances.Clear();
+            foes.Clear();
             scenery = null;
         }
 
@@ -81,7 +83,7 @@ namespace RealmRun
             camera.Seen(e);
             hero.Seen(s, e);
             fallen.Seen(s, e);
-            SeenInFight(s, e);
+            foes.Seen(s, e);
         }
 
         /// <summary>One frame. pace: how fast the game is going, so the bodies slow down along with the rules.</summary>
@@ -95,9 +97,7 @@ namespace RealmRun
                 scenery = s.Realm.Dress(s.Course);
             scenery.Draw(Pen, s.You.D - behind, s.You.D + ViewDistance, s.Time);
             DrawItems(s);
-            if (s.Fight != null)
-                DrawFight(s, s.Fight);
-            DrawTheFallen(s.Course);
+            foes.Draw(s);
             clash.Draw(time);
             hero.Draw(s);
             fallen.Draw(s);

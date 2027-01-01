@@ -12,19 +12,16 @@ namespace RealmRun
             Step,
             Shove,
             Jolt,
-            JoltSide,
-            X,
-            D; // seconds he takes to wind up. Step: towards you. Shove: away from you. Jolt: shaken by a hit
+            JoltSide; // seconds he takes to wind up. Step: towards you. Shove: away from you. Jolt: shaken by a hit
 
-        // Caught: seconds left of him holding your blade off. Clash: seconds since you parried him. Down: seconds since he was beaten, and Falling: how many of those he was on his way down
+        // Caught: seconds left of him holding your blade off. Clash: seconds since you parried him.
         public double Clash = -1,
             Reel,
             Struck,
-            After,
-            Down = -1,
-            Falling,
-            Drift;
-        public Drop Drop;
+            After;
+
+        /// <summary>Once he is beaten.</summary>
+        public FoeFall Fall;
         public bool Rang,
             Clean,
             Guarded;

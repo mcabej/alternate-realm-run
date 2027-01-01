@@ -7,10 +7,126 @@ using static RealmRun.Moves;
 namespace RealmRun
 {
     /// <summary>Everybody you fight while you stand still: the groups, the brute and the king.</summary>
-    public sealed partial class Look
+    sealed class FoesLook
     {
+        readonly Pen pen;
+        readonly Cast cast;
+        readonly Debris debris;
+        readonly CameraWork camera;
+        readonly Clash clash;
+        readonly HeroLook hero;
+        readonly FoeMarks marks;
         readonly Dictionary<Foe, Fighter> stances = new Dictionary<Foe, Fighter>();
-        readonly List<Foe> gone = new List<Foe>();
+
+        // returned: you sent his wave back, so no blades met. blocker: who has just knocked your cut aside
+        bool returned;
+        Foe blocker;
+
+        public FoesLook(Pen pen, Cast cast, Debris debris, CameraWork camera, Clash clash, HeroLook hero)
+        {
+            this.pen = pen;
+            this.cast = cast;
+            this.debris = debris;
+            this.camera = camera;
+            this.clash = clash;
+            this.hero = hero;
+            marks = new FoeMarks(pen);
+        }
+
+        public void Clear() => stances.Clear();
+
+        public void Seen(Run s, GameEvent e)
+        {
+            double d = s.You.D + e.Z;
+            switch (e.Kind)
+            {
+                case EventKind.Hit:
+                    debris.Chips(e.Flag ? 7 : 2, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3);
+                    if (e.Pressed)
+                        debris.Chips(4, e.X, e.Y, d, Palette.White, 4);
+                    break;
+                case EventKind.Slash:
+                    debris.Chips(e.Flag ? 9 : 5, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Man, 5);
+                    break;
+                case EventKind.Parry: // a clash makes the sparks once the blades have met, but a wave that goes back at him never meets his
+                    returned = e.Far;
+                    if (returned)
+                        SendBack(s, e);
+                    break;
+                case EventKind.Clash:
+                    blocker = s.Fight?.Attack?.Foe;
+                    debris.Dust(e.X, e.Y, d, 8, 3, s.You.Speed * 0.7);
+                    break;
+                case EventKind.Stage:
+                    var q = e.Foe;
+                    if (q == null)
+                        break;
+                    debris.Dust(q.X, 0, s.You.D + q.Z, 30, 5, -3, 0.2);
+                    debris.Chips(18, q.X, q.Y, s.You.D + q.Z, Palette.Red, 9, 0.2);
+                    break;
+                case EventKind.Swing:
+                    e.Blow.Look.Land(debris, camera, e.X, s.You.D, e.Flag);
+                    break;
+                case EventKind.Break:
+                    debris.Chips(16, e.X, e.Y, d, Palette.Gold, 7);
+                    break;
+                case EventKind.Combo:
+                    if (e.Combo != null)
+                        debris.Chips(10, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Man, 7, 0.22);
+                    break;
+                case EventKind.Kill:
+                    bool big = e.Foe.Body.Downfall.Heavy;
+                    debris.Chips(big ? 16 : 5, e.X, e.Y, d, Palette.Man, big ? 8 : 5, big ? 0.22 : 0.14);
+                    break;
+            }
+        }
+
+        // Only his wave met your blade, and it flies back at him
+        void SendBack(Run s, GameEvent e)
+        {
+            var (x, d) = hero.Place(s);
+            clash.Meet(new Vec(x, s.You.Y + 1.2, -(d + 0.8)), s.Moment.SwingSide);
+            clash.Ring(e.Flag, 0);
+            for (int i = -3; i < 4; i++)
+                debris.Throw(
+                    new Bit
+                    {
+                        X = s.You.X + i * 0.5,
+                        Y = 1.2,
+                        D = s.You.D + 1,
+                        W = 0.45,
+                        H = 0.3,
+                        L = 0.24,
+                        Color = Palette.White,
+                        Part = Parts.Gem,
+                        Vx = (e.X - s.You.X - i * 0.5) * 3,
+                        Vy = 3,
+                        Vd = 26,
+                        T = 0.3,
+                    }
+                );
+        }
+
+        /// <summary>Those of a fight that has begun, and where you are in it.</summary>
+        public void Draw(Run s)
+        {
+            if (s.Fight != null)
+            {
+                marks.Circle(s.You.D, s.Fight.Boss != null);
+                foreach (var e in s.Fight.Foes)
+                    DrawFoe(s, s.Fight, e, s.You.D);
+            }
+            foreach (var stance in stances.Values)
+                stance.Fall?.Draw(s.Course, pen, cast, debris, camera);
+        }
+
+        /// <summary>Those who still wait for you down the hall.</summary>
+        public void DrawWaiting(Run s, Arena arena)
+        {
+            marks.Circle(arena.D, arena.Boss);
+            foreach (var e in arena.Foes)
+                DrawFoe(s, null, e, arena.D);
+        }
 
         static readonly double[] throwsBack = { 0.4, 0.62 }; // how far a parry sends him, and a perfect one
 
@@ -40,10 +156,6 @@ namespace RealmRun
             }
             return last;
         }
-
-        // returned: you sent his wave back, so no blades met. blocker: who has just knocked your cut aside
-        bool returned;
-        Foe blocker;
 
         void DrawFoe(Run s, Fight f, Foe e, double d) // no fight yet if he is still waiting down the hall
         {
@@ -78,8 +190,7 @@ namespace RealmRun
             }
             if (e.Dead && o.Clash < 0)
             {
-                if (o.Down == -1)
-                    Fall(e, o, D);
+                o.Fall = o.Fall ?? new FoeFall(e, e.X, D + o.Shove - o.Step, o.Face, Ended(m));
                 return;
             }
 
@@ -125,7 +236,7 @@ namespace RealmRun
                     o.Clash = -1;
                     if (e.Dead)
                     {
-                        Fall(e, o, D);
+                        o.Fall = new FoeFall(e, e.X, D + o.Shove - o.Step, o.Face, Ended(m));
                         return;
                     }
                     o.Jolt = 1;
@@ -231,11 +342,10 @@ namespace RealmRun
             if (dt > 0)
                 o.Face = Ease(o.Face, f == null ? 0 : Clamp(Math.Atan2(-gapX, gapD), -0.95, 0.95), 12, dt);
 
-            Pen.Home();
             if (f != null && f.Combo == null && f.Target() == e && e.Z < 5)
-                Pen.Flat(Parts.Reticle, px, 0.05, pd, 1.7 * k, 1.7 * k, Palette.White);
-            Pen.At(px, e.Y, pd, 0, o.Face, -o.Sway, k);
-            var who = cast.Enter(e, body.Role, Pen.Base, k);
+                marks.Aimed(px, pd, k);
+            pen.At(px, e.Y, pd, 0, o.Face, -o.Sway, k);
+            var who = cast.Enter(e, body.Role, pen.Base, k);
             who.Floor = 0;
             who.Aloft = e.Y > 0.05;
             who.Heat = red ? 0.35 + 0.65 * Math.Max(warnWind, warnGo) : 0;
@@ -273,7 +383,7 @@ namespace RealmRun
                 body.Lock(who, o, at);
                 who.Beat = cast.Time.Beat;
             }
-            Pen.Home();
+            pen.Home();
             var tip = who.Body.Apply(-o.Swing.Point.X, o.Swing.Point.Y, o.Swing.Point.Z);
             bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3;
             body.Streak(who, o, cuts, red: o.Blow != null && o.Blow.Kind.Red);
@@ -283,137 +393,29 @@ namespace RealmRun
                 clash.Ring(o.Clean, 0);
             }
             if (warn != null && !red && s.Gate.Glint && warnLeft < lead + 0.02 && warnLeft > lead - 0.11 && o.Clash < 0)
-                Pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.12, 1.1, 1.1, 1, 0, 0, 0, 0xffffff, 1);
+                marks.Flash(tip);
             if (f == null || e.Dead)
                 return;
 
             double top = e.Flies + body.Tall * k + 0.1;
-            if (a != null && f.Front != e && !broken) // one cutting in from the side gets a mark and a line to you
-            {
-                Pen.Put(Parts.Alert, px, top + 0.28, -pd, 0.8, 0.8, 1, 0, 0, 0, 0xffffff, 1);
-                Pen.Put(
-                    Parts.Strip,
-                    (e.X + s.You.X) / 2,
-                    0.05,
-                    -(d + e.Z / 2),
-                    0.42,
-                    Hypot(s.You.X - e.X, e.Z),
-                    1,
-                    -Math.PI / 2,
-                    Math.Atan2(s.You.X - e.X, e.Z),
-                    0,
-                    0xffffff,
-                    0.55
-                );
-            }
+            if (a != null && f.Front != e && !broken)
+                marks.CutsIn(s.You, e, px, top, pd);
             else if (e.MaxGuard > 0 && !broken && e != f.Boss && !idle)
-            {
-                Bar(Palette.Gold, px, top, pd, 0.13, e.Guard / e.MaxGuard);
-                Bar(Palette.Red, px, top - 0.19, pd, 0.07, e.Hp / e.MaxHp);
-            }
+                marks.Bars(e, px, top, pd);
             if (now != null && now.Far)
                 DrawComing(a, d);
             else if (now != null && !a.Parried)
-                now.Kind.Look.Warn(Pen, a, d, warnGo);
+                now.Kind.Look.Warn(pen, a, d, warnGo);
             if (broken)
-                DrawBeat(s, f.Combo, px, e.Flies + body.Middle * k, pd);
+                marks.Beat(f.Combo, s.Gate.Beat, px, e.Flies + body.Middle * k, pd);
         }
 
-        internal void DrawWaiting(Run s, Arena arena)
+        // From here on he only falls, out of whatever he was doing. Gives back the cue for it
+        static int Ended(Moves m)
         {
-            Pen.Home();
-            Circle(arena.D, arena.Boss);
-            foreach (var e in arena.Foes)
-                DrawFoe(s, null, e, arena.D);
-        }
-
-        void DrawFight(Run s, Fight f)
-        {
-            Pen.Home();
-            Circle(s.You.D, f.Boss != null);
-            foreach (var e in f.Foes)
-                DrawFoe(s, f, e, s.You.D);
-        }
-
-        void Circle(double d, bool boss) =>
-            Pen.Flat(Parts.Sigil, 0, 0.03, d + 1.9, boss ? 8 : 6.4, boss ? 8 : 6.4, 0x8a5cff, boss ? 1 : 0.7);
-
-        void SeenInFight(Run s, GameEvent e)
-        {
-            double d = s.You.D + e.Z;
-            switch (e.Kind)
-            {
-                case EventKind.Hit:
-                    debris.Chips(e.Flag ? 7 : 2, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3);
-                    if (e.Pressed)
-                        debris.Chips(4, e.X, e.Y, d, Palette.White, 4);
-                    break;
-                case EventKind.Slash:
-                    debris.Chips(e.Flag ? 9 : 5, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Man, 5);
-                    break;
-                case EventKind.Parry: // a clash makes the sparks once the blades have met, but a wave that goes back at him never meets his
-                    returned = e.Far;
-                    if (returned)
-                        SendBack(s, e);
-                    break;
-                case EventKind.Clash:
-                    blocker = s.Fight?.Attack?.Foe;
-                    debris.Dust(e.X, e.Y, d, 8, 3, s.You.Speed * 0.7);
-                    break;
-                case EventKind.Stage:
-                    var q = e.Foe;
-                    if (q == null)
-                        break;
-                    debris.Dust(q.X, 0, s.You.D + q.Z, 30, 5, -3, 0.2);
-                    debris.Chips(18, q.X, q.Y, s.You.D + q.Z, Palette.Red, 9, 0.2);
-                    break;
-                case EventKind.Swing:
-                    e.Blow.Look.Land(debris, camera, e.X, s.You.D, e.Flag);
-                    break;
-                case EventKind.Break:
-                    debris.Chips(16, e.X, e.Y, d, Palette.Gold, 7);
-                    break;
-                case EventKind.Combo:
-                    if (e.Combo != null)
-                        debris.Chips(10, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Man, 7, 0.22);
-                    break;
-                case EventKind.Kill:
-                    bool big = e.Foe.Body.Downfall.Heavy;
-                    debris.Chips(big ? 16 : 5, e.X, e.Y, d, Palette.Man, big ? 8 : 5, big ? 0.22 : 0.14);
-                    break;
-            }
-        }
-
-        // Only his wave met your blade, and it flies back at him
-        void SendBack(Run s, GameEvent e)
-        {
-            var (x, d) = hero.Place(s);
-            clash.Meet(new Vec(x, s.You.Y + 1.2, -(d + 0.8)), s.Moment.SwingSide);
-            clash.Ring(e.Flag, 0);
-            for (int i = -3; i < 4; i++)
-                debris.Throw(
-                    new Bit
-                    {
-                        X = s.You.X + i * 0.5,
-                        Y = 1.2,
-                        D = s.You.D + 1,
-                        W = 0.45,
-                        H = 0.3,
-                        L = 0.24,
-                        Color = Palette.White,
-                        Part = Parts.Gem,
-                        Vx = (e.X - s.You.X - i * 0.5) * 3,
-                        Vy = 3,
-                        Vd = 26,
-                        T = 0.3,
-                    }
-                );
-        }
-
-        void Bar(int color, double x, double y, double d, double h, double part)
-        {
-            const double w = 1.15;
-            Pen.Put(Parts.Bar, x, y, -d + 0.03, w + 0.06, h + 0.06, 1, 0, 0, 0, color, Clamp(part, 0, 1));
+            if (m.Act != Act.None)
+                m.Start(Act.None);
+            return m.Cue;
         }
 
         // Everything he sends down the hall in this attack
@@ -426,26 +428,8 @@ namespace RealmRun
                     left += a.Blows[j].After;
                 bool sentBack = j == a.Index && a.Parried;
                 if (a.Blows[j].Far && !sentBack)
-                    a.Blows[j].Kind.Look.Come(Pen, a, d, left);
+                    a.Blows[j].Kind.Look.Come(pen, a, d, left);
             }
-        }
-
-        void Ring(int color, double x, double y, double d, double r, double t) =>
-            Pen.Put(Parts.Ring, x, y, -d + 0.76, r * 2.4, r * 2.4, 1, 0, 0, 0, color, t / r);
-
-        // The beat: a ring closing on him. Flick when it meets the inner one
-        void DrawBeat(Run s, Combo c, double x, double y, double d)
-        {
-            Ring(Palette.White, x, y, d, 0.85, 0.07);
-            if (c.Keys != "" && c.Time < BeatTime + s.Gate.Beat)
-                Ring(
-                    Math.Abs(c.Time - BeatTime) <= s.Gate.Beat ? Palette.Gold : 0x39c6ff,
-                    x,
-                    y,
-                    d,
-                    0.85 + Math.Max(0, BeatTime - c.Time) * 2.6,
-                    0.09
-                );
         }
     }
 }
