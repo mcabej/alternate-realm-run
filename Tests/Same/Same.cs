@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -176,8 +177,7 @@ static class SameTest
         return h;
     }
 
-    static readonly FieldInfo[] person = FieldsOf(typeof(Person)),
-        figure = FieldsOf(typeof(Figure));
+    static readonly ConcurrentDictionary<Type, FieldInfo[]> fields = new ConcurrentDictionary<Type, FieldInfo[]>();
 
     // By name, so it does not matter in which order they are
     static FieldInfo[] FieldsOf(Type type) =>
@@ -192,7 +192,7 @@ static class SameTest
         foreach (var m in look.Pen.Models)
             h = Mix(Mix(Mix(Mix(h, Name(m.Part)), m.Color), m.Glow), m.Place);
         foreach (var f in look.Cast)
-        foreach (var field in f is Person ? person : figure)
+        foreach (var field in fields.GetOrAdd(f.GetType(), FieldsOf))
             h = field.GetValue(f) switch
             {
                 double v => Mix(h, v),

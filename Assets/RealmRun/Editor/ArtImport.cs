@@ -12,8 +12,6 @@ namespace RealmRun
 
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 
-        const string Mirrored = "two-handed-horizontal-swing"; // is there a second time, from the other side
-
         void OnPreprocessAnimation()
         {
             var m = (ModelImporter)assetImporter;
@@ -25,7 +23,7 @@ namespace RealmRun
 
         static ModelImporterClipAnimation Named(ModelImporterClipAnimation c)
         {
-            c.name = c.takeName.Substring(c.takeName.LastIndexOf('|') + 1) + (c.mirror ? " mirrored" : "");
+            c.name = c.mirror ? Clips.Mirrored : c.takeName.Substring(c.takeName.LastIndexOf('|') + 1);
             c.loopTime = false;
             return c;
         }
@@ -34,7 +32,7 @@ namespace RealmRun
         static void PeoplesClips(ModelImporter m)
         {
             var clips = new List<ModelImporterClipAnimation>(m.defaultClipAnimations);
-            var twin = m.defaultClipAnimations.FirstOrDefault(c => c.takeName.EndsWith(Mirrored));
+            var twin = m.defaultClipAnimations.FirstOrDefault(c => c.takeName.EndsWith(Clips.BothWays));
             if (twin != null)
             {
                 twin.mirror = true;

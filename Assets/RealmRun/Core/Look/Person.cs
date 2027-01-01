@@ -60,6 +60,7 @@ namespace RealmRun
             Trail = Palette.Steel;
         }
 
+        /// <summary>And with the same things in his hands.</summary>
         internal override void Follow(Figure was)
         {
             base.Follow(was);

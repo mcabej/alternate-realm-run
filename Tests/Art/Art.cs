@@ -19,6 +19,7 @@ static class ArtTest
     static readonly string resources = Find("Assets/RealmRun/Resources");
     static readonly Dictionary<string, Fbx> files = new Dictionary<string, Fbx>();
     static readonly HashSet<string> wrong = new HashSet<string>();
+    static readonly HashSet<Clip> played = new HashSet<Clip>();
 
     static int Main()
     {
@@ -46,6 +47,8 @@ static class ArtTest
             Parallel.ForEach(realm.Kit.Pieces.Concat(realm.Kit.Duels), p => Play(realm, new OnePiece(realm, p, false), 0, p.Name));
             Play(realm, new EveryFight(realm), 0, "a fight with everybody");
         }
+        foreach (var clip in played)
+            There("somebody in a run", clip);
         Console.WriteLine(
             wrong.Count == 0
                 ? $"{ready.Count} parts and {roles.Count} kinds of people, and all of them are there"
@@ -73,6 +76,7 @@ static class ArtTest
         var fighter = new GateTest.Fighter(player, tier);
         bool fights = run.Course.Items.Exists(i => i is Arena);
         bool Over() => fights ? run.Mode == Mode.Win : run.You.D > run.Course.End;
+        var moves = new HashSet<Clip>();
         double clock = 0;
         for (; !Over() && clock < 3600; clock += dt)
         {
@@ -94,9 +98,14 @@ static class ArtTest
                 if (part != null && !ready.Contains(part))
                     Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
             foreach (var f in look.Cast)
+            {
                 if (!cast.Contains(f.Role))
                     Wrong($"{realm.GetType().Name} has a {f.Role} in it, who is not in its Cast");
+                moves.UnionWith(new[] { f.Move, (f as Person)?.Arms }.Where(c => c != null));
+            }
         }
+        lock (played)
+            played.UnionWith(moves);
         if (!Over())
             Wrong($"nobody got to the end of {what} in {realm.GetType().Name}, so what comes there was not looked at");
     }
@@ -117,7 +126,7 @@ static class ArtTest
 
     static void There(string name, Clip clip)
     {
-        string take = clip.Take.Replace(" mirrored", ""); // ArtImport makes those itself
+        string take = clip.Take == Clips.Mirrored ? Clips.BothWays : clip.Take;
         if (!In(clip.File).Takes.TryGetValue(take, out double length))
             Wrong($"there is no take called {take} in {clip.File}.fbx for {name}");
         else if (Math.Abs(length - clip.Length) > 0.001)
