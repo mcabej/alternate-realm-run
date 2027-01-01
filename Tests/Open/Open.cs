@@ -43,6 +43,7 @@ static class OpenTest
             "gull hint",
             "gull cut where the floor changes",
             "you at the very edge of a gap",
+            "edge of the road",
             "king killed in his leap",
             "you fell in a gap",
             "Harpy beaten",
@@ -66,6 +67,9 @@ static class OpenTest
         for (uint seed = 1; seed <= 40; seed++)
         {
             var course = new Run(gate, Weapon.Sword, seed, null, ledge).Course;
+            if (seed <= 3)
+                for (double d = seed * 0.37; d < course.End; d += 80)
+                    Rims.Check(findings, course, d);
             foreach (var i in course.Items.Where(i => i is Climber))
                 findings.Wrong($"a {i.GetType().Name} hangs on a wall that is not there");
             if (course.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && !course.Decks.Exists(k => k.D > p.D && k.D < p.D + 10)))

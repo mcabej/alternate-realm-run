@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using static RealmRun.Maths;
 
 namespace RealmRun
@@ -95,16 +97,37 @@ namespace RealmRun
                 }
         }
 
-        /// <summary>Along both sides of a road without walls.</summary>
+        /// <summary>Along both sides of a road without walls, but not up a ramp.</summary>
         public void Rims(Pen pen, double a, double b)
         {
+            var ends = Ends(a, b);
             for (int side = -1; side < 2; side += 2)
-            for (double d = Math.Floor(a); d < b; d++)
+            for (int i = 1; i < ends.Count; i++)
             {
-                double floor = course.FloorWithin(side * Edges.Room, d + 0.01);
-                if (floor > Course.Bottomless && floor == course.FloorWithin(side * Edges.Room, d + 0.99)) // not over a pit, nor up a ramp
-                    pen.Put(lip, side * (Edges.Room + 0.05), floor + 0.03, -(d + 0.5), 1, 1, 1, 0, side * Quarter);
+                double from = ends[i - 1],
+                    len = ends[i] - from,
+                    floor = course.FloorWithin(side * Edges.Room, from + len / 2);
+                if (len < 0.01 || floor == Course.Bottomless || floor != course.FloorWithin(side * Edges.Room, from + len / 3))
+                    continue;
+                int n = Math.Max(1, (int)Math.Round(len));
+                double one = len / n;
+                for (int k = Math.Max(0, (int)((a - from) / one)); k < n && from + k * one < b; k++)
+                    pen.Put(lip, side * (Edges.Room + 0.05), floor + 0.03, -(from + (k + 0.5) * one), one, 1, 1, 0, side * Quarter);
             }
+        }
+
+        // Wherever the floor may change, in order, and as far beyond the first and the last as a and b are. That goes in whole metres, so nothing shifts as a and b move along
+        List<double> Ends(double a, double b)
+        {
+            var ends = course
+                .Pits.SelectMany(p => new[] { p.D, p.D + p.Len })
+                .Concat(course.Decks.SelectMany(k => new[] { k.D, k.D + k.Ramp, k.D + k.Len }))
+                .DefaultIfEmpty()
+                .OrderBy(d => d)
+                .ToList();
+            ends.Insert(0, ends[0] - Math.Ceiling(Math.Max(0, ends[0] - a)));
+            ends.Add(ends[ends.Count - 1] + Math.Ceiling(Math.Max(0, b - ends[ends.Count - 1])));
+            return ends;
         }
 
         void Platforms(Pen pen, double a, double b)
