@@ -138,7 +138,7 @@ namespace RealmRun
                     break;
                 case EventKind.Kick:
                     if (me != null)
-                        Dust(Math.Sign(s.You.X) * Room * 0.97, s.You.Y + 0.4, s.You.D, 7, 3, s.You.Speed * 0.5);
+                        Dust(Math.Sign(s.You.X) * Edges.Room * 0.97, s.You.Y + 0.4, s.You.D, 7, 3, s.You.Speed * 0.5);
                     break;
                 case EventKind.Land:
                     double hard = Clamp((e.X - 0.12) * 2.4, 0, 1);

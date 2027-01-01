@@ -11,6 +11,12 @@ namespace RealmRun
             return course;
         }
 
+        /// <summary>What that course looks like.</summary>
+        public abstract Scenery Dress(Course course);
+
+        /// <summary>How it is lit behind this gate.</summary>
+        public abstract Lighting Light(int tier);
+
         protected abstract Course Build(Visit visit, Chance chance);
     }
 }

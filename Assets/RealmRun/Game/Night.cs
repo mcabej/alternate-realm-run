@@ -1,106 +1,13 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace RealmRun
 {
     /// <summary>
-    /// How a gate is lit. The order of what you see first is the point of it: what can hurt you, then people, then the way ahead, and the
-    /// stone last. The menu keeps the plain light. Night.cginc does the lighting.
+    /// Lights a run the way its realm asks, and by how the fight goes. The menu keeps the plain light. Night.cginc does the lighting.
     /// </summary>
-    public sealed class Night
+    public static class Night
     {
-        Color Fill,
-            Moon,
-            Glow,
-            Mist,
-            Rift,
-            Aura = new Color(0.16f, 0.30f, 0.42f),
-            Wrath = new Color(0.40f, 0.07f, 0.16f); // Wrath: what the far glow turns to when the king goes wild
-        Color Fire = new Color(2.5f, 1.55f, 0.24f),
-            Ember = new Color(1.9f, 0.86f, 0.02f); // torchlight up close, and where it runs out
-
-        /// <summary>The flame itself: its own orange, unless the gate burns something else. And the air round it.</summary>
-        public Color Flame = Color.clear,
-            Air = new Color(1, 0.50f, 0.16f);
-
-        // Each hall has the colour its gate has on the menu (GateRoom.ranks). The dark hides who is coming, and never that somebody is
-        static readonly Night[] gates =
-        {
-            new Night // D: a cold, wet hall. Only the torches are warm
-            {
-                Fill = new Color(0.05f, 0.085f, 0.165f),
-                Moon = new Color(0.115f, 0.19f, 0.33f),
-                Glow = new Color(0.17f, 0.26f, 0.38f),
-                Mist = new Color(0.022f, 0.033f, 0.072f),
-                Rift = new Color(0.45f, 0.62f, 1.25f),
-            },
-            new Night // C: something rots down here
-            {
-                Fill = new Color(0.022f, 0.092f, 0.110f),
-                Moon = new Color(0.045f, 0.205f, 0.225f),
-                Glow = new Color(0.07f, 0.38f, 0.31f),
-                Mist = new Color(0.010f, 0.046f, 0.052f),
-                Rift = new Color(0.35f, 1.20f, 0.45f),
-                Ember = new Color(1.75f, 0.62f, 0.10f),
-            },
-            new Night // B: frozen through, and even the fire is cold
-            {
-                Fill = new Color(0.040f, 0.060f, 0.150f),
-                Moon = new Color(0.085f, 0.130f, 0.29f),
-                Glow = new Color(0.10f, 0.22f, 0.58f),
-                Mist = new Color(0.012f, 0.022f, 0.090f),
-                Rift = new Color(0.35f, 0.95f, 1.40f),
-                Fire = new Color(1.45f, 1.95f, 2.5f),
-                Ember = new Color(0.42f, 0.80f, 1.55f),
-                Flame = new Color(0.55f, 1.05f, 1.6f, 0.92f),
-                Air = new Color(0.22f, 0.55f, 1),
-            },
-            new Night // A: the shadow folk's own colour
-            {
-                Fill = new Color(0.085f, 0.050f, 0.175f),
-                Moon = new Color(0.185f, 0.115f, 0.36f),
-                Glow = new Color(0.34f, 0.17f, 0.58f),
-                Mist = new Color(0.042f, 0.020f, 0.090f),
-                Rift = new Color(0.85f, 0.40f, 1.45f),
-            },
-            new Night // S: a red gate. Red is what hurts, so the stone stays grey under white fire, and only the far end and the pits are red
-            {
-                Fill = new Color(0.070f, 0.070f, 0.085f),
-                Moon = new Color(0.165f, 0.165f, 0.20f),
-                Glow = new Color(0.38f, 0.050f, 0.045f),
-                Mist = new Color(0.050f, 0.010f, 0.016f),
-                Rift = new Color(1.40f, 0.42f, 0.12f),
-                Fire = new Color(1.9f, 1.75f, 1.5f),
-                Ember = new Color(1.0f, 0.92f, 0.86f),
-                Flame = new Color(1.45f, 1.35f, 1.20f, 0.92f),
-                Air = new Color(0.75f, 0.68f, 0.60f),
-                Wrath = new Color(0.80f, 0.17f, 0.05f),
-            },
-            new Night // Legendary: a dead king's gold
-            {
-                Fill = new Color(0.050f, 0.046f, 0.105f),
-                Moon = new Color(0.115f, 0.105f, 0.20f),
-                Glow = new Color(0.62f, 0.40f, 0.12f),
-                Mist = new Color(0.040f, 0.027f, 0.030f),
-                Rift = new Color(1.35f, 0.85f, 0.18f),
-                Fire = new Color(2.8f, 2.05f, 0.95f),
-                Ember = new Color(1.75f, 0.98f, 0.34f),
-            },
-            new Night // Mythical: nothing here is of this world
-            {
-                Fill = new Color(0.115f, 0.040f, 0.140f),
-                Moon = new Color(0.25f, 0.085f, 0.28f),
-                Glow = new Color(0.58f, 0.15f, 0.47f),
-                Mist = new Color(0.060f, 0.014f, 0.075f),
-                Rift = new Color(0.20f, 1.15f, 1.25f),
-                Fire = new Color(0.55f, 2.2f, 2.3f),
-                Ember = new Color(0.04f, 1.05f, 1.25f),
-                Flame = new Color(0.50f, 1.40f, 1.45f, 0.92f),
-                Air = new Color(0.16f, 0.80f, 0.85f),
-            },
-        };
-
         const float FireReach = 6.9f,
             AuraReach = 3.2f,
             Pierce = 0.7f;
@@ -111,7 +18,7 @@ namespace RealmRun
 
         static int Id(string name) => Shader.PropertyToID("_Night" + name);
 
-        static readonly int on = Id(""),
+        static readonly int lit = Id(""),
             fill = Id("Fill"),
             moon = Id("Moon"),
             fire = Id("Fire"),
@@ -127,19 +34,20 @@ namespace RealmRun
             lampAt = Id("LampAt"),
             lampColor = Id("LampColor");
 
-        /// <summary>The night that is on right now, or nothing.</summary>
-        public static Night Now { get; private set; }
+        static Lighting now; // what the run is lit in, or nothing by plain light
+
+        /// <summary>Anything but the plain light.</summary>
+        internal static bool On => now != null;
 
         /// <summary>Lights this run's hall, or puts the plain light back when there is no run.</summary>
         public static void Falls(Run run, float dt)
         {
-            int gate = run == null ? -1 : Array.IndexOf(Tuning.Gates, run.Gate);
-            var night = gate >= 0 && gate < gates.Length ? gates[gate] : null;
+            var night = run?.Realm.Light(run.Tier);
             lamps.Clear();
-            if (night != Now)
+            if (night != now)
             {
-                Now = night;
-                Shader.SetGlobalFloat(on, night == null ? 0 : 1);
+                now = night;
+                Shader.SetGlobalFloat(lit, night == null ? 0 : 1);
             }
             if (night == null)
             {
@@ -179,14 +87,14 @@ namespace RealmRun
             Shader.SetGlobalVector(hero, new Vector4((float)run.You.X, (float)run.You.Y + 0.3f, z, 0));
             Shader.SetGlobalVector(sight, new Vector4(seen, Dark / pace, From * pace, Mathf.Min(To * pace, (float)Look.ViewDistance - 4)));
             Shader.SetGlobalFloat(pierce, Pierce); // vectors, so no colour space gets at them
-            Shader.SetGlobalVector(fill, night.Fill * dusk);
-            Shader.SetGlobalVector(moon, night.Moon * dusk);
-            Shader.SetGlobalVector(fire, With(night.Fire * burns, FireReach));
-            Shader.SetGlobalVector(ember, night.Ember * burns);
-            Shader.SetGlobalVector(glow, Color.Lerp(night.Glow * dusk, night.Wrath, wrath));
-            Shader.SetGlobalVector(mist, night.Mist);
-            Shader.SetGlobalVector(rift, night.Rift);
-            Shader.SetGlobalVector(aura, With(night.Aura, AuraReach));
+            Shader.SetGlobalVector(fill, ToColor(night.Fill) * dusk);
+            Shader.SetGlobalVector(moon, ToColor(night.Moon) * dusk);
+            Shader.SetGlobalVector(fire, With(ToColor(night.Fire) * burns, FireReach));
+            Shader.SetGlobalVector(ember, ToColor(night.Ember) * burns);
+            Shader.SetGlobalVector(glow, Color.Lerp(ToColor(night.Glow) * dusk, ToColor(night.Wrath), wrath));
+            Shader.SetGlobalVector(mist, ToColor(night.Mist));
+            Shader.SetGlobalVector(rift, ToColor(night.Rift));
+            Shader.SetGlobalVector(aura, With(ToColor(night.Aura), AuraReach));
         }
 
         static Run was;
@@ -199,6 +107,12 @@ namespace RealmRun
             seen,
             sinceFlash,
             lastFlash;
+
+        /// <summary>What a flame is drawn in, and the air round it.</summary>
+        internal static Vector4 Flame => ToColor(now.Flame);
+        internal static Vector4 Air => With(ToColor(now.Air), 1);
+
+        static Color ToColor(Tint t) => new Color(t.R, t.G, t.B, t.A);
 
         static Vector4 With(Color c, float reach) => new Vector4(c.r, c.g, c.b, reach);
 
@@ -227,7 +141,7 @@ namespace RealmRun
         /// <summary>A light for this one frame. across: it runs from wall to wall.</summary>
         public static void Lamp(Vector3 at, float reach, Color color, float strength, bool across = false)
         {
-            if (Now == null || strength <= 0.01f || at.z - z > seen + 16)
+            if (!On || strength <= 0.01f || at.z - z > seen + 16)
                 return;
             lamps.Add(
                 new Light
@@ -256,7 +170,7 @@ namespace RealmRun
         /// <summary>Hands the brightest of them to the shaders, once all of a frame is in.</summary>
         internal static void Shine()
         {
-            if (Now == null)
+            if (!On)
                 return;
             lamps.Sort((a, b) => b.Counts.CompareTo(a.Counts));
             int n = Mathf.Min(Most, lamps.Count);
@@ -272,7 +186,7 @@ namespace RealmRun
 
         /// <summary>A warning on the floor. By plain light the part that is still to fill is the paler one. In the dark it has to be the dimmer one, and the full part the brightest thing on the floor.</summary>
         public static int Warns(int color) =>
-            Now == null ? color
+            !On ? color
             : color == Palette.Red ? 0xff3a1e
             : color == Palette.Pale ? 0x94261c
             : color;

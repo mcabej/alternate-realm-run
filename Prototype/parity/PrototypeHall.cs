@@ -2,7 +2,7 @@ using System.Linq;
 using RealmRun;
 
 /// <summary>The stone hall as the prototype had it: no duels, and a crowd that stands still. Everything else is compared with that.</summary>
-sealed class PrototypeHall : Realm
+sealed class PrototypeHall : StoneHall
 {
     static readonly string[] pieces =
     {

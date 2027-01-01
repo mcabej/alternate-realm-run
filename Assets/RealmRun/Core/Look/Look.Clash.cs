@@ -110,7 +110,7 @@ namespace RealmRun
                         0,
                         HeightOf(w.Kind),
                         -(d + z),
-                        Room * 2,
+                        Edges.Room * 2,
                         1.0,
                         1,
                         0,
@@ -120,10 +120,18 @@ namespace RealmRun
                         1
                     );
                     if (w.Kind == BlowKind.Low)
-                        Flat(Part.Wave, 0, 0.04, d + z, Room * 2, 1.2, 0xff5a4a, 0.5);
-                    Pen.Box(w.Kind == BlowKind.Cut ? Palette.White : Palette.Red, 0, HeightOf(w.Kind), -(d + z), Room * 2, 0.34, 0.24);
+                        Flat(Part.Wave, 0, 0.04, d + z, Edges.Room * 2, 1.2, 0xff5a4a, 0.5);
+                    Pen.Box(
+                        w.Kind == BlowKind.Cut ? Palette.White : Palette.Red,
+                        0,
+                        HeightOf(w.Kind),
+                        -(d + z),
+                        Edges.Room * 2,
+                        0.34,
+                        0.24
+                    );
                     if (w.Kind == BlowKind.Low)
-                        Pen.Box(Palette.Pale, 0, 0.02, -(d + z), Room * 2, 0.02, 0.7);
+                        Pen.Box(Palette.Pale, 0, 0.02, -(d + z), Edges.Room * 2, 0.02, 0.7);
                 }
             }
         }
@@ -140,10 +148,10 @@ namespace RealmRun
                 Pen.Box(Palette.Red, a.Aim, 0.065, -(d + 2.2 - 1.8 * g), 1.9, 0.03, 3.6 * g);
                 return;
             }
-            double w = Room * 2 * (on ? Clamp(go * 1.5 + 0.15, 0, 1) : 1);
+            double w = Edges.Room * 2 * (on ? Clamp(go * 1.5 + 0.15, 0, 1) : 1);
             Pen.Put(
                 Part.Wave,
-                on ? -Room + w / 2 : 0,
+                on ? -Edges.Room + w / 2 : 0,
                 HeightOf(b.Kind),
                 -(d + 0.75),
                 w,
@@ -155,7 +163,7 @@ namespace RealmRun
                 on ? 0xff2a1c : 0xff8a7c,
                 on ? 1 : 0.55
             );
-            Pen.Box(on ? Palette.Red : Palette.Pale, on ? -Room + w / 2 : 0, HeightOf(b.Kind), -(d + 0.75), w, on ? 0.3 : 0.07, 0.1);
+            Pen.Box(on ? Palette.Red : Palette.Pale, on ? -Edges.Room + w / 2 : 0, HeightOf(b.Kind), -(d + 0.75), w, on ? 0.3 : 0.07, 0.1);
         }
 
         void Ring(int color, double x, double y, double d, double r, double t) =>

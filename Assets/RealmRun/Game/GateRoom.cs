@@ -140,7 +140,7 @@ namespace RealmRun
         {
             int light = Hex(Light);
             double pulse = 1 + 0.08 * Math.Sin(time * 2.1) + (1 - flare) * 0.9;
-            const double wide = Look.Room;
+            const double wide = Edges.Room;
             Pen.Put(Part.Ground, 0, -1.5, -8, wide * 2, 3, 40);
             for (int side = -1; side < 2; side += 2)
             {

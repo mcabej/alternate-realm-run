@@ -234,7 +234,7 @@ namespace RealmRun
         {
             m.SetVector("_FogColor", ShapeDrawer.ToColor(Palette.Mist));
             m.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            m.SetVector("_Torch", new Vector4((float)Look.Room - 0.5f, 3.9f, 10));
+            m.SetVector("_Torch", new Vector4((float)Edges.Room - 0.5f, 3.9f, 10));
         }
 
         static void Dusk(Material m)
@@ -294,7 +294,7 @@ namespace RealmRun
                 var at = ShapeDrawer.Flip(m.Place);
                 Vector4 color = ShapeDrawer.ToColor(m.Part == Part.Strip ? Night.Warns(m.Color) : m.Color);
                 float glow = (float)m.Glow;
-                if (Night.Now != null)
+                if (Night.On)
                     Glow(m, ref at, color, glow);
                 if (p.Light)
                 {
@@ -311,7 +311,7 @@ namespace RealmRun
                 {
                     p.Places.Add(at * p.Fix);
                     p.Tints.Add(color);
-                    p.Overs.Add(m.Part == Part.Flame && Night.Now != null ? (Vector4)Night.Now.Flame : default);
+                    p.Overs.Add(m.Part == Part.Flame && Night.On ? Night.Flame : default);
                     p.Mores.Add(new Vector4(glow, 0, 0));
                 }
             }
@@ -412,7 +412,7 @@ namespace RealmRun
                 spot += Vector3.up * 0.15f + (eye - spot).normalized * 0.7f;
                 halo.Add(
                     Matrix4x4.TRS(spot, camera.transform.rotation, Vector3.one * 2.6f),
-                    new Vector4(Night.Now.Air.r, Night.Now.Air.g, Night.Now.Air.b, 1),
+                    Night.Air,
                     new Vector4(0.55f * burns * (float)m.Place.M11, 2.6f, 2.6f)
                 );
             }

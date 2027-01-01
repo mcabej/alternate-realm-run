@@ -10,7 +10,7 @@ namespace RealmRun
         internal abstract void Draw(Look look, Run s, Item i);
     }
 
-    /// <summary>Write one of these for each kind of Item. Look has what they share, such as Row, Flat and Stand.</summary>
+    /// <summary>Write one of these for each kind of Item. Look has what they share, such as Flat and Stand.</summary>
     abstract class ItemLook<T> : ItemLook
         where T : Item
     {
