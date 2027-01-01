@@ -6,7 +6,7 @@ namespace RealmRun
     /// <summary>Put this on one empty object in an empty scene and press Play. It makes its own camera, shapes and screens.</summary>
     public sealed partial class GameRoot : MonoBehaviour
     {
-#if UNITY_EDITOR || REALMRUN_DEV
+#if UNITY_EDITOR || REALMRUN_STAGING
         const string SaveKey = "realm-run-dev"; // whoever tests can cheat, so it is kept apart from real progress
 #else
         const string SaveKey = "realm-run-1";

@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || REALMRUN_DEV // only in the editor and in a test copy (build.ps1 -DevMenu). The game people play has none of this in it
+#if UNITY_EDITOR || REALMRUN_STAGING // only in the editor and in staging builds. The game people play has none of this in it
 using System;
 using System.Collections.Generic;
 using UnityEngine;

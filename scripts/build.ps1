@@ -1,6 +1,8 @@
 <#
 .SYNOPSIS
   Fast incremental local Unity build & optional deploy for Alternate Realm Run.
+  -Staging puts the build on the playtest site (apps box, https://alternate-realm-run.joshmccabe.dev) from any
+  branch, even with uncommitted changes. -Deploy promotes a build of origin/master to live (GitHub Pages).
 
 .DESCRIPTION
   Mirrors Assets/, Packages/, and ProjectSettings/ into a persistent per-platform
@@ -12,10 +14,10 @@
 
 .EXAMPLE
   .\scripts\build.ps1 web
+  .\scripts\build.ps1 web -Staging
   .\scripts\build.ps1 web -Deploy
   .\scripts\build.ps1 web -Deploy -Preview
   .\scripts\build.ps1 web -Release -Deploy
-  .\scripts\build.ps1 web -DevMenu -OutDir build\playtest\dev   # a copy for testing, with the dev menu
   .\scripts\build.ps1 android
 #>
 [CmdletBinding()]
@@ -25,10 +27,10 @@ param(
     [string]$Target = "web",
 
     [switch]$Deploy,
+    [switch]$Staging,
     [switch]$Preview,
     [switch]$Release,
     [switch]$Development,
-    [switch]$DevMenu,
     [string]$UnityPath,
     [string]$WarmRoot = (Join-Path $env:LOCALAPPDATA "RealmRunBuild"),
     [string]$OutDir
@@ -57,13 +59,20 @@ if (-not $UnityPath -or -not (Test-Path $UnityPath)) {
 $isWeb = $Target -eq "web"
 $platformName = if ($isWeb) { "WebGL" } else { "Android" }
 
+# 1a. Staging is its own build (REALMRUN_STAGING defined) and goes to the apps box, never to live
+if ($Staging) {
+    if (-not $isWeb) { throw "-Staging is only supported for the 'web' target." }
+    if ($Deploy) { throw "Use -Staging or -Deploy, not both: staging builds carry developer tooling that must not go live." }
+    $stagingKey = Join-Path $env:USERPROFILE ".ssh\realmrun-staging"
+    if (-not (Test-Path $stagingKey)) {
+        throw "Staging key not found at $stagingKey. It is authorised on agent-007 to run only app-receive; see README > Builds."
+    }
+}
+
 # 1b. Fail fast before building if -Deploy would put gh-pages out of sync with origin/master
 if ($Deploy) {
     if (-not $isWeb) {
         throw "-Deploy is only supported for the 'web' target."
-    }
-    if ($DevMenu) {
-        throw "Refusing to deploy: -DevMenu is a copy for testing, and players must never get it."
     }
 
     & git -C $repoRoot fetch origin master --quiet
@@ -147,7 +156,7 @@ $unityArgs = @(
 )
 if ($Release) { $unityArgs += "-releaseLto" }
 if ($Development) { $unityArgs += "-development" }
-if ($DevMenu) { $unityArgs += "-devMenu" }
+if ($Staging) { $unityArgs += "-staging" }
 
 Write-Host "    Running Unity ($method)..."
 $proc = Start-Process -FilePath $UnityPath -ArgumentList $unityArgs -NoNewWindow -PassThru -Wait
@@ -177,6 +186,38 @@ if ($OutDir) {
         Copy-Item -Force $buildOutput (Join-Path $OutDir "Android.apk")
     }
     Write-Host "    Copied output to $OutDir"
+}
+
+# 4a. Optional push to staging: the apps box via agent-007, through a key that can only run app-receive
+if ($Staging) {
+    $stageSw = [System.Diagnostics.Stopwatch]::StartNew()
+    if (-not (Test-Path (Join-Path $buildOutput "index.html"))) {
+        throw "Expected WebGL build output at $buildOutput\index.html"
+    }
+    $branchName = (git -C $repoRoot rev-parse --abbrev-ref HEAD).Trim()
+    $label = "$branchName $((git -C $repoRoot rev-parse --short HEAD).Trim())"
+    if (@(git -C $repoRoot status --porcelain).Count -gt 0) { $label += "+dirty" }
+    # agent-007 keeps only [A-Za-z0-9._/+ -]; anything else is dropped here so the label survives
+    $label = ($label -replace '[^A-Za-z0-9._/+ -]', '-')
+    $tarExe = Join-Path $env:SystemRoot "System32\tar.exe"
+    $sshExe = Join-Path $env:SystemRoot "System32\OpenSSH\ssh.exe"
+    # Packed to a file first and given to ssh as its input: a pipe from PowerShell 5.1 puts a text marker (BOM)
+    # in front of the data, which breaks the tar on the other side
+    $tarFile = Join-Path $warmDir "staging.tar"
+    try {
+        & $tarExe -cf $tarFile -C $buildOutput .
+        if ($LASTEXITCODE -ne 0) { throw "tar failed (exit code $LASTEXITCODE) packing $buildOutput" }
+        Write-Host ("    Sending build to staging ({0}, {1:F1} MB)..." -f $label, ((Get-Item $tarFile).Length / 1MB))
+        $sshArgs = "-i `"$stagingKey`" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 " +
+            "-o StrictHostKeyChecking=accept-new agent@agent-007 `"$label`""
+        $sshProc = Start-Process -FilePath $sshExe -ArgumentList $sshArgs -RedirectStandardInput $tarFile `
+            -NoNewWindow -Wait -PassThru
+        if ($sshProc.ExitCode -ne 0) { throw "Staging deploy failed (exit code $($sshProc.ExitCode)). See the output above from agent-007." }
+    } finally {
+        Remove-Item -Force $tarFile -ErrorAction SilentlyContinue
+    }
+    $stageSw.Stop()
+    Write-Host ("    Staging updated in {0:F1}s: https://alternate-realm-run.joshmccabe.dev" -f $stageSw.Elapsed.TotalSeconds) -ForegroundColor Green
 }
 
 # 4. Optional direct deploy of WebGL build to gh-pages (triggers ~12s GitHub Pages deploy workflow)
