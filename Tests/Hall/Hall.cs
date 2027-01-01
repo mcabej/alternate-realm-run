@@ -77,7 +77,10 @@ static class HallTest
             string what = $"{piece.Name}: the {i.GetType().Name} at {i.D - Start:0.#}";
             if (i.D < Start || i.D + i.Len > run.End)
                 Wrong($"{what} is outside the piece, which is {piece.Length} long");
-            if (Math.Abs(i.X) > Tuning.HalfWidth || i is Span s && (s.From >= s.To || s.From < -Tuning.HalfWidth || s.To > Tuning.HalfWidth))
+            if (
+                Math.Abs(i.X) > Tuning.HalfWidth
+                || i is Span s && (s.From >= s.To || s.From < -Tuning.HalfWidth || s.To > Tuning.HalfWidth)
+            )
                 Wrong($"{what} sticks out of the hall");
         }
         foreach (var (d, len) in run.Pits.Select(p => (p.D, p.Len)).Concat(run.Decks.Select(k => (k.D, k.Len))))

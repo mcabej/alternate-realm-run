@@ -1,6 +1,6 @@
 # Checks
 
-`Tests/check.sh` runs six checks side by side and says which failed: the five below, and that the C# is formatted. `Tests/check.sh save sound` runs only those. GitHub runs all six on every pull request too. They need .NET 8, and the last one also Node. None needs Unity, so they run on any machine.
+`Tests/check.sh` runs seven checks side by side and says which failed: the six below, and that the C# is formatted. `Tests/check.sh save sound` runs only those. GitHub runs all seven on every pull request too. They need .NET 8, and the last one also Node. None needs Unity, so they run on any machine.
 
 To format the C#: `dotnet tool restore` once, then `dotnet csharpier format Assets Tests Prototype/parity`.
 
@@ -8,9 +8,13 @@ To format the C#: `dotnet tool restore` once, then `dotnet csharpier format Asse
 
 `dotnet run -c Release` in `Tests/Save` opens old and damaged saves, buys things, puts the clock back and plays real gates, and fails if anything is lost or counted twice. Run it after changing `SaveData.cs` or anything in `Core/Home`.
 
+## The halls
+
+`dotnet run -c Release` in `Tests/Hall` has a good made-up player run through every piece by itself, and fails if a piece does not fit, hurts them too often, or has something in it that nobody has drawn. Put names after it to play only those pieces. Run it after changing anything in `Core/Hall`. `docs/HALLS.md` says how to add to them.
+
 ## The difficulty
 
-`dotnet run -c Release` in `Tests/Gates` has made-up players run whole gates, at level 1 and at the level each gate is meant for, and prints how often they win and where they get hurt. `dotnet run -c Release career` has them start from nothing, to see how long the climb takes. Run both after changing `Tuning.Gates.cs`, `Piece.cs`, `Run.Hall.cs` or `Hunter.cs`.
+`dotnet run -c Release` in `Tests/Gates` has made-up players run whole gates, at level 1 and at the level each gate is meant for, and prints how often they win and where they get hurt. `dotnet run -c Release career` has them start from nothing, to see how long the climb takes. Run both after changing `Tuning.Gates.cs`, `Run.Hall.cs`, `Hunter.cs` or anything in `Core/Hall`.
 
 ## The boss fights
 
@@ -19,6 +23,10 @@ To format the C#: `dotnet tool restore` once, then `dotnet csharpier format Asse
 ## The sound
 
 `dotnet run -c Release` in `Tests/Sound` has made-up players play whole runs while the sound listens, and fails if a file is missing or a swing does not peak as its blow lands. Run it after changing `Core/Sound` or the sound files. `docs/AUDIO.md` says how to turn a run into a WAV.
+
+## Is it still the same game?
+
+`Tests/same.sh [commit]` is for a change that should only tidy up. It plays 28 gates in your copy and in an older one (`origin/master` if you name none) and says where the rules, the picture, the sound or the words first differ. It is not one of the seven, because most changes are meant to change something.
 
 ## Against the prototype
 

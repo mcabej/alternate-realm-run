@@ -3,6 +3,7 @@
 - Before changing anything that moves, read `docs/ANIMATION.md` and hold to it. People move by real clips on a Humanoid; never pose them with typed-in numbers. Look at the result frame by frame before calling it done.
 - Before changing the design, read `docs/GAME-DIRECTION.md` and the files in `docs/decisions` about that subject. Write new decisions and verdicts there, one file for each subject.
 - Several agents work on this at once. `docs/PARALLEL.md` says who owns which files. Stay in yours, and keep pull requests small.
+- To add an enemy, a trap or a piece of hall, follow `docs/HALLS.md`. Each has a file of its own.
 - After changing `Core`, run `Tests/check.sh` (`docs/CHECKS.md`). Before committing C#, run `dotnet csharpier format Assets Tests Prototype/parity`.
 - One subject to a file, named after the class and the subject (`Run.Fight.cs`). Start a new file rather than growing a big one, and give it a `.meta`.
 - New art, sound or clips need a licence that allows a game that is sold, and a row in `Assets/RealmRun/Resources/Credits.md`.
