@@ -6,6 +6,7 @@ namespace RealmRun
         // the blow he is busy with, and which side it comes from: 1 his right, -1 his left
         public Blow Blow;
         public Swing Swing = Swings.SlashRight;
+        public BlowKind Met; // the one you parried last
         public int Hand = 1;
         public double Winding,
             Face,

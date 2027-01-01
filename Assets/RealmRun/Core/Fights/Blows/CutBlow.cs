@@ -8,6 +8,8 @@ namespace RealmRun
 
         public override double Commits => 0.16;
 
+        internal override BlowLook Look { get; } = new CutLook();
+
         internal override bool Harm(Health health, Runner you) => health.Hurt("You were cut. Tap just as the blow lands to parry it.");
     }
 }

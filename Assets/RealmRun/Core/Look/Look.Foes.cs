@@ -34,7 +34,7 @@ namespace RealmRun
                     continue;
                 last = b;
                 nth = j;
-                left = b.Far && b.Kind != BlowKind.Slam ? t - WaveTime : t;
+                left = b.IsWave ? t - WaveTime : t;
                 if (left > -LateBy)
                     return b;
             }
@@ -46,6 +46,7 @@ namespace RealmRun
         // returned: you sent his wave back, so no blades met. blocker: who has just knocked your cut aside
         Vec clashAt;
         int clashHand = 1;
+        BlowKind met; // what you have just parried
         bool clean,
             returned;
         Foe blocker;
@@ -78,6 +79,7 @@ namespace RealmRun
                 o.Clash = 0;
                 o.Rang = false;
                 o.Clean = clean;
+                o.Met = met;
                 o.Reel = o.After = o.Struck = 0;
                 m.Start(Act.Clash);
             }
@@ -96,16 +98,16 @@ namespace RealmRun
             if (warn != null && warn.Far)
             {
                 int j = a.Index;
-                while (j < a.Blows.Count - 1 && warn.Kind != BlowKind.Slam && warnLeft < WaveTime - 0.12)
+                while (j < a.Blows.Count - 1 && warn.IsWave && warnLeft < WaveTime - 0.12)
                 {
                     warn = a.Blows[++j];
                     warnLeft += warn.After;
                 }
-                if (warn.Kind != BlowKind.Slam)
+                if (warn.IsWave)
                     warnLeft -= WaveTime;
             }
             bool broken = f?.Combo != null && f.Combo.Foe == e,
-                red = warn != null && warn.Kind != BlowKind.Cut,
+                red = warn != null && warn.Kind.Red,
                 isOpen = !broken && e.Open > 0,
                 front = f == null || f.Front == e;
             double warnGo = warn != null && warnLeft < lead ? Math.Pow(1 - Math.Max(0, warnLeft) / lead, 2.2) : 0;
@@ -154,7 +156,7 @@ namespace RealmRun
             {
                 if (m.At > 1.2)
                 {
-                    o.After = o.Blow.Kind == BlowKind.Slam ? 0.34 : 0.2;
+                    o.After = o.Blow.Kind.Look.Stays;
                     m.Act = Act.Follow;
                 }
             }
@@ -178,7 +180,7 @@ namespace RealmRun
                 bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow || act == Act.Clash; // the same clip goes on
                 if (blow != null && blow != o.Blow)
                 {
-                    o.Swing = body.SwingOf(blow.Kind, nth, blow.Far);
+                    o.Swing = body.SwingOf(blow.Kind, nth, blow.Leaps);
                     o.Hand = o.Swing.From;
                     o.Blow = blow;
                 }
@@ -282,11 +284,11 @@ namespace RealmRun
             Pen.Home();
             var tip = who.Body.Apply(-o.Swing.Point.X, o.Swing.Point.Y, o.Swing.Point.Z);
             bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3;
-            body.Streak(who, o, cuts, red: o.Blow != null && o.Blow.Kind != BlowKind.Cut);
+            body.Streak(who, o, cuts, red: o.Blow != null && o.Blow.Kind.Red);
             if (act == Act.Clash && !o.Rang && o.Clash >= Snap - 0.002)
             {
                 o.Rang = true;
-                Ring(o.Clean, 0);
+                o.Met.Look.Meet(this, o.Clean);
             }
             if (warn != null && !red && s.Gate.Glint && warnLeft < lead + 0.02 && warnLeft > lead - 0.11 && o.Clash < 0)
                 Pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.12, 1.1, 1.1, 1, 0, 0, 0, 0xffffff, 1);
@@ -318,9 +320,9 @@ namespace RealmRun
                 Bar(Palette.Red, px, top - 0.19, pd, 0.07, e.Hp / e.MaxHp);
             }
             if (now != null && now.Far)
-                DrawWaves(a, d);
-            else if (red)
-                DrawWarning(a, warn, d, warnLeft < lead, warnGo);
+                DrawComing(a, d);
+            else if (now != null)
+                now.Kind.Look.Warn(this, a, d, warnGo);
             if (broken)
                 DrawBeat(s, f.Combo, px, body.Middle * k, pd);
         }

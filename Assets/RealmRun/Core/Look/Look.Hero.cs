@@ -78,7 +78,7 @@ namespace RealmRun
                 m.Close = 0.4;
                 m.Foe = s.Fight.Lunge.Foe;
             }
-            bool red = fight && s.Fight.Attack != null && s.Fight.Attack.Now.Kind != BlowKind.Cut,
+            bool red = fight && s.Fight.Attack != null && s.Fight.Attack.Now.Kind.Red,
                 close = fight && m.Close > 0 && m.Foe != null && !red && Math.Abs(s.You.TargetX - s.You.X) < 0.3;
             double gx = close ? Clamp((m.Foe.X - s.You.X) * 0.72, -2.2, 2.2) : 0,
                 gz = close ? Math.Max(0, m.Foe.Z - 0.7 - m.Foe.Size * 0.6) : 0,

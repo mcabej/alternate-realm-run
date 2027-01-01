@@ -10,7 +10,7 @@ namespace RealmRun
         // ---------- The moment two blades meet ----------
         double sparkAlong; // how fast it goes down the hall, to keep up with you on the run
 
-        void Ring(bool good, double along)
+        internal void Ring(bool good, double along)
         {
             sparkOn = true;
             sparkAge = 0;
@@ -71,80 +71,29 @@ namespace RealmRun
             Pen.Put(Parts.Bar, x, y, -d + 0.03, w + 0.06, h + 0.06, 1, 0, 0, 0, color, Clamp(part, 0, 1));
         }
 
-        // Red blows show where they will pass, pale first and then red
-        static double HeightOf(BlowKind k) =>
-            k == BlowKind.Low ? 0.28
-            : k == BlowKind.Cut ? 1.05
-            : 1.62;
+        /// <summary>Metres in front of you that a wave still is, this many seconds before it lands.</summary>
+        internal static double WaveAt(double left) => Lerp(0.75, AwayAt - 1, left / WaveTime);
 
-        void DrawWaves(Attack a, double d)
+        /// <summary>A wave on its way down the hall, once it has left his hands. height: metres off the floor.</summary>
+        internal void Wave(double height, double d, double left, int color)
         {
-            double t = a.Left;
+            if (left < WaveTime)
+                Pen.Put(Parts.Wave, 0, height, -(d + WaveAt(left)), Edges.Room * 2, 1, 1, 0, 0, 0, color, 1);
+        }
+
+        // Everything he sends down the hall in this attack
+        void DrawComing(Attack a, double d)
+        {
+            double left = a.Left;
             for (int j = a.Index; j < a.Blows.Count; j++)
             {
-                var w = a.Blows[j];
                 if (j > a.Index)
-                    t += w.After;
+                    left += a.Blows[j].After;
                 // you have sent that one back
                 if (j == a.Index && a.Parried)
                     continue;
-                if (w.Kind == BlowKind.Slam)
-                {
-                    if (t < 1.25)
-                    {
-                        double g = Clamp(1 - t / 1.25, 0, 1);
-                        Flat(Parts.Strip, a.Aim, 0.05, d + 0.9, 2.1, 3.4, Palette.Pale, 0.7);
-                        Flat(Parts.Strip, a.Aim, 0.065, d + 0.9, 2.1 * g, 3.4 * g, Palette.Red);
-                    }
-                }
-                else if (t < WaveTime)
-                {
-                    double z = Lerp(0.75, AwayAt - 1, t / WaveTime);
-                    Pen.Put(
-                        Parts.Wave,
-                        0,
-                        HeightOf(w.Kind),
-                        -(d + z),
-                        Edges.Room * 2,
-                        1.0,
-                        1,
-                        0,
-                        0,
-                        0,
-                        w.Kind == BlowKind.Cut ? 0xe6f4ff : 0xff2a1c,
-                        1
-                    );
-                    if (w.Kind == BlowKind.Low)
-                        Flat(Parts.Wave, 0, 0.04, d + z, Edges.Room * 2, 1.2, 0xff5a4a, 0.5);
-                }
+                a.Blows[j].Kind.Look.Come(this, a, d, left);
             }
-        }
-
-        void DrawWarning(Attack a, Blow b, double d, bool on, double go)
-        {
-            if (b.Kind == BlowKind.Slam)
-            {
-                double g = Clamp(a.Time / b.After, 0, 1);
-                Flat(Parts.Strip, a.Aim, 0.05, d + 0.4, 1.9, 3.6, Palette.Pale, 0.7);
-                if (g > 0.01)
-                    Flat(Parts.Strip, a.Aim, 0.065, d + 2.2 - 1.8 * g, 1.9, 3.6 * g, Palette.Red);
-                return;
-            }
-            double w = Edges.Room * 2 * (on ? Clamp(go * 1.5 + 0.15, 0, 1) : 1);
-            Pen.Put(
-                Parts.Wave,
-                on ? -Edges.Room + w / 2 : 0,
-                HeightOf(b.Kind),
-                -(d + 0.75),
-                w,
-                on ? 1.1 : 0.34,
-                1,
-                0,
-                0,
-                0,
-                on ? 0xff2a1c : 0xff8a7c,
-                on ? 1 : 0.55
-            );
         }
 
         void Ring(int color, double x, double y, double d, double r, double t) =>

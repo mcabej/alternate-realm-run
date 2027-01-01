@@ -33,6 +33,8 @@ namespace RealmRun
         /// <summary>It gets through to you. False if nothing can hurt you just now.</summary>
         internal abstract bool Harm(Health health, Runner you);
 
+        internal abstract BlowLook Look { get; }
+
         internal bool Beaten(Attack a, Runner you)
         {
             foreach (var answer in answers)

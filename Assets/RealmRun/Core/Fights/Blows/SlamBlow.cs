@@ -9,6 +9,8 @@ namespace RealmRun
         public override double Commits => 0.5;
         public override bool Leaps => true;
 
+        internal override BlowLook Look { get; } = new SlamLook();
+
         internal override bool Harm(Health health, Runner you) => health.Hurt("A slam caught you. Drag off the red floor.");
     }
 }
