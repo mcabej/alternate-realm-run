@@ -10,7 +10,7 @@ namespace RealmRun
         internal abstract void Draw(Cast cast, Pen pen, Run s, Item i);
 
         /// <summary>How he fights if he is a real fighter in a duel, which is then drawn instead. Null if he is not in one.</summary>
-        internal abstract Duellist InDuel(Item i);
+        internal abstract Duellist InDuel(Mob man);
     }
 
     /// <summary>Write one of these for each kind of Item. The same one draws all of them in every run, so whatever it has to remember of one is his Stance in the Cast.</summary>
@@ -21,7 +21,7 @@ namespace RealmRun
 
         internal sealed override void Draw(Cast cast, Pen pen, Run s, Item i) => Draw(cast, pen, s, (T)i);
 
-        internal sealed override Duellist InDuel(Item i) => InDuel((T)i);
+        internal sealed override Duellist InDuel(Mob man) => InDuel((T)(Item)man);
 
         protected abstract void Draw(Cast cast, Pen pen, Run s, T i);
 
