@@ -11,6 +11,7 @@ namespace RealmRun
             public Limb Limb;
             public Vector3 Ball,
                 Heel,
+                Top,
                 Was,
                 Held,
                 Off;
@@ -20,9 +21,6 @@ namespace RealmRun
                 Late;
         }
 
-        // ---------- 3. Feet ----------
-        // The ball of a foot that is down stays where it is while he turns, leans, is pushed or lifts his heel. When it has fallen too far behind he takes
-        // a step, one foot at a time
         void Stand(Leg l, Leg other, Person f, float floor)
         {
             bool runs = f.Move == Clips.Run;
@@ -39,7 +37,7 @@ namespace RealmRun
                 l.Was = foot - root.position;
                 return;
             }
-            if (!f.Planted && !runs)
+            if (!f.Planted && !runs) // off the floor, into a jump or a slide: from where his foot was, not straight to where the clip has it
             {
                 l.On = false;
                 l.Go = 0;
@@ -50,7 +48,9 @@ namespace RealmRun
                 float speed = beat > 0 ? Vector3.ProjectOnPlane(own - l.Was, Vector3.up).magnitude / beat : 0;
                 if (beat > 0 || Fresh)
                 {
-                    l.Down = ankle.y + (float)f.Sink * size + low < floor + (runs ? 0.03f : 0.05f) * size && (runs || speed < 1.6f * size);
+                    l.Down =
+                        ankle.y + (float)f.Sink * size + low < floor + (runs ? 0.03f : 0.05f) * size
+                        && (runs ? Clips.RunsOn(l == legL, f.At) : speed < 1.6f * size);
                     l.Was = own;
                 }
                 bool down = l.Down;
@@ -62,7 +62,8 @@ namespace RealmRun
                 }
                 float far = Vector3.ProjectOnPlane(l.Held - foot, Vector3.up).magnitude;
                 l.Late = l.On && !runs && far > 0.05f * size ? l.Late + beat : 0;
-                if (l.On && (!down || (far > limit || l.Late > 0.22f) && (other.Go < 0.3f || far > limit * 2.4f)))
+                bool behind = runs && Vector3.Dot(l.Held - l.Limb.A.position, root.forward) < -0.62f * size; // on the run a foot that is this far back has left the floor, whatever a blend out of a jump makes of it
+                if (l.On && (behind || !down || (far > limit || l.Late > 0.22f) && (other.Go < 0.3f || far > limit * 2.4f)))
                 {
                     l.On = false;
                     l.Off = l.Held - foot;
@@ -83,7 +84,7 @@ namespace RealmRun
                     if (down && !runs)
                         foot.y += Mathf.Sin(l.Go * Mathf.PI) * Mathf.Min(0.13f * size, l.Off.magnitude * 0.45f);
                 }
-                if (!l.On && (l.Go <= 0 || runs) && down)
+                if (!l.On && (l.Go <= 0 || runs) && down && !(runs && Vector3.Dot(foot - l.Limb.A.position, root.forward) < -0.3f * size))
                 {
                     l.On = true;
                     l.Held = foot;
@@ -93,6 +94,25 @@ namespace RealmRun
             to.y = Mathf.Max(to.y, floor - low);
             if ((to - ankle).sqrMagnitude > 1e-6f)
                 Reach(l.Limb, to);
+            for (int i = 0; i < 2; i++) // a shin leans only so far over a foot. After that the heel comes up, and he stands on the ball of it
+            {
+                var sole = l.Limb.C;
+                Vector3 toes = sole.rotation * (l.Ball - l.Heel).normalized,
+                    shin = (l.Limb.B.position - sole.position).normalized;
+                float over = 90 - Vector3.Angle(toes, shin) - 35;
+                if (over <= 0)
+                    break;
+                Vector3 stays = sole.position + sole.rotation * l.Ball * size;
+                sole.rotation = Quaternion.AngleAxis(-over, Vector3.Cross(toes, shin).normalized) * sole.rotation;
+                Reach(l.Limb, stays - sole.rotation * l.Ball * size);
+            }
+            Vector3 on = l.Limb.C.position + l.Limb.C.rotation * l.Ball * size;
+            Ankle(l);
+            for (int i = 0; l.On && i < 2; i++) // he turns on the ball of it, and then his shin stands otherwise
+            {
+                Reach(l.Limb, on - l.Limb.C.rotation * l.Ball * size);
+                Ankle(l);
+            }
         }
     }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RealmRun
 {
     /// <summary>What Core hands over, as Unity has it. Core's Z points at the camera and Unity's points away, so Z is flipped here.</summary>
-    static class ToUnity
+    public static class ToUnity
     {
         public static Color Color(int hex) => new Color((hex >> 16 & 255) / 255f, (hex >> 8 & 255) / 255f, (hex & 255) / 255f);
 

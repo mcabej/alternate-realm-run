@@ -55,12 +55,18 @@ jobs:
           key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-WebGL-
 
+      # As build.ps1 does: the line-up is only tried out on staging (docs/decisions/2027-01-01-main-character.md)
+      - name: Leave the line-up out
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publish_live }}
+        run: rm -rf Assets/RealmRun/Resources/{Models,Textures,Icons}/Cast{,.meta}
+
       - uses: game-ci/unity-builder@v6
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           targetPlatform: WebGL
+          allowDirtyBuild: true # without the line-up it is not what was checked out
           buildMethod: RealmRun.FastBuild.BuildWebGL
           customParameters: >-
             ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.release_lto) && '-releaseLto' || '' }}
@@ -134,12 +140,17 @@ jobs:
           key: Gradle-Android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json') }}
           restore-keys: Gradle-Android-
 
+      # As build.ps1 does: the line-up is only tried out on staging (docs/decisions/2027-01-01-main-character.md)
+      - name: Leave the line-up out
+        run: rm -rf Assets/RealmRun/Resources/{Models,Textures,Icons}/Cast{,.meta}
+
       - uses: game-ci/unity-builder@v6
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           targetPlatform: Android
+          allowDirtyBuild: true # without the line-up it is not what was checked out
           androidExportType: androidPackage
           buildMethod: RealmRun.FastBuild.BuildAndroid
           customParameters: -gradleCache /github/workspace/.gradle

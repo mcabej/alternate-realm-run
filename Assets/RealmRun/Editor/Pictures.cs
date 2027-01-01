@@ -20,6 +20,8 @@ namespace RealmRun
             Face("Hero", 0.52f, -24);
             foreach (string king in Realms.All.Select(r => r.Kit.King(0, 0, 1).Face).Distinct())
                 Face(king, 0.56f, 24);
+            foreach (var one in LineUp.All)
+                Face(one.Name, 0.50f, -24);
             Letters();
             AssetDatabase.Refresh();
         }
@@ -163,20 +165,22 @@ namespace RealmRun
             return points.ToArray();
         }
 
-        static void Face(string role, float high, float side)
+        // who: the file in Models, and in Textures
+        static void Face(string who, float high, float side)
         {
-            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role));
+            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + who));
             var skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
-            skin.sharedMaterial = Dress(role, 0, Color.white);
+            skin.sharedMaterial = Dress(who, 0, Color.white);
             body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             Transform Bone(string n) => body.GetComponentsInChildren<Transform>().First(t => t.name == n);
             var left = Bone("thighL").position - Bone("thighR").position;
             left.y = 0;
             var ahead = Vector3.Cross(Vector3.up, left.normalized); // the same way Puppet finds it
             var eye = Quaternion.Euler(0, side, 0) * ahead;
+            Directory.CreateDirectory(Folder + "Cast");
             Take(
                 body,
-                role + " face",
+                who + " face",
                 320,
                 320,
                 Bone("head").position + Vector3.up * high * 0.12f + eye * 5,

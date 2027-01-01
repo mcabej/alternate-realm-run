@@ -40,7 +40,7 @@ namespace RealmRun
         public Figure() => Clear();
 
         /// <summary>As if he were new, and about to come into sight.</summary>
-        internal virtual void Clear()
+        public virtual void Clear()
         {
             Who = Role = null;
             Size = 1;
