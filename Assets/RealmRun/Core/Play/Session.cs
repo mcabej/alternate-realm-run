@@ -74,6 +74,10 @@ namespace RealmRun
         public void Keep() => Saved?.Invoke();
 
         bool Playing => Run != null && Run.Active && !Paused;
+
+        /// <summary>What to do about something new, or nothing.</summary>
+        public Hint Hint => hints?.Now;
+        Hints hints;
         public Combo Combo => Run?.Fight?.Combo;
 
         // ---------- Screens ----------
@@ -82,8 +86,7 @@ namespace RealmRun
             Run = run;
             Room = null;
             felled.Clear();
-            told.Clear();
-            Hint = null;
+            hints = new Hints(run, Save, Keep);
             callTime = slow = 0;
             stroke = null;
             finger = null;
@@ -203,11 +206,12 @@ namespace RealmRun
             {
                 if (Playing)
                 {
-                    pace = Teach(dt) * (slow > 0 ? 0.25 : 1);
+                    hints.Pass(dt);
+                    pace = hints.Pace * (slow > 0 ? 0.25 : 1);
                     slow -= dt;
                     Tick(dt);
                     if (Combo != null || NextGate() != null)
-                        Hint = null;
+                        hints.TakeDown();
                 }
                 else if (wait > 0 && (wait -= dt) <= 0)
                     ShowEnd();

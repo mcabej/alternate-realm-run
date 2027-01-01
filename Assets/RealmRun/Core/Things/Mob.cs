@@ -16,6 +16,8 @@ namespace RealmRun
     /// <summary>One of the crowd you cut down on the run. What they all do is in Crowd.cs, and what only his kind does is in his own class.</summary>
     public abstract class Mob : Item
     {
+        static readonly Advice besideHim = new Advice("striker", "Red swing: pass just beside him to cut him", turn: 80);
+
         // Alert: he has seen you. Sprung: he has made his one dodge
         public Mood Mood;
         public bool Alert,
@@ -55,6 +57,10 @@ namespace RealmRun
 
         /// <summary>He has seen you and you are still ahead of him. away: metres until you reach him. soon: seconds.</summary>
         internal abstract void Come(Crowd crowd, double away, double soon, double dt);
+
+        internal override Advice AdviceFor(Run run) => SwingsAt(run.You) ? besideHim : Advice;
+
+        bool SwingsAt(Runner you) => Mood == Mood.Strike && Alert && D > you.D && D - you.D < you.Speed && Math.Abs(X - you.X) < 1.6;
 
         /// <summary>He may be given any Mood, a duel among them, and knows what to do in it.</summary>
         internal virtual bool Moody => false;

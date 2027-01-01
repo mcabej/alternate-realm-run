@@ -7,10 +7,21 @@ namespace RealmRun
         public readonly string Name;
         public readonly string Words;
 
-        public Advice(string name, string words)
+        /// <summary>When more than one thing is new at once, the one with the lowest turn is said first.</summary>
+        public readonly int Turn;
+
+        /// <summary>There is no hurry: it stays up longer, and time does not slow down for it.</summary>
+        public readonly bool Gentle;
+
+        /// <summary>turn: leave it out and it comes after all those that have one, when no fight is on, and not about what is behind you.</summary>
+        public Advice(string name, string words, int turn = int.MaxValue, bool gentle = false)
         {
             Name = name;
             Words = words;
+            Turn = turn;
+            Gentle = gentle;
         }
+
+        internal bool CanWait => Turn == int.MaxValue;
     }
 }
