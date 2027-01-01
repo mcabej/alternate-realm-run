@@ -33,15 +33,20 @@ sealed class PrototypeHall : Realm
         "storm",
     };
 
-    static readonly Kit kit = new Kit
-    {
-        Pieces = pieces.Select(name => StoneHall.Kit.Pieces.Single(p => p.Name == name)).ToArray(),
-        Opening = StoneHall.Kit.Opening,
-        Garrisons = StoneHall.Kit.Garrisons,
-        King = StoneHall.Kit.King,
-        Nastiest = 3,
-        Asleep = true,
-    };
+    static readonly Kit kit = new Kit(
+        pieces: pieces.Select(name => StoneHall.Kit.Pieces.Single(p => p.Name == name)).ToArray(),
+        garrisons: StoneHall.Kit.Garrisons,
+        king: StoneHall.Kit.King,
+        nastiest: 3,
+        opening: StoneHall.Kit.Opening
+    );
 
-    public override Course Lay(Visit visit, Chance chance) => new CourseBuilder(kit, visit, chance).Build();
+    protected override Course Build(Visit visit, Chance chance)
+    {
+        var course = new CourseBuilder(kit, visit, chance).Build();
+        course.Asleep = true;
+        foreach (var mob in course.Items.OfType<Mob>())
+            mob.Mood = Mood.None;
+        return course;
+    }
 }

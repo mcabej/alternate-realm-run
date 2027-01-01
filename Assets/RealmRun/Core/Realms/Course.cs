@@ -19,15 +19,14 @@ namespace RealmRun
         public bool Asleep;
 
         /// <summary>How many of the crowd there are to cut, dead or alive.</summary>
-        public int Crowd { get; private set; }
+        public int Crowd => Items.Count(i => i is Mob);
 
         /// <summary>Puts everything in the order you meet it.</summary>
-        public void Sort()
+        internal void Sort()
         {
             var met = Items.OrderBy(i => i.D).ToList();
             Items.Clear();
             Items.AddRange(met);
-            Crowd = Items.Count(i => i is Mob);
         }
 
         /// <summary>How high the floor is at a spot, or Bottomless over a pit.</summary>

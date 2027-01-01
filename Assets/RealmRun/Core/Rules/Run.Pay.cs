@@ -8,7 +8,7 @@ namespace RealmRun
     {
         // ---------- Pay: up to what the gate is worth, for cutting the crowd, answering blows and staying unhurt ----------
         double Score =>
-            40 * Math.Min(1, Cuts / (Course.Crowd * 0.65))
+            40 * Math.Min(1, Cuts / Math.Max(1, Course.Crowd * 0.65))
             + 35 * (Blows > 0 ? (double)Answered / Blows : 1)
             + 25 * Math.Max(0, 1 - Hits / 4.0);
 

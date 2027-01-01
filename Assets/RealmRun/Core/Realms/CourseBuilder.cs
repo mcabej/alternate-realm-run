@@ -36,7 +36,6 @@ namespace RealmRun
 
         public Course Build()
         {
-            course.Asleep = kit.Asleep;
             for (int stretch = 0; stretch < Stretches; stretch++)
             {
                 double level = Math.Min(kit.Nastiest, LevelOf(gate, stretch) + Deeper);
@@ -50,7 +49,6 @@ namespace RealmRun
                 if (stretch < Stretches - 1)
                     AddPowers();
             }
-            course.Sort();
             return course;
         }
 
@@ -81,9 +79,8 @@ namespace RealmRun
             double size = duel ? DuelSize(gate) : 1;
             int before = course.Items.Count;
             piece.Make(new Layer(course, chance, chance.Next() < 0.5, at, size));
-            if (!kit.Asleep)
-                foreach (var mob in course.Items.Skip(before).OfType<Mob>())
-                    tempers.Give(mob, visit.Easiest && stretch == 0 && n == 0 ? 0 : level, duel);
+            foreach (var mob in course.Items.Skip(before).OfType<Mob>())
+                tempers.Give(mob, visit.Easiest && stretch == 0 && n == 0 ? 0 : level, duel);
             at += piece.Length * size + Gap * gate.Room * (gate.Speed / 16);
         }
 

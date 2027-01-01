@@ -14,7 +14,7 @@ sealed class OnePiece : Realm
         this.mirrored = mirrored;
     }
 
-    public override Course Lay(Visit visit, Chance chance)
+    protected override Course Build(Visit visit, Chance chance)
     {
         bool duel = StoneHall.Kit.Duels.Contains(piece);
         double size = duel ? CourseBuilder.DuelSize(visit.Gate) : 1;
@@ -23,7 +23,6 @@ sealed class OnePiece : Realm
         piece.Make(new Layer(course, chance, mirrored, Start, size));
         foreach (var mob in course.Items.OfType<Mob>())
             tempers.Give(mob, visit.Gate.Level + 1, duel);
-        course.Sort();
         return course;
     }
 }
