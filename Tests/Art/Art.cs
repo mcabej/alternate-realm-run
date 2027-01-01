@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -10,7 +11,7 @@ using RealmRun;
 
 /// <summary>
 /// Every part, everybody and every clip the code names is there to be drawn: the mesh in its file, the picture in Textures, the take as long
-/// as the code says, and the part or the person in a list that is got ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, nothing may be drawn that was not ready, and every swing is thrown by somebody. Unity would only
+/// as the code says and measured in the model that is there now, and the part or the person in a list that is got ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, nothing may be drawn that was not ready, and every swing is thrown by somebody. Unity would only
 /// say so once somebody sees the gap. What others made is credited, under a licence that allows a game that is sold.
 /// dotnet run -c Release
 /// </summary>
@@ -67,6 +68,7 @@ static class ArtTest
             }
         foreach (var (name, clip) in Named<Clip>())
             There(name, clip);
+        Measured();
         foreach (var realm in Realms.All)
         {
             Parallel.For(0, Tuning.Gates.Length, tier => Play(realm, realm, tier, $"gate {Tuning.Gates[tier].Name}"));
@@ -192,6 +194,19 @@ static class ArtTest
             Wrong($"there is no take called {take} in {clip.File}.fbx for {name}");
         else if (Math.Abs(length - clip.Length) > 0.001)
             Wrong($"{name} says it takes {clip.Length} seconds, and {take} takes {length:0.000}");
+    }
+
+    // Art/clips.py writes down which file it measured
+    static void Measured()
+    {
+        foreach (var type in typeof(Clip).Assembly.GetTypes())
+            if (type.GetField("Measured", BindingFlags.Static | BindingFlags.Public)?.GetValue(null) is string print)
+            {
+                string model = (string)type.GetField("File").GetValue(null);
+                byte[] bytes = File.ReadAllBytes(Path.Combine(resources, model + ".fbx"));
+                if (Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() != print)
+                    Wrong($"{model}.fbx has changed since its clips were measured: run Art/clips.py again");
+            }
     }
 
     static void There(string list, Part part)

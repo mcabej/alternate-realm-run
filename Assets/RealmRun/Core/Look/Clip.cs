@@ -1,3 +1,5 @@
+using System;
+
 namespace RealmRun
 {
     /// <summary>A recorded movement.</summary>
@@ -12,11 +14,26 @@ namespace RealmRun
         /// <summary>That file, in Resources. Anything but a person has its clips in the file of its model.</summary>
         public readonly string File;
 
-        public Clip(string take, double length, string file = "Moves/Moves")
+        const double frames = 24; // a second
+        readonly double[] paws;
+
+        /// <summary>paws: for every frame of it, how far the lowest of its paws is off the floor. People need none: their feet are planted.</summary>
+        public Clip(string take, double length, string file = "Moves/Moves", double[] paws = null)
         {
+            this.paws = paws;
             Take = take;
             Length = length;
             File = file;
+        }
+
+        /// <summary>How far the lowest of its paws is off the floor so many seconds into it: metres, as it was modelled.</summary>
+        public double Paws(double at)
+        {
+            if (paws == null)
+                throw new InvalidOperationException($"Nobody has measured the paws in {this}: see Art/clips.py");
+            double frame = Maths.Clamp(at * frames, 0, paws.Length - 1);
+            int last = Math.Min((int)frame, paws.Length - 2);
+            return Maths.Lerp(paws[last], paws[last + 1], frame - last);
         }
 
         public override string ToString() => Take;
