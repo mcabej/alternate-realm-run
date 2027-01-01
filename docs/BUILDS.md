@@ -15,7 +15,7 @@ For fast local builds (about 30 seconds warm) using your installed Unity editor,
 
 ## The dev menu
 
-Staging, and the game in the Unity editor, has a small DEV button. It goes straight to any gate, fight or stage of the king, and has switches for never dying, weak or peaceful enemies, slow motion, stepping frame by frame, the old light, hiding everything on the screen and measuring the speed. It is all in `Game/Dev.cs`, which live leaves out. It keeps a save of its own, so cheating never touches real progress.
+Staging, and the game in the Unity editor, has a small DEV button. It goes straight to any gate, fight or stage of the king, and has switches for never dying, weak or peaceful enemies, slow motion, stepping frame by frame, the old light, hiding everything on the screen and measuring the speed. It is all in `Game/Dev`, one file for each part, which live leaves out. It keeps a save of its own, so cheating never touches real progress.
 
 ## On GitHub
 

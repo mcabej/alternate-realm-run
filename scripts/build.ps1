@@ -2,7 +2,8 @@
 .SYNOPSIS
   Fast incremental local Unity build & optional deploy for Alternate Realm Run.
   -Staging puts the build on the playtest site (apps box, https://alternate-realm-run.joshmccabe.dev) from any
-  branch, even with uncommitted changes. -Deploy promotes a build of origin/master to live (GitHub Pages).
+  branch, even with uncommitted changes. With -NoUpload it only builds, dev menu and all, so you can look at it
+  yourself without replacing what somebody is playing there. -Deploy promotes a build of origin/master to live (GitHub Pages).
 
 .DESCRIPTION
   Mirrors Assets/, Packages/, and ProjectSettings/ into a persistent per-platform
@@ -15,6 +16,7 @@
 .EXAMPLE
   .\scripts\build.ps1 web
   .\scripts\build.ps1 web -Staging
+  .\scripts\build.ps1 web -Staging -NoUpload -OutDir C:\somewhere
   .\scripts\build.ps1 web -Deploy
   .\scripts\build.ps1 web -Deploy -Preview
   .\scripts\build.ps1 web -Release -Deploy
@@ -28,6 +30,7 @@ param(
 
     [switch]$Deploy,
     [switch]$Staging,
+    [switch]$NoUpload,
     [switch]$Preview,
     [switch]$Release,
     [switch]$Development,
@@ -64,10 +67,12 @@ if ($Staging) {
     if (-not $isWeb) { throw "-Staging is only supported for the 'web' target." }
     if ($Deploy) { throw "Use -Staging or -Deploy, not both: staging builds carry developer tooling that must not go live." }
     $stagingKey = Join-Path $env:USERPROFILE ".ssh\realmrun-staging"
-    if (-not (Test-Path $stagingKey)) {
+    if (-not $NoUpload -and -not (Test-Path $stagingKey)) {
         throw "Staging key not found at $stagingKey. It is authorised on agent-007 to run only app-receive; see docs/BUILDS.md."
     }
 }
+
+if ($NoUpload -and $Deploy) { throw "Use -Deploy or -NoUpload, not both." }
 
 # 1b. Fail fast before building if -Deploy would put gh-pages out of sync with origin/master
 if ($Deploy) {
@@ -189,7 +194,7 @@ if ($OutDir) {
 }
 
 # 4a. Optional push to staging: the apps box via agent-007, through a key that can only run app-receive
-if ($Staging) {
+if ($Staging -and -not $NoUpload) {
     $stageSw = [System.Diagnostics.Stopwatch]::StartNew()
     if (-not (Test-Path (Join-Path $buildOutput "index.html"))) {
         throw "Expected WebGL build output at $buildOutput\index.html"
