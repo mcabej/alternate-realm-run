@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using static RealmRun.FightTuning;
-using static RealmRun.Maths;
 using static RealmRun.Tuning;
 
 namespace RealmRun
