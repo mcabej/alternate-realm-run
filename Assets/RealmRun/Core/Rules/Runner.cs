@@ -158,9 +158,13 @@ namespace RealmRun
             moment.Say(EventKind.Jump);
         }
 
+        /// <summary>How high the floor is under you, or so many metres ahead. Beside a wall there is a foothold over any pit.</summary>
+        internal double FloorUnder(Course course, double ahead = 0) =>
+            walled ? course.FloorAt(X, D + ahead) : course.FloorWithin(X, D + ahead);
+
         void Fall(Course course, double dt)
         {
-            double floor = walled ? course.FloorAt(X, D) : course.FloorWithin(X, D); // beside a wall there is a foothold over any pit
+            double floor = FloorUnder(course);
             UpSpeed -= (UpSpeed > 0 ? Tuning.Rise : Tuning.Fall) * dt;
             Y += UpSpeed * dt;
             bool near = Grounded && floor > -9 && Y - floor < 0.6 && UpSpeed <= 0; // stay on the floor down a ramp

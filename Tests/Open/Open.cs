@@ -41,6 +41,7 @@ static class OpenTest
             "gull hit you",
             "gull hint",
             "gull cut where the floor changes",
+            "you at the very edge of a gap",
             "king killed in his leap",
             "you fell in a gap",
             "Harpy beaten",
@@ -119,6 +120,7 @@ static class OpenTest
             ears.Plays.Clear();
             ears.Band.Starts.Clear();
             Road(run, happened);
+            Feet(run, look);
             Flying(run, happened, gulls);
             if (session.Hint?.Words == Gull.Warning.Words)
                 findings.Saw("gull hint");
@@ -169,6 +171,16 @@ static class OpenTest
             if (!gap)
                 findings.Wrong("you fell where there is no gap");
         }
+    }
+
+    // The picture has the same floor under you as the rules
+    static void Feet(Run run, Look look)
+    {
+        double floor = run.Course.FloorWithin(run.You.X, run.You.D);
+        foreach (var you in look.Cast.Where(f => f.Role == Roles.Hero && f.Floor != floor))
+            findings.Wrong($"the rules have your floor at {floor:0.0}, and the picture at {you.Floor:0.0}");
+        if (floor == Course.Bottomless && Math.Abs(run.You.X) == Tuning.HalfWidth)
+            findings.Saw("you at the very edge of a gap");
     }
 
     // was: where each gull was a tick ago
