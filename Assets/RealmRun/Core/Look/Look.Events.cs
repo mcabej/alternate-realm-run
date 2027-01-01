@@ -215,7 +215,7 @@ namespace RealmRun
                 case EventKind.Stage:
                     shake = 0.4;
                     punch = 0.15;
-                    var q = s.Fight.Front;
+                    var q = e.Foe;
                     if (q != null)
                     {
                         Dust(q.X, 0, s.You.D + q.Z, 30, 5, -3, 0.2);

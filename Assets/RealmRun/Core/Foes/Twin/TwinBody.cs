@@ -7,6 +7,7 @@ namespace RealmRun
         public override Role Role => Role.Twin;
         protected override Part Right => Part.TwinBlade;
         protected override Part Left => Part.TwinBlade;
+        public override bool Pair => true;
 
         public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
             blow == BlowKind.Low ? Rising

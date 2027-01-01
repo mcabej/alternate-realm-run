@@ -148,13 +148,15 @@ namespace RealmRun
                     Flag = b.Far && b.Kind == BlowKind.Slam,
                 }
             );
-            if (a.Index < a.Blows.Count)
+            bool over = a.Index == a.Blows.Count;
+            if (over || a.Now.Foe != a.Foe)
+                a.Foe.Y = 0;
+            if (!over)
             {
                 a.Foe = a.Now.Foe;
                 return;
             }
             fight.Attack = null;
-            a.Foe.Y = 0;
             fight.Wait = fight.Front.RestAfter(b.Beaten, gate, chance);
         }
     }

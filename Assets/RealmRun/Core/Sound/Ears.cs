@@ -160,7 +160,7 @@ namespace RealmRun
                     if (f.Done == 0)
                     {
                         Watch(f, dt);
-                        Walk(f);
+                        Move(f);
                     }
                 }
             }
@@ -171,11 +171,19 @@ namespace RealmRun
             Conduct(run, f, going, now, dt, ready);
         }
 
-        void Walk(Fight f)
+        void Move(Fight f)
         {
             var foe = f.Front;
-            if (foe == null || foe.Dead || !foe.Voice.Treads)
+            if (foe == null || foe.Dead)
                 return;
+            if (foe.Voice.Treads)
+                Tread(foe);
+            if (f.Attack == null || f.Attack.Left > 1.2)
+                foe.Voice.Breathes(this, foe.X);
+        }
+
+        void Tread(Foe foe)
+        {
             if (foe.Y < 0.05 && foe.Thrown <= 0)
                 walked += Math.Min(0.5, Math.Abs(foe.X - wasX) + Math.Abs(foe.Z - wasZ));
             wasX = foe.X;
@@ -185,8 +193,6 @@ namespace RealmRun
                 walked = 0;
                 foe.Voice.Steps(this, foe.X);
             }
-            if (f.Attack == null || f.Attack.Left > 1.2)
-                foe.Voice.Breathes(this, foe.X);
         }
     }
 }

@@ -67,7 +67,7 @@ namespace RealmRun
             if (b.Kind == BlowKind.Slam && !threat.Landed && left < dt)
             {
                 threat.Landed = true;
-                Say(leap ? Cue.KingLand : Cue.Slam, 0, x, delay: Math.Max(0, left));
+                Say(leap ? b.Foe.Voice.Landing : Cue.Slam, 0, x, delay: Math.Max(0, left));
             }
         }
 

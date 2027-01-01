@@ -68,14 +68,15 @@ namespace RealmRun
 
                 // The fights
                 case EventKind.Fight:
-                    if (!e.Flag)
-                        Say(Cue.Fight);
+                    if (f.Boss != null && f.Boss.Voice.Comes(this))
+                        break;
+                    Say(Cue.Fight);
                     foreach (var foe in f.Foes)
-                        if (foe.Voice.Comes(this))
+                        if (foe != f.Boss && foe.Voice.Comes(this))
                             break;
                     break;
                 case EventKind.Join:
-                    Say(Cue.MinionHiss, -4);
+                    e.Foe.Voice.Joins(this);
                     break;
                 case EventKind.Hit:
                     Say(Swing, -5, e.X);

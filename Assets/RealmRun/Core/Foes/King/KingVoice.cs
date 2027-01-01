@@ -5,6 +5,7 @@ namespace RealmRun
         public override Cue Swing => Cue.WindKing;
         protected override Cue Effort => Cue.KingEffort;
         protected override double Often => 0.75;
+        public override Cue Landing => Cue.KingLand;
         public override bool Treads => true;
 
         public override bool Comes(Ears ears)
@@ -15,10 +16,10 @@ namespace RealmRun
         }
 
         // One throat: no grunt over a cry, and nothing over a roar
-        public override void Strains(Ears ears, double x, double less)
+        public override void Strains(Ears ears, double x, double share)
         {
             if (!ears.Lately(Cue.KingRoar, 1) && !ears.Lately(Cue.KingHurt, 0.5))
-                base.Strains(ears, x, less);
+                base.Strains(ears, x, share);
         }
 
         public override void Hurts(Ears ears, double x, double louder)

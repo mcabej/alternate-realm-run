@@ -8,7 +8,7 @@ namespace RealmRun
         protected virtual Part Left => Part.None;
 
         /// <summary>A weapon in each hand.</summary>
-        public bool Pair => Left != Part.None;
+        public virtual bool Pair => false;
         public virtual Downfall Downfall => Downfall.Flat;
 
         /// <summary>What he throws this blow with. nth: how many blows of this attack came before. leaps: he comes down from far away with it.</summary>

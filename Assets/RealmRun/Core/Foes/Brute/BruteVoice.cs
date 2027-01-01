@@ -14,10 +14,10 @@ namespace RealmRun
         }
 
         // One throat: no grunt over a cry
-        public override void Strains(Ears ears, double x, double less)
+        public override void Strains(Ears ears, double x, double share)
         {
             if (!ears.Lately(Cue.BruteHurt, 0.5))
-                base.Strains(ears, x, less);
+                base.Strains(ears, x, share);
         }
 
         public override void Hurts(Ears ears, double x, double louder) => ears.Say(Cue.BruteHurt, louder, x);
