@@ -10,7 +10,7 @@ namespace RealmRun
             if (man.Charge > 0)
             {
                 pen.Home();
-                double from = Math.Max(s.D - 1, 0),
+                double from = Math.Max(s.You.D - 1, 0),
                     len = man.D - from;
                 if (len > 0)
                 {

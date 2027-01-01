@@ -211,7 +211,7 @@ namespace RealmRun
             else
             {
                 Demo.Time += dt;
-                Demo.D = 20 + Demo.Time * 3 % 260;
+                Demo.You.D = 20 + Demo.Time * 3 % 260;
                 Demo.First = 0;
             }
             red = Math.Max(0, red - dt);
@@ -290,7 +290,8 @@ namespace RealmRun
         public PowerGate NextGate() =>
             Run == null || Run.Fight != null
                 ? null
-                : (PowerGate)Run.Course.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.D < Run.Speed * 2.6 && i.D > Run.D);
+                : (PowerGate)
+                    Run.Course.Items.Find(i => i is PowerGate && !i.Done && i.D - Run.You.D < Run.You.Speed * 2.6 && i.D > Run.You.D);
 
         public Power PowerOn(int side, PowerGate gate) =>
             ((PowerGate)Run.Course.Items.Find(i => i is PowerGate g && g.D == gate.D && g.Side == side)).Power;

@@ -42,8 +42,8 @@ namespace RealmRun
 
         void Hall(Run s)
         {
-            double a = s.D - Behind,
-                b = s.D + ViewDistance,
+            double a = s.You.D - Behind,
+                b = s.You.D + ViewDistance,
                 middle = -(a + b) / 2,
                 all = b - a;
             joins.Clear();

@@ -15,21 +15,21 @@ namespace RealmRun
         {
             if (away > 1.4 || away < -0.6)
                 return;
-            double up = run.Y - Y;
+            double up = run.You.Y - Y;
             if (Math.Abs(up) > 2.2)
                 return;
-            if (gap < 1.15 && (run.Smashes || run.SlideLeft > 0 && up < 0.8 || up > 0.75 && run.UpSpeed < 0))
+            if (gap < 1.15 && (run.Gear.Smashes || run.You.SlideLeft > 0 && up < 0.8 || up > 0.75 && run.You.UpSpeed < 0))
             {
                 run.Cut(this);
                 if (up > 0.75)
-                    run.Bounce();
+                    run.You.Bounce();
             }
             else if (gap < 0.85 && away < 0.7 && up < 1.3 && run.Hurt("You ran into a shield. Slide under it or jump on it."))
                 Done = true;
         }
 
-        internal override bool Busy(Run run, double from, double to) => base.Busy(run, from, to) && Math.Abs(X - run.X) < 1.8;
+        internal override bool Busy(Run run, double from, double to) => base.Busy(run, from, to) && Math.Abs(X - run.You.X) < 1.8;
 
-        internal override bool Faces(Run run) => Math.Abs(X - run.X) < 1.6 && !run.Smashes;
+        internal override bool Faces(Run run) => Math.Abs(X - run.You.X) < 1.6 && !run.Gear.Smashes;
     }
 }

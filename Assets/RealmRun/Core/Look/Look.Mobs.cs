@@ -58,7 +58,7 @@ namespace RealmRun
                 shield = i is Shieldman,
                 red = strike && i.Alert,
                 springs = i.Leap > 0 && i.Mood == Mood.Dodge;
-            double away = i.D - s.D,
+            double away = i.D - s.You.D,
                 y = i.Y + (i.Leap > 0 ? Math.Sin(i.Leap / SpringTime * Math.PI) * (springs ? 0.12 : 0.3) : 0),
                 t = s.Time + i.Nerve * 9;
             if (!crowd.TryGetValue(i, out var o))
@@ -69,7 +69,7 @@ namespace RealmRun
             if (red) // where his swing will land. It fills as you get there
             {
                 Pen.Home();
-                double part = Clamp(1 - away / (Math.Max(8, s.Speed) * 1.3), 0, 1),
+                double part = Clamp(1 - away / (Math.Max(8, s.You.Speed) * 1.3), 0, 1),
                     len = StrikeLong,
                     mid = i.D - 0.3 - len / 2;
                 Flat(Part.Strip, i.X, i.Y + 0.05, mid, StrikeWide * 2, len, Palette.Pale, 0.7);
@@ -77,7 +77,7 @@ namespace RealmRun
                     Flat(Part.Strip, i.X, i.Y + 0.065, i.D - 0.3 - len * part / 2, StrikeWide * 2, len * part, Palette.Red);
             }
 
-            o.Face = Ease(o.Face, i.Alert ? Math.Atan2(s.X - i.X, Math.Max(-3, away)) : 0, 12, tick);
+            o.Face = Ease(o.Face, i.Alert ? Math.Atan2(s.You.X - i.X, Math.Max(-3, away)) : 0, 12, tick);
             Pen.At(i.X, y, i.D, 0, o.Face, -o.Sway);
             var f = Stand(i, shield ? Role.Shieldman : Role.Grunt, i.Y);
             f.Right = Part.Cleaver;
@@ -144,7 +144,7 @@ namespace RealmRun
                     Loop(f, i.Alert ? Clip.Ready : Clip.AtEase, t, 0.25);
                 // he crouches before he springs
                 if (i.Mood == Mood.Dodge && i.Alert && !i.Sprung)
-                    f.Sink = Clamp(1.2 - away / Math.Max(8, s.Speed), 0, 0.4) * 0.45;
+                    f.Sink = Clamp(1.2 - away / Math.Max(8, s.You.Speed), 0, 0.4) * 0.45;
             }
             if (strike)
             {
@@ -206,10 +206,10 @@ namespace RealmRun
             }
             bool locked = o.Clash >= 0;
             double x = i.X,
-                ahead = i.D - s.D;
+                ahead = i.D - s.You.D;
             if (locked)
             {
-                x = Ease(o.X, s.X + Clamp(i.X - s.X, -0.35, 0.35), 60, beat);
+                x = Ease(o.X, s.You.X + Clamp(i.X - s.You.X, -0.35, 0.35), 60, beat);
                 ahead = Ease(o.Ahead, o.Caught ? 1.6 : 1 + 0.6 * k, 60, beat);
             }
             else if (o.Settling > 0)
@@ -218,7 +218,7 @@ namespace RealmRun
                 x = Ease(o.X, x, 24, tick);
                 ahead = Ease(o.Ahead, ahead, 24, tick);
             }
-            double d = s.D + ahead;
+            double d = s.You.D + ahead;
             o.X = x;
             o.Ahead = ahead;
             GoTo(o, x, d, k, tick, out double movedX, out double movedD);
@@ -262,7 +262,7 @@ namespace RealmRun
                     break;
             }
 
-            o.Face = Ease(o.Face, i.Alert ? Clamp(Math.Atan2(s.X - x, Math.Max(1, ahead)), -0.7, 0.7) : 0, 14, locked ? beat : tick);
+            o.Face = Ease(o.Face, i.Alert ? Clamp(Math.Atan2(s.You.X - x, Math.Max(1, ahead)), -0.7, 0.7) : 0, 14, locked ? beat : tick);
             double y = i.Y + o.Up;
             Pen.At(x, y, d, 0, o.Face, -o.Sway, k);
             var f = Enter(i, twin ? Role.Twin : Role.Blade, Pen.Base, k);
@@ -276,7 +276,7 @@ namespace RealmRun
             bool runs = o.Pace > 1.1 && !i.Bounced,
                 slides = i.Bounced && coming && !locked; // sent back down the hall he goes as fast as you do, with his heels dug in
             if (slides && !leaps && tick > 0 && random() < (thrown > 0 ? 0.5 : 0.25))
-                Dust(x, i.Y, d - 0.3, 1, 2, s.Speed * 0.6, 0.16);
+                Dust(x, i.Y, d - 0.3, 1, 2, s.You.Speed * 0.6, 0.16);
             switch (act)
             {
                 case Act.Clash:
@@ -337,7 +337,7 @@ namespace RealmRun
 
             if (locked) // where they meet: on his crossed blades, or in front of you on the side it came from
             {
-                double gapX = x - s.X,
+                double gapX = x - s.You.X,
                     apart = Math.Max(0.4, Hypot(gapX, ahead)),
                     ux = gapX / apart,
                     ud = ahead / apart,
@@ -345,13 +345,13 @@ namespace RealmRun
                 clashHand = hand;
                 clashAt = o.Caught
                     ? f.Body.Apply(0, 1.75, 0.4)
-                    : new Vec(s.X + ux * 0.66 - ud * wide, s.Y + 1.5 + (k - 1) * 0.85, -(s.D + ud * 0.66 + ux * wide));
+                    : new Vec(s.You.X + ux * 0.66 - ud * wide, s.You.Y + 1.5 + (k - 1) * 0.85, -(s.You.D + ud * 0.66 + ux * wide));
                 if (!o.Caught)
                     f.Through = clashAt;
                 if (!o.Rang && o.Clash >= Snap - 0.002)
                 {
                     o.Rang = true;
-                    Ring(o.Clean || o.Caught, s.Speed);
+                    Ring(o.Clean || o.Caught, s.You.Speed);
                 }
             }
             Pen.Home();

@@ -30,7 +30,7 @@ namespace RealmRun
             Blows = run.Blows;
             Answered = run.Answered;
             Combos = run.Combos;
-            Weapon = run.Weapon;
+            Weapon = run.Gear.Weapon;
             Xp = run.Xp;
             Won = run.Mode == Mode.Win;
             Pay = Won ? run.BasePay : 0;

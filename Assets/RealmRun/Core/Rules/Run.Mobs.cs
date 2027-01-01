@@ -13,8 +13,8 @@ namespace RealmRun
                 StepDuel(i, dt);
                 return;
             }
-            double away = i.D - D,
-                soon = away / Math.Max(8, Speed); // soon: seconds until you get there
+            double away = i.D - You.D,
+                soon = away / Math.Max(8, You.Speed); // soon: seconds until you get there
             if (!i.Alert)
             {
                 if (soon > 2.2 - i.Nerve * 0.6)

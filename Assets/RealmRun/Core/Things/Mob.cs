@@ -50,6 +50,6 @@ namespace RealmRun
         }
 
         protected bool InReach(Run run, double away, double gap) =>
-            away < 1.5 && away > -0.8 && gap < run.Reach && Math.Abs(run.Y - Y) < 1.7;
+            away < 1.5 && away > -0.8 && gap < run.Gear.Reach && Math.Abs(run.You.Y - Y) < 1.7;
     }
 }

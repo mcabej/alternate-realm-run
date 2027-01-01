@@ -107,7 +107,7 @@ static class BossPace
                 i.Done = true;
         s.Course.Pits.Clear();
         s.Course.Decks.Clear();
-        s.D = stop.D - 0.05;
+        s.You.D = stop.D - 0.05;
         s.Charge = 50;
         const double dt = 1 / 60.0;
         double clock = 0,
@@ -181,14 +181,14 @@ static class BossPace
                     else if (b.Kind == BlowKind.High)
                         s.Slide();
                     else
-                        s.TargetX = a.Aim + (a.Aim > 0 ? -1.7 : 1.7);
+                        s.You.TargetX = a.Aim + (a.Aim > 0 ? -1.7 : 1.7);
                 }
                 if (b == null)
-                    s.TargetX = 0;
-                bool free = p.Greedy || left > FightTuning.Spoil + 0.12 && (!p.Passive || foe.Open > 0) && s.SlideLeft <= 0;
+                    s.You.TargetX = 0;
+                bool free = p.Greedy || left > FightTuning.Spoil + 0.12 && (!p.Passive || foe.Open > 0) && s.You.SlideLeft <= 0;
                 if (free && clock >= next)
                 {
-                    next = clock + s.Hand.Beat + 0.04 + dice.NextDouble() * 0.12;
+                    next = clock + s.Gear.Hand.Beat + 0.04 + dice.NextDouble() * 0.12;
                     s.Tap();
                 }
             }

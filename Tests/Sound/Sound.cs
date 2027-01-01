@@ -222,7 +222,7 @@ static class SoundTest
                     runner.Play(run, clock);
                 else
                     fighter.Play(run, clock);
-                if (run.Lives < 2 && (to == null || run.D < run.Course.End * 0.9))
+                if (run.Lives < 2 && (to == null || run.You.D < run.Course.End * 0.9))
                     run.Lives = run.MaxLives;
             }
             var a = run.Fight?.Attack;

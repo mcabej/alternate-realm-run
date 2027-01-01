@@ -278,7 +278,7 @@ namespace RealmRun
 
         void ShowChoices(PowerGate gate)
         {
-            bool right = session.Run.X >= 0;
+            bool right = session.Run.You.X >= 0;
             if (gate == shownGate && right == shownSide)
                 return;
             shownGate = gate;

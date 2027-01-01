@@ -131,7 +131,7 @@ static class HallTest
                 int most = run.Course.Items.Count(i => i is Mob);
                 var look = k < 4 ? new Look(new Random(k).NextDouble) : null; // drawing is slow, and it is the same every time
                 var runner = new GateTest.Runner(good, k + 1);
-                for (double clock = 0; run.D < run.Course.End + 4 && clock < 60; clock += dt)
+                for (double clock = 0; run.You.D < run.Course.End + 4 && clock < 60; clock += dt)
                 {
                     runner.Play(run, clock);
                     run.Step(dt);

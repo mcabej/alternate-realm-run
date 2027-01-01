@@ -116,7 +116,7 @@ static class SameTest
                 else
                 {
                     if (dice.NextDouble() < 0.03)
-                        run.TargetX = dice.NextDouble() * 9 - 4.5;
+                        run.You.TargetX = dice.NextDouble() * 9 - 4.5;
                     double act = dice.NextDouble();
                     if (act < 0.02)
                         run.Jump();
@@ -163,9 +163,9 @@ static class SameTest
     static ulong Rules(Session s)
     {
         var r = s.Run ?? s.Demo;
-        ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.D), r.X), r.Y), r.Speed), r.Time), r.Charge);
-        h = Mix(Mix(Mix(Mix(Mix(Mix(h, r.Lives), r.Cuts), r.Hits), r.Chain), (ulong)r.Mode), r.Powers.Count);
-        for (int n = r.First; n < r.Course.Items.Count && r.Course.Items[n].D < r.D + 90; n++)
+        ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.You.D), r.You.X), r.You.Y), r.You.Speed), r.Time), r.Charge);
+        h = Mix(Mix(Mix(Mix(Mix(Mix(h, r.Lives), r.Cuts), r.Hits), r.Chain), (ulong)r.Mode), r.Gear.Powers.Count);
+        for (int n = r.First; n < r.Course.Items.Count && r.Course.Items[n].D < r.You.D + 90; n++)
         {
             var i = r.Course.Items[n];
             h = Mix(Mix(Mix(Mix(h, i.D), i.X), i.Y), i.Done ? 1 : 0);

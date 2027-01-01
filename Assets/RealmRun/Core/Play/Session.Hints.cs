@@ -55,9 +55,9 @@ namespace RealmRun
                         && g.Mood == Mood.Strike
                         && g.Alert
                         && !i.Done
-                        && i.D > s.Run.D
-                        && i.D - s.Run.D < s.Run.Speed
-                        && Math.Abs(i.X - s.Run.X) < 1.6
+                        && i.D > s.Run.You.D
+                        && i.D - s.Run.You.D < s.Run.You.Speed
+                        && Math.Abs(i.X - s.Run.You.X) < 1.6
                     ),
                 "Red swing: pass just beside him to cut him"
             ),
@@ -114,7 +114,7 @@ namespace RealmRun
             return a != null && a.Now.Kind == kind && a.Left < within && Combo == null;
         }
 
-        bool Soon(double d) => d - Run.D > 2 && d - Run.D < Run.Speed * 1.7;
+        bool Soon(double d) => d - Run.You.D > 2 && d - Run.You.D < Run.You.Speed * 1.7;
 
         // one of these is next, and it is you it stands in front of
         bool Ahead<T>()

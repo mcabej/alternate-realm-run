@@ -47,7 +47,7 @@ namespace RealmRun
             if (stop < 0)
                 return;
             var at = Run.Course.Items.FindAll(i => i is Arena)[stop];
-            Run.D = at.D - 12;
+            Run.You.D = at.D - 12;
             // there is nothing in the last stretch before a fight
             foreach (var i in Run.Course.Items)
                 if (i.D < at.D)
