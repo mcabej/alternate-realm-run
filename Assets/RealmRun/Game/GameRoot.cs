@@ -60,8 +60,9 @@ namespace RealmRun
             models = new ModelDrawer(view);
             troupe = new Troupe(transform, models);
 
+            Haptics.Warm();
             session = new Session(Storage.Load(), new Look(), () => (uint)UnityEngine.Random.Range(1, int.MaxValue));
-            session.Buzz += Haptics.Buzz;
+            session.Buzz += Haptics.Play;
             session.Saved += () => Storage.Keep(session.Save);
             session.PageChanged += () =>
             {

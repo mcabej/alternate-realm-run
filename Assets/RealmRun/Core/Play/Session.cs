@@ -13,6 +13,17 @@ namespace RealmRun
         Room,
     }
 
+    /// <summary>The few combat moments that earn a physical tap. Ordered by priority so a stronger moment wins if two land in one frame; keep in step with Web.jslib.</summary>
+    public enum Feel
+    {
+        Parry,
+        Clash,
+        PerfectParry,
+        Break,
+        Hurt,
+        Boss,
+    }
+
     /// <summary>
     /// Everything between the player and the rules: which screen is up, the slow motion, the hints and the words. Tell it about
     /// fingers and keys, call Frame once a frame, then show its state. Session.Touch.cs has the fingers and Session.Words.cs the words.
@@ -31,11 +42,9 @@ namespace RealmRun
 
         // 1 just after a hit, fading to 0
         public double RedFlash { get; private set; }
-
-        // Buzz: milliseconds
         public event Action Saved,
             PageChanged;
-        public event Action<int> Buzz;
+        public event Action<Feel> Buzz;
         public event Action<GameEvent> Happened;
 
         readonly Func<uint> newSeed;
@@ -222,6 +231,12 @@ namespace RealmRun
                 Run.Step(dt / n * pace);
             callTime -= dt;
             bool flurry = Run.Events.Any(e => e.Kind == EventKind.Flurry);
+            Feel? felt = null;
+            void Want(Feel f)
+            {
+                if (felt == null || f > felt.Value)
+                    felt = f;
+            }
             foreach (var e in Run.Events)
             {
                 Look.Seen(Run, e);
@@ -230,22 +245,24 @@ namespace RealmRun
                 switch (e.Kind)
                 {
                     case EventKind.Parry:
-                        Buzz?.Invoke(e.Flag ? 25 : 12);
+                        Want(e.Flag ? Feel.PerfectParry : Feel.Parry);
                         break;
                     case EventKind.Clash:
-                        Buzz?.Invoke(20);
+                        Want(Feel.Clash);
                         break;
                     case EventKind.Break:
-                        Buzz?.Invoke(35);
-                        break;
-                    case EventKind.Cut:
-                        Buzz?.Invoke(8);
+                        Want(Feel.Break);
                         break;
                     case EventKind.Hurt:
-                        Buzz?.Invoke(60);
+                        Want(Feel.Hurt);
                         red = 0.35;
                         break;
+                    case EventKind.Stage:
+                        Want(Feel.Boss);
+                        break;
                     case EventKind.Kill:
+                        if (e.Foe == FoeKind.King)
+                            Want(Feel.Boss);
                         felled[(int)e.Foe]++;
                         // the last one falls in slow motion
                         if (e.Foe == FoeKind.King)
@@ -261,6 +278,8 @@ namespace RealmRun
                         break;
                 }
             }
+            if (felt != null)
+                Buzz?.Invoke(felt.Value);
             Run.Events.Clear();
         }
 

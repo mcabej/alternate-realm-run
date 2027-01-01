@@ -166,7 +166,6 @@ namespace RealmRun
                 Way = way,
             };
             Run.Flick(way);
-            Buzz?.Invoke(12);
         }
 
         /// <summary>A key goes down: l, r, u or d for the arrows, x for space. Set HoldLeft and HoldRight as well.</summary>
