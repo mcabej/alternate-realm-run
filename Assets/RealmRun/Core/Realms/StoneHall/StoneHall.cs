@@ -8,7 +8,7 @@ namespace RealmRun
         public static readonly Kit Kit = new Kit(
             pieces: GentlePieces.All.Concat(MiddlingPieces.All).Concat(HardPieces.All).ToArray(),
             garrisons: StoneGarrisons.All,
-            king: FoeKind.King,
+            king: (x, z, tough, hardy) => new King(x, z, tough, hardy),
             nastiest: 6,
             opening: new[] { "pack", "hurdles", "leap" }.Select(name => GentlePieces.All.First(p => p.Name == name)).ToArray(),
             duels: DuelPieces.All

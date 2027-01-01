@@ -27,8 +27,7 @@ namespace RealmRun
         {
             foreach (var e in f.Alive)
             {
-                double floor = e.Kind == FoeKind.King && f.Stage < 2 ? e.MaxHp * (2 - f.Stage) / 3 + 0.5 : 1;
-                e.Hp = Math.Min(e.Hp, floor);
+                e.Hp = Math.Min(e.Hp, e.Floor > 0 ? e.Floor + 0.5 : 1);
                 e.Guard = Math.Min(e.Guard, 0.01);
             }
         }
@@ -58,7 +57,6 @@ namespace RealmRun
             if (f == null)
                 return;
             f.Attack = null;
-            f.Far = false;
             f.Wait = Math.Max(f.Wait, 1);
             // or hits on his guard would provoke him
             foreach (var e in f.Alive)
@@ -72,7 +70,7 @@ namespace RealmRun
         void Rouse()
         {
             foreach (var e in calmed)
-                e.Patience = e.Kind >= FoeKind.Brute ? 3 : 5;
+                e.Patience = e.Temper;
             calmed.Clear();
             if (Run != null)
                 Run.Course.Asleep = false;

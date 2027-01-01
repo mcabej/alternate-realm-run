@@ -44,31 +44,31 @@ namespace RealmRun
         static readonly double[] throwsBack = { 0.4, 0.62 }; // how far a parry sends him, and a perfect one
 
         // Which clip each of them cuts with. nth: how many blows of this attack came before
-        static Swing SwingOf(FoeKind who, BlowKind k, int nth, bool leaps)
+        static Swing SwingOf(Foe who, BlowKind k, int nth, bool leaps)
         {
             bool odd = nth % 2 == 1;
             switch (who)
             {
-                case FoeKind.Goon:
+                case Goon _:
                     return k == BlowKind.Low ? rising
                         : k == BlowKind.High ? slashLeft
                         : k == BlowKind.Slam ? overhead
                         : odd ? slashLeft
                         : slashRight;
-                case FoeKind.Blade:
+                case Blade _:
                     return k == BlowKind.Low ? rising
                         : k == BlowKind.High ? slashLeft
                         : k == BlowKind.Slam ? pounce
                         : odd ? sweep
                         : overhead;
-                case FoeKind.Twin:
+                case Twin _:
                     return k == BlowKind.Low ? rising
                         : k == BlowKind.Cut
                             ? nth % 3 == 0 ? pairRight
                                 : nth % 3 == 1 ? pairLeft
                                 : pairThrust
                         : cross;
-                case FoeKind.Brute:
+                case Brute _:
                     return k == BlowKind.Low ? rising
                         : k == BlowKind.Slam ? slam
                         : odd ? heavyBack
@@ -84,10 +84,27 @@ namespace RealmRun
             }
         }
 
-        static readonly Role[] roles = { Role.Grunt, Role.Blade, Role.Twin, Role.Brute, Role.King };
-        static readonly Part[] arms = { Part.Cleaver, Part.Saber, Part.TwinBlade, Part.Greatsword, Part.KingSword };
+        static Role RoleOf(Foe e) =>
+            e switch
+            {
+                Goon _ => Role.Grunt,
+                Blade _ => Role.Blade,
+                Twin _ => Role.Twin,
+                Brute _ => Role.Brute,
+                _ => Role.King,
+            };
 
-        static bool Heavily(FoeKind k) => k == FoeKind.Brute || k == FoeKind.King; // with both hands on it
+        static Part ArmOf(Foe e) =>
+            e switch
+            {
+                Goon _ => Part.Cleaver,
+                Blade _ => Part.Saber,
+                Twin _ => Part.TwinBlade,
+                Brute _ => Part.Greatsword,
+                _ => Part.KingSword,
+            };
+
+        static bool Heavily(Foe e) => e is Brute || e is King; // with both hands on it
 
         // The next blow he still has to land, and the seconds left. One you parried is over, and a wave has left his hands well before it reaches you
         static Blow NextOf(Attack a, Foe e, out double left, out int nth)
@@ -129,12 +146,12 @@ namespace RealmRun
 
         internal void DrawFoe(Run s, Fight f, Foe e, double d) // no fight yet if he is still waiting down the hall
         {
-            double k = Of(e.Kind).Size,
+            double k = e.Size,
                 lead = s.Gate.Lead,
                 dt = tick,
                 D = d + e.Z;
-            bool king = e.Kind == FoeKind.King,
-                brute = e.Kind == FoeKind.Brute;
+            bool king = e is King,
+                brute = e is Brute;
             if (!stances.TryGetValue(e, out var o))
                 stances[e] = o = new Fighter();
             var m = o.Moves;
@@ -196,7 +213,7 @@ namespace RealmRun
             if (struck)
             {
                 o.Struck = 0.2;
-                o.Guarded = !isOpen && !broken && e.MaxGuard > 0 && !s.Fight.CanPress(e);
+                o.Guarded = !isOpen && !broken && e.MaxGuard > 0 && !(f != null && f.CanPress(e));
                 o.Jolt = o.Guarded ? 0.45 : 1;
                 o.JoltSide = s.Moment.SwingSide;
             }
@@ -256,7 +273,7 @@ namespace RealmRun
                 bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow || act == Act.Clash; // the same clip goes on
                 if (blow != null && blow != o.Blow)
                 {
-                    o.Swing = SwingOf(e.Kind, blow.Kind, nth, blow.Far);
+                    o.Swing = SwingOf(e, blow.Kind, nth, blow.Far);
                     o.Hand = o.Swing.From;
                     o.Blow = blow;
                 }
@@ -316,16 +333,16 @@ namespace RealmRun
                 o.Face = Ease(o.Face, f == null ? 0 : Clamp(Math.Atan2(-gapX, gapD), -0.95, 0.95), 12, dt);
 
             Pen.Home();
-            if (f != null && f.Combo == null && s.Fight.Target() == e && e.Z < 5)
+            if (f != null && f.Combo == null && f.Target() == e && e.Z < 5)
                 Flat(Part.Reticle, px, 0.05, pd, 1.7 * k, 1.7 * k, Palette.White);
             Pen.At(px, e.Y, pd, 0, o.Face, -o.Sway, k);
-            var who = Enter(e, roles[(int)e.Kind], Pen.Base, k);
+            var who = Enter(e, RoleOf(e), Pen.Base, k);
             who.Floor = 0;
             who.Aloft = e.Y > 0.05;
             who.Planted = !who.Aloft;
             who.Heat = red ? 0.35 + 0.65 * Math.Max(warnWind, warnGo) : 0;
             who.Cue = m.Cue;
-            Carried(who, e.Kind);
+            Carried(who, e);
             Acting(s, e, o, act, who, movedX, movedD, k);
             who.Bow -= o.Jolt * 0.35;
             who.Twist += o.Jolt * o.JoltSide * -0.35;
@@ -360,14 +377,14 @@ namespace RealmRun
                 clashHand = o.Hand;
                 who.Through = clashAt;
                 who.Aimed = 1;
-                who.Other = e.Kind == FoeKind.Twin && o.Hand < 0;
+                who.Other = e is Twin && o.Hand < 0;
                 who.Beat = beat;
             }
             Pen.Home();
             var tip = who.Body.Apply(-o.Swing.Point.X, o.Swing.Point.Y, o.Swing.Point.Z);
             bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3,
                 both = o.Blow != null && o.Blow.Kind != BlowKind.Cut,
-                twin = e.Kind == FoeKind.Twin,
+                twin = e is Twin,
                 lefty = who.Lefty || twin && o.Hand < 0;
             who.TrailRight = cuts && (!lefty || twin && both);
             who.TrailLeft = cuts && (lefty || twin && both);
@@ -414,10 +431,10 @@ namespace RealmRun
                 DrawBeat(s, f.Combo, px, 1.1 * k, pd);
         }
 
-        static void Carried(Figure f, FoeKind who)
+        static void Carried(Figure f, Foe who)
         {
-            f.Right = arms[(int)who];
-            if (who == FoeKind.Twin)
+            f.Right = ArmOf(who);
+            if (who is Twin)
                 f.Left = f.Right;
         }
 
@@ -425,7 +442,7 @@ namespace RealmRun
         void Acting(Run s, Foe e, Fighter o, Act act, Figure f, double movedX, double movedD, double k)
         {
             var m = o.Moves;
-            bool two = Heavily(e.Kind);
+            bool two = Heavily(e);
             double t = s.Time * (two ? 0.8 : 1) + e.HomeX * 2;
             switch (act)
             {
@@ -462,7 +479,7 @@ namespace RealmRun
                     Play(f, Clip.Hurt, m.Since * 1.2, 0.04);
                     return;
                 case Act.Broken:
-                    if (e.Kind == FoeKind.King)
+                    if (e is King)
                         Loop(f, Clip.Kneel, m.Since, 0.3);
                     else
                         Loop(f, Clip.Dazed, m.Since * 1.2, 0.22);
@@ -484,7 +501,7 @@ namespace RealmRun
                 f.Grip = 1;
                 return;
             }
-            if (two && (act == Act.Guard || e.Kind == FoeKind.King))
+            if (two && (act == Act.Guard || e is King))
             {
                 Play(f, Clip.ReadyTwo, 0.04 + Math.Sin(t * 2.4) * 0.03, ease);
                 f.Grip = 1;

@@ -281,7 +281,7 @@ namespace RealmRun
 
             var r = session.Run;
             var f = r.Fight;
-            var king = f != null && f.Boss ? f.Foes[0] : null;
+            var king = f?.Boss;
             if (r.Health.Lives != shownLives || r.Health.Max != shownMax)
                 ShowLives(r.Health.Lives, r.Health.Max);
             PopLives(dt);
@@ -298,7 +298,7 @@ namespace RealmRun
             On(runBars, king == null);
             On(bossBars, king != null);
             if (king != null)
-                ShowKing(king, f.Stage + 1, dt);
+                ShowKing(king, king.Stage + 1, dt);
             else
             {
                 was = 1;

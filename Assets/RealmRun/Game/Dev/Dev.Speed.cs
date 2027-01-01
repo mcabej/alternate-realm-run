@@ -42,7 +42,7 @@ namespace RealmRun
             {
                 ref var p = ref places[
                     Run.Fight == null ? 0
-                    : Run.Fight.Boss ? 2
+                    : Run.Fight.Boss != null ? 2
                     : 1
                 ];
                 p.Frames++;

@@ -212,7 +212,7 @@ namespace RealmRun
             if (stage != shownStage)
             {
                 shownStage = stage;
-                kingStage.text = $"Stage {stage} of 3";
+                kingStage.text = $"Stage {stage} of {king.Stages}";
             }
         }
 
@@ -261,9 +261,9 @@ namespace RealmRun
             for (int n = 0; n < cards.Length; n++)
             {
                 string keys = FightTuning.Combos[n].Keys;
-                bool fits = Combos.Fits((ComboKind)n, c.Keys);
+                bool fits = Combo.Fits((ComboKind)n, c.Keys);
                 if (fits && !keys.StartsWith(c.Keys, StringComparison.Ordinal))
-                    keys = Combos.SwapSides(keys);
+                    keys = Combo.SwapSides(keys);
                 cards[n].Group.alpha = fits ? 1 : 0.35f;
                 cards[n].Paper.Bright = fits && c.Keys.Length > 0 ? 1 : 0;
                 for (int i = 0; i < keys.Length; i++)

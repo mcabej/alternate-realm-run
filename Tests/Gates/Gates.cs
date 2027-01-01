@@ -209,7 +209,7 @@ static class GateTest
             int hurt = s.Tally.Hits - was;
             if (f == null)
                 run += hurt;
-            else if (f.Boss)
+            else if (f.Boss != null)
                 king += hurt;
             else
                 groups += hurt;

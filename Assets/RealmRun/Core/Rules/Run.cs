@@ -196,8 +196,9 @@ namespace RealmRun
             arena.Done = true;
             You.Halt(arena.D);
             Health.Protect(0.4);
+            double pace = Gate.Pace * (1 - Math.Min(0.2, Again * 0.05)); // past the last gate they keep getting quicker too
             var fight = new Fight(arena, share, You, Moment);
-            melee = new Melee(fight, Gate, Again, You, Gear, reflexes, Tally, Health, Moment, chance);
+            melee = new Melee(fight, Gate, pace, You, Gear, reflexes, Tally, Health, Moment, chance);
             Moment.Add(
                 new GameEvent
                 {
@@ -210,7 +211,7 @@ namespace RealmRun
 
         void EndFight()
         {
-            if (Fight.Boss)
+            if (Fight.Boss != null)
             {
                 won = true;
                 Pay = WorkOutPay();

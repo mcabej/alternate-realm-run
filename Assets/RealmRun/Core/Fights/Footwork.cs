@@ -4,39 +4,18 @@ using static RealmRun.Maths;
 
 namespace RealmRun
 {
-    /// <summary>Where each of them wants to stand.</summary>
-    sealed class Footwork
+    /// <summary>The ways they move in a fight.</summary>
+    static class Footwork
     {
-        readonly Fight fight;
-        readonly Runner you;
-
-        public Footwork(Fight fight, Runner you)
-        {
-            this.fight = fight;
-            this.you = you;
-        }
-
-        public void Step(Foe e, double dt)
-        {
-            double deep = 1.75 + (FightTuning.Of(e.Kind).Size - 1);
-            bool attacks = fight.Attack != null && fight.Attack.Foe == e;
-            if (fight.Far && e.Kind == FoeKind.King)
-                Away(e, deep, dt);
-            else if (fight.Front == e && e.Big)
-                Press(e, deep, attacks, dt);
-            else
-                TakeTurns(e, deep, attacks, dt);
-        }
-
-        // Away down the hall, then back through the air onto the spot you stood on
-        void Away(Foe e, double deep, double dt)
+        /// <summary>Away down the hall, then back through the air onto the spot you stood on.</summary>
+        public static void LeapIn(Foe e, Fight fight, Runner you, double dt)
         {
             var a = fight.Attack;
             if (a != null && a.Now.Kind == BlowKind.Slam && a.Left < LeapTime)
             {
                 double p = Clamp(1 - a.Left / LeapTime, 0, 1);
                 e.X = Lerp(e.X, a.Aim, p);
-                e.Z = Lerp(AwayAt, deep + 0.2, p);
+                e.Z = Lerp(AwayAt, Deep(e) + 0.2, p);
                 e.Y = Math.Sin(p * Math.PI) * 3.2;
                 return;
             }
@@ -45,16 +24,17 @@ namespace RealmRun
             e.Y = e.Z < AwayAt - 0.05 ? Math.Sin(Clamp((e.Z - 2) / (AwayAt - 2), 0, 1) * Math.PI) * 1.3 : 0;
         }
 
-        // Always on you: thrown off by a combo he comes running back in, and between attacks he prowls
-        void Press(Foe e, double deep, bool attacks, double dt)
+        /// <summary>Always on you. Thrown off by a combo he comes running back in, and between attacks he prowls.</summary>
+        public static void Press(Foe e, Fight fight, Runner you, double dt)
         {
+            bool attacks = Attacks(e, fight);
             e.Y = 0;
             if (e.Thrown > 0)
                 e.Z = Lerp(e.Z, 5.2, 1 - Math.Exp(-13 * dt));
             else if (attacks)
             {
                 e.X = Toward(e.X, Clamp(you.X, -2.6, 2.6), 7.5 * dt);
-                e.Z = Lerp(e.Z, deep, 1 - Math.Exp(-7 * dt));
+                e.Z = Lerp(e.Z, Deep(e), 1 - Math.Exp(-7 * dt));
             }
             else if (e.Open > 0)
                 e.Z = Lerp(e.Z, Math.Min(e.Z, 2.6), 1 - Math.Exp(-3.5 * dt));
@@ -65,17 +45,18 @@ namespace RealmRun
             }
         }
 
-        // One in front of you, the others waiting at the sides
-        void TakeTurns(Foe e, double deep, bool attacks, double dt)
+        /// <summary>One in front of you, the others waiting at the sides.</summary>
+        public static void TakeTurns(Foe e, Fight fight, Runner you, double dt)
         {
-            bool front = fight.Front == e;
+            bool front = fight.Front == e,
+                attacks = Attacks(e, fight);
             double x,
                 z,
                 fast = 2.6;
             if (attacks)
             {
                 x = front ? Clamp(you.X, -2.6, 2.6) : Clamp(you.X + e.Side * 1.15, -3, 3);
-                z = front ? deep : deep - 0.15;
+                z = front ? Deep(e) : Deep(e) - 0.15;
                 fast = 6.5;
             }
             else if (e.Open > 0)
@@ -98,6 +79,11 @@ namespace RealmRun
             e.Z = Lerp(e.Z, z, 1 - Math.Exp(-(attacks ? 5 : 3.5) * dt));
             e.Y = 0;
         }
+
+        static bool Attacks(Foe e, Fight fight) => fight.Attack != null && fight.Attack.Foe == e;
+
+        // How far in front of you he stands to strike
+        static double Deep(Foe e) => 1.75 + (e.Size - 1);
 
         static double Toward(double v, double to, double by) => v + Clamp(to - v, -by, by);
     }

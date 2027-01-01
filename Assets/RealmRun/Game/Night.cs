@@ -164,15 +164,15 @@ namespace RealmRun
             z = (float)run.You.D;
             float pace = (float)run.Gate.Speed;
             seen = Sight * pace;
-            bool king = run.Fight != null && run.Fight.Boss,
-                stands = king && run.Fight.Foes.Exists(f => f.Kind == FoeKind.King && !f.Dead);
+            bool king = run.Fight?.Boss != null,
+                stands = king && !run.Fight.Boss.Dead;
             float want =
                 run.Mode == Mode.Win || king && !stands ? 1.6f
-                : king ? 0.45f - 0.07f * run.Fight.Stage
+                : king ? 0.45f - 0.07f * run.Fight.Boss.Stage
                 : run.Fight != null ? 0.75f
                 : 1;
             burn = Mathf.Lerp(burn, want, 1 - Mathf.Exp(-dt * 2.6f));
-            wrath = Mathf.Lerp(wrath, stands && run.Fight.Stage > 1 ? 1 : 0, 1 - Mathf.Exp(-dt * 2));
+            wrath = Mathf.Lerp(wrath, stands && run.Fight.Boss.LastStage ? 1 : 0, 1 - Mathf.Exp(-dt * 2));
             burns = burn * (1 - 0.65f * hurt * hurt);
             float dusk = Mathf.Lerp(0.72f, 1, Mathf.InverseLerp(0.4f, 1, burn));
 

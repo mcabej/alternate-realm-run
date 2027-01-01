@@ -3,7 +3,7 @@ using System;
 namespace RealmRun
 {
     /// <summary>How far off you may be at this gate and still be in time, in seconds.</summary>
-    public sealed class Reflexes
+    sealed class Reflexes
     {
         readonly GateTuning gate;
         readonly Gear gear;

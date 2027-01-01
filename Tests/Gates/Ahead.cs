@@ -15,7 +15,7 @@ static class Ahead
                 .CreateDelegate(typeof(Func<object, object>));
 
     // These never change while you run. Everything else a run can reach gets a copy of its own
-    static readonly Type[] shared = { typeof(string), typeof(GateTuning), typeof(Hunter), typeof(Realm) };
+    static readonly Type[] shared = { typeof(string), typeof(GateTuning), typeof(Hunter), typeof(Realm), typeof(Delegate) };
     static readonly ConcurrentDictionary<Type, FieldInfo[]> parts = new ConcurrentDictionary<Type, FieldInfo[]>();
 
     public static Run Of(Run run)

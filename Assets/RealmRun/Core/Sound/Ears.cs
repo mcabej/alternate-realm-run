@@ -172,7 +172,7 @@ namespace RealmRun
         void Walk(Fight f)
         {
             var big = f.Front;
-            if (big == null || big.Dead || big.Kind < FoeKind.Brute)
+            if (big == null || big.Dead || !big.Presses)
                 return;
             if (big.Y < 0.05 && big.Thrown <= 0)
                 walked += Math.Min(0.5, Math.Abs(big.X - wasX) + Math.Abs(big.Z - wasZ));
@@ -181,9 +181,9 @@ namespace RealmRun
             if (walked > 1.25)
             {
                 walked = 0;
-                Say(Cue.GiantStep, big.Kind == FoeKind.King ? 1 : 0, big.X, big.Kind == FoeKind.King ? -1 : 0.5);
+                Say(Cue.GiantStep, big is King ? 1 : 0, big.X, big is King ? -1 : 0.5);
             }
-            if (big.Kind == FoeKind.King && (f.Attack == null || f.Attack.Left > 1.2) && clock - last[(int)Cue.KingRoar] > 4)
+            if (big is King && (f.Attack == null || f.Attack.Left > 1.2) && clock - last[(int)Cue.KingRoar] > 4)
                 Say(Cue.KingBreath, 0, big.X);
         }
     }

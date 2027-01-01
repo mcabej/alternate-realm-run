@@ -15,12 +15,12 @@ namespace RealmRun
         readonly Moment moment;
         readonly Chance chance;
 
-        /// <summary>again: times you have gone past the last gate.</summary>
-        public Attacks(Fight fight, GateTuning gate, int again, Runner you, Moment moment, Chance chance)
+        /// <summary>pace: scales the seconds between blows.</summary>
+        public Attacks(Fight fight, GateTuning gate, double pace, Runner you, Moment moment, Chance chance)
         {
             this.fight = fight;
             this.gate = gate;
-            pace = gate.Pace * (1 - Math.Min(0.2, again * 0.05));
+            this.pace = pace;
             this.you = you;
             this.moment = moment;
             this.chance = chance;
@@ -29,62 +29,57 @@ namespace RealmRun
         /// <summary>His next attack.</summary>
         public void Start(Foe e, double quick = 1)
         {
-            if (e.Kind == FoeKind.King)
-            {
-                var list = FightTuning.King[fight.Stage];
-                var plan = list[fight.KingStep++ % list.Length];
-                Throw(e, Blows(e, plan.Blows, quick, plan.Far), plan.Far, plan.Flurry);
-                return;
-            }
-            bool front = e == fight.Front;
-            var moves = !front ? FromTheSide : chance.Pick(gate.Level < 1.5 && e.Kind == FoeKind.Blade ? EasyBlade : MovesOf(e.Kind));
-            var blows = Blows(e, moves, quick);
-            Join(e, blows);
-            Throw(e, blows);
+            var move = e == fight.Front ? e.Next(gate, chance) : e.FromTheSide;
+            var blows = Blows(e, move, quick);
+            if (!e.Alone)
+                Join(e, blows);
+            if (!e.Presses)
+                e.Heat = 0;
+            Throw(e, blows, move);
         }
 
-        /// <summary>You hit his guard once too often, and he swings back.</summary>
+        /// <summary>He swings back.</summary>
         public void Retort(Foe e)
         {
             e.Patience = 3 + Math.Floor(chance.Next() * 3);
             Start(e, 0.8);
         }
 
-        /// <summary>You hit a big one's guard once too often: he knocks your blade aside and cuts straight back.</summary>
-        public void Clash(Foe e)
+        /// <summary>He knocks your blade aside and cuts straight back with one of these.</summary>
+        public void Clash(Foe e, IReadOnlyList<Move> ripostes)
         {
-            // he cuts his own move short, and does it again next
-            if (fight.Attack != null && e.Kind == FoeKind.King)
-                fight.KingStep = Math.Max(0, fight.KingStep - 1);
+            if (fight.Attack?.Foe == e)
+                e.CutShort();
             e.Heat = 0;
             e.Patience = 2 + Math.Floor(chance.Next() * 2);
             moment.OtherSide();
             moment.FreezeAtLeast(0.05);
-            Throw(e, Blows(e, chance.Pick(Ripostes)));
+            var move = chance.Pick(ripostes);
+            Throw(e, Blows(e, move), move);
             moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Clash,
                     X = e.X,
                     Z = e.Z,
-                    Foe = e.Kind,
+                    Foe = e,
                 }
             );
         }
 
         double Vary() => 1 + (chance.Next() - 0.35) * gate.Twist;
 
-        List<Blow> Blows(Foe e, BlowPlan[] moves, double quick = 1, bool far = false)
+        List<Blow> Blows(Foe e, Move move, double quick = 1)
         {
             var blows = new List<Blow>();
-            for (int i = 0; i < moves.Length; i++)
+            for (int i = 0; i < move.Blows.Count; i++)
                 blows.Add(
                     new Blow
                     {
-                        Kind = moves[i].Kind,
+                        Kind = move.Blows[i].Kind,
                         Foe = e,
-                        Far = far,
-                        After = moves[i].After * (far ? Math.Max(0.8, pace) : pace) * (i > 0 ? 1 : quick) * Vary(),
+                        Far = move.Far,
+                        After = move.Blows[i].After * (move.Far ? Math.Max(0.8, pace) : pace) * (i > 0 ? 1 : quick) * Vary(),
                     }
                 );
             return blows;
@@ -114,28 +109,27 @@ namespace RealmRun
                 }
         }
 
-        void Throw(Foe e, List<Blow> blows, bool far = false, bool flurry = false)
+        void Throw(Foe e, List<Blow> blows, Move move)
         {
             for (int i = 0; i < blows.Count; i++)
                 blows[i].After = Math.Max(Least(blows[i], i > 0 ? blows[i - 1] : null), blows[i].After);
-            fight.Far = far;
             fight.Attack = new Attack
             {
                 Foe = e,
                 Aim = you.X,
                 Blows = blows,
-                Flurry = flurry ? blows.Count : 0,
+                Far = move.Far,
+                Flurry = move.Flurry ? blows.Count : 0,
             };
-            if (!e.Big)
-                e.Heat = 0;
             moment.Add(
                 new GameEvent
                 {
                     Kind = EventKind.Wind,
-                    Foe = e.Kind,
+                    Foe = e,
+                    Number = blows.Count,
                     Flag = e != fight.Front,
-                    Far = far,
-                    IsFlurry = flurry,
+                    Far = move.Far,
+                    IsFlurry = move.Flurry,
                 }
             );
         }

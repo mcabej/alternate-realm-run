@@ -118,21 +118,19 @@ namespace RealmRun
                 }
             );
             moment.FreezeAtLeast(e.Open > 0 ? 0.035 : 0.02);
-            if (e.Kind == FoeKind.Goon)
+            if (e.Frail)
             {
-                StrikeGoon(e);
+                StrikeDown(e);
                 return;
             }
-            if (!e.Big || e.Open <= 0)
+            if (!e.Presses || e.Open <= 0)
                 e.Heat += w.Hit;
             e.Rest = 2;
             damage.Wear(e, w.Hit * Share(e, w, press) * (gear.Has(Power.Smash) ? 1.5 : 1));
             if (e.Dead || fight.Combo != null || e.Open > 0 || e.Heat < e.Patience)
                 return;
-            if (e.Big && (fight.Attack == null || press && fight.Attack.Index == 0))
-                attacks.Clash(e);
-            if (!e.Big && fight.Attack == null)
-                attacks.Retort(e);
+            if (fight.Attack == null || press && fight.Attack.Index == 0)
+                e.StrikeBack(attacks);
         }
 
         static double Share(Foe e, WeaponTuning w, bool press) =>
@@ -144,7 +142,7 @@ namespace RealmRun
                     ? Pressed
                     : w.Guarded;
 
-        void StrikeGoon(Foe e)
+        void StrikeDown(Foe e)
         {
             e.Hp -= 1;
             if (fight.Attack != null && fight.Attack.Foe == e)
@@ -195,8 +193,7 @@ namespace RealmRun
             // a perfect one stops the rest of his attack
             if (perfect && a.Flurry == 0)
                 a.Blows = a.Blows.Where((b, i) => i <= a.Index || b.Foe != e).ToList();
-            // a parried goon is finished
-            if (e.Kind == FoeKind.Goon)
+            if (e.Frail)
             {
                 damage.Kill(e);
                 return;

@@ -1,7 +1,7 @@
 namespace RealmRun
 {
     /// <summary>Your blade on the run: what happens when it cuts somebody down.</summary>
-    public sealed class Cutter
+    sealed class Cutter
     {
         readonly Course course;
         readonly Runner you;

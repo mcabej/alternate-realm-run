@@ -12,6 +12,7 @@ namespace RealmRun
         public double Aim; // where across the hall it will land
         public int Early; // taps that came too soon
         public bool Parried;
+        public bool Far; // he throws it from away down the hall
         public int Flurry,
             Caught; // cuts in the king's flurry, and how many you have parried
         public Blow Now => Blows[Index];

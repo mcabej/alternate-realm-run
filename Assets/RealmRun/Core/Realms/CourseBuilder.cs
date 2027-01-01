@@ -116,7 +116,7 @@ namespace RealmRun
             return new Arena
             {
                 D = at,
-                Foes = chance.Pick(post.Groups).Select((kind, n) => new Foe(kind, (n - 1) * 1.95, n == 1 ? 3.3 : 2.9, gate.Tough)).ToList(),
+                Foes = chance.Pick(post.Groups).Select((make, n) => make((n - 1) * 1.95, n == 1 ? 3.3 : 2.9, gate.Tough)).ToList(),
                 More = post.Later.ToList(),
             };
         }
@@ -126,8 +126,8 @@ namespace RealmRun
             {
                 D = at,
                 Boss = true,
-                Foes = new List<Foe> { new Foe(kit.King, 0, 3.3, gate.Tough, gate.KingHp * (1 + (visit.Depth - 1) * 0.12)) },
-                More = new List<FoeKind>(),
+                Foes = new List<Foe> { kit.King(0, 3.3, gate.Tough, gate.KingHp * (1 + (visit.Depth - 1) * 0.12)) },
+                More = new List<FoeMaker>(),
             };
 
         // ---------- Powers ----------

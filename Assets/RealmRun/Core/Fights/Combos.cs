@@ -5,7 +5,7 @@ using static RealmRun.FightTuning;
 namespace RealmRun
 {
     /// <summary>Your flicks once his guard is broken.</summary>
-    public sealed class Combos
+    sealed class Combos
     {
         readonly Fight fight;
         readonly GateTuning gate;
@@ -17,16 +17,7 @@ namespace RealmRun
         readonly Moment moment;
         bool drained; // a life has been won back with Drain
 
-        internal Combos(
-            Fight fight,
-            GateTuning gate,
-            Gear gear,
-            Reflexes reflexes,
-            Damage damage,
-            Tally tally,
-            Health health,
-            Moment moment
-        )
+        public Combos(Fight fight, GateTuning gate, Gear gear, Reflexes reflexes, Damage damage, Tally tally, Health health, Moment moment)
         {
             this.fight = fight;
             this.gate = gate;
@@ -38,17 +29,8 @@ namespace RealmRun
             this.moment = moment;
         }
 
-        public static string SwapSides(string keys) => keys.Replace('l', '*').Replace('r', 'l').Replace('*', 'r');
-
-        /// <summary>Whether these flicks could still turn into this combo.</summary>
-        public static bool Fits(ComboKind k, string keys)
-        {
-            string all = FightTuning.Of(k).Keys;
-            return all.StartsWith(keys, StringComparison.Ordinal) || SwapSides(all).StartsWith(keys, StringComparison.Ordinal);
-        }
-
         /// <summary>A flick: l, r, u or d.</summary>
-        internal void Flick(char way)
+        public void Flick(char way)
         {
             var c = fight.Combo;
             if (c == null)
@@ -77,7 +59,7 @@ namespace RealmRun
                     Way = way,
                 }
             );
-            var fits = gear.Hunter.Moves.Where(k => Fits(k, c.Keys)).ToList();
+            var fits = gear.Hunter.Moves.Where(k => Combo.Fits(k, c.Keys)).ToList();
             var done = fits.Where(k => FightTuning.Of(k).Keys.Length == c.Keys.Length).ToList();
             if (done.Count > 0)
                 Finish(done[0]);
@@ -85,7 +67,7 @@ namespace RealmRun
                 Finish(null);
         }
 
-        internal void Step(double dt)
+        public void Step(double dt)
         {
             var c = fight.Combo;
             c.Time += dt;
@@ -141,7 +123,7 @@ namespace RealmRun
 
         void Hit(Foe e, double hit, ComboKind? kind, bool sharp)
         {
-            double floor = e.Kind == FoeKind.King && fight.Stage < 2 ? e.MaxHp * (2 - fight.Stage) / 3 : 0; // no stage of the king can be skipped
+            double floor = e.Floor;
             e.Hp = Math.Max(floor, e.Hp - hit);
             if (e.Hp <= 0)
             {
@@ -153,18 +135,10 @@ namespace RealmRun
             e.Guard = e.MaxGuard * GuardLeft(kind, sharp);
             if (floor > 0 && e.Hp <= floor)
             {
-                fight.Stage++;
-                fight.KingStep = 0;
-                moment.Add(new GameEvent { Kind = EventKind.Stage, Number = fight.Stage });
+                e.NextStage();
+                moment.Add(new GameEvent { Kind = EventKind.Stage, Foe = e });
             }
-            if (!e.Big)
-            {
-                e.Heat = 0;
-                return;
-            }
-            // thrown back, then straight at you again
-            e.Thrown = 0.3;
-            fight.Wait = 0.12;
+            e.Survive(fight);
         }
 
         static double GuardLeft(ComboKind? kind, bool sharp) =>
@@ -176,7 +150,7 @@ namespace RealmRun
         void Sweep(Foe o, bool sharp)
         {
             o.Flinch = 0.2;
-            if (o.Kind == FoeKind.Goon)
+            if (o.Frail)
             {
                 damage.Kill(o);
                 return;
@@ -189,7 +163,7 @@ namespace RealmRun
         {
             if (next == null)
                 return;
-            if (next.Kind == FoeKind.Goon)
+            if (next.Frail)
                 damage.Kill(next);
             else
                 damage.Break(next);

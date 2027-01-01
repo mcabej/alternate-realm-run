@@ -9,8 +9,10 @@ namespace RealmRun
     public sealed class Fight
     {
         public readonly List<Foe> Foes;
-        public readonly Queue<FoeKind> More;
-        public readonly bool Boss;
+        public readonly Queue<FoeMaker> More;
+
+        /// <summary>The boss at the end of a gate, or nothing in any other fight.</summary>
+        public readonly Foe Boss;
         public readonly double FirstStrike;
 
         /// <summary>The one who has stepped up to you.</summary>
@@ -21,24 +23,22 @@ namespace RealmRun
         public double Time,
             Wait,
             Done; // Wait: seconds to the next attack. Done: seconds left once the last one falls
-        public int Stage; // the king's, from 0
-        public bool Far; // the king is away down the hall
-        internal int KingStep;
 
         readonly Runner you;
         readonly Moment moment;
 
         public IEnumerable<Foe> Alive => Foes.Where(e => !e.Dead);
-        internal List<Foe> Waiting => Alive.Where(e => e != Front && e.Z < 5.8).ToList();
+
+        internal List<Foe> Waiting() => Alive.Where(e => e != Front && e.Z < 5.8).ToList();
 
         internal Fight(Arena arena, double firstStrike, Runner you, Moment moment)
         {
             Foes = arena.Foes;
-            More = new Queue<FoeKind>(arena.More);
-            Boss = arena.Boss;
+            More = new Queue<FoeMaker>(arena.More);
             FirstStrike = firstStrike;
             Front = Foes.Find(e => e.Side == 0);
-            Wait = Foes.Exists(e => e.Side == 0 && e.Big) ? 0.5 : 1.1;
+            Boss = arena.Boss ? Front : null;
+            Wait = Front?.FirstWait ?? 1.1;
             this.you = you;
             this.moment = moment;
             foreach (var e in Foes)
@@ -56,7 +56,11 @@ namespace RealmRun
         }
 
         /// <summary>He is winding up and has not committed yet. A hit now counts, but stay too long and you spoil your parry.</summary>
-        public bool CanPress(Foe e) => Attack != null && e != null && e.Big && Attack.Foe == e && !Attack.Now.Far && Attack.Left >= Spoil;
+        public bool CanPress(Foe e) =>
+            Attack != null && e != null && e.Presses && Attack.Foe == e && !Attack.Now.Far && Attack.Left >= Spoil;
+
+        /// <summary>He has jumped away down the hall, and attacks from there.</summary>
+        internal bool IsAway(Foe e) => Attack != null && Attack.Far && Attack.Foe == e;
 
         internal void StepUp(Foe e)
         {
@@ -67,7 +71,7 @@ namespace RealmRun
                 old.Side = e.Side != 0 ? e.Side : 1;
             e.Side = 0;
             Front = e;
-            moment.Add(new GameEvent { Kind = EventKind.Front, Foe = e.Kind });
+            moment.Add(new GameEvent { Kind = EventKind.Front, Foe = e });
         }
 
         internal void NextUp() => StepUp(Alive.OrderBy(e => Math.Abs(e.X - you.X) + e.Z).FirstOrDefault());

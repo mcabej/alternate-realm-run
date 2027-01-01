@@ -254,9 +254,9 @@ namespace RealmRun
                 Run.Health.Lives += Cushion;
                 Run.Gear.Hunter.Vitality += Cushion * 4;
             }
-            if (kingStage > 0 && Run.Fight != null && Run.Fight.Boss)
+            if (kingStage > 0 && Run.Fight?.Boss != null)
             {
-                ToStage(Run.Fight, kingStage);
+                ToStage(Run.Fight.Boss, kingStage);
                 kingStage = 0;
             }
             if (weak && Run.Fight != null)
