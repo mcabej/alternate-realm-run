@@ -429,10 +429,13 @@ namespace RealmRun
                 // also when he meets a blade, where he may go a bit further
                 if (f.Aimed > 0)
                 {
-                    Bounds(main, 12);
-                    if (meets == main)
-                        Onto();
-                    Together(main, off);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Bounds(main, 12);
+                        if (meets == main)
+                            Onto();
+                        Together(main, off);
+                    }
                 }
             }
         }
@@ -707,6 +710,14 @@ namespace RealmRun
                 Bounds(handR, aimed * 12);
                 if (gripped > 0)
                     Together(f.Other ? handL : handR, f.Other ? handR : handL);
+                float between = 4 * gripped * (1 - gripped);
+                if (f.Grip <= 0 && between > 0 && aimed <= 0) // the shortest way from a hilt to his side leads through his belly
+                {
+                    var h = f.Other ? handR : handL;
+                    for (int i = 0; i < 3; i++)
+                        Reach(h.Limb, h.Limb.C.position + Round(h) * between);
+                    Bounds(h);
+                }
             }
             for (int i = 0; i < armBones.Length; i++)
                 shown[i] = bones[armBones[i]].localRotation;

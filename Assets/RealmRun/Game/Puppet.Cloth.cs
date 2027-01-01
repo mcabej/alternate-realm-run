@@ -69,7 +69,7 @@ namespace RealmRun
                 upper = 1 - Mathf.Pow(1 - 0.30f, beats),
                 lower = 1 - Mathf.Pow(1 - 0.10f, beats);
             if (dt > 0)
-                swung = h;
+                swung = Mathf.Max(h, 0.002f);
             Vector3 wind = dt > 0 ? Vector3.ClampMagnitude(-moved / dt, 30) * 0.75f : Vector3.zero;
             foreach (var c in cloths)
             {

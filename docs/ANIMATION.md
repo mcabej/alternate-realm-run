@@ -34,7 +34,7 @@ A clip on its own is fine: a person did it. What breaks a joint is what we do to
 
 **Arms go round his own body.** A recording knows the body of the person in it, and nearly everybody here is stouter. Two fists that close on a hilt in front of a slim swordsman end up inside a giant. So every model is measured at four heights when it is imported, and arms and hilt are pushed out to where that person ends (`Girth`, `WayOut`). Cloth near a hand gives way to it, but only near it: pushed further up, a skirt folds in on itself.
 
-**Push the arms once, not in every step.** Pushing them out again while the hilt was still looking for its place made the upper arm go over the top in single frames, with the long hammer above all. It is done once, last, and by no more than 35 degrees in a frame.
+**Push the arms once, not in every step.** Pushing them out again while the hilt was still looking for its place made the upper arm go over the top in single frames, with the long hammer above all. It is done once, last, and by no more than 35 degrees in a frame. The one exception is a hand that has just let go of a hilt: the shortest way to his side leads through his belly, so it goes round while it is on its way (`Steadied`).
 
 A limit is soft: it gives way more and more, so nothing sticks. If an arm still has to go from one answer to quite another, it goes over in about a tenth of a second (`Steadied`) and not in one frame. Where two blades meet, there are many ways to hold one across that spot, and `Search` takes the one that hurts his arms least.
 
@@ -100,6 +100,6 @@ Look at it. Take pictures of every second or third frame, from the side and from
 | A joint out of its range | never in a pose that is held, and by a few degrees for a few frames at most in between |
 | Blades at a parry | touching two frames after it |
 | Paused | nothing moves at all |
-| Cost | under 0.2 ms for each character |
+| Cost | under 0.5 ms for each character in the editor. A bare fighter is at 0.2, a long coat costs the other half |
 
 And `Prototype/parity/check.sh` has to pass: how something looks may never change when it lands.
