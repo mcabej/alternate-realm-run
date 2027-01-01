@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using RealmRun;
 
 /// <summary>
@@ -14,6 +15,7 @@ static class SoundTest
 {
     const double dt = 1 / 60.0;
     static readonly string folder = Find("Assets/RealmRun/Resources");
+    static readonly HashSet<Cue> known = Cues.All.Concat(Realms.All.SelectMany(r => r.Sound.Own.Append(r.Sound.Step))).ToHashSet();
 
     static string Find(string path)
     {
@@ -33,7 +35,7 @@ static class SoundTest
             Listen(args.Length > 2 ? int.Parse(args[2]) : 1, 5, w);
             return 0;
         }
-        int wrong = Files();
+        int wrong = Files() + Listed();
         var all = new Tally();
         foreach (int gate in new[] { 0, 2, 4, 6 })
             for (uint seed = 1; seed <= 6; seed++)
@@ -48,8 +50,8 @@ static class SoundTest
         Console.WriteLine(
             $"red blows with no warning: {all.NoWarning} of {all.Reds}. The same take twice running: {all.Twice}. Music: {string.Join(", ", all.Songs.Select(s => $"{s.Key} {s.Value}"))}"
         );
-        foreach (var c in Cues.All)
-            if (!all.Heard.ContainsKey(c) && Cues.Of(c).Bus != Bus.Screens && c != Cue.Portal)
+        foreach (var c in known)
+            if (!all.Heard.ContainsKey(c) && c.Bus != Bus.Screens && c != Cues.Portal)
                 Console.WriteLine($"never heard: {c}");
         Console.WriteLine(
             "most heard a minute: "
@@ -58,6 +60,10 @@ static class SoundTest
                     all.Heard.OrderByDescending(h => h.Value).Take(14).Select(h => $"{h.Key} {h.Value / (all.Time / 60):0}")
                 )
         );
+        foreach (string s in all.Strange)
+            Console.WriteLine($"heard {s}, which is not among its sounds");
+        if (all.Strange.Count > 0)
+            wrong++;
         if (late[(int)(late.Count * 0.95)] > 0.035 || all.Silent > late.Count * 0.02 || all.NoWarning > 0 || all.Twice > 0)
             wrong++;
         Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG");
@@ -67,11 +73,14 @@ static class SoundTest
     static int Files()
     {
         var want = new HashSet<string>();
-        foreach (var c in Cues.All)
-            for (int i = 0; i < Cues.Of(c).Takes; i++)
-                want.Add("Sounds/" + Cues.File(c, i));
+        foreach (var c in known)
+            for (int i = 0; i < c.Takes; i++)
+                want.Add("Sounds/" + c.File(i));
         foreach (Loop l in Enum.GetValues(typeof(Loop)))
-            want.Add("Sounds/" + Cues.File(l));
+            if (l != Loop.Around)
+                want.Add("Sounds/loop_" + l.ToString().ToLowerInvariant());
+        foreach (var realm in Realms.All)
+            want.Add("Sounds/" + realm.Sound.Around);
         foreach (Song s in Enum.GetValues(typeof(Song)))
             if (s != Song.None)
                 foreach (var p in Band.Of(s).Parts)
@@ -88,6 +97,20 @@ static class SoundTest
         return want.SetEquals(have) ? 0 : 1;
     }
 
+    // A cue in no list is only read from its file as it is first needed, and by then it is too late
+    static int Listed()
+    {
+        int lost = 0;
+        foreach (var type in typeof(Cue).Assembly.GetTypes().Where(t => t != typeof(SoundTest) && !t.ContainsGenericParameters))
+        foreach (var field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+            if (field.FieldType == typeof(Cue) && !known.Contains((Cue)field.GetValue(null)))
+            {
+                lost++;
+                Console.WriteLine($"{type.Name}.{field.Name} is not in Cues.All or among the sounds of a realm");
+            }
+        return lost;
+    }
+
     sealed class Tally
     {
         public double Time;
@@ -98,6 +121,7 @@ static class SoundTest
             Reds,
             NoWarning,
             Twice;
+        public HashSet<string> Strange = new HashSet<string>();
         public List<double> Errors = new List<double>();
         public Dictionary<Cue, int> Heard = new Dictionary<Cue, int>();
         public Dictionary<Song, int> Songs = new Dictionary<Song, int>();
@@ -145,25 +169,27 @@ static class SoundTest
             foreach (var p in ears.Plays)
             {
                 t.Plays++;
+                if (!Cues.All.Contains(p.Cue) && p.Cue != session.Run.Realm.Sound.Step && !session.Run.Realm.Sound.Own.Contains(p.Cue))
+                    t.Strange.Add($"{p.Cue} in {session.Run.Realm.GetType().Name}");
                 t.Heard[p.Cue] = t.Heard.TryGetValue(p.Cue, out int n) ? n + 1 : 1;
-                if (Cues.Of(p.Cue).Takes > 1 && lastTake.TryGetValue(p.Cue, out int was) && was == p.Take)
+                if (p.Cue.Takes > 1 && lastTake.TryGetValue(p.Cue, out int was) && was == p.Take)
                     t.Twice++;
                 lastTake[p.Cue] = p.Take;
                 recent.Enqueue(clock);
                 while (recent.Peek() < clock - 0.1)
                     recent.Dequeue();
                 t.Most = Math.Max(t.Most, recent.Count);
-                double peak = clock + p.Delay + (Cues.Of(p.Cue).Peak - p.Skip);
-                if (p.Cue >= Cue.WindLight && p.Cue <= Cue.WindKing || p.Cue == Cue.Wave)
+                double peak = clock + p.Delay + (p.Cue.Peak - p.Skip);
+                if (p.Cue.Bus == Bus.Threats && p.Cue.Peak > 0 && p.Cue != Cues.Warn)
                 {
                     swings.Add(peak);
                     if (p.Skip > 0.03)
                         t.Short++;
                 }
-                if (p.Cue == Cue.Warn)
+                if (p.Cue == Cues.Warn)
                     warns.Add(peak);
                 to?.WriteLine(
-                    $"play {N(clock + p.Delay)} {Cues.File(p.Cue, p.Take)} {N(p.Volume)} {N(p.Pitch)} {N(p.Pan)} {N(p.Skip)} {(int)Cues.Of(p.Cue).Bus}"
+                    $"play {N(clock + p.Delay)} {p.Cue.File(p.Take)} {N(p.Volume)} {N(p.Pitch)} {N(p.Pan)} {N(p.Skip)} {(int)p.Cue.Bus}"
                 );
             }
             if (ears.Hush)

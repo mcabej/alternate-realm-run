@@ -26,7 +26,7 @@ namespace RealmRun
         // Starts a cue so that its peak falls as the blow lands. If there is no longer time for all of it, the front is left off
         bool Ahead(Cue cue, double left, double dt, double louder, double x)
         {
-            double wait = left - Cues.Of(cue).Peak;
+            double wait = left - cue.Peak;
             if (wait > dt)
                 return false;
             Say(cue, louder, x, delay: Math.Max(0, wait), skip: Math.Max(0, -wait));
@@ -56,18 +56,18 @@ namespace RealmRun
             bool red = b.Kind != BlowKind.Cut,
                 leap = b.Far && b.Kind == BlowKind.Slam;
             if (red && !threat.Warned)
-                threat.Warned = Ahead(Cue.Warn, left, dt, 0, 0);
+                threat.Warned = Ahead(Cues.Warn, left, dt, 0, 0);
             if (!threat.Called && left < 0.46)
             {
                 threat.Called = true;
                 b.Foe.Voice.Strains(this, x, f.Attack.Flurry > 0 ? 0.6 : 1);
             }
             if (!threat.Swung)
-                threat.Swung = Ahead(b.Far && !leap ? Cue.Wave : b.Foe.Voice.Swing, left, dt, red && !b.Far ? -3 : 0, x);
+                threat.Swung = Ahead(b.Far && !leap ? Cues.Wave : b.Foe.Voice.Swing, left, dt, red && !b.Far ? -3 : 0, x);
             if (b.Kind == BlowKind.Slam && !threat.Landed && left < dt)
             {
                 threat.Landed = true;
-                Say(leap ? b.Foe.Voice.Landing : Cue.Slam, 0, x, delay: Math.Max(0, left));
+                Say(leap ? b.Foe.Voice.Landing : Cues.Slam, 0, x, delay: Math.Max(0, left));
             }
         }
 
@@ -107,10 +107,10 @@ namespace RealmRun
                     {
                         t.Called = true;
                         if (i is Grunt && Chance(0.2))
-                            Say(Cue.GruntEffort, 0, i.X);
+                            Say(Cues.GruntEffort, 0, i.X);
                     }
                     if (!t.Swung)
-                        t.Swung = Ahead(Cue.WindLight, left, dt, 1, i.X - run.You.X);
+                        t.Swung = Ahead(Cues.WindLight, left, dt, 1, i.X - run.You.X);
                 }
                 else if (i.Swung > 0 && i.Beaten <= 0 && !i.Past && t == null)
                 {
@@ -118,15 +118,15 @@ namespace RealmRun
                     if (Math.Abs(i.X - run.You.X) < 2.6)
                     {
                         if (i is Climber)
-                            Say(Cue.MinionHiss, 0, i.X);
+                            Say(Cues.MinionHiss, 0, i.X);
                         else
-                            Say(Cue.WindLight, -2, i.X - run.You.X, -2);
+                            Say(Cues.WindLight, -2, i.X - run.You.X, -2);
                     }
                 }
                 else if (i is Lancer l && l.Charge == 2 && t == null)
                 {
                     threats[i] = new Threat();
-                    Say(Cue.Charge, 0, i.X);
+                    Say(Cues.Charge, 0, i.X);
                 }
             }
             sawNear = saw;

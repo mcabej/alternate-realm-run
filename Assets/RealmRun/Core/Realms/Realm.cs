@@ -25,5 +25,7 @@ namespace RealmRun
 
         /// <summary>How it is lit behind this gate.</summary>
         public abstract Lighting Light(int tier);
+
+        public abstract Soundscape Sound { get; }
     }
 }

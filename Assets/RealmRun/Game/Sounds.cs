@@ -19,17 +19,21 @@ namespace RealmRun
             public bool Hushed;
         }
 
+        readonly Session session;
         readonly Ears ears;
         readonly Transform home;
         readonly Voice[] voices = new Voice[Voices];
-        readonly AudioClip[][] takes = new AudioClip[Cues.All.Length][];
+        readonly Dictionary<Cue, AudioClip[]> takes = new Dictionary<Cue, AudioClip[]>();
         readonly AudioSource[] loops = new AudioSource[5];
         readonly Dictionary<Song, AudioSource[,]> songs = new Dictionary<Song, AudioSource[,]>();
         readonly Func<Song, bool> ready;
+        Realm realm; // the one whose sounds are ready
+        string around;
         static readonly Song[] allSongs = (Song[])Enum.GetValues(typeof(Song));
 
         public Sounds(Session session, Transform parent)
         {
+            this.session = session;
             ears = new Ears(session, Environment.TickCount);
             ready = Ready;
             home = new GameObject("Sounds", typeof(AudioListener)).transform;
@@ -37,18 +41,47 @@ namespace RealmRun
             for (int i = 0; i < Voices; i++)
                 voices[i] = new Voice { Source = Source("Voice") };
             foreach (var c in Cues.All)
-            {
-                var t = takes[(int)c] = new AudioClip[Cues.Of(c).Takes];
-                for (int i = 0; i < t.Length; i++)
-                    t[i] = Load("Sounds/" + Cues.File(c, i));
-            }
+                TakesOf(c);
             for (int l = 0; l < loops.Length; l++)
             {
                 var s = loops[l] = Source("Loop");
-                s.clip = Load("Sounds/" + Cues.File((Loop)l));
+                if ((Loop)l != Loop.Around)
+                    s.clip = Load("Sounds/loop_" + ((Loop)l).ToString().ToLowerInvariant());
                 s.loop = true;
                 s.volume = 0;
             }
+            Surround();
+        }
+
+        AudioClip[] TakesOf(Cue c)
+        {
+            if (takes.TryGetValue(c, out var t))
+                return t;
+            t = takes[c] = new AudioClip[c.Takes];
+            for (int i = 0; i < t.Length; i++)
+                t[i] = Load("Sounds/" + c.File(i));
+            return t;
+        }
+
+        // The sounds of the realm he runs through, got ready before they are needed
+        void Enter(Realm into)
+        {
+            if (into == null || into == realm)
+                return;
+            realm = into;
+            TakesOf(realm.Sound.Step);
+            foreach (var c in realm.Sound.Own)
+                TakesOf(c);
+        }
+
+        void Surround()
+        {
+            if (ears.Around == around)
+                return;
+            around = ears.Around;
+            var s = loops[(int)Loop.Around];
+            s.Stop();
+            s.clip = Load("Sounds/" + around);
         }
 
         static AudioClip Load(string path)
@@ -86,6 +119,7 @@ namespace RealmRun
         public void Frame(double dt, double going)
         {
             double now = AudioSettings.dspTime;
+            Enter(session.Run?.Realm);
             if (!Audible())
             {
                 ears.Plays.Clear();
@@ -120,6 +154,7 @@ namespace RealmRun
                     }
                     v.Source.volume = v.Volume * v.Fade * (float)ears.Buses[(int)v.Bus];
                 }
+            Surround();
             for (int l = 0; l < loops.Length; l++)
             {
                 var s = loops[l];
@@ -139,7 +174,7 @@ namespace RealmRun
 
         void Play(Ears.Play p, double now)
         {
-            var clip = takes[(int)p.Cue][p.Take];
+            var clip = TakesOf(p.Cue)[p.Take];
             if (clip == null || p.Skip >= clip.length - 0.02)
                 return;
             Voice best = null;
@@ -157,7 +192,7 @@ namespace RealmRun
             var s = best.Source;
             s.Stop();
             s.clip = clip;
-            best.Bus = Cues.Of(p.Cue).Bus;
+            best.Bus = p.Cue.Bus;
             best.Volume = (float)p.Volume;
             best.Fade = 1;
             best.Hushed = false;

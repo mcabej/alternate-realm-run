@@ -26,9 +26,14 @@ namespace RealmRun
 
         public readonly List<Play> Plays = new List<Play>();
         public bool Hush; // set when a blow is called off, so its swing should be cut short
-        public readonly double[] Buses = new double[Cues.Mix.Length],
+        public readonly double[] Buses = new double[Mixer.Mix.Length],
             Loops = new double[5]; // how loud each is, as a factor
         public double SawPan { get; private set; }
+
+        const string Menu = "loop_hall"; // the air where the gate stands
+
+        /// <summary>The file Loop.Around plays.</summary>
+        public string Around { get; private set; } = Menu;
 
         // the same for all the music
         public double Music { get; private set; } = 1;
@@ -36,9 +41,7 @@ namespace RealmRun
 
         readonly Session session;
         readonly Random dice;
-        readonly double[] last = new double[Cues.All.Length];
-        readonly int[][] order = new int[Cues.All.Length][];
-        readonly int[] turn = new int[Cues.All.Length];
+        readonly Dictionary<Cue, Takes> heard = new Dictionary<Cue, Takes>();
         readonly double[] loops = new double[5];
         double clock,
             duck,
@@ -50,8 +53,6 @@ namespace RealmRun
             this.session = session;
             dice = new Random(seed);
             session.Happened += Heard;
-            for (int i = 0; i < last.Length; i++)
-                last[i] = -99;
             Remember();
         }
 
@@ -59,59 +60,33 @@ namespace RealmRun
         /// <summary>Plays a cue, a different take from last time. Louder is in decibels, higher in semitones. Gives back whether it did: a cue that was only just heard stays quiet.</summary>
         public bool Say(Cue cue, double louder = 0, double x = 0, double higher = 0, double delay = 0, double skip = 0)
         {
-            var t = Cues.Of(cue);
-            int n = (int)cue;
-            if (clock + delay - last[n] < t.Gap)
+            if (!heard.TryGetValue(cue, out var takes))
+                heard[cue] = takes = new Takes(cue.Takes);
+            if (clock + delay - takes.Last < cue.Gap)
                 return false;
-            last[n] = clock + delay;
+            takes.Last = clock + delay;
             Plays.Add(
                 new Play
                 {
                     Cue = cue,
-                    Take = Next(n, t.Takes),
-                    Volume = Cues.Gain(t.Volume + louder - dice.NextDouble() * t.Vary),
-                    Pitch = Math.Pow(2, (higher + (dice.NextDouble() * 2 - 1) * t.Bend) / 12),
+                    Take = takes.Next(dice),
+                    Volume = Mixer.Gain(cue.Volume + louder - dice.NextDouble() * cue.Vary),
+                    Pitch = Math.Pow(2, (higher + (dice.NextDouble() * 2 - 1) * cue.Bend) / 12),
                     Pan = Clamp(x / HalfWidth, -1, 1) * 0.45,
                     Delay = delay,
                     Skip = skip,
                 }
             );
-            if (t.Duck < duck)
+            if (cue.Duck < duck)
             {
-                duck = t.Duck;
-                duckTime = t.DuckTime;
+                duck = cue.Duck;
+                duckTime = cue.DuckTime;
             }
             return true;
         }
 
-        // Goes through all the takes in a shuffled order before any comes round again, and never the same one twice running
-        int Next(int cue, int takes)
-        {
-            var o = order[cue];
-            if (o == null)
-            {
-                o = order[cue] = new int[takes];
-                for (int i = 0; i < takes; i++)
-                    o[i] = i;
-                turn[cue] = takes;
-            }
-            if (turn[cue] >= takes)
-            {
-                int was = o[takes - 1];
-                for (int i = takes - 1; i > 0; i--)
-                {
-                    int k = dice.Next(i + 1);
-                    (o[i], o[k]) = (o[k], o[i]);
-                }
-                if (takes > 1 && o[0] == was)
-                    (o[0], o[takes - 1]) = (o[takes - 1], o[0]);
-                turn[cue] = 0;
-            }
-            return o[turn[cue]++];
-        }
-
         /// <summary>You heard this less than so many seconds ago.</summary>
-        internal bool Lately(Cue cue, double seconds) => clock - last[(int)cue] < seconds;
+        internal bool Lately(Cue cue, double seconds) => heard.TryGetValue(cue, out var takes) && clock - takes.Last < seconds;
 
         bool Together(Cue other) => Lately(other, 0.05); // two big ones at once are louder than either was meant to be
 
@@ -146,7 +121,7 @@ namespace RealmRun
                 if (feet != foot)
                 {
                     foot = feet;
-                    Say(Cue.Step, Clamp((run.You.Speed - 16) * 0.25, -3, 1.5), feet % 2 == 0 ? 0.5 : -0.5);
+                    Say(run.Realm.Sound.Step, Clamp((run.You.Speed - 16) * 0.25, -3, 1.5), feet % 2 == 0 ? 0.5 : -0.5);
                 }
                 if (f == null)
                 {

@@ -25,6 +25,8 @@ sealed class OnePiece : Realm
 
     public override Lighting Light(int tier) => realm.Light(tier);
 
+    public override Soundscape Sound => realm.Sound;
+
     protected override Course Build(Visit visit, Chance chance)
     {
         bool duel = Kit.Duels.Contains(piece);
