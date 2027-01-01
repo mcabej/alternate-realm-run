@@ -1,0 +1,40 @@
+# Runs the checks that need no Unity (Tests/check.sh) on every pull request and on every push to master.
+# The last job, "checks", passes only if all of them did, so it is the one to make required.
+# Nothing is cached: the C# projects use no packages, and parity's one npm package downloads in about a second.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run before it. Every push to master keeps its own.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [save, sound, bosspace, gates, parity]
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: Tests/check.sh ${{ matrix.check }}
+
+  checks:
+    name: checks
+    needs: check
+    if: always() # without this it would be skipped after a failure, and a skipped job counts as passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: '[ "${{ needs.check.result }}" = success ]'
