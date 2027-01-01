@@ -8,6 +8,8 @@ abstract class Inside : Realm
 
     protected Inside(Realm realm) => this.realm = realm;
 
+    public override bool LiesBehind(int tier) => realm.LiesBehind(tier);
+
     public override Kit Kit => realm.Kit;
 
     internal override Scenery Dress(Course course) => realm.Dress(course);

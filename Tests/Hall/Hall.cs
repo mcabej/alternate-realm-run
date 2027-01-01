@@ -62,14 +62,21 @@ static class HallTest
 
     static IEnumerable<Type> Real<T>() => typeof(T).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(T)) && !t.IsAbstract);
 
-    // A realm that is not in the list would never be checked
+    // A realm that is not found would never be checked, and a gate has to lead somewhere
     static void Listed()
     {
         foreach (var realm in Real<Realm>().Where(t => !t.IsSubclassOf(typeof(Inside)) && Realms.All.All(r => r.GetType() != t)))
-            Wrong($"{realm.Name} is not in Realms.All");
+            Wrong(
+                $"{realm.Name} is not in Realms.All: it has to be a public class of its own, with a public constructor that takes nothing"
+            );
         for (int tier = 0; tier < Tuning.Gates.Length; tier++)
-            if (!Realms.All.Contains(Realms.Behind(tier)))
-                Wrong($"gate {Tuning.Gates[tier].Name} leads to a realm that is not in Realms.All");
+        {
+            var there = Realms.All.Where(r => r.LiesBehind(tier)).Select(r => r.GetType().Name).ToList();
+            if (there.Count != 1)
+                Wrong(
+                    $"gate {Tuning.Gates[tier].Name} has to have one realm that LiesBehind it, and it has {there.Count} ({string.Join(", ", there)})"
+                );
+        }
     }
 
     // Every kind of thing can be drawn somewhere

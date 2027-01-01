@@ -278,7 +278,7 @@ static class SaveTest
                 strength = 8,
                 vitality = 8,
             };
-            var s = new Session(save, new Look(), () => seed, () => 1000);
+            var s = new Session(save, new Look(), () => seed, () => 1000) { OnlyRealm = new StoneHall() };
             var shed = new Shed(s);
             s.Rooms[0] = shed;
             s.StartRun();

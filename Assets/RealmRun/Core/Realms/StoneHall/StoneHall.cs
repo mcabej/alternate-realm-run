@@ -36,6 +36,8 @@ namespace RealmRun
             KingBody.King,
         };
 
+        public override bool LiesBehind(int tier) => true;
+
         public override Kit Kit => kit;
 
         internal override Scenery Dress(Course course) => new StoneScenery(course);

@@ -34,6 +34,8 @@ namespace RealmRun
             KingBody.King,
         };
 
+        public override bool LiesBehind(int tier) => false; // still rough: only the dev menu leads here
+
         public override Kit Kit => kit;
 
         internal override Scenery Dress(Course course) => new ForestScenery(course);
