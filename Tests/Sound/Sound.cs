@@ -95,6 +95,7 @@ static class SoundTest
         foreach (Loop l in Enum.GetValues(typeof(Loop)))
             if (l != Loop.Around)
                 want.Add("Sounds/loop_" + l.ToString().ToLowerInvariant());
+        want.Add("Sounds/" + Ears.Menu);
         foreach (var realm in Realms.All)
             want.Add("Sounds/" + realm.Sound.Around);
         foreach (Song s in Enum.GetValues(typeof(Song)))

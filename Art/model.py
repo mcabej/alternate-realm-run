@@ -2,19 +2,20 @@
 
     blender -b --factory-startup --python Art/model.py -- Forest
 
-Art/Forest.blend becomes Models/Forest.fbx. A creature with a skeleton of its own brings its clips: every .glb in Art/Wolf is a take in Wolf.fbx,
+Art/Forest.blend becomes Models/Parts/Forest.fbx. A creature has a skeleton, so Art/Wolf.blend becomes Models/Wolf.fbx. It brings its clips: every .glb in Art/Wolf is a take in Wolf.fbx,
 with the file's name.
 """
 import bpy, os, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 name = sys.argv[sys.argv.index('--') + 1]
-target = os.path.join(here, '..', 'Assets', 'RealmRun', 'Resources', 'Models', name + '.fbx')
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(here, name + '.blend'))
 scene = bpy.context.scene
 scene.render.fps = 24  # what the clips were made at; anything else would resample them
 body = set(bpy.data.objects)
+models = os.path.join(here, '..', 'Assets', 'RealmRun', 'Resources', 'Models')
+target = os.path.join(models, '' if any(o.type == 'ARMATURE' for o in body) else 'Parts', name + '.fbx')
 folder = os.path.join(here, name)
 clips = sorted(f[:-4] for f in os.listdir(folder) if f.endswith('.glb')) if os.path.isdir(folder) else []
 if clips:

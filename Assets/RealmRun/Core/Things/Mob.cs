@@ -48,7 +48,7 @@ namespace RealmRun
         /// <summary>For the dev menu: he lets go of whatever he was about to do to you.</summary>
         public virtual void Calm() { }
 
-        /// <summary>What he lets out at this moment, as he comes for you. Heard once. Null if nothing.</summary>
+        /// <summary>What he lets out at this moment, as he comes for you. Heard as it changes. Null if nothing.</summary>
         internal virtual Cue Cry => null;
 
         /// <summary>What you hear as he is cut down. x: where he is across the hall.</summary>
