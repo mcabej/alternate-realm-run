@@ -82,9 +82,9 @@ namespace RealmRun
             melee = null;
             Moment = new Moment();
             Tally = new Tally(Gate, Gear);
-            You = new Runner(Gear, Gate.Speed, Gate.Speed * (1 + Again * 0.07), Moment); // past the last gate it just keeps getting faster
-            Health = new Health(lives, Gate, Gear, You, Tally, Moment);
             Realm = only ?? Realms.Behind(Tier);
+            You = new Runner(Gear, Gate.Speed, Gate.Speed * (1 + Again * 0.07), Moment, Realm.Walled); // past the last gate it just keeps getting faster
+            Health = new Health(lives, Gate, Gear, You, Tally, Moment);
             Course = Realm.Lay(new Visit(Gate, Depth, Tier == 0 && Depth == 1, Gear.Wanted()), chance);
             reflexes = new Reflexes(Gate, Gear);
             Cutter = new Cutter(Course, You, Gear, Tally, Health, Moment);

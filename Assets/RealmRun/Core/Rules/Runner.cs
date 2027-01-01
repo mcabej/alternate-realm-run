@@ -29,16 +29,19 @@ namespace RealmRun
 
         readonly Gear gear;
         readonly Moment moment;
+        readonly bool walled;
         double carriedTo,
             wallTime,
             wantJump;
         int airJumps,
             lastWall;
 
-        internal Runner(Gear gear, double speed, double topSpeed, Moment moment)
+        /// <summary>walled: there are walls along the course to run on.</summary>
+        internal Runner(Gear gear, double speed, double topSpeed, Moment moment, bool walled)
         {
             this.gear = gear;
             this.moment = moment;
+            this.walled = walled;
             Speed = speed;
             TopSpeed = topSpeed;
         }
@@ -186,7 +189,8 @@ namespace RealmRun
 
         // ---------- Walls ----------
         bool CanGrabWall() =>
-            !Grounded
+            walled
+            && !Grounded
             && Y > 0.15
             && UpSpeed < 7.5
             && Math.Abs(X) > HalfWidth - 0.3

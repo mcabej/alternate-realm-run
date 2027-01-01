@@ -43,7 +43,7 @@ namespace RealmRun
             new Lesson("pit", s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len < 10 && s.Soon(p.D)), "Jump the gap"),
             new Lesson(
                 "wall",
-                s => s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)),
+                s => s.Run.Realm.Walled && s.Run.Course.Pits.Exists(p => p.To - p.From > 6 && p.Len > 10 && s.Soon(p.D)),
                 "Too wide. Jump, then push into a side wall to run on it"
             ),
             new Lesson("lancer", s => s.Run.Course.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done), "Get off the red line"),

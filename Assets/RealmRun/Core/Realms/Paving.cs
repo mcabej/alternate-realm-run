@@ -95,6 +95,19 @@ namespace RealmRun
                 }
         }
 
+        /// <summary>Along both sides of a road without walls.</summary>
+        public void Rims(Pen pen, double a, double b)
+        {
+            for (int side = -1; side < 2; side += 2)
+            for (double d = Math.Floor(a); d < b; d++)
+            {
+                double x = side * (Tuning.HalfWidth - 0.01),
+                    floor = course.FloorAt(x, d + 0.01);
+                if (floor > Course.Bottomless && floor == course.FloorAt(x, d + 0.99)) // not over a pit, nor up a ramp
+                    pen.Put(lip, side * (Edges.Room + 0.05), floor + 0.03, -(d + 0.5), 1, 1, 1, 0, side * Quarter);
+            }
+        }
+
         void Platforms(Pen pen, double a, double b)
         {
             foreach (var k in course.Decks)

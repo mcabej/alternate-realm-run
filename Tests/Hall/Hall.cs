@@ -176,10 +176,15 @@ static class HallTest
             Off = 0.03,
             Wrong = 0.05,
         };
-        var gates = Enumerable.Range(0, Tuning.Gates.Length).Where(g => CourseBuilder.Meets(realm.Kit, piece, Tuning.Gates[g])).ToList();
+        var gates = Enumerable
+            .Range(0, Tuning.Gates.Length)
+            .Where(g => CourseBuilder.Meets(realm.Kit, realm.Walled, piece, Tuning.Gates[g]))
+            .ToList();
         if (gates.Count == 0)
         {
-            Wrong($"{piece.Name}: no gate is the right level for it, so nobody would ever see it");
+            Wrong(
+                $"{piece.Name}: nobody would ever see it. No gate is the right level for it, or it needs a wall and {realm.GetType().Name} has none"
+            );
             return;
         }
         var hurt = new int[gates.Count];
