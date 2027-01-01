@@ -56,7 +56,7 @@ namespace RealmRun
             double dx = (x - stroke.X) * k, dy = (y - stroke.Y) * k, far = Math.Max(Math.Abs(dx), Math.Abs(dy)); char way = Math.Abs(dx) > Math.Abs(dy) ? dx < 0 ? 'l' : 'r' : dy < 0 ? 'u' : 'd';
             if (way == stroke.Way) { stroke.X = x; stroke.Y = y; return; }
             if (far < (stroke.Way != 0 ? 44 : 24)) return;
-            stroke = new Stroke { Combo = c, X = x, Y = y, Way = way }; Run.Flick(way); Buzz?.Invoke(12);
+            stroke = new Stroke { Combo = c, X = x, Y = y, Way = way }; Run.Flick(way);
         }
 
         /// <summary>A key goes down: l, r, u or d for the arrows, x for space. Set HoldLeft and HoldRight as well.</summary>

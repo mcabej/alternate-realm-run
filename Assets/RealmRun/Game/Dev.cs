@@ -89,6 +89,11 @@ namespace RealmRun
             Chip(Row(46), "Hide everything on the screen", () => { if (!Playing) return; bare = true; Close(); }, () => bare, () => Playing);
             Ui.Words("How back", list, 14, Ui.Soft, text: "For clean pictures, in a run. Tap the spot where DEV was to get it all back.");
 
+            Head("Haptics");
+            var buzz1 = Row(46); Chip(buzz1, "Parry", () => Haptics.Play(Feel.Parry)); Chip(buzz1, "Perfect", () => Haptics.Play(Feel.PerfectParry)); Chip(buzz1, "Clash", () => Haptics.Play(Feel.Clash));
+            var buzz2 = Row(46); Chip(buzz2, "Break", () => Haptics.Play(Feel.Break)); Chip(buzz2, "Hurt", () => Haptics.Play(Feel.Hurt)); Chip(buzz2, "Boss", () => Haptics.Play(Feel.Boss));
+            var felt = Ui.Words("Felt", list, 14, Ui.Soft); rows.Add(() => felt.text = Haptics.Status());
+
             Head("Speed");
             Switch("Show it while you play", "Frames a second, and the slowest one", () => counting, on => counting = on);
             var found = Ui.Words("Found", list, 15, Ui.Ink); rows.Add(() => found.text = Found()); Chip(Row(46), "Measure again", () => Array.Clear(places, 0, places.Length));
