@@ -138,7 +138,7 @@ namespace RealmRun
     public sealed class Pen
     {
         public readonly List<Placed> Models = new List<Placed>(800);
-        public Mat Base = Mat.Identity;
+        internal Mat Base = Mat.Identity;
 
         public void Clear()
         {
@@ -192,7 +192,6 @@ namespace RealmRun
     {
         public const int Mist = 0x6b78a4, // what the hall fades into
             Man = 0x666c75,
-            ManDark = 0x4d535b,
             Plate = 0x8d939b,
             Red = 0xd3291f,
             Pale = 0xdb9f9b,

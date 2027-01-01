@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>Put this on one empty object in an empty scene and press Play. It makes its own camera, shapes and screens.</summary>
+    /// <summary>Put this on one empty object in an empty scene and press Play. It makes its own camera and screens.</summary>
     public sealed partial class GameRoot : MonoBehaviour
     {
         const float WidestShape = 0.62f; // wider screens, such as the editor's, get a portrait strip in the middle

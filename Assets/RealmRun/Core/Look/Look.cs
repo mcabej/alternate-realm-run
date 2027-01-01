@@ -118,7 +118,7 @@ namespace RealmRun
             if (s.Fight != null)
             {
                 Pen.Home();
-                Circle(s, s.You.D, s.Fight.Boss != null);
+                Circle(s.You.D, s.Fight.Boss != null);
                 foreach (var e in s.Fight.Foes)
                     DrawFoe(s, s.Fight, e, s.You.D);
             }
@@ -138,7 +138,7 @@ namespace RealmRun
                 double k = Math.Min(1, b.T * 4);
                 if (b.Part == Part.Puff)
                     Pen.Put(Part.Puff, 0, 0, 0, b.W * 4, b.H * 4, 1, 0, 0, 0, 0xd8dcec, k * 0.55);
-                else if (b.Part != Part.None)
+                else
                     Pen.Put(b.Part, 0, 0, 0, b.W * k * 0.8, b.H * k * 0.8, b.L * k * 0.8, 0, 0, 0, Light(b.Color), 0.4);
             }
             MoveCamera(s, dt);

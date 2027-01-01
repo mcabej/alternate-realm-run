@@ -29,7 +29,7 @@ namespace RealmRun
         internal void Flat(Part part, double x, double y, double d, double w, double l, int color, double glow = 1) =>
             Pen.Put(part, x, y, -d, w, l, 1, -Quarter, 0, 0, color, glow); // a picture on the floor
 
-        internal void Circle(Run s, double d, bool boss) =>
+        internal void Circle(double d, bool boss) =>
             Flat(Part.Sigil, 0, 0.03, d + 1.9, boss ? 8 : 6.4, boss ? 8 : 6.4, 0x8a5cff, boss ? 1 : 0.7);
     }
 }
