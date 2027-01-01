@@ -45,14 +45,23 @@ namespace RealmRun
             return Done("Block", p, ns, uv, t);
         }
 
-        Mesh MakeCard() =>
-            Done(
+        Mesh MakeCard()
+        {
+            const float half = 0.5f;
+            return Done(
                 "Card",
-                new List<Vector3> { new Vector3(-.5f, -.5f), new Vector3(.5f, -.5f), new Vector3(.5f, .5f), new Vector3(-.5f, .5f) },
+                new List<Vector3>
+                {
+                    new Vector3(-half, -half),
+                    new Vector3(half, -half),
+                    new Vector3(half, half),
+                    new Vector3(-half, half),
+                },
                 new List<Vector3> { Vector3.back, Vector3.back, Vector3.back, Vector3.back },
                 new List<Vector2> { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) },
                 new List<int> { 0, 2, 1, 0, 3, 2 }
             );
+        }
 
         Mesh MakeGem()
         {
