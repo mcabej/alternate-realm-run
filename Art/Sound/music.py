@@ -13,10 +13,20 @@ STEMS = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os
 BAR = 60 / 140 * 4
 os.makedirs(OUT, exist_ok=True)
 
+# Where each take came from: what ElevenLabs was asked for, and the number that finds it again there
+TAKES = {
+    'menu_2': ('xb6Mg0IlL9zWgm3mXDKl', 'Main menu theme for a dark fantasy action game, D minor, 70 BPM, 4/4, steady tempo. Starts immediately at full presence on bar one, no fade-in, no silence. A close, expressive solo cello plays a memorable four-note theme, answered by low string ensemble chords that move slowly under it (Dm, Bb, Gm, A). Soft bowed metal shimmer, warm sub bass, a deep frame drum struck gently every two bars. Haunting, noble, lonely, restrained. Clear melody throughout, recorded in a large stone hall. Constant medium-quiet intensity, no build-up, no climax, no drum kit, no choir, no vocals, modern orchestral game score.'),
+    'run_1': ('2RTt5NJbgoyd5gb9BV0Q', 'Dark propulsive hybrid action score for relentless forward motion, D minor, exactly 140 BPM, 4/4. Starts immediately at full groove with no intro: tight punchy taiko and industrial drum groove with driving sixteenth-note percussion, a growling distorted synth bass ostinato on D, a short aggressive staccato cello figure of four notes, dark low brass swells. Lean, tense and focused, modern AAA action game combat music, dry and hard-hitting. Steady constant energy the whole way through, no breakdown, no drop, no ending, no heroic melody, no choir, no vocals, no guitar solo.'),
+    'king_1': ('Rz0uvaDwGfV3Yiib7VNa', 'Menacing boss duel score, D minor, exactly 140 BPM with a heavy half-time feel, 4/4. Starts immediately at full weight with no intro: enormous slow taiko and low tom hits, sub bass pulses, grinding low brass clusters, aggressive low string ostinato in triplets, scraping bowed metal, a bleak four-note cello motif. Oppressive, regal, dangerous, modern AAA boss battle music, dark and weighty with clear space between the hits. Steady constant intensity the whole way through, no breakdown, no ending, no heroic major chords, no vocals, no electric guitar.'),
+    'king_2': ('VigR7iWHyJ4P8T5vmhEH', 'Menacing boss duel score, D minor, exactly 140 BPM with a heavy half-time feel, 4/4. Starts immediately at full weight with no intro: enormous slow taiko and low tom hits, sub bass pulses, grinding low brass clusters, aggressive low string ostinato in triplets, scraping bowed metal, a bleak four-note cello motif. Oppressive, regal, dangerous, modern AAA boss battle music, dark and weighty with clear space between the hits. Steady constant intensity the whole way through, no breakdown, no ending, no heroic major chords, no vocals, no electric guitar.'),
+    'win_2': ('31fW0Dw39eUuTnPjLtKz', 'Short dark orchestral victory cue, D minor resolving to an open D fifth. One deep taiko and low brass hit at the very start, then a solo cello plays a slow four-note phrase over warm low strings and fades into silence. Solemn, earned, restrained, not triumphant, no fanfare, no vocals, no drum kit.'),
+    'lose_1': ('ZzlpLmzp5sDW7gyhE1ja', 'Short bleak orchestral defeat cue, D minor. One muffled low drum hit at the very start, then low strings and a solo cello sink slowly downward and fade into silence with a long cold reverb. Quiet, empty, restrained, no melody hook, no vocals, no drum kit.'),
+}
+
 def read(path):
     x, sr = sf.read(path, dtype='float64'); return resample_poly(x, 147, 160, axis=0) if sr == 48000 else x
-def take(name): return read(f'{HERE}/music/{name}.mp3')
-def stem(name, part): return read(f'{STEMS}/{name}_{part}.wav')
+def take(name): assert name in TAKES; return read(f'{HERE}/music/{name}.mp3')
+def stem(name, part): assert name in TAKES; return read(f'{STEMS}/{name}_{part}.wav')
 def high(x, hz, order=2): return sosfiltfilt(butter(order, hz, 'high', fs=SR, output='sos'), x, axis=0)
 def dip(x, hz, db, q=1.0):
     """A gentle dip, to leave room for steel on steel."""

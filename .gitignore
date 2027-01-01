@@ -35,3 +35,4 @@ sysinfo.txt
 # Raw sounds from ElevenLabs: their terms do not allow publishing them on their own
 /Art/Sound/takes/
 /Art/Sound/music/
+__pycache__/
