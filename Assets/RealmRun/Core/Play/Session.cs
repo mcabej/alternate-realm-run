@@ -33,6 +33,7 @@ namespace RealmRun
     {
         public readonly SaveData Save;
         public readonly Look Look;
+        public readonly Controls Controls;
 
         // nothing while the menu is up
         public Run Run { get; private set; }
@@ -65,6 +66,7 @@ namespace RealmRun
             Look = look;
             this.newSeed = newSeed;
             this.clock = clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            Controls = new Controls(() => Playing ? Run : null, () => CountDown > 0);
             save.Repair();
             MakeRooms();
             ShowMenu();
@@ -88,8 +90,7 @@ namespace RealmRun
             felled.Clear();
             hints = new Hints(run, Save, Keep);
             callTime = slow = 0;
-            stroke = null;
-            finger = null;
+            Controls.LiftThumb();
             Paused = false;
             Look.Clear();
             Page = Page.Playing;
@@ -166,6 +167,14 @@ namespace RealmRun
             PageChanged?.Invoke();
         }
 
+        /// <summary>A key goes down, as Controls.Key has them. On the menu the arrows turn the gates.</summary>
+        public void Key(char key)
+        {
+            if (Page == Page.Menu && (key == 'l' || key == 'r'))
+                TurnGate(key == 'l' ? -1 : 1);
+            Controls.Key(key);
+        }
+
         // ---------- Pausing ----------
         const double Count = 0.5; // seconds for each number
         public bool Paused { get; private set; }
@@ -180,9 +189,7 @@ namespace RealmRun
                 return;
             Paused = true;
             resuming = 0;
-            finger = null;
-            stroke = null;
-            HoldLeft = HoldRight = false;
+            Controls.LetGo();
             PageChanged?.Invoke();
         }
 
@@ -232,10 +239,7 @@ namespace RealmRun
 
         void Tick(double dt)
         {
-            if (HoldLeft)
-                Steer(-13 * dt);
-            if (HoldRight)
-                Steer(13 * dt);
+            Controls.Hold(Run, dt);
             int n = Math.Max(1, (int)Math.Ceiling(dt * 60 - 0.01));
             for (int i = 0; i < n; i++)
                 Run.Step(dt / n * pace);

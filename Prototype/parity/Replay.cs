@@ -187,7 +187,7 @@ static class Replay
                 case "M":
                     game = new Session(Everything(int.Parse(a[1]), int.Parse(a[2])), new Look(Chance) { Aspect = 390.0 / 844 }, () => next)
                     {
-                        Width = 390,
+                        Controls = { Width = 390 },
                         OnlyRealm = new PrototypeHall(),
                     };
                     game.PageChanged += () => ended = game.Page == Page.End;
@@ -207,20 +207,20 @@ static class Replay
                     game.Run.Health.Lives = int.Parse(a[1]);
                     break;
                 case "P":
-                    game.Press(int.Parse(a[1]), N(a[2]), N(a[3]), N(a[4]));
+                    game.Controls.Press(int.Parse(a[1]), N(a[2]), N(a[3]), N(a[4]));
                     break;
                 case "D":
-                    game.Drag(int.Parse(a[1]), N(a[2]), N(a[3]), N(a[4]));
+                    game.Controls.Drag(int.Parse(a[1]), N(a[2]), N(a[3]), N(a[4]));
                     break;
                 case "R":
-                    game.Release(int.Parse(a[1]));
+                    game.Controls.Release(int.Parse(a[1]));
                     break;
                 case "K":
                     game.Key(a[1][0]);
                     break;
                 case "H":
-                    game.HoldLeft = a[1] == "1";
-                    game.HoldRight = a[2] == "1";
+                    game.Controls.HoldLeft = a[1] == "1";
+                    game.Controls.HoldRight = a[2] == "1";
                     break;
                 case "F":
                     game.Frame(N(a[1]));

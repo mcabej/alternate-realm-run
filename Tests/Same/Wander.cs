@@ -37,7 +37,7 @@ sealed class Wander
             save.Pays(i, 1);
         uint next = seed * 7919;
         var cosmetic = new Random((int)seed);
-        session = new Session(save, new Look(cosmetic.NextDouble), () => next += 101, () => now) { Width = 390 };
+        session = new Session(save, new Look(cosmetic.NextDouble), () => next += 101, () => now) { Controls = { Width = 390 } };
         ears = new Ears(session, (int)seed);
         fighter = new GateTest.Fighter(
             new GateTest.Player
@@ -242,9 +242,9 @@ sealed class Wander
         if (Chance(0.01))
             session.Key("lrudx"[dice.Next(5)]);
         if (Chance(0.01))
-            session.HoldLeft = !session.HoldLeft;
+            session.Controls.HoldLeft = !session.Controls.HoldLeft;
         if (Chance(0.01))
-            session.HoldRight = !session.HoldRight;
+            session.Controls.HoldRight = !session.Controls.HoldRight;
     }
 
     // One thumb that steers and flicks, and now and then another that only taps. busy: how often it starts something new
@@ -256,22 +256,22 @@ sealed class Wander
             thumb = true;
             thumbX = dice.NextDouble() * 390;
             thumbY = 300 + dice.NextDouble() * 300;
-            session.Press(1, thumbX, thumbY, ms);
+            session.Controls.Press(1, thumbX, thumbY, ms);
         }
         if (!thumb)
             return;
         bool flicks = Chance(0.3);
         thumbX += (dice.NextDouble() - 0.5) * (flicks ? 60 : 16);
         thumbY += (dice.NextDouble() - 0.5) * (flicks ? 90 : 6);
-        session.Drag(1, thumbX, thumbY, ms);
+        session.Controls.Drag(1, thumbX, thumbY, ms);
         if (Chance(0.05))
-            session.Press(2, 100, 500, ms);
-        session.Drag(2, 120, 400, ms);
+            session.Controls.Press(2, 100, 500, ms);
+        session.Controls.Drag(2, 120, 400, ms);
         if (Chance(0.1))
-            session.Release(2);
+            session.Controls.Release(2);
         if (!Chance(0.03))
             return;
-        session.Release(1);
+        session.Controls.Release(1);
         thumb = false;
     }
 
@@ -303,8 +303,8 @@ sealed class Wander
             session.CallBig,
             session.Pace,
             session.RedFlash,
-            session.HoldLeft,
-            session.HoldRight,
+            session.Controls.HoldLeft,
+            session.Controls.HoldRight,
             session.Combo?.Keys,
             session.Gain.Xp,
             session.Gain.Levels,

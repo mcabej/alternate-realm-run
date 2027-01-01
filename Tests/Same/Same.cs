@@ -75,7 +75,10 @@ static class SameTest
         save.Repair();
         save.Weapon = (Weapon)((seed + gate) % 3);
         var cosmetic = new Random((int)seed);
-        var session = new Session(save, new Look(cosmetic.NextDouble), () => seed * 7919 + (uint)gate, () => 1000) { Width = 390 };
+        var session = new Session(save, new Look(cosmetic.NextDouble), () => seed * 7919 + (uint)gate, () => 1000)
+        {
+            Controls = { Width = 390 },
+        };
         var ears = new Ears(session, (int)seed);
         ulong happened = 0;
         session.Happened += e =>

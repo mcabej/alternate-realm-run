@@ -99,7 +99,7 @@ namespace RealmRun
             float w = Mathf.Min(width, height * WidestShape);
             area = new Rect((width - w) / 2, 0, w, height);
             view.rect = new Rect(area.x / width, 0, w / width, 1);
-            session.Width = w;
+            session.Controls.Width = w;
             session.Look.Aspect = w / height;
             hud.Fit(area, safe);
             Fitted();
