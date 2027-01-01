@@ -124,9 +124,8 @@ namespace RealmRun
                 ?? throw new InvalidOperationException(
                     $"{s.Realm.GetType().Name} has no look for a {i.GetType().Name}: its Creature is not in the Cast, or it is a danger the Scenery does not draw"
                 );
-            var duellist = look.InDuel(i);
-            if (duellist != null)
-                duels.Draw(s, (Mob)i, duellist);
+            if (i is Mob man && look.InDuel(man) is Duellist duellist)
+                duels.Draw(s, man, duellist);
             else
                 look.Draw(cast, Pen, s, i);
         }
