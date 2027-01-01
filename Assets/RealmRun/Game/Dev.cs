@@ -90,7 +90,7 @@ namespace RealmRun
             Ui.Words("How back", list, 14, Ui.Soft, text: "For clean pictures, in a run. Tap the spot where DEV was to get it all back.");
 
             Head("Buzz");
-            var buzz = Row(46); Chip(buzz, "Parry", () => Haptics.Buzz(12)); Chip(buzz, "Hurt", () => Haptics.Buzz(60)); Chip(buzz, "Long", () => Haptics.Buzz(400));
+            var buzz = Row(46); Chip(buzz, "Parry", () => Haptics.Buzz(50)); Chip(buzz, "Perfect", () => Haptics.Buzz(45, 30, 75)); Chip(buzz, "Hurt", () => Haptics.Buzz(140)); Chip(buzz, "Long", () => Haptics.Buzz(400));
             var felt = Ui.Words("Felt", list, 14, Ui.Soft); rows.Add(() => felt.text = Haptics.Status());
 
             Head("Speed");
