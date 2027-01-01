@@ -10,6 +10,7 @@ namespace RealmRun
         public override bool Leaps => true;
 
         internal override BlowLook Look { get; } = new SlamLook();
+        internal override BlowSound Sound { get; } = new BlowSound(Cues.Warn, lands: Cues.Slam);
 
         internal override bool Harm(Health health, Runner you) => health.Hurt("A slam caught you. Drag off the red floor.");
     }

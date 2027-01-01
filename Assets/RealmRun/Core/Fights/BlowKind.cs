@@ -34,6 +34,7 @@ namespace RealmRun
         internal abstract bool Harm(Health health, Runner you);
 
         internal abstract BlowLook Look { get; }
+        internal abstract BlowSound Sound { get; }
 
         internal bool Beaten(Attack a, Runner you)
         {

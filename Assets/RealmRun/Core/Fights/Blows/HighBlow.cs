@@ -9,6 +9,7 @@ namespace RealmRun
         public override double Commits => 0.16;
 
         internal override BlowLook Look { get; } = new SweepLook(1.62, glows: false);
+        internal override BlowSound Sound { get; } = new BlowSound(Cues.Warn, lands: null);
 
         internal override bool Harm(Health health, Runner you) => health.Hurt("A high red blow caught you. Flick down to slide under it.");
     }
