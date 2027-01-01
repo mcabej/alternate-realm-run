@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace RealmRun
 {
-    /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Every screen has its own Hud file, and every room of the base is a RoomPage. It only reads the session.</summary>
+    /// <summary>Everything flat: the play screen, the menu, the pause, the end and the credits. Every screen has its own Hud file, and every room of the base is a RoomPage. It only reads the session.</summary>
     public sealed partial class Hud
     {
         const float Foot = 116; // how tall the menu's line of words and its buttons are
@@ -13,8 +13,10 @@ namespace RealmRun
         readonly Session session;
         readonly GateRoom room;
         readonly Stage stage;
-        RectTransform play,
-            menu,
+        readonly PlayScreen play;
+        Page lastPage;
+        float blaze;
+        RectTransform menu,
             foot,
             pause,
             end,
@@ -23,9 +25,7 @@ namespace RealmRun
             crownGroup,
             switchGroup;
         readonly List<VerticalLayoutGroup> stacks = new List<VerticalLayoutGroup>();
-        readonly Image shade,
-            flash,
-            through;
+        readonly Image through;
 
         // The other pages
         Text gateWords,
@@ -44,11 +44,7 @@ namespace RealmRun
             this.room = room;
             stage = new Stage(parent);
 
-            shade = Ui.Picture("Top shade", stage.Area, Ui.Hex(0x0d1122, 0.75f), Skin.Fade).Row(0, 190);
-            shade.transform.localScale = new Vector3(1, -1, 1);
-            shade.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            flash = Ui.Picture("Flash", stage.Area, Ui.Red, Skin.Haze).Fill();
-            MakePlay();
+            play = new PlayScreen(stage, session);
             MakeMenu();
             MakeSwitches();
             MakePause();
@@ -91,25 +87,18 @@ namespace RealmRun
             stage.Fit(area, safe);
             float top = stage.Top,
                 bottom = stage.Bottom;
-            play.Fill(16, top, 16);
+            play.Fit();
             switches.Row(top, 40, 16, 16);
             crown.Row(top - 4, 96);
             foot.offsetMin = new Vector2(18, Mathf.Max(22, bottom + 6));
             foot.offsetMax = new Vector2(-18, foot.offsetMin.y + Foot);
             creditsPage.Fill(0, top);
             creditsStack.padding.bottom = Mathf.RoundToInt(bottom + 40);
-            combos.anchorMin = Vector2.zero;
-            combos.anchorMax = new Vector2(1, 0);
-            combos.pivot = new Vector2(0.5f, 0);
-            combos.offsetMin = new Vector2(10, Mathf.Max(12, bottom));
-            combos.offsetMax = new Vector2(-10, Mathf.Max(12, bottom) + 108);
             foreach (var s in stacks)
             {
                 s.padding.bottom = Mathf.RoundToInt(Mathf.Max(20, bottom));
                 LayoutRebuilder.MarkLayoutForRebuild((RectTransform)s.transform);
             }
-            hint.Reset();
-            call.Reset();
         }
 
         /// <summary>Nothing flat at all, for a clean picture.</summary>
@@ -120,8 +109,7 @@ namespace RealmRun
         }
 
         /// <summary>Whether the pause button is under this spot, in pixels.</summary>
-        public bool Covers(Vector2 at) =>
-            !Hidden && stopper.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(stopper, at, null);
+        public bool Covers(Vector2 at) => !Hidden && play.Covers(at);
 
         /// <summary>Escape, or the back button on Android.</summary>
         public void Back()
@@ -153,14 +141,7 @@ namespace RealmRun
             Ui.On(hunter, session.Page == Page.Hunter && !named);
             foreach (var r in rooms)
                 Ui.On(r.Panel, r.Here);
-            shownLives = shownChain = shownStage = -1;
-            shownCharge = -1;
-            shownKeys = null;
-            shownGate = null;
-            shownSide = null;
-            // only what he carries
-            for (int i = 0; i < cards.Length; i++)
-                Ui.On(cards[i].Group, session.Save.Carries((ComboKind)i));
+            play.Renew();
             Ui.On(switches, waiting || session.Page == Page.Menu && !named);
             bool bare = session.Page == Page.Menu;
             musicSwitch.Stand(46, bare);
@@ -173,13 +154,8 @@ namespace RealmRun
                     r.Show();
             if (session.Page == Page.Menu)
                 ShowMenuPage();
-            if (session.Page == Page.Playing)
-            {
-                PlaceMarks();
-                NameKing();
-                if (lastPage != Page.Playing)
-                    blaze = 1;
-            }
+            if (session.Page == Page.Playing && lastPage != Page.Playing)
+                blaze = 1;
             lastPage = session.Page;
             if (waiting)
                 ShowPausePage();
@@ -191,9 +167,7 @@ namespace RealmRun
         public void Show(float dt)
         {
             Listen();
-            bool running = session.Page == Page.Playing,
-                playing = running && !session.Paused;
-            beat += dt;
+            play.Frame(dt);
             float going = room.Going;
             blaze = Mathf.Max(0, blaze - dt / 0.6f);
             var light = session.Run != null ? GateRoom.ColorOf(session.Run.Tier) : room.Light;
@@ -206,74 +180,6 @@ namespace RealmRun
             if (going > 0)
                 menuGroup.alpha = crownGroup.alpha;
             menuGroup.interactable = going <= 0;
-            Ui.On(play, running);
-            Ui.On(stopper, playing);
-            Ui.On(shade, running);
-            bool last = running && session.Run.Active && session.Run.Health.Lives == 1;
-            flash.color = Ui.Hex(0xf0463a, Mathf.Max((float)session.RedFlash * 0.9f, last ? 0.24f + 0.06f * Mathf.Sin(beat * 5) : 0));
-            hint.Show(playing ? session.Hint?.Words : null, 20, Stage.Width - 40, dt);
-            call.Show(playing ? session.Call : null, session.CallBig ? 32 : 24, Stage.Width - 32, dt);
-            ready.Show(session.Paused && session.CountDown > 0 ? session.CountDown.ToString() : null, 96, 200, dt);
-            var c = playing ? session.Combo : null;
-            Ui.On(combos, c != null);
-            if (c != null)
-                ShowCombo(c);
-            else
-                shownKeys = null;
-            var gate = playing ? session.NextGate() : null;
-            Ui.On(choices, gate != null);
-            if (gate != null)
-                ShowChoices(gate);
-            if (!running)
-                return;
-
-            var r = session.Run;
-            var f = r.Fight;
-            var king = f?.Boss;
-            if (r.Health.Lives != shownLives || r.Health.Max != shownMax)
-                ShowLives(r.Health.Lives, r.Health.Max);
-            PopLives(dt);
-            if (r.Tally.Charge != shownCharge || (f != null) != shownFight)
-            {
-                shownCharge = r.Tally.Charge;
-                shownFight = f != null;
-                firstStrike.text = session.FirstStrikeWords;
-                firstStrike.color = r.Tally.Charge > 0 ? Ui.Ink : Ui.Soft;
-                charge.Part = (float)(r.Tally.Charge / Tuning.FullCharge);
-                charge.Bright = 1;
-            }
-            Ui.On(strike, f == null);
-            Ui.On(runBars, king == null);
-            Ui.On(bossBars, king != null);
-            if (king != null)
-                ShowKing(king, king.Stage + 1, dt);
-            else
-            {
-                was = 1;
-                far.Part = (float)(r.You.D / r.Course.End);
-                foreach (var m in marks)
-                    m.Stone.color =
-                        r.You.D > m.At - 0.5 ? Ui.Blade
-                        : m.At >= r.Course.End ? Ui.Red
-                        : Ui.Ink;
-            }
-            bool chained = r.Tally.Chain > 0 && f == null;
-            Ui.On(chain, chained);
-            if (!chained)
-                return;
-            if (r.Tally.Chain != shownChain)
-            {
-                if (r.Tally.Chain > shownChain && shownChain >= 0)
-                    grew = 1;
-                shownChain = r.Tally.Chain;
-                count.text = r.Tally.Chain.ToString();
-                chainWord.Put(count.preferredWidth + 12, 26, 80, 27);
-            }
-            grew = Mathf.Max(0, grew - dt * 6);
-            count.transform.localScale = Vector3.one * (1 + grew * 0.22f);
-            float left = (float)(r.Tally.ChainLeft / r.Tally.ChainTime);
-            hold.Part = left;
-            hold.Light = left < 0.3f ? Ui.Red : Ui.Blade;
         }
     }
 }
