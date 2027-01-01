@@ -5,7 +5,7 @@ using static RealmRun.FightTuning;
 namespace RealmRun
 {
     /// <summary>Your flicks once his guard is broken.</summary>
-    public sealed class Combos
+    sealed class Combos
     {
         readonly Fight fight;
         readonly GateTuning gate;
@@ -17,16 +17,7 @@ namespace RealmRun
         readonly Moment moment;
         bool drained; // a life has been won back with Drain
 
-        internal Combos(
-            Fight fight,
-            GateTuning gate,
-            Gear gear,
-            Reflexes reflexes,
-            Damage damage,
-            Tally tally,
-            Health health,
-            Moment moment
-        )
+        public Combos(Fight fight, GateTuning gate, Gear gear, Reflexes reflexes, Damage damage, Tally tally, Health health, Moment moment)
         {
             this.fight = fight;
             this.gate = gate;
@@ -38,17 +29,8 @@ namespace RealmRun
             this.moment = moment;
         }
 
-        public static string SwapSides(string keys) => keys.Replace('l', '*').Replace('r', 'l').Replace('*', 'r');
-
-        /// <summary>Whether these flicks could still turn into this combo.</summary>
-        public static bool Fits(ComboKind k, string keys)
-        {
-            string all = FightTuning.Of(k).Keys;
-            return all.StartsWith(keys, StringComparison.Ordinal) || SwapSides(all).StartsWith(keys, StringComparison.Ordinal);
-        }
-
         /// <summary>A flick: l, r, u or d.</summary>
-        internal void Flick(char way)
+        public void Flick(char way)
         {
             var c = fight.Combo;
             if (c == null)
@@ -77,7 +59,7 @@ namespace RealmRun
                     Way = way,
                 }
             );
-            var fits = gear.Hunter.Moves.Where(k => Fits(k, c.Keys)).ToList();
+            var fits = gear.Hunter.Moves.Where(k => Combo.Fits(k, c.Keys)).ToList();
             var done = fits.Where(k => FightTuning.Of(k).Keys.Length == c.Keys.Length).ToList();
             if (done.Count > 0)
                 Finish(done[0]);
@@ -85,7 +67,7 @@ namespace RealmRun
                 Finish(null);
         }
 
-        internal void Step(double dt)
+        public void Step(double dt)
         {
             var c = fight.Combo;
             c.Time += dt;

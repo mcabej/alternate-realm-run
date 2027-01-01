@@ -19,12 +19,12 @@ namespace RealmRun
         readonly Moment moment;
         readonly Chance chance;
 
-        /// <summary>again: times you have gone past the last gate.</summary>
-        public Attacks(Fight fight, GateTuning gate, int again, Runner you, Moment moment, Chance chance)
+        /// <summary>pace: scales the seconds between blows.</summary>
+        public Attacks(Fight fight, GateTuning gate, double pace, Runner you, Moment moment, Chance chance)
         {
             this.fight = fight;
             this.gate = gate;
-            pace = gate.Pace * (1 - Math.Min(0.2, again * 0.05));
+            this.pace = pace;
             this.you = you;
             this.moment = moment;
             this.chance = chance;

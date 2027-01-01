@@ -55,7 +55,7 @@ namespace RealmRun
             CallOut(dt);
             if ((fight.Wait -= dt) > 0)
                 return;
-            var near = fight.Waiting;
+            var near = fight.Waiting();
             int often = gate.Level < 2 ? 3 : 2;
             turn++;
             if (fight.Front.Z > 4.4 && near.Count == 0)
@@ -69,7 +69,7 @@ namespace RealmRun
             push = Math.Abs(you.TargetX) > 2.9 ? push + dt : 0;
             if (push <= 0.15)
                 return;
-            var e = fight.Waiting.Find(o => o.Side == Math.Sign(you.TargetX));
+            var e = fight.Waiting().Find(o => o.Side == Math.Sign(you.TargetX));
             if (e == null)
                 return;
             fight.StepUp(e);

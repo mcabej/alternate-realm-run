@@ -8,7 +8,7 @@ wanted=$(printf '%s\n%s\n' "$plain" "$folders" | grep -vE '(^|/)\.|~(/|$)' | sed
 there=$(grep '\.meta$' <<< "$files" | sort -u)
 missing=$(comm -23 <(echo "$wanted") <(echo "$there") | sed 's/^/no such file: /')
 left=$(comm -13 <(echo "$wanted") <(echo "$there") | sed 's/^/belongs to nothing: /')
-ids=$(tr '\n' '\0' <<< "$there" | xargs -0 grep -HE '^guid: [0-9a-f]{32}\s*$' | tr -d '\r' | sed -E 's/(.*):guid: (.*)/\2 \1/' | sort)
+ids=$(tr '\n' '\0' <<< "$there" | xargs -0 grep -HE '^guid: [0-9a-f]{32}[[:space:]]*$' | tr -d '\r' | sed -E 's/(.*):guid: (.*)/\2 \1/' | sort)
 none=$(comm -23 <(echo "$there") <(cut -d' ' -f2- <<< "$ids" | sort -u) | sed 's/^/has no proper guid: /')
-twice=$(awk '$1 == last { print "has the guid of another file: " substr($0, 34) } { last = $1 }' <<< "$ids")
+twice=$(awk '$1 && $1 == last { print "has the guid of another file: " substr($0, 34) } { last = $1 }' <<< "$ids")
 [ -z "$missing$left$none$twice" ] || { printf '%s\n' "$missing" "$left" "$none" "$twice" | grep .; exit 1; }

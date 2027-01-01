@@ -29,7 +29,8 @@ namespace RealmRun
         public bool Away => Attack != null && Attack.Far;
         public int Stage => Front?.Stage ?? 0;
         public IEnumerable<Foe> Alive => Foes.Where(e => !e.Dead);
-        internal List<Foe> Waiting => Alive.Where(e => e != Front && e.Z < 5.8).ToList();
+
+        internal List<Foe> Waiting() => Alive.Where(e => e != Front && e.Z < 5.8).ToList();
 
         internal Fight(Arena arena, double firstStrike, Runner you, Moment moment)
         {

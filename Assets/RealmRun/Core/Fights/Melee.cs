@@ -16,7 +16,7 @@ namespace RealmRun
         public Melee(
             Fight fight,
             GateTuning gate,
-            int again,
+            double pace,
             Runner you,
             Gear gear,
             Reflexes reflexes,
@@ -28,7 +28,7 @@ namespace RealmRun
         {
             Fight = fight;
             var damage = new Damage(fight, gate, you, gear, tally, moment);
-            var attacks = new Attacks(fight, gate, again, you, moment, chance);
+            var attacks = new Attacks(fight, gate, pace, you, moment, chance);
             swordplay = new Swordplay(fight, you, gear, reflexes, attacks, damage, tally, moment);
             combos = new Combos(fight, gate, gear, reflexes, damage, tally, health, moment);
             assault = new Assault(fight, gate, you, attacks, swordplay, tally, health, moment, chance);

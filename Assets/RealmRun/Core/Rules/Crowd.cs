@@ -4,7 +4,7 @@ using static RealmRun.Tuning;
 namespace RealmRun
 {
     /// <summary>The crowd you cut down on the run. They see you coming, and each has his own way of fighting back.</summary>
-    public sealed class Crowd
+    sealed class Crowd
     {
         readonly Course course;
         readonly Gear gear;
