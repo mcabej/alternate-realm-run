@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using static RealmRun.FightTuning;
 using static RealmRun.Maths;
 using static RealmRun.Moves;
-using static RealmRun.Swings;
 
 namespace RealmRun
 {
@@ -200,14 +199,14 @@ namespace RealmRun
             if (act == Act.Wind)
                 m.At = 0.94 * Smooth(m.Since / o.Winding) + 0.06 * Clamp((m.Since - o.Winding) / 0.25, 0, 1);
             else if (act == Act.Strike)
-                m.At = left > 0 ? 1 + (o.Swing == Pounce ? Math.Pow(go, 0.55) : go) : Along(2, -left, 0.09);
+                m.At = left > 0 ? 1 + (o.Swing.Springs ? Math.Pow(go, 0.55) : go) : Along(2, -left, 0.09);
             else if (act == Act.Follow)
                 m.At = Math.Max(2, m.At) + dt / (m.At < 3 ? 0.09 : 1);
             else if (act == Act.Clash)
                 m.At = 1.86;
 
             // the long one is in the air exactly as long as the rules have him there
-            if (o.Swing == Pounce && blow != null && blow.Far && left > 0)
+            if (o.Swing.Springs && blow != null && blow.Far && left > 0)
                 m.At = left > LeapTime ? Math.Min(1, m.At) : 2 - left / LeapTime;
 
             // Where he stands. He steps into a swing, and a parry sends him back
@@ -244,14 +243,10 @@ namespace RealmRun
             var who = Enter(e, body.Role, Pen.Base, k);
             who.Floor = 0;
             who.Aloft = e.Y > 0.05;
-            who.Planted = !who.Aloft;
             who.Heat = red ? 0.35 + 0.65 * Math.Max(warnWind, warnGo) : 0;
             who.Cue = m.Cue;
             body.Arm(who);
             body.Pose(who, e, o, s.Time);
-            who.Bow -= o.Jolt * 0.35;
-            who.Twist += o.Jolt * o.JoltSide * -0.35;
-            who.Nod -= o.Jolt * 0.3;
             who.Tint =
                 broken ? Palette.Gold
                 : isOpen ? 0xe0b84a
@@ -264,8 +259,8 @@ namespace RealmRun
             // your cut stops on his blade
             if (o.Caught > 0)
             {
-                clashAt = who.Body.Apply(0, 1.38, 0.5);
-                who.Through = clashAt;
+                clashAt = who.Body.Apply(body.Shield.X, body.Shield.Y, body.Shield.Z);
+                body.Ward(who, clashAt);
                 who.Beat = beat;
                 if (!o.Rang && m.Since >= Snap - 0.002)
                 {
@@ -281,19 +276,13 @@ namespace RealmRun
                     wide = o.Hand * (0.3 + (k - 1) * 0.35);
                 clashAt = new Vec(hx + ux * 0.66 - ud * wide, s.You.Y + 1.5 + (k - 1) * 0.85, -(hd + ud * 0.66 + ux * wide));
                 clashHand = o.Hand;
-                who.Through = clashAt;
-                who.Aimed = 1;
-                who.Other = body.Pair && o.Hand < 0;
+                body.Lock(who, o, clashAt);
                 who.Beat = beat;
             }
             Pen.Home();
             var tip = who.Body.Apply(-o.Swing.Point.X, o.Swing.Point.Y, o.Swing.Point.Z);
-            bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3,
-                both = o.Blow != null && o.Blow.Kind != BlowKind.Cut,
-                lefty = body.Pair && o.Hand < 0;
-            who.TrailRight = cuts && (!lefty || o.Swing == Cross);
-            who.TrailLeft = cuts && (lefty || o.Swing == Cross);
-            who.Trail = both && act != Act.Clash ? Palette.Fire : Palette.Steel;
+            bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3;
+            body.Streak(who, o, cuts, red: o.Blow != null && o.Blow.Kind != BlowKind.Cut);
             if (act == Act.Clash && !o.Rang && o.Clash >= Snap - 0.002)
             {
                 o.Rang = true;
@@ -304,7 +293,7 @@ namespace RealmRun
             if (f == null || e.Dead)
                 return;
 
-            double top = 2.35 * k + 0.1;
+            double top = body.Tall * k + 0.1;
             if (a != null && f.Front != e && !broken) // one cutting in from the side gets a mark and a line to you
             {
                 Pen.Put(Parts.Alert, px, top + 0.28, -pd, 0.8, 0.8, 1, 0, 0, 0, 0xffffff, 1);
@@ -333,7 +322,7 @@ namespace RealmRun
             else if (red)
                 DrawWarning(a, warn, d, warnLeft < lead, warnGo);
             if (broken)
-                DrawBeat(s, f.Combo, px, 1.1 * k, pd);
+                DrawBeat(s, f.Combo, px, body.Middle * k, pd);
         }
     }
 }

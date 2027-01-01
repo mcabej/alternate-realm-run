@@ -8,32 +8,16 @@ The raw sounds were made with ElevenLabs. What makes them a game's sound is what
 | --- | --- | --- |
 | [God of War](https://www.asoundeffect.com/god-of-war-sound/) | Big things sound big through their low end and their reach. Big attacks push everything lesser down. Creature voices are layered and pitched | The brute and the king have a low layer nobody else has, and every voice of the king is three layers. A perfect parry, a broken guard or a roar ducks the hall, the steps and the music |
 | [God of War Ragnarök](https://www.asoundeffect.com/god-of-war-ragnarok-game-audio/) | A clear mix: threats in front, the rest behind. Short, tight sounds. A tell before every attack | Blows and threats are never turned down. Everything in the crowd is under 0.4 seconds. Every blow has a swing you can hear coming |
-| [Splice on weapons](https://splice.com/blog/design-weapon-sound-video-games/) | Attack, body, weight and tail as separate layers, several takes, small random changes | `sounds.py` builds all of them that way, up to 8 takes each, shuffled so that none comes twice running |
+| [Splice on weapons](https://splice.com/blog/design-weapon-sound-video-games/) | Attack, body, weight and tail as separate layers, several takes, small random changes | `Art/Sound` builds all of them that way, up to 8 takes each, shuffled so that none comes twice running |
 | [Splice on mixing](https://splice.com/blog/dynamic-game-audio-mix/) | Groups with their own levels, limits on how many play, a heartbeat when you are nearly dead | The six buses and the gaps each `Cue` has, and a heartbeat on your last life |
 | [Winifred Phillips on music](https://www.gamedeveloper.com/game-platforms/hybrid-horizontal-vertical-structure-for-game-music-composers-from-spyder-to-sackboy-gdc-2021-) | Layers inside a piece, new pieces as you get further, a hit to cover the change | The drums grow with your chain. The king has his own music, and its last third is a third piece that comes in on the bar under a drum hit |
 | [Sifu](https://sound.krotosaudio.com/?p=501) | What you hit decides what you hear. The menus use the score's own instruments | Plate, bone and cloth all differ. The menus are latches, an anvil and a drum |
 
-## Who sounds like what
-
-Nobody talks, laughs or sings. They only breathe, strain and fall.
-
-| Who | Sound |
-| --- | --- |
-| Hero | Nearly silent: a breath now and then, a gasp when he is hit |
-| Grunt | A hoarse man under a hood. About half of them make a sound when they fall, or a good chain would be a choir |
-| Shieldman | Bones and his shield. He is a skeleton |
-| Lancer | Plate, and running feet as he charges |
-| Climber | A hiss as it leaps, a rasp when it is cut |
-| Blade | Sharp breaths behind a closed visor |
-| Twin | Hardly anything, and higher |
-| Brute | A very large man in an iron helmet, footsteps you feel, a slab of iron through the air |
-| Wolf | A snarl as it crouches and a bark as it leaps, so you hear when to slide |
-| King | Not a man any more: low, hollow, with a second voice an octave under the first. He roars at the start and at each third of his health, and you hear him breathe between attacks |
-
-## Two rules to keep
+## Rules to keep
 
 1. **The loudest moment of a swing is the moment it lands.** You can parry with your eyes shut. `Ears.cs` starts each swing early by exactly the cue's `Peak`, also in slow motion, and cuts it short when the blow is called off.
 2. **A red blow sounds like nothing else.** It is an iron impact played backwards, so it pulls in and stops dead as the blow lands. Nothing you can parry has it.
+3. **Nobody talks, laughs or sings.** They only breathe, strain and fall.
 
 Steel on steel has its own place too: the music has a dip at 4 kHz to leave room for it.
 

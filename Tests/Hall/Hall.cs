@@ -34,7 +34,8 @@ static class HallTest
         foreach (string name in only.Where(n => !Realms.All.Any(r => r.GetType().Name == n || Pieces(r).Any(p => p.Name == n))))
             Wrong($"there is no realm or piece called {name}");
         Listed();
-        Kinds();
+        if (Realms.All.All(Apart))
+            Kinds();
         foreach (var realm in realms)
             Check(realm, only.Contains(realm.GetType().Name) ? new string[0] : only);
         Console.WriteLine(wrong == 0 ? "all well" : $"{wrong} things are wrong");
@@ -46,6 +47,8 @@ static class HallTest
     static void Check(Realm realm, string[] only)
     {
         string called = realm.GetType().Name;
+        if (!Apart(realm))
+            return;
         Lit(realm);
         foreach (var twice in Pieces(realm).GroupBy(p => p.Name).Where(g => g.Count() > 1))
             Wrong($"two pieces of {called} are called {twice.Key}");
@@ -62,30 +65,53 @@ static class HallTest
 
     static IEnumerable<Type> Real<T>() => typeof(T).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(T)) && !t.IsAbstract);
 
-    // A realm that is not in the list would never be checked
+    // A realm that is not found would never be checked, and a gate has to lead somewhere
     static void Listed()
     {
         foreach (var realm in Real<Realm>().Where(t => !t.IsSubclassOf(typeof(Inside)) && Realms.All.All(r => r.GetType() != t)))
-            Wrong($"{realm.Name} is not in Realms.All");
+            Wrong(
+                $"{realm.Name} is not in Realms.All: it has to be a public class of its own, with a public constructor that takes nothing"
+            );
         for (int tier = 0; tier < Tuning.Gates.Length; tier++)
-            if (!Realms.All.Contains(Realms.Behind(tier)))
-                Wrong($"gate {Tuning.Gates[tier].Name} leads to a realm that is not in Realms.All");
+        {
+            var there = Realms.All.Where(r => r.LiesBehind(tier)).Select(r => r.GetType().Name).ToList();
+            if (there.Count != 1)
+                Wrong(
+                    $"gate {Tuning.Gates[tier].Name} has to have one realm that LiesBehind it, and it has {there.Count} ({string.Join(", ", there)})"
+                );
+        }
+    }
+
+    // Only one class draws each kind of thing
+    static bool Apart(Realm realm)
+    {
+        var scenery = realm.Dress(new Course());
+        var kinds = realm.Cast.Where(c => c?.Look != null).Select(c => c.Look.Of).ToList();
+        var twice = kinds.GroupBy(k => k).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        var also = kinds.Where(k => scenery.Things.For(k) != null).ToList();
+        foreach (var kind in twice)
+            Once($"two creatures in the Cast of {realm.GetType().Name} say how a {kind.Name} is drawn");
+        foreach (var kind in also)
+            Once($"{scenery.GetType().Name} says how a {kind.Name} is drawn, and so does a creature in the Cast of {realm.GetType().Name}");
+        return twice.Count + also.Count == 0;
     }
 
     // Every kind of thing can be drawn somewhere
     static void Kinds()
     {
-        var sceneries = Realms.All.Select(r => r.Dress(new Course())).ToList();
+        var dressed = Realms.All.Select(r => (Realm: r, Scenery: r.Dress(new Course()))).ToList();
         foreach (var kind in Real<Item>())
-            if (sceneries.All(s => Look.LookOf(s, kind) == null))
+            if (dressed.All(r => Look.LookOf(r.Realm, r.Scenery, kind) == null))
                 Wrong($"no realm can draw a {kind.Name}");
     }
 
     static void Drawn(Run run)
     {
         var scenery = run.Realm.Dress(run.Course);
-        foreach (var kind in run.Course.Items.Select(i => i.GetType()).Distinct().Where(k => Look.LookOf(scenery, k) == null))
-            Once($"{scenery.GetType().Name} cannot draw a {kind.Name}, so the game would stop as it came into sight");
+        foreach (var kind in run.Course.Items.Select(i => i.GetType()).Distinct().Where(k => Look.LookOf(run.Realm, scenery, k) == null))
+            Once(
+                $"{run.Realm.GetType().Name} cannot draw a {kind.Name}, so the game would stop as it came into sight: its Creature is not in the Cast, or it is a danger the Scenery does not draw"
+            );
     }
 
     static void Lit(Realm realm)

@@ -11,7 +11,7 @@ using RealmRun;
 /// <summary>
 /// Every part, everybody and every clip the code names is there to be drawn: the mesh in its file, the picture in Textures, the take as long
 /// as the code says, and the part or the person in a list that is got ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, and nothing may be drawn that was not ready. Unity would only
-/// say so once somebody sees the gap.
+/// say so once somebody sees the gap. What others made is credited, under a licence that allows a game that is sold.
 /// dotnet run -c Release
 /// </summary>
 static class ArtTest
@@ -20,29 +20,50 @@ static class ArtTest
     static readonly Dictionary<string, Fbx> files = new Dictionary<string, Fbx>();
     static readonly HashSet<string> wrong = new HashSet<string>();
     static readonly HashSet<Clip> played = new HashSet<Clip>();
+    static readonly HashSet<string> credited = new HashSet<string>(); // what is in the game, as the credits call it
 
     static int Main()
     {
         Asked();
+        Credited();
         foreach (var part in Parts.All)
             There("Parts", part);
         foreach (var realm in Realms.All)
-        foreach (var part in realm.MadeOf)
-            There(realm.GetType().Name, part);
+        {
+            if (realm.Cast.Contains(null))
+            {
+                Wrong($"somebody in the Cast of {realm.GetType().Name} is not made yet: the list stands above them");
+                return 1;
+            }
+            foreach (var part in realm.AllParts)
+                There(realm.GetType().Name, part);
+            var king = realm.Kit.King(0, 0, 1);
+            if (king.Name == "")
+                Wrong($"the king of {realm.GetType().Name} has no Name for the game to call him");
+            if (!File.Exists(Path.Combine(resources, "Icons", king.Face + " face.png")))
+                Wrong($"there is no Icons/{king.Face} face.png for the king of {realm.GetType().Name}");
+        }
 
-        var ready = Parts.All.Concat(Realms.All.SelectMany(r => r.MadeOf)).ToHashSet();
+        var ready = Parts.All.Concat(Realms.All.SelectMany(r => r.AllParts)).ToHashSet();
         foreach (var (name, part) in Named<Part>())
             if (!ready.Contains(part))
-                Wrong($"{name} is not in Parts.All or in what its realm is MadeOf");
-        var roles = Realms.All.SelectMany(r => r.Cast).Append(Roles.Hero).ToHashSet();
+                Wrong($"{name} is not in Parts.All, in what its realm is MadeOf or with a Creature in its Cast");
+        var roles = Realms.All.SelectMany(r => r.Everybody).Select(c => c.Role).Append(Roles.Hero).ToHashSet();
         foreach (var (name, role) in Named<Role>())
             if (!roles.Contains(role))
                 Wrong($"{name} is in no realm's Cast");
         foreach (var role in roles.Concat(LineUp.All))
             if (role == null)
-                Wrong("somebody in a Cast is not made yet: the list stands above them");
+                Wrong("a Creature has a Role that is not made yet: what it is made of stands below it");
             else
+            {
                 There(role);
+                string called = role.Name.Split('/').Last(); // without the folder
+                if (role != Roles.Hero && !credited.Any(use => use == called || use.StartsWith(called + " and ")))
+                    Wrong(
+                        $"no row in Credits says who made the {called}: under 'In the game' it has to say '{called}', or '{called} and' what else"
+                    );
+            }
         foreach (var (name, clip) in Named<Clip>())
             There(name, clip);
         foreach (var realm in Realms.All)
@@ -65,8 +86,8 @@ static class ArtTest
     static void Play(Realm realm, Realm to, int tier, string what)
     {
         const double dt = 1 / 60.0;
-        var ready = Parts.All.Concat(realm.MadeOf).ToHashSet();
-        var cast = realm.Cast.Append(Roles.Hero).ToHashSet();
+        var ready = Parts.All.Concat(realm.AllParts).ToHashSet();
+        var cast = realm.Everybody.Select(c => c.Role).Append(Roles.Hero).ToHashSet();
         var run = new Run(tier, (Weapon)((tier + what.Length) % 3), (uint)tier + 1, null, to);
         var look = new Look(new Random(tier).NextDouble);
         var player = new GateTest.Player
@@ -100,7 +121,9 @@ static class ArtTest
                     .Concat(look.Cast.OfType<Person>().SelectMany(f => new Part[] { f.Left, f.Right }))
             )
                 if (part != null && !ready.Contains(part))
-                    Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
+                    Wrong(
+                        $"{realm.GetType().Name} draws {part}, which is not in Parts.All, in what it is MadeOf or with a Creature in its Cast"
+                    );
             foreach (var f in look.Cast)
             {
                 if (!cast.Contains(f.Role))
@@ -188,6 +211,36 @@ static class ArtTest
                 .Any(f => Named(f, "Textures") == name)
         )
             Wrong($"there is no Textures/{name}.png for {of}");
+    }
+
+    // Read, and found to allow a game that is sold
+    static readonly string[] allowed = { "CC0", "CC BY 4.0", "OFL 1.1", "ElevenLabs paid plan", "CMU, also for a product that is sold" };
+
+    static void Credited()
+    {
+        var lists = Directory
+            .GetFiles(Path.Combine(resources, "Credits"), "*", SearchOption.AllDirectories)
+            .Where(f => !f.EndsWith(".meta"))
+            .ToList();
+        if (lists.Count == 0)
+            Wrong("there are no Credits");
+        foreach (string file in lists)
+            try
+            {
+                var makers = Maker.Read(new[] { File.ReadAllText(file) });
+                if (makers.Count == 0)
+                    Wrong($"Credits/{Path.GetFileName(file)} credits nobody");
+                credited.UnionWith(makers.SelectMany(m => m.Works).SelectMany(w => w.Uses));
+                foreach (var work in makers.SelectMany(m => m.Works))
+                    if (!allowed.Contains(work.Licence))
+                        Wrong($"{work.Name} is under {work.Licence}, and nobody has read whether that allows a game that is sold");
+                    else if (work.Licence == "CC BY 4.0" && work.Link == null)
+                        Wrong($"{work.Name} is under CC BY 4.0, which asks for a link to the original");
+            }
+            catch (FormatException e)
+            {
+                Wrong($"Credits/{Path.GetFileName(file)}: {e.Message}");
+            }
     }
 
     // The way Resources.Load wants it, capitals and all

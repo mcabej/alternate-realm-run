@@ -4,7 +4,7 @@
 
 Run like Warframe, fight like Sifu, climb the gates like Solo Leveling. A portrait mobile game with no story, just missions.
 
-This is the web prototype ("Grey run") rebuilt in Unity, now with real characters, weapons and halls. The art is made from free models: `Assets/RealmRun/Resources/Credits.md` lists who made them, and the credits screen in the game is built from that list.
+This is the web prototype ("Grey run") rebuilt in Unity, now with real characters, weapons and halls. The art is made from free models: the files in `Assets/RealmRun/Resources/Credits` list who made them, and the credits screen in the game is built from those.
 
 ## Open it
 

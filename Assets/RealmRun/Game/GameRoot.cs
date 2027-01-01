@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace RealmRun
@@ -143,7 +144,7 @@ namespace RealmRun
             Night.Falls(lit, session.Paused || held ? 0 : (float)dt);
             if (session.Run == null)
             {
-                Enter(Realms.Behind(session.Shown)); // while he still stands in front of its gate, so the run does not stutter
+                Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
                 room.Draw((int)session.Save.Weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {
@@ -172,8 +173,8 @@ namespace RealmRun
             if (into == realm)
                 return;
             realm = into;
-            models.Ready(realm.MadeOf);
-            troupe.Ready(realm.Cast);
+            models.Ready(realm.AllParts);
+            troupe.Ready(realm.Everybody.Select(c => c.Role));
         }
 
         void Aim(Shot s)

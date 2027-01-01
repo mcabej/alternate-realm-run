@@ -1,26 +1,40 @@
 namespace RealmRun
 {
-    /// <summary>How one kind of foe looks and moves. What a frame of it needs is in his Fighter.</summary>
+    /// <summary>How one kind of foe looks and moves, on however many legs. What a frame of it needs is in his Fighter.</summary>
     abstract class Body
     {
-        public abstract PersonRole Role { get; }
-        protected abstract HeldModel Right { get; }
-        protected virtual HeldModel Left => null;
+        public readonly Role Role;
 
-        /// <summary>A weapon in each hand.</summary>
-        public virtual bool Pair => false;
-        public virtual Downfall Downfall => Downfall.Flat;
+        protected Body(Role role) => Role = role;
+
+        /// <summary>Metres from the floor to the top of him, when his Size is 1.</summary>
+        public abstract double Tall { get; }
+
+        /// <summary>Metres from the floor to the middle of him, where you aim your combo.</summary>
+        public abstract double Middle { get; }
+
+        /// <summary>Where your cut stops when he holds it off: to his left, up and ahead of him, when his Size is 1.</summary>
+        public abstract Vec Shield { get; }
+
+        /// <summary>How he goes down for good.</summary>
+        public abstract Downfall Downfall { get; }
 
         /// <summary>What he throws this blow with. nth: how many blows of this attack came before. leaps: he comes down from far away with it.</summary>
         public abstract Swing SwingOf(BlowKind blow, int nth, bool leaps);
 
         /// <summary>The clip for what he is doing. time: seconds into the gate.</summary>
-        public abstract void Pose(Person f, Foe foe, Fighter stance, double time);
+        public abstract void Pose(Figure f, Foe foe, Fighter stance, double time);
 
-        public void Arm(Person f)
-        {
-            f.Right = Right;
-            f.Left = Left;
-        }
+        /// <summary>What he holds, whether he stands or has fallen.</summary>
+        public virtual void Arm(Figure f) { }
+
+        /// <summary>You parried him: his weapon and yours meet at this spot.</summary>
+        public virtual void Lock(Figure f, Fighter stance, Vec at) { }
+
+        /// <summary>He holds off your cut: it stops on what he carries at this spot.</summary>
+        public virtual void Ward(Figure f, Vec at) { }
+
+        /// <summary>What his blow leaves behind in the air. cuts: it is under way. red: it is one you cannot parry.</summary>
+        public virtual void Streak(Figure f, Fighter stance, bool cuts, bool red) { }
     }
 }

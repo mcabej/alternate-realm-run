@@ -7,23 +7,19 @@ namespace RealmRun
     {
         const double Quarter = Math.PI / 2;
 
-        static readonly ItemLooks everywhere = new ItemLooks(
-            new ArenaLook(),
-            new ClimberLook(),
-            new GruntLook(),
-            new LancerLook(),
-            new PowerGateLook(),
-            new ShieldmanLook()
-        );
+        static readonly ItemLooks everywhere = new ItemLooks(new ArenaLook(), new PowerGateLook());
 
-        /// <summary>How a kind of Item is drawn in this scenery: the realm's own way, or the one it has everywhere. Null if neither has one.</summary>
-        internal static ItemLook LookOf(Scenery scenery, Type kind) => scenery.Things.For(kind) ?? everywhere.For(kind);
+        /// <summary>How a kind of Item is drawn in this realm: as a danger or a creature of its own, or as it is everywhere. Null if it cannot be.</summary>
+        internal static ItemLook LookOf(Realm realm, Scenery scenery, Type kind) =>
+            scenery.Things.For(kind) ?? realm.LookOf(kind) ?? everywhere.For(kind);
 
         void Thing(Run s, Item i)
         {
             var look =
-                LookOf(scenery, i.GetType())
-                ?? throw new InvalidOperationException($"{scenery.GetType().Name} has no look for a {i.GetType().Name}");
+                LookOf(s.Realm, scenery, i.GetType())
+                ?? throw new InvalidOperationException(
+                    $"{s.Realm.GetType().Name} has no look for a {i.GetType().Name}: its Creature is not in the Cast, or it is a danger the Scenery does not draw"
+                );
             look.Draw(this, s, i);
         }
 

@@ -120,14 +120,16 @@ namespace RealmRun
         }
 
         // Somebody's face in a frame, a little larger than the frame
-        static Forged Portrait(string icon, Transform parent, float size)
+        static Forged Portrait(string name, Transform parent, out Image face)
         {
-            var frame = Ui.Plate(icon, parent, Ui.Hex(0x39456f));
+            var frame = Ui.Plate(name, parent, Ui.Hex(0x39456f));
             var hole = Ui.Group("Hole", frame.transform).Fill(4, 4, 4, 4);
             hole.gameObject.AddComponent<RectMask2D>();
-            Ui.Picture("Face", hole, Ui.White, Resources.Load<Sprite>("Icons/" + icon)).Fill(-1, 0, -1, -2);
+            (face = Ui.Picture("Face", hole, Ui.White, null)).Fill(-1, 0, -1, -2);
             return frame;
         }
+
+        static Sprite FaceOf(string whose) => Resources.Load<Sprite>($"Icons/{whose} face");
 
         // ---------- Sizes ----------
         public void Fit(Rect area, Rect safe) // in pixels
@@ -236,6 +238,7 @@ namespace RealmRun
             if (session.Page == Page.Playing)
             {
                 PlaceMarks();
+                NameKing();
                 if (lastPage != Page.Playing)
                     blaze = 1;
             }

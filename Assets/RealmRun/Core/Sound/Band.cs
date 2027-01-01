@@ -3,27 +3,6 @@ using System.Collections.Generic;
 
 namespace RealmRun
 {
-    public enum Song
-    {
-        None,
-        Menu,
-        Run,
-        King,
-        Last,
-        Win,
-        Lose,
-    }
-
-    /// <summary>A piece of music. It is cut to whole bars, with a little of what comes before the loop left on the front, so one copy can start under the end of the last.</summary>
-    public sealed class Score
-    {
-        public string[] Parts;
-        public double Length,
-            Lead,
-            Bar;
-        public bool Loops = true;
-    }
-
     /// <summary>
     /// Plays the music. Each song has one or two parts that always run together, and only their loudness changes: that is how the drums
     /// come in as your chain grows without the tune starting again. It works from the sound card's clock and says what to start when, a
@@ -41,44 +20,6 @@ namespace RealmRun
                 From;
         }
 
-        const double Bar = 60 / 140.0 * 4;
-        static readonly Score[] scores =
-        {
-            null,
-            new Score
-            {
-                Parts = new[] { "menu" },
-                Length = 2 + 16 * 2 * Bar,
-                Lead = 2,
-                Bar = 2 * Bar,
-            },
-            new Score
-            {
-                Parts = new[] { "run_body", "run_drums" },
-                Length = 32.5 * Bar,
-                Lead = Bar / 2,
-                Bar = Bar,
-            },
-            new Score
-            {
-                Parts = new[] { "king_body", "king_drums" },
-                Length = 32.5 * Bar,
-                Lead = Bar / 2,
-                Bar = Bar,
-            },
-            new Score
-            {
-                Parts = new[] { "king_last" },
-                Length = 16.5 * Bar,
-                Lead = Bar / 2,
-                Bar = Bar,
-            },
-            new Score { Parts = new[] { "win" }, Loops = false },
-            new Score { Parts = new[] { "lose" }, Loops = false },
-        };
-
-        public static Score Of(Song s) => scores[(int)s];
-
         sealed class Playing
         {
             public bool On;
@@ -90,62 +31,56 @@ namespace RealmRun
             public readonly double[] Parts = { 0, 0 };
         }
 
-        readonly Playing[] songs = new Playing[scores.Length];
+        readonly Dictionary<Song, Playing> songs = new Dictionary<Song, Playing>();
 
         public readonly List<Start> Starts = new List<Start>(); // take these every frame
+
+        /// <summary>What is on now, or null.</summary>
         public Song Now { get; private set; }
 
-        public Band()
-        {
-            for (int i = 0; i < songs.Length; i++)
-                songs[i] = new Playing();
-        }
-
         /// <summary>How loud a part is, from 0 to 1. At 0 it can be stopped.</summary>
-        public double Level(Song s, int part) => songs[(int)s].On ? songs[(int)s].Level * songs[(int)s].Parts[part] : 0;
+        public double Level(Song s, int part) => IsOn(s) ? songs[s].Level * songs[s].Parts[part] : 0;
 
-        public bool IsOn(Song s) => songs[(int)s].On;
+        public bool IsOn(Song s) => songs.TryGetValue(s, out var playing) && playing.On;
 
         /// <summary>
-        /// Once a frame. Now: the sound card's clock. Want: what should be on. Fade: seconds to change over. First, second: how loud its parts should
+        /// Once a frame. Now: the sound card's clock. Want: what should be on, or null. Fade: seconds to change over. First, second: how loud its parts should
         /// be. Ready: whether a song is loaded. Until it is, the old one goes on fading and the new one waits.
         /// </summary>
         public void Frame(double now, double dt, Song want, double fade, double first, double second, Func<Song, bool> ready)
         {
-            if (want != Now && (want == Song.None || ready(want)))
+            if (want != Now && (want == null || ready(want)))
             {
-                var old = songs[(int)Now];
                 double at = now + 0.06;
-                // the last stage comes in on the bar
-                if (want == Song.Last && Now == Song.King && old.On)
+                if (Now != null)
                 {
-                    double bars = Math.Ceiling((at - old.Began) / Bar);
-                    at = old.Began + bars * Bar;
+                    var old = songs[Now];
+                    if (want?.After == Now && old.On)
+                        at = old.Began + Math.Ceiling((at - old.Began) / Now.Bar) * Now.Bar;
+                    old.EndAt = at;
                 }
-                old.EndAt = at;
                 Now = want;
-                if (want != Song.None)
+                if (want != null)
                 {
-                    var s = songs[(int)want];
-                    var t = Of(want);
+                    if (!songs.TryGetValue(want, out var s))
+                        songs[want] = s = new Playing();
                     s.On = true;
                     s.EndAt = 0;
                     s.Began = at;
                     s.Copy = 0;
-                    s.Level = fade < 0.1 || want == Song.Last ? 1 : 0;
+                    s.Level = fade < 0.1 || want.After != null ? 1 : 0;
                     s.Parts[0] = first;
                     s.Parts[1] = second;
-                    Add(want, at, t.Lead);
-                    s.Next = at + t.Length - 2 * t.Lead;
+                    Add(want, at, want.Lead);
+                    s.Next = at + want.Length - 2 * want.Lead;
                 }
             }
-            for (int i = 1; i < songs.Length; i++)
+            foreach (var pair in songs)
             {
-                var s = songs[i];
+                var song = pair.Key;
+                var s = pair.Value;
                 if (!s.On)
                     continue;
-                var song = (Song)i;
-                var t = Of(song);
                 bool mine = song == Now;
                 if (mine)
                 {
@@ -156,7 +91,7 @@ namespace RealmRun
                 }
                 else if (now >= s.EndAt)
                 {
-                    double over = Now == Song.Last && song == Song.King ? 0.08 : Math.Max(0.02, fade);
+                    double over = Now?.After == song ? 0.08 : Math.Max(0.02, fade);
                     s.Level -= dt / over;
                     if (s.Level <= 0)
                     {
@@ -164,9 +99,9 @@ namespace RealmRun
                         s.On = false;
                     }
                 }
-                if (!s.On || !t.Loops || now < s.Next - 1)
+                if (!s.On || !song.Loops || now < s.Next - 1)
                     continue;
-                double step = t.Length - t.Lead;
+                double step = song.Length - song.Lead;
                 s.Copy = 1 - s.Copy;
                 if (now > s.Next - 0.02)
                 {
@@ -185,13 +120,13 @@ namespace RealmRun
 
         void Add(Song song, double at, double from)
         {
-            for (int p = 0; p < Of(song).Parts.Length; p++)
+            for (int p = 0; p < song.Parts.Count; p++)
                 Starts.Add(
                     new Start
                     {
                         Song = song,
                         Part = p,
-                        Copy = songs[(int)song].Copy,
+                        Copy = songs[song].Copy,
                         At = at,
                         From = from,
                     }
