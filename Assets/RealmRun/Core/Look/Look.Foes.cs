@@ -322,7 +322,7 @@ namespace RealmRun
             else if (red)
                 DrawWarning(a, warn, d, warnLeft < lead, warnGo);
             if (broken)
-                DrawBeat(s, f.Combo, px, 1.1 * k, pd);
+                DrawBeat(s, f.Combo, px, body.Middle * k, pd);
         }
     }
 }

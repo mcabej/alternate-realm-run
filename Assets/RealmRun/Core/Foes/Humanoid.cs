@@ -24,6 +24,7 @@ namespace RealmRun
         protected virtual void Broken(Person f, double since) => f.Loop(Clips.Dazed, since * 1.2, 0.22);
 
         public override double Tall => 2.35;
+        public override double Middle => 1.1;
         public override Vec Shield => new Vec(0, 1.38, 0.5);
         public override Downfall Downfall => Downfall.Flat;
 

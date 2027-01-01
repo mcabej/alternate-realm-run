@@ -10,6 +10,9 @@ namespace RealmRun
         /// <summary>Metres from the floor to the top of him, when his Size is 1.</summary>
         public abstract double Tall { get; }
 
+        /// <summary>Metres from the floor to the middle of him, where you aim your combo.</summary>
+        public abstract double Middle { get; }
+
         /// <summary>Where your cut stops when he holds it off: to his left, up and ahead of him, when his Size is 1.</summary>
         public abstract Vec Shield { get; }
 
@@ -22,7 +25,7 @@ namespace RealmRun
         /// <summary>The clip for what he is doing. time: seconds into the gate.</summary>
         public abstract void Pose(Figure f, Foe foe, Fighter stance, double time);
 
-        /// <summary>What he has in his hands, on his feet and on the floor.</summary>
+        /// <summary>What he holds, whether he stands or has fallen.</summary>
         public virtual void Arm(Figure f) { }
 
         /// <summary>You parried him: his weapon and yours meet at this spot.</summary>
