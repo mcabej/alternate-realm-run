@@ -17,7 +17,7 @@ namespace RealmRun
             i.Home = i.X;
             i.Nerve = chance.Next();
             double roll = chance.Next();
-            if (!(i is Grunt) || i.Mood != Mood.None)
+            if (!i.Moody || i.Mood != Mood.None)
                 return;
             double strikers = level <= 0 || duel ? 0 : Clamp(0.1 + (level - 1) * 0.09, 0.1, 0.4);
             i.Mood =

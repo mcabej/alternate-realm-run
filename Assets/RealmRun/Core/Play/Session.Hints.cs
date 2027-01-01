@@ -52,9 +52,9 @@ namespace RealmRun
                 new Advice("striker", "Red swing: pass just beside him to cut him"),
                 s =>
                     s.Run.Course.Items.Exists(i =>
-                        i is Grunt g
-                        && g.Mood == Mood.Strike
-                        && g.Alert
+                        i is Mob m
+                        && m.Mood == Mood.Strike
+                        && m.Alert
                         && !i.Done
                         && i.D > s.Run.You.D
                         && i.D - s.Run.You.D < s.Run.You.Speed
