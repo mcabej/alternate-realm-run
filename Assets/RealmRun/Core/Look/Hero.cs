@@ -69,11 +69,12 @@ namespace RealmRun
             else if (s.Mode == Mode.Win && !busy) { if (m.Won < 1.9) { Play(f, Clip.Cheer, m.Won, 0.25); if (m.Won > 1.1) { f.Arms = Clip.AtEase; f.ArmsAt = m.Won; f.Ease = 0.4; } } else Loop(f, Clip.AtEase, m.Won, 0.4); }
             else if (busy) { Play(f, v.Swing.Clip, v.Swing.Time(v.At), act == Act.Clash ? Snap : Quick); }
             else if (m.Dodge > 0) { Play(f, m.Aside < 0 ? Clip.DodgeLeft : Clip.DodgeRight, 0.1 + (0.34 - m.Dodge) * 1.7, 0.07); f.Gaze = 0.5; }
-            else { bool two = s.Weapon == Weapon.Hammer; if (two) Play(f, Clip.ReadyTwo, 0.04 + Math.Sin(s.Time * 2.4) * 0.03, 0.24); else Loop(f, Clip.Ready, s.Time * 1.2, 0.24); f.Grip = two ? 1 : 0; f.Gaze = 0.4; }
+            else { Loop(f, Clip.Ready, s.Time * 1.2, 0.24); f.Gaze = 0.4; }
 
             if (busy && f.Move != v.Swing.Clip) { f.Arms = v.Swing.Clip; f.ArmsAt = v.Swing.Time(v.At); f.Ease = act == Act.Clash ? Snap : Quick; }
             if (busy) { f.Lefty = v.Swing.Two && v.Swing.From < 0; f.Grip = v.Swing.Two ? 1 : 0; f.Aimed = act == Act.Clash ? 1 : 0; f.Through = clashAt; bool cuts = act == Act.Strike && v.At > 1 && v.At < 3; f.TrailRight = cuts && !f.Lefty; f.TrailLeft = cuts && f.Lefty; }
-            else if (run && !air && !lifted && !sliding) Carry(f, s.Weapon, phase);
+            else if (s.Weapon == Weapon.Hammer && !fight) f.Rest = 1;
+            else if (fight && !duck) OnGuard(s, f); else if (run && !sliding) Carry(f, s.Weapon, phase, air || lifted);
             if (m.Land > 0) f.Sink = Math.Sin(m.Land / 0.2 * Math.PI) * 0.3 * m.Hard; if (m.Brake > 0 && fight && !busy) f.Sink = Math.Max(f.Sink, Math.Min(1, m.Brake * 5) * 0.16);
             if (s.Weapon == Weapon.Hook && hook > 0) Throw(s, f);
         }
@@ -81,20 +82,28 @@ namespace RealmRun
         // On a ramp one foot stands higher than the other. Where the floor steps up or drops away there is no slope to follow
         static double SlopeAt(Run s, double floor) { double rise = s.FloorAt(s.X, s.D + 0.3) - floor, fell = floor - s.FloorAt(s.X, s.D - 0.3); return Math.Abs(rise) < 0.3 && Math.Abs(fell) < 0.3 ? (rise + fell) / 0.6 : 0; }
 
-        // On the run the weapon trails behind him instead of pumping up and down with his fist, but his arm still moves with his shoulders
-        public static void Carry(Figure f, Weapon w, double phase)
+        // In a fight he has it ready: the sword and the hook between him and them, the hammer up by his shoulder in both hands, and all of it breathes along with him
+        void OnGuard(Run s, Figure f)
         {
-            double pump = Math.Sin((phase + 0.08) * Math.PI * 2), hop = Math.Cos(phase * Math.PI * 4) * 0.02;
-            if (w == Weapon.Hammer) Hold(f, false, new Vec(0.34, 1.12 + hop, -0.28 + pump * 0.05), new Vec(0.14, 0.66, 0.74), 0.9); // over his shoulder
-            else if (w == Weapon.Hook) return;
-            else Hold(f, false, new Vec(0.50, 0.96 + hop + pump * 0.03, 0.10 - pump * 0.12), new Vec(0.34, -0.16 + pump * 0.06, 0.92), 0.9);
+            double breath = Math.Sin(s.Time * 2.6) * 0.012; f.Near = true; // all of it from his chest
+            if (s.Weapon == Weapon.Hammer) { Hold(f, new Vec(0.22, breath, -0.43), new Vec(0.40, 0.88, 0.16), new Vec(0, 0.1, -1)); f.Grip = 1; }
+            else if (s.Weapon == Weapon.Hook) Hold(f, new Vec(0.46, 0.03 + breath, -0.39), new Vec(0.34, 0.90, -0.10), new Vec(-0.5, 0, -0.85));
+            else Hold(f, new Vec(0.44, -0.09 + breath, -0.41), new Vec(0.02, 0.60, -0.80), new Vec(0.71, -0.57, -0.42));
+        }
+
+        // On the run a blade trails behind him instead of pumping up and down with his fist, but his arm still moves with his shoulders
+        public static void Carry(Figure f, Weapon w, double phase, bool air = false)
+        {
+            double pump = air ? 0 : Math.Sin((phase + 0.08) * Math.PI * 2), hop = air ? 0.08 : Math.Cos(phase * Math.PI * 4) * 0.02;
+            if (w == Weapon.Hammer) f.Rest = 1; else if (w == Weapon.Hook) Hold(f, new Vec(0.52, 1.0 + hop + pump * 0.03, 0.02 - pump * 0.10), new Vec(0.66, 0.42 + pump * 0.06, 0.60), new Vec(0.2, -0.8, -0.5), 0.9);
+            else Hold(f, new Vec(0.50, 0.96 + hop + pump * 0.03, 0.10 - pump * 0.12), new Vec(0.34, -0.16 + pump * 0.06, 0.92), new Vec(-0.87, 0.5, 0), 0.9); // the edge is where his wrist has to turn least
         }
 
         void Throw(Run s, Figure f) // the chain flies out to whatever it caught
         {
-            var way = new Vec(hookAt.X - s.X, 0, -(hookAt.Z - s.D)); double n = Math.Max(0.5, Hypot(way.X, way.Z)); f.AimRight = way * (1 / n); f.HandRight = Pen.Base.Apply(0.28, 1.25, -0.42); f.HoldRight = 1; f.Right = Part.None; f.TrailRight = false; Pen.Home(); double turn = Math.Atan2(way.X, way.Z), reach = Math.Max(0.3, n - 0.6); int links = Math.Max(1, (int)Math.Round(reach));
+            var way = new Vec(hookAt.X - s.X, 0, -(hookAt.Z - s.D)); double n = Math.Max(0.5, Hypot(way.X, way.Z)); f.AimRight = way * (1 / n); f.HandRight = Pen.Base.Apply(0.28, 1.25, -0.42); f.EdgeRight = Turned(f.Body, new Vec(0, -1, 0)); f.HoldRight = 1; f.Near = false; f.Right = Part.None; f.TrailRight = false; Pen.Home(); double turn = Math.Atan2(way.X, way.Z), reach = Math.Max(0.3, n - 0.6); int links = Math.Max(1, (int)Math.Round(reach));
             for (int i = 0; i < links; i++) { double k = 0.4 + (i + 0.5) * reach / links; Pen.Put(Part.Chain, s.X + way.X / n * k, s.Y + 1.15, -s.D + way.Z / n * k, 2, 2, reach / links, 0, turn); }
-            Pen.Put(Part.Hook, s.X + way.X / n * (n - 0.2), s.Y + 1.15, -s.D + way.Z / n * (n - 0.2), 1.7, 1.7, 1.7, 0, turn);
+            Pen.Put(Part.Hook, s.X + way.X / n * (n - 0.35), s.Y + 1.15, -s.D + way.Z / n * (n - 0.35), 1, 1, 1, 0, turn);
         }
 
         // ---------- What his arms are doing ----------

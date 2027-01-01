@@ -14,7 +14,7 @@ namespace RealmRun
         [MenuItem("Realm Run/Take the pictures again")]
         public static void TakeAll()
         {
-            Weapon("Sword", 1); Weapon("Hammer", 1); Weapon("Hook", 1.9f); Face(Role.Hero, 0.52f, -24); Face(Role.King, 0.56f, 24); Letters(); AssetDatabase.Refresh();
+            Weapon("Sword", 1); Weapon("Hammer", 1); Weapon("Hook", 1); Face(Role.Hero, 0.52f, -24); Face(Role.King, 0.56f, 24); Letters(); AssetDatabase.Refresh();
         }
 
         // The gates' letters side by side. How see-through a dot is says how far it is from the letter's edge, so Whirl.shader can make it glow

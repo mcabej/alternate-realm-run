@@ -33,7 +33,10 @@ namespace RealmRun
         public double Twist, Bow, Side, Nod, Gaze;  // on top of the clip: the chest turned to his left, forward and to his right, the head down, and how much he keeps looking ahead
         public Part Left, Right; public bool Lefty; // what is in each hand. Lefty: the clip is a mirror, so his left hand leads on a weapon for two
         public double Grip;                         // 1: both hands are on it
-        public Vec HandLeft, HandRight, AimLeft, AimRight; public double HoldLeft, HoldRight; // Hold: 1 takes a hand out of the clip and puts it in this spot, with what it holds pointing that way
+        public Vec HandLeft, HandRight, AimLeft, AimRight, EdgeRight; public double HoldLeft, HoldRight; // EdgeRight: which way the knuckles of his right hand face, and with them the edge of what it holds. Nothing: however the clip has it. Hold: 1 takes a hand out of the clip and puts it in this spot, with what it holds pointing that way
+        public bool Near;                           // that spot for his right hand is measured from his chest instead of from the floor he stands on, so it dips and leans along with him
+        public bool Stuck;                          // that spot stays where it is while he goes past, so his hand follows it at once
+        public double Rest;                         // 1: what is in his right hand lies on that shoulder, and goes wherever the shoulder goes
         public Vec Through; public double Aimed; public bool Other; // 1: his blade passes through this spot, wherever the clip has it. Other: the one in his left hand
         public double Long = 1;                     // stretches what he holds
         public bool TrailLeft, TrailRight; public int Trail; public double Beat; // whether each blade leaves a streak, its colour, and the seconds that pass for him this frame
@@ -51,7 +54,7 @@ namespace RealmRun
         {
             if (used == spare.Count) spare.Add(new Figure());
             var f = spare[used++]; f.Who = who; f.Role = role; f.Body = body; f.Size = size; f.Away = role == Role.Hero; f.AimLeft = f.AimRight = default; f.Left = f.Right = Part.None; f.Move = f.Arms = Clip.None; f.At = f.ArmsAt = 0; f.Cue = 0; f.Ease = 0.15;
-            f.Twist = f.Bow = f.Tinted = f.Heat = f.Gone = f.Grip = f.Side = f.Nod = f.Gaze = f.Sink = f.Rise = f.Aimed = f.HoldLeft = f.HoldRight = 0; f.Lefty = f.Planted = f.Aloft = f.Hidden = f.Other = f.TrailLeft = f.TrailRight = false; f.Trail = Palette.Steel; f.Beat = tick; f.Floor = -99; f.Long = 1; Cast.Add(f); return f;
+            f.Twist = f.Bow = f.Tinted = f.Heat = f.Gone = f.Grip = f.Side = f.Nod = f.Gaze = f.Sink = f.Rise = f.Aimed = f.HoldLeft = f.HoldRight = f.Rest = 0; f.EdgeRight = default; f.Near = f.Stuck = false; f.Lefty = f.Planted = f.Aloft = f.Hidden = f.Other = f.TrailLeft = f.TrailRight = false; f.Trail = Palette.Steel; f.Beat = tick; f.Floor = -99; f.Long = 1; Cast.Add(f); return f;
         }
 
         static void Play(Figure f, Clip clip, double at, double ease) { f.Move = clip; f.At = Clamp(at, 0, Clips.LengthOf(clip)); f.Ease = ease; }
@@ -85,7 +88,8 @@ namespace RealmRun
         // ---------- How those met on the run hold themselves. The base is where they stand ----------
         Figure Stand(object who, Role role, double floor) { var f = Enter(who, role, Pen.Base); f.Floor = floor; f.Planted = true; return f; }
 
-        public static void Hold(Figure f, bool left, Vec hand, Vec aim, double weight = 1) // takes one hand out of the clip. All in his own space: +X is his left
+        static void Hold(Figure f, Vec hand, Vec aim, Vec edge, double weight = 1) { Hold(f, false, hand, aim, weight); f.EdgeRight = Turned(f.Body, edge); }
+        static void Hold(Figure f, bool left, Vec hand, Vec aim, double weight = 1) // takes one hand out of the clip. All in his own space: +X is his left
         {
             var m = f.Body; hand = m.Apply(hand.X, hand.Y, hand.Z); if (aim.X != 0 || aim.Y != 0 || aim.Z != 0) aim = Turned(m, aim);
             if (left) { f.HandLeft = hand; f.AimLeft = aim; f.HoldLeft = weight; } else { f.HandRight = hand; f.AimRight = aim; f.HoldRight = weight; }

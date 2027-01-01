@@ -87,9 +87,9 @@ namespace RealmRun
             var way = new Vec(Math.Sin(lean) * Math.Sin(turn), -Math.Cos(lean), Math.Sin(lean) * Math.Cos(turn)); return (new Vec(Side, high, Back) + way * (heavy ? -1.30 : -1.20), way, lean, turn);
         }
 
-        void Chain(Vec from, double up) // from the hook to somewhere over the picture, all of it this much higher
+        void Chain(Vec grip, double up) // from the ring at the end of its handle to somewhere over the picture, all of it this much higher
         {
-            var way = (new Vec(Side, Top, Back) - from).Normal; const double link = 0.5; for (double n = link / 2; from.Y + n < Top; n += link) { var at = from + way * n; Pen.Put(Part.Chain, at.X, at.Y + up, at.Z, 0.75, 0.75, link, -Math.Asin(way.Y), Math.Atan2(way.X, way.Z), 0, Hex(Light)); }
+            var way = (new Vec(Side, Top, Back) - grip).Normal; var from = grip + way * 0.25; const double link = 0.5; for (double n = link / 2; from.Y + n < Top; n += link) { var at = from + way * n; Pen.Put(Part.Chain, at.X, at.Y + up, at.Z, 0.75, 0.75, link, -Math.Asin(way.Y), Math.Atan2(way.X, way.Z), 0, Hex(Light)); }
         }
 
         void Broken() // the stone gave where it came down, and it stays like that when he has pulled it out
@@ -104,38 +104,31 @@ namespace RealmRun
 
         void Waiting()
         {
-            var (grip, _, lean, turn) = Waits(); double size = OnChain ? Hook : 1; Pen.Put(InHand, grip.X, grip.Y, grip.Z, size, size, size, Math.PI / 2 - lean, turn); if (OnChain) { Chain(grip, 0); return; }
+            var (grip, _, lean, turn) = Waits(); Pen.Put(InHand, grip.X, grip.Y, grip.Z, 1, 1, 1, Math.PI / 2 - lean, turn); if (OnChain) { Chain(grip, 0); return; }
             if (landed < 0 || landed > 0.55) return; int light = Hex(Light); double k = landed / 0.55, wide = 1 - (1 - k) * (1 - k) * (1 - k), rest = (1 - k) * (1 - k); // a ring and dust where it hit
             Pen.Put(Part.Ring, Side, 0.04, Back, 0.4 + wide * 2.4, 0.4 + wide * 2.4, 1, -Math.PI / 2, 0, 0, light, rest * 0.16);
             for (int n = 0; n < 14; n++) { double a = n * 0.45 + Drift(n, 2.7), go = wide * (0.30 + 0.60 * Drift(n, 4.1)), s = (0.5 + 0.7 * Drift(n, 8.3)) * (0.5 + wide); Pen.Put(Part.Puff, Side + Math.Cos(a) * go, 0.08 + wide * 0.40 * Drift(n, 6.1), Back + Math.Sin(a) * go, s, s, 1, 0, 0, 0, 0xd8dcec, rest * 0.9); }
         }
-        const double Hook = 1.5; // it is a small thing, so next to him it is shown this much bigger
         float Jolt => OnChain || landed < 0 || landed > 0.4 ? 0 : (float)(Math.Sin(landed * 60) * Math.Exp(-landed * 14)) * ((Weapon)weapon == Weapon.Hammer ? 0.035f : 0.014f);
 
         // He waits with his arms folded, the way the clip has it, and nothing is done to that. Press Run and he turns, sprints, and pulls his weapon out of the floor as he passes it
         void Stand()
         {
             const double Spin = 0.24, Off = 0.10, Push = 36, Stride = 5; // seconds to turn and until he gets going, how hard he sets off, and metres for two steps
-            var f = hero; f.Who = this; f.Floor = 0; f.Beat = step; f.Cue = 0; f.HoldRight = 0; f.Right = Part.None; f.Long = 1; f.Gaze = 0.4; f.Planted = going < 0;
+            var f = hero; f.Who = this; f.Floor = 0; f.Beat = step; f.Cue = 0; f.HoldRight = f.Rest = 0; f.Stuck = false; f.EdgeRight = default; f.Right = Part.None; f.Gaze = 0.4; f.Planted = going < 0;
             if (going < 0) { f.Body = Mat.Of(0, 0, 0, 0, Math.PI + Turned, 0, 1, 1, 1); f.Move = Clip.Folded; f.At = time % Clips.LengthOf(Clip.Folded); f.Ease = 0.3; Waiting(); }
             else
             {
                 double k = Smooth(going / Spin), t = Math.Max(0, going - Off), on = Push / 2 * t * t, steps = on / Stride;
                 f.Body = Mat.Of(0, 0, -on, 0, Maths.Lerp(Math.PI + Turned, Math.PI * 2, k), 0, 1, 1, 1); f.Move = Clip.Run; f.At = Clips.RunAt(0.05 + Math.Max(going * 1.1, steps), Stride); f.Ease = 0.2;
-                var (grip, way, _, _) = Waits(); double draw = (Weapon)weapon == Weapon.Hammer ? 0.34 : 0.22; // a heavy thing takes longer to get up
-                if (going < Pulls) { Waiting(); f.HandRight = grip; f.AimRight = way; f.HoldRight = Smooth((going - 0.06) / (Pulls - 0.08)); } // his hand goes to it
-                else
-                {
-                    f.Right = InHand; double d = Smooth((going - Pulls) / draw); Look.Carry(f, (Weapon)weapon, steps); var with = new Vec(0, 0, -(on - Push / 2 * (Pulls - Off) * (Pulls - Off))); // it comes along with him
-                    if (f.HoldRight > 0) { f.HandRight = Mix(grip + with, f.HandRight, d); f.AimRight = Arc(way, f.AimRight, d); f.HoldRight = Maths.Lerp(1, f.HoldRight, d); } else { f.HandRight = grip + with; f.AimRight = way; f.HoldRight = 1 - d; }
-                    if (OnChain) { f.Long = Maths.Lerp(Hook, 1, d); Chain(grip, (going - Pulls) * (going - Pulls) * 90); } else f.Long = 1; // the chain goes back up
-                }
+                var (grip, way, lean, turn) = Waits();
+                if (going < Pulls) { Waiting(); f.Stuck = true; f.HandRight = grip; f.AimRight = way; f.EdgeRight = EdgeOf(lean, turn); f.HoldRight = Smooth((going - 0.06) / (Pulls - 0.08)); } // his hand goes to it
+                else { f.Right = InHand; Look.Carry(f, (Weapon)weapon, steps); if (OnChain) Chain(grip, (going - Pulls) * (going - Pulls) * 90); } // he has it, and brings it up to how he carries it on the run. The chain goes back up
             }
             Cast.Clear(); Cast.Add(f);
         }
         static double Smooth(double k) { k = Maths.Clamp(k, 0, 1); return k * k * (3 - 2 * k); }
-        static Vec Mix(Vec a, Vec b, double k) => a * (1 - k) + b * k;
-        static Vec Arc(Vec a, Vec b, double k) { double all = Math.Acos(Maths.Clamp(Vec.Dot(a, b), -1, 1)), s = Math.Sin(all); return s < 1e-4 ? b : a * (Math.Sin((1 - k) * all) / s) + b * (Math.Sin(k * all) / s); } // turns evenly from one way to the other
+        static Vec EdgeOf(double lean, double turn) => new Vec(Math.Sin(turn) * Math.Cos(lean), Math.Sin(lean), Math.Cos(turn) * Math.Cos(lean)); // which way the edge of the one next to him faces, so it does not spin in his fist when he has it
 
         // Pictures from here on are in Unity's space, where the hall runs along +Z
         public static Vector3 Eye = new Vector3(0.05f, 1.75f, -4.6f), Aim = new Vector3(0, 1.2f, 0); public static float Fov = 50; // the gate over his head and the floor under his feet, clear of the name and the buttons
