@@ -15,19 +15,21 @@ namespace RealmRun
             var s = session.Save;
             double sound = s.soundOff ? 0 : 1;
             for (int b = 0; b < Buses.Length; b++)
-                Buses[b] = sound * Cues.Gain(Cues.Master + Cues.Mix[b] + duck * Cues.Gives[b]);
+                Buses[b] = sound * Mixer.Gain(Mixer.Master + Mixer.Mix[b] + duck * Mixer.Gives[b]);
             bool menu = run == null;
             double fast = live && f == null && run.Active ? Clamp((run.You.Speed - 9) / 13, 0, 1) : 0;
+            // from one realm into another the old air goes before the new one comes
+            string around = run?.Realm.Sound.Around ?? Menu;
+            if (around != Around && loops[(int)Loop.Around] < 0.01)
+                Around = around;
             Ease(
-                Loop.Hall,
-                live
-                    ? f != null
-                        ? 0.8
-                        : 1
-                    : menu
-                        ? 0.5
-                        : 0.35,
-                0.5,
+                Loop.Around,
+                around != Around ? 0
+                    : menu ? 0.5
+                    : !live ? 0.35
+                    : f != null ? 0.8
+                    : 1,
+                around != Around ? 0.1 : 0.5,
                 dt
             );
             Ease(Loop.Wind, live && f == null ? (0.15 + 0.85 * fast * fast) * (run.You.Grounded ? 1 : 1.25) : 0, 0.3, dt);
@@ -44,9 +46,9 @@ namespace RealmRun
             );
             Ease(Loop.Heart, live && run.Active && run.Health.Lives == 1 && run.Health.Max > 1 ? 1 : 0, 0.3, dt);
             for (int l = 0; l < loops.Length; l++)
-                Loops[l] = sound * loops[l] * Cues.Gain(Cues.Master + Cues.LoopMix + duck * Cues.LoopsGive);
+                Loops[l] = sound * loops[l] * Mixer.Gain(Mixer.Master + Mixer.LoopMix + duck * Mixer.LoopsGive);
             hush = session.Paused ? Math.Max(-10, hush - dt * 50) : Math.Min(0, hush + dt * 25);
-            Music = s.musicOff ? 0 : Cues.Gain(Cues.Master + duck * Cues.MusicGives + hush);
+            Music = s.musicOff ? 0 : Mixer.Gain(Mixer.Master + duck * Mixer.MusicGives + hush);
         }
 
         void Ease(Loop l, double to, double slow, double dt) => loops[(int)l] += (to - loops[(int)l]) * (1 - Math.Exp(-dt / slow));
@@ -70,8 +72,8 @@ namespace RealmRun
                     bool final = f.Boss.LastStage;
                     want = final ? Song.Last : Song.King;
                     fade = 0.25;
-                    first = final ? 1 : Cues.Gain(f.Boss.Stage == 0 ? -4 : 0);
-                    second = Cues.Gain(f.Boss.Stage == 0 ? -2.5 : 0);
+                    first = final ? 1 : Mixer.Gain(f.Boss.Stage == 0 ? -4 : 0);
+                    second = Mixer.Gain(f.Boss.Stage == 0 ? -2.5 : 0);
                     if (f.Done != 0)
                     {
                         want = Song.None;
@@ -82,8 +84,8 @@ namespace RealmRun
                 {
                     want = Song.Run;
                     fade = 0.35;
-                    first = Cues.Gain(f != null ? -5 : 0);
-                    second = f != null ? 1 : Cues.Gain(-9 + 9 * drums);
+                    first = Mixer.Gain(f != null ? -5 : 0);
+                    second = f != null ? 1 : Mixer.Gain(-9 + 9 * drums);
                 }
             }
             else if (run != null) // let him fall in silence, then say how it ended
@@ -114,7 +116,7 @@ namespace RealmRun
             // a blow on the drums carries one over into the other
             foreach (var s in Band.Starts)
                 if (s.Song == Song.Last && s.From > 0 && Band.IsOn(Song.King))
-                    Say(Cue.Fight, -3, delay: s.At - now);
+                    Say(Cues.Fight, -3, delay: s.At - now);
         }
 
         /// <summary>Whether a song is on or may be wanted soon, so it should be loaded.</summary>

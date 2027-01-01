@@ -47,7 +47,7 @@ static class ArtTest
     {
         const double dt = 1 / 60.0;
         var ready = Parts.All.Concat(realm.MadeOf).ToHashSet();
-        var run = new Run(tier, (Weapon)(what.Length % 3), (uint)tier + 1, null, to);
+        var run = new Run(tier, (Weapon)((tier + what.Length) % 3), (uint)tier + 1, null, to);
         var look = new Look(new Random(tier).NextDouble);
         var player = new GateTest.Player
         {

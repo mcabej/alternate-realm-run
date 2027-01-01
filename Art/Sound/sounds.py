@@ -4,7 +4,7 @@
 
 A sound is made the way the big studios describe it: a sharp start you can time a tap by, a body that says what was hit, a low end for
 weight, and a tail that puts it in the hall. Versions differ in take, pitch and how the layers line up, so nothing repeats exactly.
-Names here are the names in Core/Sound/Cues.cs. Where a cue says Peak, that is where the loudest moment must be.
+Names here are the names of the cues in Core. Where a cue says Peak, that is where the loudest moment must be.
 """
 import sys, os, zlib, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, sosfiltfilt, resample, fftconvolve, stft, istft

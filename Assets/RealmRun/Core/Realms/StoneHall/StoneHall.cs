@@ -15,6 +15,12 @@ namespace RealmRun
             duels: DuelPieces.All
         );
 
+        static readonly Soundscape sound = new Soundscape(
+            step: Cues.Step,
+            around: "loop_hall",
+            own: BruteCues.All.Concat(TwinCues.All).Concat(KingCues.All).ToArray()
+        );
+
         public override Kit Kit => kit;
 
         internal override Scenery Dress(Course course) => new StoneScenery(course);
@@ -22,5 +28,7 @@ namespace RealmRun
         public override IReadOnlyList<Part> MadeOf => StoneParts.All;
 
         public override Lighting Light(int tier) => StoneLights.ByTier[tier];
+
+        public override Soundscape Sound => sound;
     }
 }
