@@ -10,7 +10,7 @@ namespace RealmRun
             int side = Math.Sign(man.X);
             pen.At(Look.ToWall(man.X) - side * 0.5, man.Y - 0.75, man.D, 0, side * 1.25);
             var f = look.Enter(man, Role.Climber, pen.Base);
-            Look.Loop(f, Clip.Climb, s.Time * (!s.Course.Asleep && man.Alert ? 2 : 1.2) + man.Nerve * 9, 0.2);
+            f.Loop(Clip.Climb, s.Time * (!s.Course.Asleep && man.Alert ? 2 : 1.2) + man.Nerve * 9, 0.2);
             f.Bow = -0.7;
             f.Nod = -0.5; // he is made with a hunch, and the clip bends him once more
         }

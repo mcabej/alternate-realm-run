@@ -16,6 +16,9 @@ namespace RealmRun
             new Move((Cut, 1.05), (Low, 0.85), (Cut, 0.7)),
         };
 
+        internal override Body Body { get; } = new BruteBody();
+        internal override Voice Voice { get; } = new BruteVoice();
+
         internal override Move Next(GateTuning gate, Chance chance) => chance.Pick(moves);
     }
 }

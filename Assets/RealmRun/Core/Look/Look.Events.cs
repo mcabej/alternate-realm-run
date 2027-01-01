@@ -215,7 +215,7 @@ namespace RealmRun
                 case EventKind.Stage:
                     shake = 0.4;
                     punch = 0.15;
-                    var q = s.Fight.Front;
+                    var q = e.Foe;
                     if (q != null)
                     {
                         Dust(q.X, 0, s.You.D + q.Z, 30, 5, -3, 0.2);
@@ -259,7 +259,7 @@ namespace RealmRun
                     }
                     break;
                 case EventKind.Kill:
-                    bool big = e.Foe is King;
+                    bool big = e.Foe.Body.Downfall.Heavy;
                     Chips(s, big ? 16 : 5, e.X, e.Z, Palette.Man, big ? 8 : 5, big ? 0.22 : 0.14);
                     if (big)
                         Shake(0.3);

@@ -43,6 +43,9 @@ namespace RealmRun
         public override string Name => "King";
         public override string StageWords => LastStage ? "Last stage: he goes wild" : "Stage 2: he jumps away";
 
+        internal override Body Body { get; } = new KingBody();
+        internal override Voice Voice { get; } = new KingVoice();
+
         internal override Move Next(GateTuning gate, Chance chance)
         {
             var list = moves[Stage];
