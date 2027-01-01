@@ -5,13 +5,12 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
 using RealmRun;
 
 /// <summary>
 /// Every part the code names is there to be drawn: the mesh in its file, the picture in Textures, and the part itself in a list that is got
-/// ready before a run. Then a made-up player runs every gate of every realm, and nothing may be drawn that was not ready. Unity would only
+/// ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, and nothing may be drawn that was not ready. Unity would only
 /// say so once somebody sees the gap.
 /// dotnet run -c Release
 /// </summary>
@@ -19,7 +18,7 @@ static class ArtTest
 {
     static readonly string resources = Find("Assets/RealmRun/Resources");
     static readonly Dictionary<string, ILookup<string, string>> files = new Dictionary<string, ILookup<string, string>>();
-    static int wrong;
+    static readonly HashSet<string> wrong = new HashSet<string>();
 
     static int Main()
     {
@@ -33,22 +32,22 @@ static class ArtTest
         foreach (var (name, part) in Named())
             if (!ready.Contains(part))
                 Wrong($"{name} is not in Parts.All or in what its realm is MadeOf");
-        Parallel.ForEach(
-            from realm in Realms.All
-            from tier in Enumerable.Range(0, Tuning.Gates.Length)
-            select (realm, tier),
-            at => Play(at.realm, at.tier)
-        );
-        Console.WriteLine(wrong == 0 ? $"{ready.Count} parts, and all of them are there" : $"{wrong} things are wrong");
-        return wrong == 0 ? 0 : 1;
+        foreach (var realm in Realms.All)
+        {
+            Parallel.For(0, Tuning.Gates.Length, tier => Play(realm, realm, tier, $"gate {Tuning.Gates[tier].Name}"));
+            Parallel.ForEach(realm.Kit.Pieces.Concat(realm.Kit.Duels), p => Play(realm, new OnePiece(realm, p, false), 0, p.Name));
+            Play(realm, new EveryFight(realm), 0, "a fight with everybody");
+        }
+        Console.WriteLine(wrong.Count == 0 ? $"{ready.Count} parts, and all of them are there" : $"{wrong.Count} things are wrong");
+        return wrong.Count == 0 ? 0 : 1;
     }
 
-    static void Play(Realm realm, int tier)
+    // to: all of the realm, or something out of it
+    static void Play(Realm realm, Realm to, int tier, string what)
     {
         const double dt = 1 / 60.0;
         var ready = Parts.All.Concat(realm.MadeOf).ToHashSet();
-        var strange = new HashSet<string>();
-        var run = new Run(tier, (Weapon)(tier % 3), (uint)tier + 1, null, realm);
+        var run = new Run(tier, (Weapon)(what.Length % 3), (uint)tier + 1, null, to);
         var look = new Look(new Random(tier).NextDouble);
         var player = new GateTest.Player
         {
@@ -59,8 +58,10 @@ static class ArtTest
         };
         var runner = new GateTest.Runner(player, tier);
         var fighter = new GateTest.Fighter(player, tier);
+        bool fights = run.Course.Items.Exists(i => i is Arena);
+        bool Over() => fights ? run.Mode == Mode.Win : run.You.D > run.Course.End;
         double clock = 0;
-        for (; run.Mode != Mode.Win && clock < 900; clock += dt)
+        for (; !Over() && clock < 3600; clock += dt)
         {
             if (run.Active && run.Fight == null)
                 runner.Play(run, clock);
@@ -68,16 +69,16 @@ static class ArtTest
                 fighter.Play(run, clock);
             run.Health.Lives = 50;
             run.Step(dt);
-            look.Draw(run, dt);
+            foreach (var e in run.Moment.Events)
+                look.Seen(run, e);
             run.Moment.Events.Clear();
+            look.Draw(run, dt);
             foreach (var part in look.Pen.Models.Select(m => m.Part).Concat(look.Cast.SelectMany(f => new Part[] { f.Left, f.Right })))
-                if (part != null && !ready.Contains(part) && strange.Add(part.Name))
+                if (part != null && !ready.Contains(part))
                     Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
         }
-        if (run.Mode != Mode.Win)
-            Wrong(
-                $"nobody got through gate {Tuning.Gates[tier].Name} of {realm.GetType().Name}, so what comes at its end was not looked at"
-            );
+        if (!Over())
+            Wrong($"nobody got to the end of {what} in {realm.GetType().Name}, so what comes there was not looked at");
     }
 
     static IEnumerable<(string, Part)> Named() =>
@@ -135,8 +136,9 @@ static class ArtTest
 
     static void Wrong(string what)
     {
-        Interlocked.Increment(ref wrong);
-        Console.WriteLine("WRONG: " + what);
+        lock (wrong)
+            if (wrong.Add(what))
+                Console.WriteLine("WRONG: " + what);
     }
 
     static string Find(string path)
