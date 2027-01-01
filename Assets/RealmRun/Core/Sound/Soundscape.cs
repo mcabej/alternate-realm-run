@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace RealmRun
@@ -16,14 +17,14 @@ namespace RealmRun
             King,
             Last;
 
-        /// <summary>Every cue that is not in Cues, so that they can be got ready before the run.</summary>
+        /// <summary>Every sound of the place itself that is not in Cues. Whoever is in it brings his own.</summary>
         public readonly IReadOnlyList<Cue> Own;
 
-        public Soundscape(Cue step, string around, IReadOnlyList<Cue> own, Song run, Song king, Song last)
+        public Soundscape(Cue step, string around, Song run, Song king, Song last, IReadOnlyList<Cue> own = null)
         {
             Step = step;
             Around = around;
-            Own = own;
+            Own = own ?? Array.Empty<Cue>();
             Run = run;
             King = king;
             Last = last;

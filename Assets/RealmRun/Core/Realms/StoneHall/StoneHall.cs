@@ -18,22 +18,21 @@ namespace RealmRun
         static readonly Soundscape sound = new Soundscape(
             step: Cues.Step,
             around: "loop_hall",
-            own: BruteCues.All.Concat(TwinCues.All).Concat(KingCues.All).ToArray(),
             run: Songs.Run,
             king: Songs.King,
             last: Songs.Last
         );
 
-        static readonly Role[] cast =
+        static readonly Creature[] cast =
         {
-            Roles.Grunt,
-            Roles.Shieldman,
-            Roles.Lancer,
-            Roles.Climber,
-            Roles.Blade,
-            Roles.Twin,
-            BruteBody.Brute,
-            KingBody.King,
+            Creatures.Grunt,
+            Creatures.Shieldman,
+            Creatures.Lancer,
+            Creatures.Climber,
+            Creatures.Blade,
+            Creatures.Twin,
+            Creatures.Brute,
+            Creatures.King,
         };
 
         public override bool LiesBehind(int tier) => true;
@@ -44,7 +43,7 @@ namespace RealmRun
 
         public override IReadOnlyList<Part> MadeOf => StoneParts.All;
 
-        public override IReadOnlyList<Role> Cast => cast;
+        public override IReadOnlyList<Creature> Cast => cast;
 
         public override Lighting Light(int tier) => StoneLights.ByTier[tier];
 
