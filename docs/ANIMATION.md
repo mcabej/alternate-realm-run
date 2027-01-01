@@ -10,7 +10,7 @@ How things move in this game, and the standard every new movement has to meet. R
 2. **From one clip to the next.** The new clip takes over at once, and what is left of the old one dies out along one smooth curve ([inertialization](https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions), made for Gears of War 4). No second clip to play, no foot dragged between two poses.
 3. **What the moment adds.** A lean, a jolt, his eyes on where he goes. Small, and on top.
 4. **Feet.** The ball of a foot that is down stays where it is. When he has moved too far for it, he takes a step.
-5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm.
+5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm. The same goes for what somebody carries while his clip has empty hands: the sword that trails behind on the run, the hammer over a shoulder, a lance. Only that hand is placed, never the rest of him.
 6. **Cloth**, last, since it hangs from all of the above.
 
 `Puppet.cs` does them in that order. The order matters: each one works on what the one before it left behind.
@@ -40,6 +40,9 @@ What goes wrong:
 - **Unity measures every clip against the first frame of the first take.** That has to be the T-pose, which is why `moves.py` puts one in front. Without it all feet point down by 20 degrees and float a few centimetres, on every character and in every clip, and the arms are off as well.
 - **Our own models were made with their arms down.** `Human.cs` works out how each would stand in a T-pose. A new model needs the same bone names, and nothing else.
 - **The clips stay in place.** Where somebody goes is up to the rules. Nothing may come out of a clip.
+- **A weapon for two changes hands after a mirrored swing.** The game only says which hand leads (`Lefty`); `Puppet` passes the hilt over. Never move it in one frame.
+- **Somebody in the air still has a floor.** Say `Aloft`, and leave `Floor` where the ground is, or his shadow goes missing.
+- **Arms from one clip over running legs** keep the legs' hips. A clip that lunges deep looks fine like that and folds him to the floor once the whole of it plays.
 - **A clip that jumps has its own height.** Do not let him hang in the wind-up: `pounce` waits crouched on the floor and jumps when the blow comes.
 
 ## Before it is done

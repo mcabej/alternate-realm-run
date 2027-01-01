@@ -29,7 +29,7 @@ namespace RealmRun
         public bool Away;
         public Clip Move, Arms; public double At, ArmsAt; // what all of him does and, if there is any, what his upper half does instead. Seconds into the clip
         public int Cue; public double Ease = 0.15;  // a new Cue, or another clip, starts from however he stood and takes this many seconds to get there
-        public bool Planted; public double Floor = -99, Sink; // Planted: a foot on the floor stays where it is. Floor: how high it is under him. Sink: how far his hips drop
+        public bool Planted, Aloft; public double Floor = -99, Rise, Sink; // Planted: a foot on the floor stays where it is. Aloft: he is in the air or on a wall, so his feet have nothing to do with the floor. Floor: how high it is under him, and Rise: how much higher it gets with every metre down the hall. Sink: how far his hips drop
         public double Twist, Bow, Side, Nod, Gaze;  // on top of the clip: the chest turned to his left, forward and to his right, the head down, and how much he keeps looking ahead
         public Part Left, Right; public bool Lefty; // what is in each hand. Lefty: the clip is a mirror, so his left hand leads on a weapon for two
         public double Grip;                         // 1: both hands are on it
@@ -38,6 +38,7 @@ namespace RealmRun
         public double Long = 1;                     // stretches what he holds
         public bool TrailLeft, TrailRight; public int Trail; public double Beat; // whether each blade leaves a streak, its colour, and the seconds that pass for him this frame
         public int Tint; public double Tinted, Heat, Gone; // a colour over all of him, how red his weapon glows, and how far he has crumbled away
+        public bool Hidden;                         // he is there, but not to be seen this frame
     }
 
     public sealed partial class Look
@@ -50,7 +51,7 @@ namespace RealmRun
         {
             if (used == spare.Count) spare.Add(new Figure());
             var f = spare[used++]; f.Who = who; f.Role = role; f.Body = body; f.Size = size; f.Away = role == Role.Hero; f.AimLeft = f.AimRight = default; f.Left = f.Right = Part.None; f.Move = f.Arms = Clip.None; f.At = f.ArmsAt = 0; f.Cue = 0; f.Ease = 0.15;
-            f.Twist = f.Bow = f.Tinted = f.Heat = f.Gone = f.Grip = f.Side = f.Nod = f.Gaze = f.Sink = f.Aimed = f.HoldLeft = f.HoldRight = 0; f.Lefty = f.Planted = f.Other = f.TrailLeft = f.TrailRight = false; f.Trail = Palette.Steel; f.Beat = tick; f.Floor = -99; f.Long = 1; Cast.Add(f); return f;
+            f.Twist = f.Bow = f.Tinted = f.Heat = f.Gone = f.Grip = f.Side = f.Nod = f.Gaze = f.Sink = f.Rise = f.Aimed = f.HoldLeft = f.HoldRight = 0; f.Lefty = f.Planted = f.Aloft = f.Hidden = f.Other = f.TrailLeft = f.TrailRight = false; f.Trail = Palette.Steel; f.Beat = tick; f.Floor = -99; f.Long = 1; Cast.Add(f); return f;
         }
 
         static void Play(Figure f, Clip clip, double at, double ease) { f.Move = clip; f.At = Clamp(at, 0, Clips.LengthOf(clip)); f.Ease = ease; }
@@ -77,7 +78,7 @@ namespace RealmRun
             foreach (var f in fallen)
             {
                 f.Vy -= 16 * dt; f.X += f.Vx * dt; f.Y = Math.Max(0, f.Y + f.Vy * dt); f.D += f.Vd * dt; double gone = Clamp(1.25 - f.T / f.All * 1.25, 0, 1); var w = f.Was;
-                var p = Enter(w.Who, w.Role, Mat.Of(f.X, f.Y, -f.D, 0, 0, 0, 1, 1, 1) * w.Body, w.Size); Play(p, Clip.Fall, 0.12 + (f.All - f.T) * 1.3, 0.1); p.Left = w.Left; p.Right = w.Right; p.Long = w.Long; p.Tint = w.Tint; p.Tinted = w.Tinted; p.Gone = gone;
+                var p = Enter(w.Who, w.Role, Mat.Of(f.X, f.Y, -f.D, 0, 0, 0, 1, 1, 1) * w.Body, w.Size); Play(p, Clip.Fall, 0.12 + (f.All - f.T) * 1.3, 0.1); p.Left = w.Left; p.Right = w.Right; p.Long = w.Long; p.Tint = w.Tint; p.Tinted = w.Tinted; p.Gone = gone; p.Floor = w.Floor; p.Aloft = true;
             }
         }
 
@@ -90,20 +91,9 @@ namespace RealmRun
             if (left) { f.HandLeft = hand; f.AimLeft = aim; f.HoldLeft = weight; } else { f.HandRight = hand; f.AimRight = aim; f.HoldRight = weight; }
         }
 
-        void Guard(Run s, Item i) // an ordinary one. He winds up as you come
+        void Crawler(Run s, Item i) // climbs the wall and turns to look at you, and scrambles once he has seen you
         {
-            double near = Smooth(1.6 - (i.D - s.D) / 9); var f = Stand(i, Role.Grunt, i.Y); f.Right = Part.Cleaver; f.Gaze = 0.5;
-            if (near > 0) Play(f, slashRight.Clip, slashRight.Time(near), 0.25); else Loop(f, Clip.Ready, s.Time + i.D, 0.25);
-        }
-
-        void Crawler(Run s, Item i) // climbs the wall, and turns to look at you
-        {
-            int side = Math.Sign(i.X); Pen.At(ToWall(i.X) - side * 0.5, i.Y - 0.75, i.D, 0, side * 1.25); var f = Enter(i, Role.Climber, Pen.Base); Loop(f, Clip.Climb, s.Time * 1.2 + i.D, 0.2); f.Bow = -0.7; f.Nod = -0.5; // he is made with a hunch, and the clip bends him once more
-        }
-
-        void Warden(Run s, Item i) // behind his shield
-        {
-            var f = Stand(i, Role.Shieldman, i.Y); Loop(f, Clip.ReadyShield, s.Time + i.D, 0.2); f.Right = Part.Cleaver; f.Gaze = 0.6; Hold(f, true, new Vec(0.18, 1.05, 0.34), default); Pen.Put(Part.Shield, 0, 0.92, 0.46);
+            int side = Math.Sign(i.X); Pen.At(ToWall(i.X) - side * 0.5, i.Y - 0.75, i.D, 0, side * 1.25); var f = Enter(i, Role.Climber, Pen.Base); Loop(f, Clip.Climb, s.Time * (Tuning.Lively && i.Alert ? 2 : 1.2) + i.Nerve * 9, 0.2); f.Bow = -0.7; f.Nod = -0.5; // he is made with a hunch, and the clip bends him once more
         }
 
         void Lancer(Run s, Item i) // the lance points where he will run, whatever the rest of him does

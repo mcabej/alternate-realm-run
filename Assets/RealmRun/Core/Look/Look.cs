@@ -34,7 +34,7 @@ namespace RealmRun
 
         public void Clear()
         {
-            bits.Clear(); fallen.Clear(); hook = shake = lift = near = orbit = punch = tilt = aside = away = look = 0; sparkOn = false; me = null; stances.Clear();
+            bits.Clear(); fallen.Clear(); hook = shake = lift = near = orbit = punch = tilt = aside = away = look = 0; sparkOn = false; me = null; stances.Clear(); crowd.Clear();
         }
 
         // The rules let his middle reach HalfWidth. The walls stand further out, so all of him fits. Anything that reaches HalfWidth is drawn up to the wall
@@ -62,6 +62,7 @@ namespace RealmRun
         void Shard(Run s, double x, double y, double d, double w, double h, double l, int color, double up) =>
             bits.Add(new Bit { X = x, Y = y, D = d, W = w, H = h, L = l, Color = color, Vx = Off(5) + (x - s.X) * 1.5, Vy = up + random() * 2, Vd = s.Speed * 0.7 + random() * 5, Vr = Off(14), T = 0.8 });
 
+        void Meet(bool good, bool caught) { clean = good; if (me != null) { me.Parry = 0; me.Cut = -1; me.Clean = good; me.Caught = caught; } } // steel on steel. caught: it was your cut that was stopped
         void Slice(char way) { if (me != null) { me.Cut = 0; me.Fresh = true; me.Way = way; me.Parry = -1; } } // way: l, r, u or d
         bool cutLeft;
 
@@ -75,6 +76,7 @@ namespace RealmRun
                     Shard(s, e.X, e.Y + 1.25, e.Z, 0.62, 0.8, 0.36, Palette.Man, 5); Shard(s, e.X, e.Y + 0.45, e.Z, 0.5, 0.75, 0.3, Palette.ManDark, 2);
                     Fell(e.X, e.Z, (e.X - s.X) * 1.6 + (e.X < s.X ? -1.2 : 1.2), 4.5, s.Speed * 0.75, 0.75);
                     if (e.Item == ItemKind.Shield) Shard(s, e.X, e.Y + 0.9, e.Z, 1.2, 1.3, 0.12, Palette.Plate, 4);
+                    if (e.Flag) Chips(s, 6, e.X, e.Z - s.D, Palette.White, 6, 0.18); // sparks, if you caught him mid-swing
                     Slice((cutLeft = !cutLeft) ? 'l' : 'r'); if (s.Weapon == Weapon.Hook) { hook = 0.12; hookAt = new Vec(e.X, e.Y + 1, e.Z); }
                     break;
                 case EventKind.Jump: if (me != null) { me.Push = 0.12; me.Land = 0; Dust(s.X, Math.Max(0, s.Y - 0.1), s.D, 7, 3, s.Speed * 0.4); } break;
@@ -88,9 +90,14 @@ namespace RealmRun
                     if (e.Number > 5) { shake = 0.2; punch = 0.2; }
                     break;
                 case EventKind.Hurt: shake = 0.35; break;
-                case EventKind.Hit: Slice(s.SwingSide > 0 ? 'r' : 'l'); Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3); if (e.Flag) punch = Math.Max(punch, 0.06); break;
+                case EventKind.Hit: Slice(s.SwingSide > 0 ? 'r' : 'l'); Chips(s, e.Flag ? 7 : 2, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3); if (e.Flag) punch = Math.Max(punch, 0.06); if (e.Pressed) Chips(s, 4, e.X, e.Z, Palette.White, 4); break;
                 case EventKind.Slash: Slice(e.Way); punch = 0.1; Chips(s, e.Flag ? 9 : 5, e.X, e.Z, e.Flag ? Palette.Gold : Palette.Man, 5); break;
-                case EventKind.Parry: clean = e.Flag; if (me != null) { me.Parry = 0; me.Cut = -1; me.Clean = e.Flag; } break; // Ring makes the sparks, once the blades have met
+                case EventKind.Parry: // Ring makes the sparks, once the blades have met
+                    Meet(e.Flag, false); returned = e.Far; if (!returned) break;
+                    clashHand = s.SwingSide; clashAt = new Vec(s.X + (me?.Ox ?? 0), s.Y + 1.2, -(s.D + (me?.Oz ?? 0) + 0.8)); Ring(e.Flag, 0); // only his wave met your blade, and it flies back at him
+                    for (int i = -3; i < 4; i++) bits.Add(new Bit { X = s.X + i * 0.5, Y = 1.2, D = s.D + 1, W = 0.45, H = 0.3, L = 0.24, Color = Palette.White, Part = Part.Gem, Vx = (e.X - s.X - i * 0.5) * 3, Vy = 3, Vd = 26, T = 0.3 });
+                    break;
+                case EventKind.Clash: Meet(false, true); blocker = s.Fight?.Attack?.Foe; punch = 0.16; Shake(0.18); Dust(e.X, e.Y, s.D + e.Z, 8, 3, s.Speed * 0.7); break;
                 case EventKind.Stage:
                     shake = 0.4; punch = 0.15; var q = s.Fight.Front;
                     if (q != null) { Dust(q.X, 0, s.D + q.Z, 30, 5, -3, 0.2); Chips(s, 18, q.X, q.Z, Palette.Red, 9, 0.2); }
@@ -207,11 +214,8 @@ namespace RealmRun
             switch (i.Kind)
             {
                 case ItemKind.Arena: Pen.Home(); Pen.Box(Palette.Line, 0, 0.012, -(i.D + 1.6), Room * 2, 0.02, 8); Circle(s, i.D, i.Boss); foreach (var e in i.Foes) DrawFoe(s, null, e, i.D); break;
-                case ItemKind.Enemy: Pen.At(i.X, i.Y, i.D); ShadeUnder(0.95); Guard(s, i); break;
+                case ItemKind.Enemy: case ItemKind.Shield: DrawMob(s, i); break;
                 case ItemKind.Climber: Crawler(s, i); break;
-                case ItemKind.Shield:
-                    Pen.At(i.X, i.Y, i.D); Warden(s, i); ShadeUnder(1.3);
-                    Pen.Box(Palette.Red, 0, 0.92, 0.42, 1.44, 1.42, 0.08); Pen.Box(Palette.Plate, 0, 0.92, 0.47, 1.18, 1.16, 0.08); break;
                 case ItemKind.Lancer:
                     if (i.Charge > 0)
                     {
@@ -245,7 +249,7 @@ namespace RealmRun
         /// <summary>pace: how fast the game is going, so the bodies slow down along with the rules.</summary>
         public void Draw(Run s, double dt, double pace = 1)
         {
-            Pen.Clear(); Pen.Plain = true; used = 0; Cast.Clear(); beat = dt * pace; double live = tick = s.Freeze > 0 ? 0 : beat; // the bodies hold still for the moment a blow lands
+            Pen.Clear(); Pen.Plain = true; used = 0; Cast.Clear(); beat = dt * pace; double live = tick = s.Freeze > 0 && s.Active ? 0 : beat; // the bodies hold still for the moment a blow lands
             hook = Math.Max(0, hook - dt); punch = Math.Max(0, punch - dt); shake = Math.Max(0, shake - dt);
             Hall(s);
             for (int n = s.First; n < s.Items.Count; n++) { var i = s.Items[n]; if (i.D - s.D > ViewDistance) break; if (!i.Done && i.D + i.Len > s.D - Behind) Thing(s, i); }
@@ -253,7 +257,7 @@ namespace RealmRun
             {
                 Pen.Home(); Circle(s, s.D, s.Fight.Foes.Exists(q => q.Kind == FoeKind.King)); Pen.Box(Palette.Line, 0, 0.012, -(s.D + 1.6), Room * 2, 0.02, 8); foreach (var e in s.Fight.Foes) DrawFoe(s, s.Fight, e, s.D);
             }
-            DrawTheFallen(); DrawSpark(dt); DrawHero(s, live); DrawCrumbling(live);
+            DrawTheFallen(); DrawSpark(dt, live); DrawHero(s, live); DrawCrumbling(live);
             bits.RemoveAll(b => (b.T -= live) <= 0);
             foreach (var b in bits)
             {

@@ -77,7 +77,8 @@ namespace RealmRun
             var face = Plate(name, parent, main ? White : Stone); Tall(face, height); if (main) { face.Kind = Forged.Shape.Gate; face.Bright = 0.9f; }
             (main ? Title("Text", face.transform, size, White, TextAnchor.MiddleCenter, text) : Words("Text", face.transform, size, Ink, true, TextAnchor.MiddleCenter, text)).Fill(8, 4, 8, 4); return Pressable(face, click);
         }
-        static Button Pressable(Forged face, UnityAction click)
+        /// <summary>Makes a plate do something when it is tapped.</summary>
+        public static Button Pressable(Forged face, UnityAction click)
         {
             face.raycastTarget = true; face.gameObject.AddComponent<Squeeze>(); var b = face.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.navigation = new Navigation { mode = Navigation.Mode.None }; b.onClick.AddListener(click); return b;
         }
@@ -93,7 +94,11 @@ namespace RealmRun
     sealed class Pick
     {
         public Forged Face; public Image Picture; public Text Name;
-        public void Mark(bool picked) { Face.Bright = picked ? 1 : 0; Face.color = picked ? Ui.Lit : Ui.Stone; Name.color = picked ? Ui.White : Ui.Soft; if (Picture != null) Picture.color = picked ? Ui.White : Ui.Hex(0xb4bacd); }
+        /// <summary>Closed: not yours yet. Done: a gate whose king has fallen.</summary>
+        public void Mark(bool picked, bool closed = false, bool done = false)
+        {
+            Face.Bright = picked ? 1 : 0; Face.color = picked ? Ui.Lit : Ui.Stone; Name.color = picked ? Ui.White : closed ? Ui.Hex(0x66739f) : done ? Ui.Gold : Ui.Soft; if (Picture != null) Picture.color = picked ? Ui.White : closed ? Ui.Hex(0x4a5272) : Ui.Hex(0xb4bacd);
+        }
     }
 
     /// <summary>A line of words part of the way down the screen, on a plate that hugs it or straight on the hall. It lands with a small bump.</summary>

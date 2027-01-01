@@ -60,5 +60,6 @@ namespace RealmRun
             slam = new Swing(Clip.Slam, 1, 0, 0.50, 0.74, 0.83) { Two = true, Point = new Vec(0.06, 2.56, -0.6) }, leap = new Swing(Clip.Leap, 1, 0.3, 0.96, 1.25, 1.33) { Point = new Vec(-0.32, 2.3, -1.04) }, pounce = new Swing(Clip.Leap, 1, 0.1, 0.46, 1.25, 1.33) { Point = new Vec(-0.32, 2.3, -1.04) }, // leap starts in the air, pounce on his feet
             pairRight = new Swing(Clip.Pair, 1, 0, 0.23, 0.38, 0.46) { Point = new Vec(0.1, 2.25, -0.1) }, pairLeft = new Swing(Clip.Pair, -1, 0.42, 0.50, 0.67, 0.75) { Point = new Vec(0.13, 1.9, -0.19) }, pairThrust = new Swing(Clip.Pair, 1, 0.8, 1.10, 1.23, 1.30) { Point = new Vec(0.3, 1.05, 0.81) },
             cross = new Swing(Clip.Cross, 1, 0, 0.33, 0.47, 0.58) { Point = new Vec(0.16, 1.8, -1.05) };
+        static readonly Swing[] cutLeftward = { slashRight, overhead }, cutRightward = { sweep, slashLeft }; // his cuts to either side, taking turns. They have to stand below the swings, or they are filled before those are
     }
 }

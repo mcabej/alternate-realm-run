@@ -28,7 +28,7 @@ namespace RealmRun
         readonly Leg legL, legR; readonly Hand handL, handR; readonly List<Cloth> cloths = new List<Cloth>(); readonly Quaternion facing, hipsTurn, headTurn, chestTurn; readonly Vector3 hipsAt;
         PlayableGraph graph; AnimationMixerPlayable mixer; readonly Dictionary<Clip, int> inputs = new Dictionary<Clip, int>(); int playing = -1;
         readonly Transform[] bones; readonly Quaternion[] pose, arms; readonly Settle[] settles; readonly Quaternion[] last, before; Vector3 hipsPose, hipsLast, hipsBefore; Settle hipsSettle; float lastStep; Clip move, upper; int cue;
-        Vector3 lastHip; bool fresh = true, still; float size = 1, beat, aimed, gripped;
+        Vector3 lastHip; bool fresh = true, still; float size = 1, beat, aimed, gripped, pass; Vector3 through, passAt; Quaternion passTurn, held; Vector3 heldAt; bool aims, leads; // aims, leads: whether it is his left hand that meets a blade, and that leads on the hilt. pass: how much is left of handing it from one to the other, from passAt
 
         public Puppet(Role role, Material[] materials, Transform parent)
         {
@@ -127,7 +127,7 @@ namespace RealmRun
             var turn = hips.rotation * Quaternion.Inverse(hipsTurn); var hip = hips.position;
             Held(handR, f, f.Right, f.TrailRight, models, hip); Held(handL, f, f.Left == Part.None && f.Lefty ? Part.None : f.Left, f.TrailLeft, models, hip);
             Swing(turn, hip, dt, Mathf.InverseLerp(0.5f, 0.2f, (turn * Vector3.up).y), floor); fresh = false; lastHip = hip;
-            Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)f.Tinted; block.SetVector(tint, Vector4.one); block.SetVector(over, wash); block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone)); block.SetFloat(floorAt, floor < -9 || f.Gone > 0.5 ? -99 : floor); skin.SetPropertyBlock(block);
+            Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)f.Tinted; block.SetVector(tint, Vector4.one); block.SetVector(over, wash); block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone)); block.SetFloat(floorAt, floor < -9 || f.Gone > 0.5 ? -99 : floor); skin.SetPropertyBlock(block); if (skin.enabled == f.Hidden) skin.enabled = !f.Hidden;
         }
 
         // Bends a limb of two bones so its end gets to a spot, and leaves the knee or elbow on the side it is already on
@@ -144,11 +144,11 @@ namespace RealmRun
         // a step, one foot at a time
         void Stand(Leg l, Leg other, Figure f, float floor)
         {
-            bool runs = f.Move == Clip.Run; Vector3 ankle = l.Limb.C.position, ball = l.Limb.C.rotation * l.Ball * size, foot = ankle + ball; float limit = (runs ? 0.4f : 0.2f) * size, low = Mathf.Min(ball.y, (l.Limb.C.rotation * l.Heel).y * size); if (floor < -9) { l.On = false; l.Go = 0; l.Was = foot - root.position; return; }
+            bool runs = f.Move == Clip.Run; Vector3 ankle = l.Limb.C.position, ball = l.Limb.C.rotation * l.Ball * size, foot = ankle + ball; float limit = (runs ? 0.4f : 0.2f) * size, low = Mathf.Min(ball.y, (l.Limb.C.rotation * l.Heel).y * size); floor += (float)f.Rise * (foot.z - root.position.z); if (f.Aloft || floor < -9) { l.On = l.Down = false; l.Go = 0; l.Was = foot - root.position; return; }
             if (!f.Planted && !runs) { l.On = false; l.Go = 0; }
             else
             {
-                var own = foot - root.position; float speed = beat > 0 ? Vector3.ProjectOnPlane(own - l.Was, Vector3.up).magnitude / beat : 0; if (beat > 0 || fresh) { l.Down = ankle.y + low < floor + (runs ? 0.03f : 0.05f) * size && (runs || speed < 1.6f * size); l.Was = own; } bool down = l.Down;
+                var own = foot - root.position; float speed = beat > 0 ? Vector3.ProjectOnPlane(own - l.Was, Vector3.up).magnitude / beat : 0; if (beat > 0 || fresh) { l.Down = ankle.y + (float)f.Sink * size + low < floor + (runs ? 0.03f : 0.05f) * size && (runs || speed < 1.6f * size); l.Was = own; } bool down = l.Down;
                 if (fresh) { l.On = down; l.Held = foot; l.Go = 0; }
                 float far = Vector3.ProjectOnPlane(l.Held - foot, Vector3.up).magnitude;
                 l.Late = l.On && !runs && far > 0.05f * size ? l.Late + beat : 0;
@@ -175,16 +175,18 @@ namespace RealmRun
 
         void Hands(Figure f)
         {
-            Keep(handR, f.HoldRight, f.HandRight, f.AimRight); Keep(handL, f.HoldLeft, f.HandLeft, f.AimLeft); aimed = f.Aimed > 0 ? Mathf.Min((float)f.Aimed, aimed + beat / 0.03f) : 0; gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.1f);
-            Hand main = f.Lefty || f.Other ? handL : handR, off = main == handR ? handL : handR;
-            if (f.Aimed > 0) // his blade has to cross this spot, with a hand's room at either end
+            Keep(handR, f.HoldRight, f.HandRight, f.AimRight); Keep(handL, f.HoldLeft, f.HandLeft, f.AimLeft); aimed = fresh ? 0 : f.Aimed > 0 ? Mathf.Min((float)f.Aimed, aimed + beat / 0.03f) : Mathf.MoveTowards(aimed, 0, beat / 0.1f); if (f.Aimed > 0) { through = root.InverseTransformPoint(V(f.Through)); aims = f.Lefty || f.Other; }
+            if (fresh) { pass = 0; leads = f.Lefty; } else if (leads != f.Lefty) { leads = f.Lefty; pass = 1; gripped = 0; passAt = heldAt; passTurn = held; } else pass = Mathf.MoveTowards(pass, 0, beat / 0.14f);
+            gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.1f);
+            Hand main = f.Lefty || f.Other ? handL : handR, off = main == handR ? handL : handR; Hand meets = aimed <= 0 ? null : aims ? handL : handR; Vector3 spot = root.TransformPoint(through);
+            if (meets != null) // his blade has to cross this spot, with a hand's room at either end
             {
-                Vector3 spot = V(f.Through), grip = GripOf(main), way = (spot - grip).normalized; float far = Vector3.Distance(spot, grip), good = Mathf.Clamp(far, 0.45f * size, 0.85f * size); Vector3 shoulder = main.Limb.A.position, to = spot - way * good; to = shoulder + Vector3.ClampMagnitude(to - shoulder, (main.Limb.Up + main.Limb.Low) * size * 0.97f); Put(main, to, (spot - to).normalized, aimed);
+                Vector3 grip = GripOf(meets), way = (spot - grip).normalized; float far = Vector3.Distance(spot, grip), good = Mathf.Clamp(far, 0.45f * size, 0.85f * size); Vector3 shoulder = meets.Limb.A.position, to = spot - way * good; to = shoulder + Vector3.ClampMagnitude(to - shoulder, (meets.Limb.Up + meets.Limb.Low) * size * 0.97f); Put(meets, to, (spot - to).normalized, aimed);
             }
             if (gripped > 0) // the hilt goes where both his arms can get to it, and the blade still crosses that spot
             {
-                Vector3 aim = BladeOf(main), at = GripOf(main), was = at; bool meets = aimed > 0; Vector3 mainWrist = main.Limb.C.position - at, offWrist = -(Quaternion.FromToRotation(BladeOf(off), aim) * off.Limb.C.rotation * off.Grip) * size;
-                for (int i = 0; i < 6; i++) { at = Near(off, at - aim * (Apart * size) + offWrist) - offWrist + aim * (Apart * size); at = Near(main, at + mainWrist) - mainWrist; if (meets) aim = Vector3.Slerp(aim, (V(f.Through) - at).normalized, aimed); }
+                Vector3 aim = BladeOf(main), at = GripOf(main), was = at; Vector3 mainWrist = main.Limb.C.position - at, offWrist = -(Quaternion.FromToRotation(BladeOf(off), aim) * off.Limb.C.rotation * off.Grip) * size;
+                for (int i = 0; i < 6; i++) { at = Near(off, at - aim * (Apart * size) + offWrist) - offWrist + aim * (Apart * size); at = Near(main, at + mainWrist) - mainWrist; if (meets == main) aim = Vector3.Slerp(aim, (spot - at).normalized, aimed); }
                 if (at != was) { Put(main, at, aim, gripped); aim = BladeOf(main); at = GripOf(main); } Put(off, at - aim * (Apart * size), aim, gripped);
             }
         }
@@ -200,9 +202,15 @@ namespace RealmRun
         void Held(Hand h, Figure f, Part part, bool cuts, ModelDrawer models, Vector3 home)
         {
             if (h == handL && f.Lefty) part = f.Right; else if (h == handR && f.Lefty) part = Part.None; if (part == Part.None) { h.Trail.Clear(); return; }
-            Vector3 grip = GripOf(h), aim = BladeOf(h), edge = h.Limb.C.rotation * h.Knuckles; float far = size * (float)f.Long; Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)(f.Tinted * 0.7);
-            models.Add(part, Matrix4x4.TRS(grip, Quaternion.LookRotation(-aim, edge), new Vector3(size, size, far)), wash, 1, (float)f.Heat, (float)f.Gone);
-            if (fresh) h.Trail.Clear(); if (cuts && !still) h.Trail.Add(grip - home, grip + aim * (models.LengthOf(part) * far) - home); h.Trail.Draw(home, ShapeDrawer.ToColor(f.Trail), beat, models);
+            Vector3 grip = GripOf(h); var way = Quaternion.LookRotation(-BladeOf(h), h.Limb.C.rotation * h.Knuckles);
+            if (part == f.Right && (h == handL) == f.Lefty) // handing it from one hand to the other, it goes over in one smooth move
+            {
+                if (pass > 0) { float k = pass * pass * (3 - 2 * pass); grip = Vector3.Lerp(grip, root.TransformPoint(passAt), k); way = Quaternion.Slerp(way, root.rotation * passTurn, k); }
+                heldAt = root.InverseTransformPoint(grip); held = Quaternion.Inverse(root.rotation) * way;
+            }
+            Vector3 aim = way * Vector3.back; float far = size * (float)f.Long; Color wash = ShapeDrawer.ToColor(f.Tint); wash.a = (float)(f.Tinted * 0.7);
+            if (!f.Hidden) models.Add(part, Matrix4x4.TRS(grip, way, new Vector3(size, size, far)), wash, 1, (float)f.Heat, (float)f.Gone);
+            if (fresh) h.Trail.Clear(); if (cuts && !still) h.Trail.Add(grip - home, grip + aim * (models.LengthOf(part) * far) - home); h.Trail.Draw(home, ShapeDrawer.ToColor(f.Trail), beat, f.Hidden ? null : models);
         }
 
         // ---------- 5. Cloth ----------
@@ -248,7 +256,7 @@ namespace RealmRun
 
         public void Draw(Vector3 home, Color color, float dt, ModelDrawer models)
         {
-            if (marks.Count == 0) return; for (int i = 0; i < marks.Count; i++) { var m = marks[i]; m.Age += dt; marks[i] = m; } marks.RemoveAll(m => m.Age > Lasts); if (marks.Count < 2) return;
+            if (marks.Count == 0) return; for (int i = 0; i < marks.Count; i++) { var m = marks[i]; m.Age += dt; marks[i] = m; } marks.RemoveAll(m => m.Age > Lasts); if (marks.Count < 2 || models == null) return;
             points.Clear(); uvs.Clear(); triangles.Clear(); Mark At(int i) => marks[Mathf.Clamp(i, 0, marks.Count - 1)];
             for (int i = 0; i < marks.Count - 1; i++) for (int n = 0; n < (i == marks.Count - 2 ? Fine + 1 : Fine); n++)
             {
@@ -270,7 +278,7 @@ namespace RealmRun
         public Troupe(Transform parent, ModelDrawer models)
         {
             this.parent = parent; this.models = models; shadow = new Material(Resources.Load<Shader>("Shadow")); shadow.SetVector("_FogRange", new Vector4((float)Look.FogStart, (float)Look.ViewDistance));
-            foreach (Role r in Enum.GetValues(typeof(Role))) { resting[r] = new Stack<Puppet>(); for (int i = 0; i < (r == Role.Grunt ? 8 : r == Role.Hero || r == Role.King ? 1 : 2); i++) Rest(Make(r)); } // ready before the run, so nothing stutters
+            foreach (Role r in Enum.GetValues(typeof(Role))) { resting[r] = new Stack<Puppet>(); for (int i = 0; i < (r == Role.Grunt ? 8 : r == Role.Blade ? 4 : r == Role.Twin ? 3 : r == Role.Hero || r == Role.King ? 1 : 2); i++) Rest(Make(r)); } // ready before the run, so nothing stutters
         }
 
         Puppet Make(Role r)
