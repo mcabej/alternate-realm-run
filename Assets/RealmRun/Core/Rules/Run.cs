@@ -13,9 +13,8 @@ namespace RealmRun
 
     /// <summary>
     /// One trip through the gates, with no drawing in here. Steer with You.TargetX, call Jump, Slide, Tap and Flick, then Step.
-    /// This file is what there is. Run.Step.cs is the running and Run.Fight.cs the fighting.
     /// </summary>
-    public sealed partial class Run
+    public sealed class Run
     {
         // The whole trip
         // Again: times you have gone past the last gate
@@ -34,10 +33,11 @@ namespace RealmRun
         public Health Health { get; private set; }
         public Tally Tally { get; private set; }
         public Moment Moment { get; private set; }
-        internal Reflexes Reflexes { get; private set; }
         internal Cutter Cutter { get; private set; }
         public Duels Duels { get; private set; }
+        Reflexes reflexes;
         Crowd crowd;
+        Melee melee;
         public double Time;
         bool won;
 
@@ -50,6 +50,7 @@ namespace RealmRun
             : won ? Mode.Win
             : Fight != null ? Mode.Fight
             : Mode.Run;
+        public Fight Fight => melee?.Fight;
         public GateTuning Gate => Gates[Tier];
         public bool Active => Mode == Mode.Run || Mode == Mode.Fight;
 
@@ -78,18 +79,16 @@ namespace RealmRun
         {
             Time = 0;
             won = false;
-            tapLock = commit = wantParry = quiet = late = 0;
-            Lunge = null;
-            Fight = null;
+            melee = null;
             Moment = new Moment();
             Tally = new Tally(Gate, Gear);
             You = new Runner(Gear, Gate.Speed, Gate.Speed * (1 + Again * 0.07), Moment); // past the last gate it just keeps getting faster
             Health = new Health(lives, Gate, Gear, You, Tally, Moment);
             Realm = only ?? Realms.Behind(Tier);
             Course = Realm.Lay(new Visit(Gate, Depth, Tier == 0 && Depth == 1, Gear.Wanted()), chance);
-            Reflexes = new Reflexes(Gate, Gear);
+            reflexes = new Reflexes(Gate, Gear);
             Cutter = new Cutter(Course, You, Gear, Tally, Health, Moment);
-            Duels = new Duels(Course, You, Gate, Reflexes, Cutter, Tally, Health, Moment);
+            Duels = new Duels(Course, You, Gate, reflexes, Cutter, Tally, Health, Moment);
             crowd = new Crowd(Course, You, Gear, Duels);
         }
 
@@ -113,6 +112,117 @@ namespace RealmRun
         {
             if (Active)
                 You.Slide(Mode == Mode.Run);
+        }
+
+        public void Tap()
+        {
+            if (Mode == Mode.Run)
+                Duels.Tap();
+            else if (Mode == Mode.Fight)
+                melee.Tap();
+        }
+
+        /// <summary>A flick of a combo: l, r, u or d.</summary>
+        public void Flick(char way)
+        {
+            if (Mode == Mode.Fight)
+                melee.Flick(way);
+        }
+
+        // ---------- One tick ----------
+        public void Step(double dt)
+        {
+            if (Moment.Freeze > 0)
+            {
+                Moment.Freeze -= dt;
+                return;
+            }
+            if (!Active)
+                return;
+            Time += dt;
+            Health.Pass(dt);
+            Duels.Pass(dt);
+            if (Mode == Mode.Fight)
+            {
+                Land(You.Stand(Course, dt));
+                melee.Step(dt);
+                if (melee.Over)
+                    EndFight();
+                return;
+            }
+            if (Tally.DropsChain(dt))
+                Moment.Say(EventKind.Drop);
+            Land(You.Run(Course, You.TopSpeed * Tally.Haste * Health.Pace, dt));
+            Meet(dt);
+        }
+
+        void Land(Footing footing)
+        {
+            if (footing == Footing.Fell)
+                Health.LoseLife("You fell down a pit.");
+            if (footing == Footing.Lifted)
+                Health.Protect(0.7);
+        }
+
+        void Meet(double dt)
+        {
+            Course.Pass(You.D);
+            for (int n = Course.First; n < Course.Items.Count; n++)
+            {
+                var i = Course.Items[n];
+                if (i.D - You.D > 60)
+                    break;
+                if (i.Done)
+                    continue;
+                if (Course.Asleep || !(i is Mob m) || crowd.Act(m, dt))
+                    i.Meet(this, i.D - You.D, Math.Abs(i.X - You.X), dt);
+                if (Mode != Mode.Run)
+                    return;
+            }
+        }
+
+        internal void Gain(Power p)
+        {
+            Gear.Powers.Add(p);
+            Health.Limit();
+            Moment.Add(new GameEvent { Kind = EventKind.Power, Power = p });
+        }
+
+        // ---------- Fights ----------
+        internal void StartFight(Arena arena)
+        {
+            double share = Tally.Charge / FullCharge * Gate.First;
+            Tally.Charge = 0;
+            arena.Done = true;
+            You.Halt(arena.D);
+            Health.Protect(0.4);
+            var fight = new Fight(arena, share, You, Moment);
+            melee = new Melee(fight, Gate, Again, You, Gear, reflexes, Tally, Health, Moment, chance);
+            Moment.Add(
+                new GameEvent
+                {
+                    Kind = EventKind.Fight,
+                    Number = (int)Math.Floor(share * 100 + 0.5),
+                    Flag = arena.Boss,
+                }
+            );
+        }
+
+        void EndFight()
+        {
+            if (Fight.Boss)
+            {
+                won = true;
+                Pay = WorkOutPay();
+                Pot += Pay;
+                Moment.Say(EventKind.Win);
+                return;
+            }
+            melee = null;
+            You.Speed = 7;
+            Health.Protect(0.5);
+            Tally.KeepChain(1);
+            Moment.Say(EventKind.Go);
         }
     }
 }

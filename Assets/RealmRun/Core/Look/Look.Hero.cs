@@ -121,10 +121,10 @@ namespace RealmRun
                 m.Close = Math.Max(0, m.Close - dt);
             }
             // In a fight he steps in to hit and stays in while he keeps hitting, then steps back out
-            if (s.Lunge != null)
+            if (s.Fight?.Lunge != null)
             {
                 m.Close = 0.4;
-                m.Foe = s.Lunge.Foe;
+                m.Foe = s.Fight.Lunge.Foe;
             }
             bool red = fight && s.Fight.Attack != null && s.Fight.Attack.Now.Kind != BlowKind.Cut,
                 close = fight && m.Close > 0 && m.Foe != null && !red && Math.Abs(s.You.TargetX - s.You.X) < 0.3;

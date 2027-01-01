@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static RealmRun.FightTuning;
+
+namespace RealmRun
+{
+    /// <summary>Who is in a fight and how it stands.</summary>
+    public sealed class Fight
+    {
+        public readonly List<Foe> Foes;
+        public readonly Queue<FoeKind> More;
+        public readonly bool Boss;
+        public readonly double FirstStrike;
+
+        /// <summary>The one who has stepped up to you.</summary>
+        public Foe Front { get; private set; }
+        public Attack Attack;
+        public Combo Combo;
+        public Lunge Lunge;
+        public double Time,
+            Wait,
+            Done; // Wait: seconds to the next attack. Done: seconds left once the last one falls
+        public int Stage; // the king's, from 0
+        public bool Far; // the king is away down the hall
+        internal int KingStep;
+
+        readonly Runner you;
+        readonly Moment moment;
+
+        public IEnumerable<Foe> Alive => Foes.Where(e => !e.Dead);
+        internal List<Foe> Waiting => Alive.Where(e => e != Front && e.Z < 5.8).ToList();
+
+        internal Fight(Arena arena, double firstStrike, Runner you, Moment moment)
+        {
+            Foes = arena.Foes;
+            More = new Queue<FoeKind>(arena.More);
+            Boss = arena.Boss;
+            FirstStrike = firstStrike;
+            Front = Foes.Find(e => e.Side == 0);
+            Wait = Foes.Exists(e => e.Side == 0 && e.Big) ? 0.5 : 1.1;
+            this.you = you;
+            this.moment = moment;
+            foreach (var e in Foes)
+                e.Guard = e.MaxGuard * (1 - firstStrike);
+        }
+
+        /// <summary>Your taps go to whoever is open, otherwise to the one in front.</summary>
+        public Foe Target()
+        {
+            Foe best = null;
+            foreach (var e in Foes)
+                if (!e.Dead && e.Open > 0 && (best == null || e.Open > best.Open))
+                    best = e;
+            return best ?? (Front != null && !Front.Dead ? Front : null);
+        }
+
+        /// <summary>He is winding up and has not committed yet. A hit now counts, but stay too long and you spoil your parry.</summary>
+        public bool CanPress(Foe e) => Attack != null && e != null && e.Big && Attack.Foe == e && !Attack.Now.Far && Attack.Left >= Spoil;
+
+        internal void StepUp(Foe e)
+        {
+            var old = Front;
+            if (e == null || e == old)
+                return;
+            if (old != null && !old.Dead)
+                old.Side = e.Side != 0 ? e.Side : 1;
+            e.Side = 0;
+            Front = e;
+            moment.Add(new GameEvent { Kind = EventKind.Front, Foe = e.Kind });
+        }
+
+        internal void NextUp() => StepUp(Alive.OrderBy(e => Math.Abs(e.X - you.X) + e.Z).FirstOrDefault());
+
+        internal void Pass(double dt)
+        {
+            Time += dt;
+            if (Lunge != null && (Lunge.Time += dt) > Lunge.Length)
+                Lunge = null;
+            foreach (var e in Foes)
+                e.Pass(dt);
+        }
+    }
+}
