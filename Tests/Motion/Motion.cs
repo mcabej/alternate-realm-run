@@ -27,7 +27,7 @@ static class MotionTest
         findings.Expect(
             Realms
                 .All.Select(r => r.Kit.King(0, 0, 1).Name)
-                .SelectMany(n => new[] { $"{n}'s guard broken in his leap", $"{n} glinted" })
+                .SelectMany(n => new[] { $"{n}'s guard broken in his leap", $"{n} glinted", $"{n} drew back for a wave" })
                 .Append("Alpha leapt twice running")
                 .ToArray()
         );

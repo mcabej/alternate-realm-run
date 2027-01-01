@@ -108,9 +108,12 @@ namespace RealmRun
             var m = o.Moves;
             double at = o.Swung = Along(o, f.Beat);
             bool far = o.Blow != null && o.Blow.Far,
+                wave = o.Blow != null && o.Blow.IsWave,
+                falls = e.Y < o.High,
                 springs = swing.Springs && at > 1;
             double leaps = springs && !far ? low * Math.Max(0, swing.Clip.Paws(swing.Time(at))) * Smooth(m.Since / rises) : 0; // from far away the rules lift him themselves
-            if (springs ? at < dives : far && e.Y > 0.05)
+            o.High = e.Y;
+            if (springs ? at < dives : far && e.Y > 0.05 && !(wave && falls)) // he draws back for a wave on his way down, and it leaves him as he lands
                 f.Loop(Hangs, time, 0.15);
             else
                 f.Play(
@@ -118,7 +121,9 @@ namespace RealmRun
                     springs && at < 2 ? Lerp(Tips, swing.Lands, (at - dives) / (2 - dives))
                         : swing.Ends < swing.Lands ? swing.Time(Math.Min(3, at)) // his clip runs backwards, and would go on forwards from there
                         : swing.Time(at),
-                    m.Act == Act.Clash ? Moves.Snap : Math.Min(0.2, o.Winding * 0.8)
+                    m.Act == Act.Clash ? Moves.Snap
+                        : wave ? 0.2
+                        : Math.Min(0.2, o.Winding * 0.8)
                 );
             return leaps;
         }

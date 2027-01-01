@@ -37,6 +37,8 @@ sealed class Steady
         bool goesOn = f.Move == clip && f.Cue == cue;
         if (goesOn && at - f.At > back && !(at > clip.Length - back && f.At < back)) // a loop starts again
             findings.Wrong($"{king.Name}: {clip} jumps back, from about {at:0.0} s to {f.At:0.0}");
+        if (!goesOn && run.Fight?.Attack is { Parried: false, Now: { IsWave: true } } a) // one you sent back is over
+            Wave(f, king.Body.SwingOf(a.Now.Kind, 0, true));
         if (king.Body is FourLegged)
             Stand(f, goesOn);
         foreach (var glint in look.Pen.Models.Where(m => m.Part == Parts.Glint))
@@ -47,6 +49,18 @@ sealed class Steady
         clip = f.Move;
         cue = f.Cue;
         at = f.At;
+    }
+
+    // A wave has to be seen coming, so he may not turn up in the middle of throwing it
+    void Wave(Figure f, Swing swing)
+    {
+        if (f.Move != swing.Clip)
+            return;
+        double late = (f.At - swing.Wound) / (swing.Lands - swing.Wound); // 0 drawn back, 1 thrown
+        if (late > 0.25)
+            findings.Wrong($"{king.Name}: throws a wave without drawing back, {f.Move} starts at {f.At:0.00} s");
+        else
+            findings.Saw($"{king.Name} drew back for a wave");
     }
 
     // How high his paws are to be seen. Into another clip his bones take as long as its Ease, and his paws with them
