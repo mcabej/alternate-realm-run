@@ -33,7 +33,7 @@ namespace RealmRun
         readonly Dictionary<Mob, Walker> crowd = new Dictionary<Mob, Walker>();
 
         // Coming at you he really runs. Any other way he goes, he walks
-        static void Legs(Figure f, Stance o, double k)
+        static void Legs(Person f, Stance o, double k)
         {
             if (o.Pace > 3.2 && o.MovedD < 0 && Math.Abs(o.MovedD) > Math.Abs(o.MovedX))
                 f.Play(Clips.Run, Clips.RunAt(o.Steps, o.Stride(k) / k), 0.16);
@@ -42,7 +42,7 @@ namespace RealmRun
         }
 
         // his legs go on, and the rest of him does this
-        static void Above(Figure f, Clip clip, double at)
+        static void Above(Person f, Clip clip, double at)
         {
             f.Arms = clip;
             f.ArmsAt = at;
@@ -372,7 +372,7 @@ namespace RealmRun
         }
 
         // Behind two crossed blades, which is how you know he will catch your cut
-        static void Crossed(Figure f, double time, double ease)
+        static void Crossed(Person f, double time, double ease)
         {
             double at = 0.4 + Math.Sin(time * 3) * 0.01;
             if (f.Move != null)

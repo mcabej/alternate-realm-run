@@ -86,7 +86,11 @@ static class ArtTest
                 look.Seen(run, e);
             run.Moment.Events.Clear();
             look.Draw(run, dt);
-            foreach (var part in look.Pen.Models.Select(m => m.Part).Concat(look.Cast.SelectMany(f => new Part[] { f.Left, f.Right })))
+            foreach (
+                var part in look
+                    .Pen.Models.Select(m => m.Part)
+                    .Concat(look.Cast.OfType<Person>().SelectMany(f => new Part[] { f.Left, f.Right }))
+            )
                 if (part != null && !ready.Contains(part))
                     Wrong($"{realm.GetType().Name} draws {part}, which is not in Parts.All or in what it is MadeOf");
             foreach (var f in look.Cast)

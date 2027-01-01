@@ -7,48 +7,25 @@ namespace RealmRun
     {
         /// <summary>Everybody in sight this frame.</summary>
         public readonly List<Figure> Cast = new List<Figure>();
-        readonly List<Figure> spare = new List<Figure>();
-        int used;
+        readonly Figures<Person> people = new Figures<Person>();
 
-        internal Figure Enter(object who, Role role, Mat body, double size = 1)
+        internal Person Enter(object who, PersonRole role, Mat body, double size = 1)
         {
-            if (used == spare.Count)
-                spare.Add(new Figure());
-            var f = spare[used++];
+            var f = people.Next();
+            f.Away = role == Roles.Hero;
+            return Enter(f, who, role, body, size);
+        }
+
+        internal Figure Enter(object who, Role role, Mat body, double size) => Enter(who, (PersonRole)role, body, size);
+
+        T Enter<T>(T f, object who, Role role, Mat body, double size)
+            where T : Figure
+        {
             f.Who = who;
             f.Role = role;
             f.Body = body;
             f.Size = size;
-            f.Away = role == Roles.Hero;
-            f.AimLeft = f.AimRight = default;
-            f.Left = f.Right = null;
-            f.Move = f.Arms = null;
-            f.At = f.ArmsAt = 0;
-            f.Cue = 0;
-            f.Ease = 0.15;
-            f.Twist =
-                f.Bow =
-                f.Tinted =
-                f.Heat =
-                f.Gone =
-                f.Grip =
-                f.Side =
-                f.Nod =
-                f.Gaze =
-                f.Sink =
-                f.Rise =
-                f.Aimed =
-                f.HoldLeft =
-                f.HoldRight =
-                f.Rest =
-                    0;
-            f.EdgeRight = default;
-            f.Near = f.Stuck = false;
-            f.Lefty = f.Planted = f.Aloft = f.Hidden = f.Other = f.TrailLeft = f.TrailRight = false;
-            f.Trail = Palette.Steel;
             f.Beat = tick;
-            f.Floor = -99;
-            f.Long = 1;
             Cast.Add(f);
             return f;
         }

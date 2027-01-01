@@ -42,23 +42,10 @@ namespace RealmRun
             }
             if (was == null)
                 return;
-            var copy = new Figure
-            {
-                Who = was.Who,
-                Role = was.Role,
-                Size = was.Size,
-                Body = was.Body,
-                Left = was.Left,
-                Right = was.Right,
-                Long = was.Long,
-                Floor = was.Floor,
-                Tint = was.Tint,
-                Tinted = was.Tinted * 0.4,
-            }; // the same Who, so he falls from however he stood
             fallen.Add(
                 new Fallen
                 {
-                    Was = copy,
+                    Was = Lying(was),
                     Vx = vx,
                     Vy = vy,
                     Vd = vd,
@@ -66,6 +53,19 @@ namespace RealmRun
                     All = time,
                 }
             );
+        }
+
+        // The same Who, so he falls from however he stood
+        static Figure Lying(Figure was)
+        {
+            Figure f = was is Person ? new Person() : new Figure();
+            f.Who = was.Who;
+            f.Role = was.Role;
+            f.Size = was.Size;
+            f.Body = was.Body;
+            f.Follow(was);
+            f.Tinted *= 0.4;
+            return f;
         }
 
         void DrawCrumbling(double dt)
@@ -79,15 +79,11 @@ namespace RealmRun
                 f.D += f.Vd * dt;
                 double gone = Clamp(1.25 - f.T / f.All * 1.25, 0, 1);
                 var w = f.Was;
+                var tumble = w.Role.Tumble;
                 var p = Enter(w.Who, w.Role, Mat.Of(f.X, f.Y, -f.D, 0, 0, 0, 1, 1, 1) * w.Body, w.Size);
-                p.Play(Clips.Fall, 0.12 + (f.All - f.T) * 1.3, 0.1);
-                p.Left = w.Left;
-                p.Right = w.Right;
-                p.Long = w.Long;
-                p.Tint = w.Tint;
-                p.Tinted = w.Tinted;
+                p.Follow(w);
+                p.Play(tumble.Clip, tumble.After(f.All - f.T), 0.1);
                 p.Gone = gone;
-                p.Floor = w.Floor;
                 p.Aloft = true;
             }
         }

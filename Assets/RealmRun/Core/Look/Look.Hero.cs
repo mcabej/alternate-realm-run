@@ -255,7 +255,7 @@ namespace RealmRun
         }
 
         // In a fight he has it ready: the sword and the hook between him and them, the hammer up by his shoulder in both hands, and all of it breathes along with him
-        void OnGuard(Run s, Figure f)
+        void OnGuard(Run s, Person f)
         {
             double breath = Math.Sin(s.Time * 2.6) * 0.012;
             f.Near = true; // all of it from his chest
@@ -271,7 +271,7 @@ namespace RealmRun
         }
 
         // On the run a blade trails behind him instead of pumping up and down with his fist, but his arm still moves with his shoulders
-        public static void Carry(Figure f, Weapon w, double phase, bool air = false)
+        public static void Carry(Person f, Weapon w, double phase, bool air = false)
         {
             double pump = air ? 0 : Math.Sin((phase + 0.08) * Math.PI * 2),
                 hop = air ? 0.08 : Math.Cos(phase * Math.PI * 4) * 0.02;
@@ -295,7 +295,7 @@ namespace RealmRun
                 ); // the edge is where his wrist has to turn least
         }
 
-        void Throw(Run s, Figure f) // the chain flies out to whatever it caught
+        void Throw(Run s, Person f) // the chain flies out to whatever it caught
         {
             var way = new Vec(hookAt.X - s.You.X, 0, -(hookAt.Z - s.You.D));
             double n = Math.Max(0.5, Hypot(way.X, way.Z));

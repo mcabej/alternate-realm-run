@@ -97,7 +97,7 @@ namespace RealmRun
         public void Draw(Run s, double dt, double pace = 1)
         {
             Pen.Clear();
-            used = 0;
+            people.Free();
             Cast.Clear();
             beat = dt * pace;
             double live = tick = s.Moment.Freeze > 0 && s.Active ? 0 : beat; // the bodies hold still for the moment a blow lands

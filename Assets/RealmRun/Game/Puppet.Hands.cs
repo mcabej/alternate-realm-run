@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RealmRun
 {
     /// <summary>Step 4: hands, and what they hold.</summary>
-    public sealed partial class Puppet
+    sealed partial class Puppet
     {
         // in the hand's own space: where the grip is, which way a blade leaves the fist, and which way its edge faces. At, Aim, Edge and Hold: where the game last wanted it, in his space, and how much of that is left. From and Left: the hold before this one, and how much is left of that. Roll and Over: how far his forearm turned along, and what is left of a turn the other way round. Was: how it was turned a frame ago
         sealed class Hand
@@ -67,7 +67,7 @@ namespace RealmRun
             {
                 float was = h.Roll;
                 h.Roll = roll;
-                if (h.Hold <= 0 || fresh || still)
+                if (h.Hold <= 0 || Fresh || still)
                 {
                     if (!still)
                         h.Over = 0;
@@ -90,7 +90,7 @@ namespace RealmRun
         {
             var home = Quaternion.Inverse(root.rotation);
             var now = home * turn;
-            if (fresh || !h.Known)
+            if (Fresh || !h.Known)
                 h.Was = home * h.Limb.C.rotation;
             Vector3 way = now * h.Thumb;
             (now * Quaternion.Inverse(Quaternion.FromToRotation(h.Was * h.Thumb, way) * h.Was)).ToAngleAxis(out float roll, out var axis);
@@ -102,7 +102,7 @@ namespace RealmRun
             return root.rotation * now;
         }
 
-        void Hands(Figure f)
+        void Hands(Person f)
         {
             apart = f.Right == Parts.Hammer ? 0.28f : 0.17f;
             float let = Mathf.Clamp((float)f.Ease, 0.05f, 0.13f); // a cut takes its hand back as fast as it takes the rest of him
@@ -125,7 +125,7 @@ namespace RealmRun
                 );
             Keep(handL, f.HoldLeft, V(f.HandLeft), V(f.AimLeft), Vector3.zero, let);
             aimed =
-                fresh ? 0
+                Fresh ? 0
                 : f.Aimed > 0 ? Mathf.Min((float)f.Aimed, aimed + beat / 0.03f)
                 : Mathf.MoveTowards(aimed, 0, beat / 0.1f);
             if (f.Aimed > 0)
@@ -133,7 +133,7 @@ namespace RealmRun
                 through = root.InverseTransformPoint(V(f.Through));
                 aims = f.Lefty || f.Other;
             }
-            if (fresh)
+            if (Fresh)
             {
                 pass = 0;
                 leads = f.Lefty;
@@ -148,7 +148,7 @@ namespace RealmRun
             }
             else
                 pass = Mathf.MoveTowards(pass, 0, beat / 0.14f);
-            gripped = fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.1f);
+            gripped = Fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.1f);
             Hand main = f.Lefty || f.Other ? handL : handR,
                 off = main == handR ? handL : handR;
             Hand meets =
@@ -214,7 +214,7 @@ namespace RealmRun
                 aim = root.InverseTransformDirection(aim).normalized;
                 edge = root.InverseTransformDirection(edge);
                 // another hold: from the one before it in one move
-                if (fresh || h.Hold <= 0)
+                if (Fresh || h.Hold <= 0)
                     h.Left = 0;
                 else if (kind != h.Kind || kind == 0 && (Vector3.Distance(at, h.At) > 0.12f || Vector3.Angle(aim, h.Aim) > 20))
                 {
@@ -230,7 +230,7 @@ namespace RealmRun
                 h.Kind = kind;
             }
             h.Left = Mathf.MoveTowards(h.Left, 0, beat / 0.24f);
-            h.Hold = fresh ? (float)hold : Mathf.MoveTowards(h.Hold, (float)hold, beat / (hold > 0 ? 0.13f : let));
+            h.Hold = Fresh ? (float)hold : Mathf.MoveTowards(h.Hold, (float)hold, beat / (hold > 0 ? 0.13f : let));
             if (h.Hold <= 0)
             {
                 h.Known = false;
@@ -249,7 +249,7 @@ namespace RealmRun
 
         static float Eased(float k) => k * k * (3 - 2 * k);
 
-        void Held(Hand h, Figure f, HeldModel part, bool cuts, ModelDrawer models, Vector3 home)
+        void Held(Hand h, Person f, HeldModel part, bool cuts, ModelDrawer models, Vector3 home)
         {
             if (h == handL && f.Lefty)
                 part = f.Right;
@@ -279,7 +279,7 @@ namespace RealmRun
             wash.a = (float)(f.Tinted * 0.7);
             if (!f.Hidden)
                 models.Add(part, Matrix4x4.TRS(grip, way, new Vector3(size, size, far)), wash, 1, (float)f.Heat, (float)f.Gone);
-            if (fresh)
+            if (Fresh)
                 h.Trail.Clear();
             if (cuts && !still)
                 h.Trail.Add(grip - home, grip + aim * (models.LengthOf(part) * far) - home);
