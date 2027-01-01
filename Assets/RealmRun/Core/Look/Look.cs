@@ -215,7 +215,7 @@ namespace RealmRun
             {
                 case ItemKind.Arena: Pen.Home(); Pen.Box(Palette.Line, 0, 0.012, -(i.D + 1.6), Room * 2, 0.02, 8); Circle(s, i.D, i.Boss); foreach (var e in i.Foes) DrawFoe(s, null, e, i.D); break;
                 case ItemKind.Enemy: case ItemKind.Shield: DrawMob(s, i); break;
-                case ItemKind.Climber: Pen.At(ToWall(i.X) - Math.Sign(i.X) * 0.05, i.Y + 0.1, i.D, 0, 0, Math.Sign(i.X) * 1.45); Crawler(s, i); break;
+                case ItemKind.Climber: Crawler(s, i); break;
                 case ItemKind.Lancer:
                     if (i.Charge > 0)
                     {
@@ -249,7 +249,7 @@ namespace RealmRun
         /// <summary>pace: how fast the game is going, so the bodies slow down along with the rules.</summary>
         public void Draw(Run s, double dt, double pace = 1)
         {
-            Pen.Clear(); Pen.Plain = true; used = 0; Cast.Clear(); beat = dt * pace; double live = tick = s.Freeze > 0 ? 0 : beat; // the bodies hold still for the moment a blow lands
+            Pen.Clear(); Pen.Plain = true; used = 0; Cast.Clear(); beat = dt * pace; double live = tick = s.Freeze > 0 && s.Active ? 0 : beat; // the bodies hold still for the moment a blow lands
             hook = Math.Max(0, hook - dt); punch = Math.Max(0, punch - dt); shake = Math.Max(0, shake - dt);
             Hall(s);
             for (int n = s.First; n < s.Items.Count; n++) { var i = s.Items[n]; if (i.D - s.D > ViewDistance) break; if (!i.Done && i.D + i.Len > s.D - Behind) Thing(s, i); }

@@ -14,7 +14,7 @@ This is the web prototype ("Grey run") rebuilt in Unity, now with real character
 
 Drag to steer, flick up to jump, flick down to slide, tap to hit and parry. On the run, tap when someone marked with a ! is about to land his blow. Arrow keys work too, and space parries, or jumps when nobody is striking.
 
-To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` files. It works with the built-in pipeline or URP, and with either input setting. It needs the uGUI package.
+To put it in another Unity project, copy `Assets/RealmRun` with its `.meta` files. It works with the built-in pipeline or URP, and with either input setting. It needs the uGUI package, and Unity's own Animation and Director modules, which every new project has.
 
 ## Builds
 
@@ -33,10 +33,11 @@ The Android build is signed with Unity's debug key, so it installs from the file
 | --- | --- |
 | `Assets/RealmRun/Core/Rules` | The game itself, with no Unity in it. Start with `Tuning.cs` and `FightTuning.cs` for speeds, damage and enemy moves |
 | `Assets/RealmRun/Core/Play` | Touch steering, hints, words, which screen is up, and what is saved. `Growing.cs` has levels, ranks and the forge |
-| `Assets/RealmRun/Core/Look` | Poses, footwork, camera, and which model goes where. `Poses.cs` holds every way to hold and swing a weapon. The hall's grey shapes are still laid out here, unseen |
-| `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` moves the characters, `ModelDrawer.cs` draws the rest. `Hud.cs`, `Growing.cs` and `Credits.cs` are the screens, `Ui.cs` and `Forged.cs` the pieces they are made of, and `GateRoom.cs` is the gate behind the menu |
-| `Assets/RealmRun/Resources` | The models, their textures, the shaders, the fonts and the credits. The pictures in `Icons` are taken from the models: after changing one, choose Realm Run > Take the pictures again |
-| `Art` | The same models as Blender files, and the title as a drawing |
+| `Assets/RealmRun/Core/Look` | Who does what and when, the camera, and which model goes where. `Clips.cs` lists every movement and when each cut lands. The hall's grey shapes are still laid out here, unseen |
+| `Assets/RealmRun/Game` | The Unity side: camera, drawing, input, buzzes and screens. `Puppet.cs` plays the characters' clips, `ModelDrawer.cs` draws the rest. `Hud.cs`, `Growing.cs` and `Credits.cs` are the screens, `Ui.cs` and `Forged.cs` the pieces they are made of, and `GateRoom.cs` is the gate behind the menu |
+| `Assets/RealmRun/Resources` | The models, their movements, their textures, the shaders, the fonts and the credits. The pictures in `Icons` are taken from the models: after changing one, choose Realm Run > Take the pictures again |
+| `Art` | The same models as Blender files, the clips in `Moves` with the script that packs them, and the title as a drawing |
+| `docs/ANIMATION.md` | How things move, and the standard for anything new that does |
 | `Prototype` | The web version, kept to compare against |
 | `docs/GAME-DIRECTION.md` | What was decided, tried and rejected |
 
