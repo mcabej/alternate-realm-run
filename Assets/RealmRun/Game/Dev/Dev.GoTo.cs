@@ -26,6 +26,24 @@ namespace RealmRun
                 );
                 rows.Add(() => c.Mark(n == gate));
             }
+            var realms = Row(50);
+            foreach (var realm in Realms.All)
+            {
+                var c = Ui.Choice(
+                    "Realm " + realm.GetType().Name,
+                    realms,
+                    realm.GetType().Name,
+                    20,
+                    Ui.Gold,
+                    null,
+                    () =>
+                    {
+                        session.OnlyRealm = session.OnlyRealm == realm ? null : realm;
+                        Show();
+                    }
+                );
+                rows.Add(() => c.Mark(session.OnlyRealm == realm));
+            }
             var first = Row(50);
             Chip(first, "The start", () => Go(-1));
             Chip(first, "Fight 1", () => Go(0));

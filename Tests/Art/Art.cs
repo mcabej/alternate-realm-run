@@ -23,6 +23,7 @@ static class ArtTest
 
     static int Main()
     {
+        Asked();
         foreach (var part in Parts.All)
             There("Parts", part);
         foreach (var realm in Realms.All)
@@ -121,14 +122,31 @@ static class ArtTest
     {
         if (!In("Models/" + role.Name).There)
             Wrong($"there is no Models/{role.Name}.fbx");
+        if (role is BeastRole)
+            foreach (string bone in new[] { BeastRole.Hips, BeastRole.Head })
+                if (!In("Models/" + role.Name).Bones.Contains(bone))
+                    Wrong($"there is no bone called {bone} in Models/{role.Name}.fbx");
         Picture(role.Name, role.Name);
+    }
+
+    // What the game loads by name without a Part or a Role
+    static void Asked()
+    {
+        var here = Directory
+            .GetFiles(resources, "*", SearchOption.AllDirectories)
+            .Select(f => Path.ChangeExtension(Path.GetRelativePath(resources, f), null).Replace('\\', '/'))
+            .ToHashSet();
+        foreach (string file in Directory.GetFiles(Find("Assets/RealmRun/Game"), "*.cs", SearchOption.AllDirectories))
+        foreach (Match m in Regex.Matches(File.ReadAllText(file), "Resources\\.Load<\\w+>\\(\"([^\"]+)\"\\)"))
+            if (!here.Contains(m.Groups[1].Value))
+                Wrong($"{Path.GetFileName(file)} loads {m.Groups[1].Value}, which is not in Resources");
     }
 
     static void There(string name, Clip clip)
     {
         string take = clip.Take == Clips.Mirrored ? Clips.BothWays : clip.Take;
-        if (!In("Moves/Moves").Takes.TryGetValue(take, out double length))
-            Wrong($"there is no take called {take} in Moves/Moves.fbx for {name}");
+        if (!In(clip.File).Takes.TryGetValue(take, out double length))
+            Wrong($"there is no take called {take} in {clip.File}.fbx for {name}");
         else if (Math.Abs(length - clip.Length) > 0.001)
             Wrong($"{name} says it takes {clip.Length} seconds, and {take} takes {length:0.000}");
     }
@@ -146,6 +164,8 @@ static class ArtTest
             if (many != 1)
                 Wrong($"there are {many} meshes called {m.Name} in Models/{m.File}.fbx");
             Picture(m.Name, m.Picture);
+            if (m.Finish.Alpha == Alpha.Nothing != m.Picture.StartsWith("Tiles/"))
+                Wrong($"{m.Name}: a picture that repeats has no alpha and is in Tiles, and every other one is neither");
         }
         if (part is Block b)
             Picture(b.Name, b.Picture);

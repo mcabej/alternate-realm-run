@@ -166,9 +166,13 @@ namespace RealmRun
             halo.Clear();
         }
 
-        /// <summary>Eyes in the dark. They are the first you see of somebody: that he is there, and not who he is.</summary>
-        public void Eyes(Vector3 left, Vector3 right, Vector3 ahead, float size, Color color)
+        /// <summary>
+        /// Eyes in the dark. They are the first you see of somebody: that he is there, and not who he is. heat: they turn red when his blow is one
+        /// you cannot parry.
+        /// </summary>
+        public void Eyes(Vector3 left, Vector3 right, Vector3 ahead, float size, Tint calm, double heat)
         {
+            var color = Color.Lerp(ToUnity.Color(calm), new Color(1, 0.16f, 0.08f), (float)heat * 2);
             Vector3 eye = camera.transform.position,
                 mid = (left + right) / 2,
                 to = (eye - mid).normalized;

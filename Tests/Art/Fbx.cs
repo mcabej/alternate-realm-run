@@ -13,6 +13,8 @@ sealed class Fbx
     /// <summary>How many meshes have this name.</summary>
     public readonly IReadOnlyDictionary<string, int> Meshes;
 
+    public readonly IReadOnlyCollection<string> Bones;
+
     /// <summary>The seconds each take lasts.</summary>
     public readonly IReadOnlyDictionary<string, double> Takes;
     public readonly bool There;
@@ -26,6 +28,10 @@ sealed class Fbx
             .Matches(text, "([\\w. -]+)\0\u0001ModelS\u0004\0\0\0Mesh")
             .GroupBy(m => m.Groups[1].Value)
             .ToDictionary(g => g.Key, g => g.Count());
+        Bones = Regex
+            .Matches(text, "([\\w. -]+)\0\u0001ModelS.\0\0\0LimbNode", RegexOptions.Singleline)
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet();
         Takes = Regex
             .Matches(text, "([\\w. -]+)\0\u0001AnimStackS")
             .ToDictionary(m => m.Groups[1].Value, m => Until(bytes, text, m.Index + m.Length));

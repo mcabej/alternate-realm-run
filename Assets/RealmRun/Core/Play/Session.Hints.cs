@@ -126,31 +126,51 @@ namespace RealmRun
             if (Hint != null && ((Hint.Time -= dt) <= 0 || Hint.Blow != null && Hint.Blow != now))
                 Hint = null;
             if (Hint == null || Hint.Blow == null && now != null)
+            {
                 foreach (var l in lessons)
-                {
-                    if (Save.Known(l.Name) >= 2 || told.Contains(l.Name) || !l.When(this))
-                        continue;
-                    bool gentle = l.Name == "steer" || l.Name == "hit";
-                    told.Add(l.Name);
-                    Hint = new Hint
+                    if (New(l.Name) && l.When(this))
                     {
-                        Words = l.Words,
-                        Time =
+                        bool gentle = l.Name == "steer" || l.Name == "hit";
+                        Tell(
+                            l.Name,
+                            l.Words,
                             l.AboutBlow ? 4
-                            : gentle ? 2.6
-                            : 1.5,
-                        Blow = l.AboutBlow ? now : null,
-                        Slow = Save.Known(l.Name) == 0 && !gentle,
-                    };
-                    Save.Learn(l.Name);
-                    Saved?.Invoke();
-                    break;
-                }
-            return Hint != null && Hint.Slow
-                ? Hint.Blow != null
-                    ? 0.4
-                    : 0.55
-                : 1;
+                                : gentle ? 2.6
+                                : 1.5,
+                            l.AboutBlow ? now : null,
+                            !gentle
+                        );
+                        return HintPace;
+                    }
+                foreach (var i in Run.Course.Items)
+                    if (!i.Done && i.Advice is Advice a && New(a.Name))
+                    {
+                        Tell(a.Name, a.Words, 1.5, null, true);
+                        return HintPace;
+                    }
+            }
+            return HintPace;
+        }
+
+        double HintPace =>
+            Hint == null || !Hint.Slow ? 1
+            : Hint.Blow != null ? 0.4
+            : 0.55;
+
+        bool New(string name) => Save.Known(name) < 2 && !told.Contains(name);
+
+        void Tell(string name, string words, double time, Blow about, bool slow)
+        {
+            told.Add(name);
+            Hint = new Hint
+            {
+                Words = words,
+                Time = time,
+                Blow = about,
+                Slow = slow && Save.Known(name) == 0,
+            };
+            Save.Learn(name);
+            Saved?.Invoke();
         }
     }
 }

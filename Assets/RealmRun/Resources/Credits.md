@@ -26,7 +26,16 @@ His coat, armour, boots and gloves were made for this game.
 | Blade | [knight of the blood order](https://sketchfab.com/3d-models/98a655cb943d41d68974848ac2409559) | bumstrum (DJMaesen) | CC BY 4.0 |
 | Twin | [Paladin](https://sketchfab.com/3d-models/4f1c320f2cec49dc9bf38c6aad2d8ea9) | bumstrum (DJMaesen) | CC BY 4.0 |
 | Brute | [Strong Knight](https://sketchfab.com/3d-models/9d912e0fedb44b619fbd2a083bbf174f) | bumstrum (DJMaesen) | CC BY 4.0 |
+| Wolf and its clips | [Fox](https://github.com/Mesh2Motion/mesh2motion-app) | Mesh2Motion | CC0 |
 | King | [Overlord](https://sketchfab.com/3d-models/4e61da8bb7f3440db3df42ee26c4b797) | bumstrum (DJMaesen) | CC BY 4.0 |
+
+## The forest
+
+| In the game | Model | By | Licence |
+| --- | --- | --- | --- |
+| Trees, leaves, bark, ferns and mushrooms | [Stylized Nature MegaKit](https://quaternius.itch.io/stylized-nature-megakit) | Quaternius | CC0 |
+| Ground | [Brown Mud Leaves 01](https://polyhaven.com/a/brown_mud_leaves_01) | Poly Haven | CC0 |
+| Banks and crags | [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Poly Haven | CC0 |
 
 ## Weapons, hall and traps
 

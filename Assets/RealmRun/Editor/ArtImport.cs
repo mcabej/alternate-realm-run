@@ -8,16 +8,29 @@ namespace RealmRun
     /// <summary>Reads the models, pictures and sounds in Resources the way the game wants them, so nobody has to set them by hand.</summary>
     sealed class ArtImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 9; // one more, and everything is read again
+        public override uint GetVersion() => 10; // one more, and everything is read again
 
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 
-        // The clips. As a Humanoid they fit every character. The game says where he goes and which way he faces, so none of that may come out of a clip
         void OnPreprocessAnimation()
         {
-            if (!Ours("Moves"))
-                return;
             var m = (ModelImporter)assetImporter;
+            if (Ours("Moves"))
+                PeoplesClips(m);
+            else if (Ours("Models"))
+                m.clipAnimations = System.Array.ConvertAll(m.defaultClipAnimations, Named);
+        }
+
+        static ModelImporterClipAnimation Named(ModelImporterClipAnimation c)
+        {
+            c.name = c.mirror ? Clips.Mirrored : c.takeName.Substring(c.takeName.LastIndexOf('|') + 1);
+            c.loopTime = false;
+            return c;
+        }
+
+        // As a Humanoid they fit every character. The game says where he goes and which way he faces, so none of that may come out of a clip
+        static void PeoplesClips(ModelImporter m)
+        {
             var clips = new List<ModelImporterClipAnimation>(m.defaultClipAnimations);
             var twin = m.defaultClipAnimations.FirstOrDefault(c => c.takeName.EndsWith(Clips.BothWays));
             if (twin != null)
@@ -28,8 +41,7 @@ namespace RealmRun
             clips.RemoveAll(c => c.takeName.EndsWith("T-pose")); // only there for Unity to measure the others against
             foreach (var c in clips)
             {
-                c.name = c.mirror ? Clips.Mirrored : c.takeName.Substring(c.takeName.LastIndexOf('|') + 1);
-                c.loopTime = false;
+                Named(c);
                 c.lockRootRotation =
                     c.lockRootHeightY =
                     c.lockRootPositionXZ =
@@ -59,7 +71,9 @@ namespace RealmRun
                 return;
             var m = (ModelImporter)assetImporter;
             m.materialImportMode = ModelImporterMaterialImportMode.None;
-            m.importAnimation = false;
+            m.importAnimation = true; // a creature brings its own clips. People share theirs, so they have none
+            m.animationCompression = ModelImporterAnimationCompression.Optimal;
+            m.animationRotationError = 0.2f;
             m.importCameras = m.importLights = m.importBlendShapes = false;
             m.animationType = assetPath.EndsWith("Parts.fbx") ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic;
             m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
@@ -106,7 +120,7 @@ namespace RealmRun
             }
             if (!Ours("Textures"))
                 return;
-            bool tiles = assetPath.EndsWith("Floor.png") || assetPath.EndsWith("Deck.png") || assetPath.EndsWith("Brick.png");
+            bool tiles = Ours("Textures/Tiles/"); // they repeat
             t.textureType = TextureImporterType.Default;
             t.sRGBTexture = true;
             t.alphaSource = TextureImporterAlphaSource.FromInput;
