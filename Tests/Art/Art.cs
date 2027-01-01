@@ -11,7 +11,7 @@ using RealmRun;
 /// <summary>
 /// Every part, everybody and every clip the code names is there to be drawn: the mesh in its file, the picture in Textures, the take as long
 /// as the code says, and the part or the person in a list that is got ready before a run. Then a made-up player runs every gate, every piece and every fight of every realm, and nothing may be drawn that was not ready. Unity would only
-/// say so once somebody sees the gap.
+/// say so once somebody sees the gap. What others made is credited, under a licence that allows a game that is sold.
 /// dotnet run -c Release
 /// </summary>
 static class ArtTest
@@ -24,6 +24,7 @@ static class ArtTest
     static int Main()
     {
         Asked();
+        Credited();
         foreach (var part in Parts.All)
             There("Parts", part);
         foreach (var realm in Realms.All)
@@ -189,6 +190,29 @@ static class ArtTest
                 .Any(f => Named(f, "Textures") == name)
         )
             Wrong($"there is no Textures/{name}.png for {of}");
+    }
+
+    // Read, and found to allow a game that is sold
+    static readonly string[] allowed = { "CC0", "CC BY 4.0", "OFL 1.1", "ElevenLabs paid plan" };
+
+    static void Credited()
+    {
+        foreach (string file in Directory.GetFiles(Path.Combine(resources, "Credits"), "*.md"))
+            try
+            {
+                var makers = Maker.Read(new[] { File.ReadAllText(file) });
+                if (makers.Count == 0)
+                    Wrong($"Credits/{Path.GetFileName(file)} credits nobody");
+                foreach (var work in makers.SelectMany(m => m.Works))
+                    if (!allowed.Contains(work.Licence))
+                        Wrong($"{work.Name} is under {work.Licence}, and nobody has read whether that allows a game that is sold");
+                    else if (work.Licence == "CC BY 4.0" && work.Link == null)
+                        Wrong($"{work.Name} is under CC BY 4.0, which asks for a link to the original");
+            }
+            catch (FormatException e)
+            {
+                Wrong($"Credits/{Path.GetFileName(file)}: {e.Message}");
+            }
     }
 
     // The way Resources.Load wants it, capitals and all

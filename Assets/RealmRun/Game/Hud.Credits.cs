@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -56,7 +57,7 @@ namespace RealmRun
             Gap(list, 14);
             Ui.Press("Licence", list, "Read the CC BY 4.0 licence", false, 16, 48, () => Application.OpenURL(LicenceLink));
             Gap(list, 6);
-            foreach (var maker in Maker.ReadAll())
+            foreach (var maker in Maker.Read(Resources.LoadAll<TextAsset>("Credits").OrderBy(l => l.name).Select(l => l.text)))
             {
                 Gap(list, 22);
                 Ui.Title("Maker", list, 27, Ui.White, text: maker.Name);

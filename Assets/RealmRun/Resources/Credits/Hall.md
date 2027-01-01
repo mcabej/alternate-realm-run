@@ -1,43 +1,4 @@
-# Credits
-
-The game uses free work made by other people. What is marked CC BY 4.0 may be used in a game that is sold, **but the game must name whoever made it**. The credits screen does that: it reads the tables in this file, so add a row here for anything new and it shows up there. Every row needs the same four columns.
-
-Licences: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (no credit needed), [OFL 1.1](https://openfontlicense.org) (its text is in `Fonts/OFL.txt`).
-
-All the models were changed for this game: cut, reduced, recoloured, given one shared skeleton and re-baked.
-
-## The hero
-
-His coat, armour, boots and gloves were made for this game.
-
-| In the game | Model | By | Licence |
-| --- | --- | --- | --- |
-| Hero's head and hair | HairSample_Male | pixiv (VRoid Studio) | CC0 |
-| Hero's body | Human Base Meshes | Blender Studio | CC0 |
-
-## The enemies
-
-| In the game | Model | By | Licence |
-| --- | --- | --- | --- |
-| Grunt | [Cultist Tpose](https://sketchfab.com/3d-models/4ed6ff150848409b99ef64f6d61310a9) | bumstrum (DJMaesen) | CC BY 4.0 |
-| Shieldman | [Skeleton Lord](https://sketchfab.com/3d-models/a3f7b44275cf4c489ad62c535268ac16) | bumstrum (DJMaesen) | CC BY 4.0 |
-| Lancer | [Armored Guard Knight Rig](https://sketchfab.com/3d-models/b7bba7eddb13470b88eb8b24531cb6b3) | SuperKapoo913 (DM-913) | CC BY 4.0 |
-| Climber | [Minion](https://sketchfab.com/3d-models/8b24f1d553f643ee8f5f48197cb2f375) | bumstrum (DJMaesen) | CC BY 4.0 |
-| Blade | [knight of the blood order](https://sketchfab.com/3d-models/98a655cb943d41d68974848ac2409559) | bumstrum (DJMaesen) | CC BY 4.0 |
-| Twin | [Paladin](https://sketchfab.com/3d-models/4f1c320f2cec49dc9bf38c6aad2d8ea9) | bumstrum (DJMaesen) | CC BY 4.0 |
-| Brute | [Strong Knight](https://sketchfab.com/3d-models/9d912e0fedb44b619fbd2a083bbf174f) | bumstrum (DJMaesen) | CC BY 4.0 |
-| Wolf and its clips | [Fox](https://github.com/Mesh2Motion/mesh2motion-app) | Mesh2Motion | CC0 |
-| King | [Overlord](https://sketchfab.com/3d-models/4e61da8bb7f3440db3df42ee26c4b797) | bumstrum (DJMaesen) | CC BY 4.0 |
-
-## The forest
-
-| In the game | Model | By | Licence |
-| --- | --- | --- | --- |
-| Trees, leaves, bark, ferns and mushrooms | [Stylized Nature MegaKit](https://quaternius.itch.io/stylized-nature-megakit) | Quaternius | CC0 |
-| Ground | [Brown Mud Leaves 01](https://polyhaven.com/a/brown_mud_leaves_01) | Poly Haven | CC0 |
-| Banks and crags | [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Poly Haven | CC0 |
-
-## Weapons, hall and traps
+# Weapons, hall and traps
 
 The hook was made for this game. The picture of the first one is still in the file that all of these share, so its makers stay in the list.
 
@@ -82,25 +43,3 @@ The hook was made for this game. The picture of the first one is still in the fi
 | Saw | [Sawblade](https://sketchfab.com/3d-models/4d29279e700f4cd788378381b281217d) | azzajess | CC BY 4.0 |
 | Saw | [Metal wood viking shield](https://sketchfab.com/3d-models/b2cf775eb4ca43f985958b01ad20b383) | dwelfster | CC BY 4.0 |
 | Saw | [Castle Materials](https://sketchfab.com/3d-models/11610527aea94bd59323966be9ea600d) | bumstrum | CC BY 4.0 |
-
-## Movement
-
-| In the game | Clips | By | Licence |
-| --- | --- | --- | --- |
-| Everyone's movement | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) | Mesh2Motion, Quaternius | CC0 |
-
-## Music and sound
-
-Made for this game with ElevenLabs, then cut, layered and mixed by the scripts in `Art/Sound`. They were made on a paid plan (Starter), whose terms allow them in a game that is sold. The music's terms stop at small games: `docs/AUDIO.md` has the limits.
-
-| In the game | Made with | By | Licence |
-| --- | --- | --- | --- |
-| Music | ElevenLabs Music | ElevenLabs | ElevenLabs paid plan |
-| Every other sound | ElevenLabs Sound Effects | ElevenLabs | ElevenLabs paid plan |
-
-## Lettering
-
-| In the game | Font | By | Licence |
-| --- | --- | --- | --- |
-| Names, numbers and the title | [New Rocker](https://fonts.google.com/specimen/New+Rocker) | Pablo Impallari, Brenda Gallo, Rodrigo Fuenzalida | OFL 1.1 |
-| All the other words | [Chakra Petch](https://github.com/m4rc1e/Chakra-Petch) | Cadson Demak | OFL 1.1 |
