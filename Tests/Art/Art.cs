@@ -118,8 +118,8 @@ static class ArtTest
     static void There(string name, Clip clip)
     {
         string take = clip.Take.Replace(" mirrored", ""); // ArtImport makes those itself
-        if (!In("Moves/Moves").Takes.TryGetValue(take, out double length))
-            Wrong($"there is no take called {take} in Moves/Moves.fbx for {name}");
+        if (!In(clip.File).Takes.TryGetValue(take, out double length))
+            Wrong($"there is no take called {take} in {clip.File}.fbx for {name}");
         else if (Math.Abs(length - clip.Length) > 0.001)
             Wrong($"{name} says it takes {clip.Length} seconds, and {take} takes {length:0.000}");
     }

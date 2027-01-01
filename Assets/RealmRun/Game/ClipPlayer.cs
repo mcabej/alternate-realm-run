@@ -12,19 +12,16 @@ namespace RealmRun
         static readonly Dictionary<string, Dictionary<string, AnimationClip>> files =
             new Dictionary<string, Dictionary<string, AnimationClip>>();
 
-        readonly string file;
         readonly Dictionary<Clip, int> inputs = new Dictionary<Clip, int>();
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         int playing = -1;
 
-        /// <summary>file: where in Resources the clips come from.</summary>
-        public ClipPlayer(Animator animator, string file)
+        public ClipPlayer(Animator animator)
         {
-            this.file = file;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            graph = PlayableGraph.Create("Puppet");
+            graph = PlayableGraph.Create("Clips");
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             mixer = AnimationMixerPlayable.Create(graph, 0);
             AnimationPlayableOutput.Create(graph, "Body", animator).SetSourcePlayable(mixer);
@@ -35,7 +32,7 @@ namespace RealmRun
         {
             if (!inputs.TryGetValue(clip, out int n))
             {
-                var made = AnimationClipPlayable.Create(graph, Takes(file)[clip.Take]);
+                var made = AnimationClipPlayable.Create(graph, Takes(clip.File)[clip.Take]);
                 made.SetApplyFootIK(false);
                 made.SetApplyPlayableIK(false);
                 n = inputs[clip] = mixer.AddInput(made, 0);

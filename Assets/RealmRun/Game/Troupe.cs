@@ -40,7 +40,13 @@ namespace RealmRun
                 dress[role] = set = new[] { Materials.Of(role.Finish, role.Name), shadow };
                 set[0].enableInstancing = false; // Unity draws every skin by itself
             }
-            return new Puppet((PersonRole)role, new Doll(role, set, parent));
+            var doll = new Doll(role, set, parent);
+            return role switch
+            {
+                PersonRole person => new Puppet(person, doll),
+                BeastRole beast => new Beast(beast, doll),
+                _ => throw new NotSupportedException($"Nobody knows how to move a {role.GetType().Name}"),
+            };
         }
 
         void Rest(Actor p)
