@@ -16,6 +16,9 @@ namespace RealmRun
             MovedD;
         public readonly Moves Moves = new Moves();
 
+        /// <summary>He goes somewhere, and does not just shift his feet.</summary>
+        public bool Walks => Pace > 1.1;
+
         /// <summary>Metres to a stride. k: how big he is.</summary>
         public double Stride(double k) => Math.Max(1.7 * k, Pace * 0.55);
 

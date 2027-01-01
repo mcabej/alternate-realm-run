@@ -60,6 +60,40 @@ namespace RealmRun
             Trail = Palette.Steel;
         }
 
+        /// <summary>His legs go on, and the rest of him does this.</summary>
+        internal void Above(Clip clip, double at)
+        {
+            Arms = clip;
+            ArmsAt = at;
+        }
+
+        /// <summary>Takes his right hand out of the clip, all in his own space: +X is his left. aim: where what it holds points. edge: where its edge faces.</summary>
+        internal void Hold(Vec hand, Vec aim, Vec edge, double weight = 1)
+        {
+            Hold(false, hand, aim, weight);
+            EdgeRight = Body.Turn(edge);
+        }
+
+        /// <summary>And either hand. No aim: it points however the clip has it.</summary>
+        internal void Hold(bool left, Vec hand, Vec aim, double weight = 1)
+        {
+            hand = Body.Apply(hand.X, hand.Y, hand.Z);
+            if (aim.X != 0 || aim.Y != 0 || aim.Z != 0)
+                aim = Body.Turn(aim);
+            if (left)
+            {
+                HandLeft = hand;
+                AimLeft = aim;
+                HoldLeft = weight;
+            }
+            else
+            {
+                HandRight = hand;
+                AimRight = aim;
+                HoldRight = weight;
+            }
+        }
+
         /// <summary>And with the same things in his hands.</summary>
         internal override void Follow(Figure was)
         {
