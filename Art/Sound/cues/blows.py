@@ -13,8 +13,6 @@ def _(i, r): return mix((fade(low(pitch(raw(pick(['shield_a', 'hamplate_a', 'pla
 def _(i, r): return mix((flesh(i, r, 1.5), 0, 0), (fade(pitch(raw(pick(['plate_a', 'hamplate_a'], i)), near(r, 1)), 0.03, 0.05), -5, 0), (thump(60, 0.09), -3, 0))
 @sound('slash', 5, -17)
 def _(i, r): return mix((whoosh(r, 0.22, 0.05, 2600), -6, 0), (flesh(i, r, 1), 0, 0.03), (fade(high(raw(pick(SWORDS, i)), 1800), 0.02, 0.05), -11, 0.03))
-@sound('beat', 3, -23)   # on top of a slash that was on the beat
-def _(i, r): return fade(high(pitch(raw('ring_a'), pick([0, 2, 4], i)), 1500), 0.04, 0.16)
 @sound('combo', 2, -14)
 def _(i, r): return hall(mix((flesh(i, r, 3), 0, 0), (fade(raw('slam_a'), 0.12, 0.16), -4, 0), (fade(raw(pick(['hamplate_a', 'plate_a'], i)), 0.05, 0.08), -5, 0.01), (thump(46, 0.2), 0, 0)), -15, 1.3)
 @sound('combo_sharp', 2, -13)

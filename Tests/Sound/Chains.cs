@@ -3,8 +3,8 @@ using System.Linq;
 using RealmRun;
 
 /// <summary>
-/// What a chain sounds like: the music opens with it. And how it holds its breath before a blow
-/// you cannot parry: only then, only the music, and never for good.
+/// What a chain sounds like: the music opens with it. And how it holds its breath before a blow you cannot parry: only then, only the music, and
+/// never for good.
 /// </summary>
 static class Chains
 {

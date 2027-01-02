@@ -117,12 +117,6 @@ namespace RealmRun
                 Duck = -3,
                 DuckTime = 0.2,
             },
-            Beat = new Cue("Beat")
-            {
-                Bus = Bus.Blows,
-                Takes = 3,
-                Bend = 0,
-            },
             Combo = new Cue("Combo")
             {
                 Bus = Bus.Blows,
@@ -410,7 +404,6 @@ namespace RealmRun
             Guard,
             Open,
             Slash,
-            Beat,
             Combo,
             ComboSharp,
             Break,
