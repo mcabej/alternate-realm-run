@@ -9,9 +9,9 @@ namespace RealmRun
     abstract class FourLegged : Body
     {
         const double low = 0.2, // how much of the height of a leap there is to see: he goes far, not high
-            dives = 1.55, // how far along a leap he tips over, see Swing.Time
+            dives = 1.55, // how far along a leap he tips over and comes down, see Swing.Time
             rises = 0.15, // seconds he needs at least to get up there
-            hurry = 12, // how many times a second he could wind up, if he has to
+            hurry = 12, // how many times a second he could wind up, if he has to. No blow comes faster than that, so it lands on time
             still = 0.5, // slower than this he only stands there, and faster than the other he trots
             quick = 2.6,
             swerve = 0.85; // the furthest he turns aside from you as he prowls
@@ -29,9 +29,6 @@ namespace RealmRun
 
         /// <summary>In the air, his paws under him.</summary>
         protected abstract Clip Hangs { get; }
-
-        /// <summary>The second of the swing he springs with where he tips over and comes down.</summary>
-        protected abstract double Tips { get; }
 
         /// <summary>He holds your blade off.</summary>
         protected abstract Stretch Blocks { get; }
@@ -118,7 +115,7 @@ namespace RealmRun
             else
                 f.Play(
                     swing.Clip,
-                    springs && at < 2 ? Lerp(Tips, swing.Lands, (at - dives) / (2 - dives))
+                    springs && at < 2 ? Lerp(swing.Clip.Top, swing.Lands, (at - dives) / (2 - dives))
                         : swing.Ends < swing.Lands ? swing.Time(Math.Min(3, at)) // his clip runs backwards, and would go on forwards from there
                         : swing.Time(at),
                     m.Act == Act.Clash ? Moves.Snap
@@ -129,10 +126,14 @@ namespace RealmRun
         }
 
         // How far along his swing he is. Moves skips a piece when a blow comes before he is wound up, and when one is over
-        static double Along(Prowler o, double beat) =>
-            o.Moves.Act == Act.Follow ? Math.Min(o.Moves.At, Math.Max(3, o.Swung + beat))
-            : o.Swung < 1 ? Math.Min(o.Moves.At, o.Swung + beat * hurry)
-            : o.Moves.At;
+        static double Along(Prowler o, double beat)
+        {
+            var m = o.Moves;
+            return m.Act == Act.Clash ? m.At
+                : o.Swung < 3 ? Math.Min(m.At, Math.Min(3, o.Swung + beat * hurry))
+                : m.Act == Act.Follow ? Math.Min(m.At, o.Swung + beat)
+                : m.At;
+        }
 
         void Prowl(Figure f, Foe e, Prowler o, double time)
         {
