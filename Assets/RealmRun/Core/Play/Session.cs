@@ -149,7 +149,6 @@ namespace RealmRun
 
         /// <summary>The realm behind the gate the menu stands in front of.</summary>
         public Realm Behind => OnlyRealm ?? Realms.Behind(Choice.Shown);
-        public int Locked => Choice.Locked;
 
         public void ShowHunter()
         {
