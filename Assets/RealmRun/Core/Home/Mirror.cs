@@ -8,6 +8,7 @@ namespace RealmRun
     {
         const int MostSteps = 60;
         readonly List<Looks> before = new List<Looks>();
+        readonly HashSet<Pair> parted = new HashSet<Pair>();
         readonly Whim whim;
         Slide held;
 
@@ -29,6 +30,8 @@ namespace RealmRun
         {
             base.Enter();
             before.Clear();
+            parted.Clear();
+            held = null;
         }
 
         public void Wear(Slot slot, Choice choice)
@@ -41,6 +44,39 @@ namespace RealmRun
         {
             if (Looks[dye] != colour)
                 Change(l => l[dye] = colour);
+        }
+
+        /// <summary>Dips it and whatever goes along with it: the other half of its pair, and brows that are the colour of the hair.</summary>
+        public void Colour(Dye dye, int colour)
+        {
+            var with = new List<Dye> { dye };
+            foreach (var p in Pairs.All)
+                if (p.Has(dye) && !Apart(p))
+                    with.Add(dye == p.One ? p.Other : p.One);
+            if (with.Contains(Dyes.Hair) && Looks[Dyes.Brows] == Looks[Dyes.Hair])
+                with.Add(Dyes.Brows);
+            if (with.Exists(d => Looks[d] != colour))
+                Change(l => with.ForEach(d => l[d] = colour));
+        }
+
+        /// <summary>Whether each half has a colour of its own.</summary>
+        public bool Apart(Pair pair) => parted.Contains(pair) || Looks[pair.One] != Looks[pair.Other];
+
+        /// <summary>From here on each half is dyed by itself.</summary>
+        public void Split(Pair pair)
+        {
+            if (parted.Add(pair))
+                Session.Changed();
+        }
+
+        /// <summary>Both halves get the colour of the first again.</summary>
+        public void Join(Pair pair)
+        {
+            parted.Remove(pair);
+            if (Looks[pair.One] != Looks[pair.Other])
+                Change(l => l[pair.Other] = l[pair.One]);
+            else
+                Session.Changed();
         }
 
         /// <summary>For as long as a finger drags it. All of that is one step, and it is written down when he lets go.</summary>
@@ -61,14 +97,16 @@ namespace RealmRun
             if (held == null)
                 return;
             held = null;
+            if (Looks.Same(before[before.Count - 1])) // back where it was
+                before.RemoveAt(before.Count - 1);
             Session.Changed();
         }
 
         /// <summary>Become one of those you can start from.</summary>
-        public void Become(Start start) => Put(start.Looks.Copy());
+        public void Become(Start start) => Be(start.Looks.Copy());
 
         /// <summary>Somebody nobody thought of.</summary>
-        public void Surprise() => Put(whim.Make());
+        public void Surprise() => Be(whim.Make());
 
         public void Undo()
         {
@@ -79,6 +117,12 @@ namespace RealmRun
             held = null;
             Version++;
             Session.Changed();
+        }
+
+        void Be(Looks somebody)
+        {
+            parted.Clear();
+            Put(somebody);
         }
 
         void Change(Action<Looks> how)

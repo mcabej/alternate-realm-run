@@ -37,7 +37,8 @@ namespace RealmRun
         static readonly int color = Shader.PropertyToID("_Color"),
             flares = Shader.PropertyToID("_Flare"),
             rank = Shader.PropertyToID("_Rank"),
-            closed = Shader.PropertyToID("_Shut");
+            closed = Shader.PropertyToID("_Shut"),
+            blank = Shader.PropertyToID("_Blank");
 
         public GateRoom(Transform parent)
         {
@@ -119,7 +120,9 @@ namespace RealmRun
             water.SetFloat(flares, (float)((1 - flare) * (1 - flare)) * (shut ? 0.3f : 1) + Going * 0.8f);
             water.SetFloat(rank, gate);
             water.SetFloat(closed, dark);
+            water.SetFloat(blank, mirror.Here); // half a letter over his head says nothing
             Pen.Clear();
+            Reflect(dt);
             Room();
             Broken();
             Stand();
@@ -162,7 +165,21 @@ namespace RealmRun
                 Pen.Put(Parts.Crystals, side * 3.9, 0, -Gate + 3.2, 0.8, 0.8, 0.8, 0, side * 2, 0, light, 0.8);
             }
             Pen.Put(Parts.Portal, 0, 0, -Gate, 1, 1, 1);
-            Pen.Put(Parts.Sigil, 0, 0.03, -0.2, 4.6, 4.6, 1, -Math.PI / 2, 0, 0, light, 1.1 * pulse);
+            double sign = Maths.Lerp(4.6, 3.2, mirror.Here);
+            Pen.Put(
+                Parts.Sigil,
+                0,
+                0.03,
+                Maths.Lerp(-0.2, 0, mirror.Here),
+                sign,
+                sign,
+                1,
+                -Math.PI / 2,
+                0,
+                Turning.Angle * Math.PI / 180,
+                light,
+                1.1 * pulse
+            );
             for (int n = 0; n < 34; n++) // sparks that drift out of the gate
             {
                 double life = (time * (0.10 + 0.10 * Drift(n, 3.1)) + Drift(n, 7.7)) % 1,

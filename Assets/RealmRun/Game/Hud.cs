@@ -8,8 +8,8 @@ namespace RealmRun
     /// <summary>Everything flat: lives and bars while you play, the menu, the pause, the end and the credits. Every screen has its own Hud file, and every room of the base is a RoomPage. It only reads the session.</summary>
     public sealed partial class Hud
     {
-        const float Points = 390,
-            Foot = 116; // the play area is always this many points wide. Foot: how tall the menu's line of words and its buttons are
+        internal const float Points = 390; // the play area is always this many points wide
+        const float Foot = 116; // how tall the menu's line of words and its buttons are
 
         readonly Session session;
         readonly GateRoom room;
@@ -64,7 +64,7 @@ namespace RealmRun
             MakePause();
             MakeEnd();
             MakeHunter();
-            rooms = new RoomPage[] { new ForgePage(this, session) };
+            rooms = new RoomPage[] { new ForgePage(this, session), new MirrorPage(this, session, room) };
             MakeCredits();
             through = Ui.Block("Through the gate", stage, Ui.Clear).Fill();
         }
@@ -108,6 +108,14 @@ namespace RealmRun
             return r;
         }
 
+        // All of the screen, for a page that lays itself out
+        internal RectTransform MakeScreen(string name)
+        {
+            var r = Ui.Group(name, stage).Fill();
+            r.gameObject.AddComponent<Rise>();
+            return r;
+        }
+
         /// <summary>A button that glows in the colour of the gate.</summary>
         internal void Lit(Forged button) => lit.Add(button);
 
@@ -116,7 +124,7 @@ namespace RealmRun
         {
             var picture = Resources.Load<Sprite>("Icons/" + who.Name + " face");
             if (picture != null)
-                face.transform.Find("Hole/Face").GetComponent<Image>().sprite = toHunter.Picture.sprite = picture;
+                face.transform.Find("Hole/Face").GetComponent<Image>().sprite = toHunter.Picture.sprite = toMirror.Picture.sprite = picture;
         }
 
         // Somebody's face in a frame, a little larger than the frame
@@ -160,6 +168,8 @@ namespace RealmRun
                 s.padding.bottom = Mathf.RoundToInt(Mathf.Max(20, bottom));
                 LayoutRebuilder.MarkLayoutForRebuild((RectTransform)s.transform);
             }
+            foreach (var r in rooms)
+                r.Fit(area.height / k, top, bottom);
             hint.Reset();
             call.Reset();
         }
@@ -214,7 +224,12 @@ namespace RealmRun
             On(end, session.Page == Page.End);
             On(hunter, session.Page == Page.Hunter && !named);
             foreach (var r in rooms)
+            {
+                bool enters = r.Here && !r.Panel.gameObject.activeSelf;
                 On(r.Panel, r.Here);
+                if (enters)
+                    r.Open();
+            }
             shownLives = shownChain = shownStage = -1;
             shownCharge = -1;
             shownKeys = null;

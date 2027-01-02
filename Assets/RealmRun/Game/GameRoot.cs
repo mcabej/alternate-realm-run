@@ -143,6 +143,7 @@ namespace RealmRun
             if (session.Run == null)
             {
                 Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
+                room.Mirrored = session.Room == session.Mirror;
                 room.Draw((int)session.Save.Weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {
