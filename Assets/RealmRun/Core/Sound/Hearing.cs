@@ -37,13 +37,10 @@ namespace RealmRun
             screens = new ScreenSounds(session, Ears);
             var run = new RunSounds(Ears);
             var fight = new FightSounds(Ears);
-            var climb = new Climb(Ears);
             session.Happened += e =>
             {
                 run.Hear(session.Run, e);
                 fight.Hear(session.Run, e);
-                if (Trials.SoundOfAChain.On)
-                    climb.Hear(session.Run, e);
             };
         }
 
