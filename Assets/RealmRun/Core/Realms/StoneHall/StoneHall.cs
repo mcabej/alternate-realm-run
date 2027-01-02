@@ -7,7 +7,7 @@ namespace RealmRun
     public class StoneHall : Realm
     {
         static readonly Kit kit = new Kit(
-            pieces: GentlePieces.All.Concat(MiddlingPieces.All).Concat(HardPieces.All).ToArray(),
+            pieces: GentlePieces.All.Concat(MiddlingPieces.All).Concat(HardPieces.All).Concat(TrapPieces.All).ToArray(),
             garrisons: StoneGarrisons.All,
             king: (x, z, tough, hardy) => new King(x, z, tough, hardy),
             nastiest: 6,
@@ -20,7 +20,8 @@ namespace RealmRun
             around: "loop_hall",
             run: Songs.Run,
             king: Songs.King,
-            last: Songs.Last
+            last: Songs.Last,
+            own: TrapCues.All
         );
 
         static readonly Creature[] cast =
@@ -43,7 +44,7 @@ namespace RealmRun
 
         internal override Scenery Dress(Course course) => new StoneScenery(course);
 
-        public override IReadOnlyList<Part> MadeOf => StoneParts.All;
+        public override IReadOnlyList<Part> MadeOf { get; } = StoneParts.All.Concat(TrapParts.All).ToArray();
 
         public override IReadOnlyList<Creature> Cast => cast;
 

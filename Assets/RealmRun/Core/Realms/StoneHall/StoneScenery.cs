@@ -12,7 +12,11 @@ namespace RealmRun
             new BarrierLook(StoneParts.Barrier),
             new BeamLook(StoneParts.Beam, StoneParts.Post),
             new StoneSawLook(),
-            new StoneSlabLook()
+            new StoneSlabLook(),
+            new BoulderLook(),
+            new WreckingBallLook(),
+            new RamLook(),
+            new SpikesLook()
         );
 
         readonly Paving paving;

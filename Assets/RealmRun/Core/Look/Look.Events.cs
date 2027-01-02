@@ -9,6 +9,9 @@ namespace RealmRun
         // ---------- Things that just happened ----------
         double Off(double by) => (random() - 0.5) * by;
 
+        /// <summary>For what goes on and on: true about so many times a second, and never while everything holds still.</summary>
+        internal bool Often(double aSecond) => random() < tick * aSecond;
+
         internal void Dust(double x, double y, double d, int n, double up = 2, double back = 0, double size = 0.13)
         {
             for (int i = 0; i < n; i++)
@@ -138,6 +141,9 @@ namespace RealmRun
                         shake = 0.2;
                         punch = 0.2;
                     }
+                    break;
+                case EventKind.Trap:
+                    LookOf(s.Realm, scenery ?? s.Realm.Dress(s.Course), e.Item.GetType()).Sprung(this, e);
                     break;
                 case EventKind.Hurt:
                     shake = 0.35;

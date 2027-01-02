@@ -19,6 +19,12 @@ namespace RealmRun
         /// <summary>What you hear of it all the time it is near. Null if nothing.</summary>
         internal virtual Hum Hum => null;
 
+        /// <summary>How many metres down the hall you hear it from.</summary>
+        internal virtual double Heard => D;
+
+        /// <summary>What you hear as it goes off, if it is a trap.</summary>
+        internal virtual void Springs(Ears ears) { }
+
         /// <summary>It hangs on the wall beside the road, so it can only be where there is one.</summary>
         internal virtual bool NeedsWall => false;
 

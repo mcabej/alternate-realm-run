@@ -8,5 +8,6 @@ namespace RealmRun
         Saw,
         Portal,
         Heart,
+        Boulder,
     }
 }

@@ -68,6 +68,26 @@ namespace RealmRun
                 }
             );
 
+        /// <summary>Its lane reaches len metres further than d.</summary>
+        public void Boulder(double d, double x, double len) => Put(d, new Boulder { X = x, Len = len });
+
+        public void Ball(double d) => Put(d, new WreckingBall());
+
+        /// <summary>side: the wall it comes out of, -1 or 1. reach: how far past the middle it comes.</summary>
+        public void Ram(double d, int side, double reach = 0.3) =>
+            Put(d, new Ram { From = side < 0 ? -HalfWidth : -reach, To = side < 0 ? reach : HalfWidth });
+
+        public void Spikes(double d, double a, double b, double len) =>
+            Put(
+                d,
+                new Spikes
+                {
+                    From = a,
+                    To = b,
+                    Len = len,
+                }
+            );
+
         public void Pit(double d, double a, double b, double len) =>
             course.Pits.Add(
                 new Pit
