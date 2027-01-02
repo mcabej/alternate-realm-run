@@ -9,7 +9,7 @@ namespace RealmRun
         public double Parried = 3,
             Perfect = 5;
 
-        /// <summary>Off, and only parrying a whole flurry does anything to it. That breaks it on the spot.</summary>
+        /// <summary>Off, and the single parries of a flurry take nothing off it. Parrying all of them still breaks it.</summary>
         public bool FlurryWears = true;
 
         /// <summary>Scales what a hit takes off it while he winds up, whatever the weapon.</summary>
