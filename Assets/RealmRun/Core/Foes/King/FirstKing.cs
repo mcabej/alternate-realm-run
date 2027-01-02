@@ -9,6 +9,8 @@ namespace RealmRun
     /// </summary>
     public sealed class FirstKing : Boss
     {
+        const double beat = 0.45; // the last stage looks wild, but every blow of it comes one of these beats after the last, or two
+
         static readonly Move[] first =
         {
             new Move((Cut, 0.75), (Cut, 0.46)),
@@ -21,16 +23,16 @@ namespace RealmRun
             new BossStage(
                 "Stage 2: he jumps away",
                 new Move((Slam, 1.05)) { Far = true },
-                new Move((Cut, 0.75), (Cut, 0.46), (High, 0.8)),
-                new Move((Cut, 1.3), (Cut, 0.46), (Slam, 1.05)) { Far = true },
-                new Move((High, 0.8), (Cut, 0.55), (Cut, 0.46))
+                new Move((Cut, 0.75), (Cut, 0.46), (Cut, 0.46)),
+                new Move((Cut, 1.5), (Cut, 0.46), (Slam, 1.05)) { Far = true },
+                new Move((Cut, 0.75), (Cut, 0.46), (High, 0.8))
             ),
             new BossStage(
                 "Last stage: he goes wild",
-                new Move((Low, 0.85)),
-                new Move((Cut, 0.9), (Cut, 0.45), (Cut, 0.45), (Cut, 0.45), (Cut, 0.45)) { Flurry = true },
-                new Move((Cut, 0.75), (Cut, 0.45), (Low, 0.9)),
-                new Move((Cut, 0.75), (Cut, 0.45), (High, 0.9))
+                new Move((Low, 2 * beat)),
+                new Move((Cut, 2 * beat), (Cut, beat), (Cut, beat), (Cut, beat), (Cut, beat)) { Flurry = true },
+                new Move((Cut, 2 * beat), (Cut, beat), (Low, 2 * beat)),
+                new Move((Cut, 2 * beat), (Cut, beat), (High, 2 * beat))
             ),
         };
 
@@ -46,15 +48,12 @@ namespace RealmRun
         internal override Poise Poise { get; } =
             new Poise
             {
-                Parried = 7,
-                Perfect = 10,
+                Parried = 8,
+                Perfect = 12,
                 Pressed = 0.6,
-                AngerPressed = 0.5,
-                AngerLate = 2,
             };
         internal override IReadOnlyList<Move> Ripostes => ripostes;
 
-        // Always the same, so that his blows keep one beat
-        internal override double RestAfter(bool beaten, GateTuning gate, Chance chance) => 0.1;
+        internal override double RestAfter(bool beaten, GateTuning gate, Chance chance) => 0;
     }
 }

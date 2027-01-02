@@ -125,7 +125,7 @@ namespace RealmRun
                 return;
             }
             if (!e.Presses || e.Open <= 0)
-                e.Heat += w.Hit * Anger(e, press);
+                e.Heat += w.Hit;
             e.Rest = 2;
             damage.Wear(e, w.Hit * Share(e, w, press) * (gear.Has(Power.Smash) ? 1.5 : 1));
             if (e.Dead || fight.Combo != null || e.Open > 0 || e.Heat < e.Patience)
@@ -133,11 +133,6 @@ namespace RealmRun
             if (fight.Attack == null || press && fight.Attack.Index == 0)
                 e.StrikeBack(attacks);
         }
-
-        double Anger(Foe e, bool press) =>
-            press ? e.Poise.AngerPressed
-            : fight.Attack != null ? e.Poise.AngerLate
-            : 1;
 
         static double Share(Foe e, WeaponTuning w, bool press) =>
             e.Open > 0
