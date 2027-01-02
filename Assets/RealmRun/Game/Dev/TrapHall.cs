@@ -9,7 +9,7 @@ namespace RealmRun
         public TrapHall()
         {
             var whole = base.Kit;
-            kit = new Kit(TrapPieces.All, whole.Garrisons, whole.King, whole.Nastiest, TrapPieces.All);
+            kit = new Kit(TrapPieces.All, whole.Garrisons, whole.King, whole.Nastiest, TrapPieces.All, firstKing: whole.FirstKing);
         }
 
         public override Kit Kit => kit;
