@@ -27,7 +27,7 @@ namespace RealmRun
                     p =>
                     {
                         p.File(1, 3.2, 0, 0.6);
-                        p.Spikes(8, -H, H, 2);
+                        p.Spikes(8, -H, 1.9, 2);
                         p.File(14, 3.4, 0.6, 1.2, 1.8);
                         p.Spikes(29, -H, 0.4, 5);
                         p.File(26, 3.4, 2.1, 2.1, 2.1, 1.4);
