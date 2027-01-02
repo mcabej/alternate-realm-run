@@ -29,8 +29,8 @@ namespace RealmRun
         {
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new SaveData()), Save);
             Save.Repair();
+            session.Mirror.Anew();
             undying = weak = quiet = OldLight = false;
-            Who = Roles.Hero;
             Rouse();
             lives = 0;
             pace = 1;

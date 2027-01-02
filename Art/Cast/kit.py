@@ -16,13 +16,6 @@ def mask(p,ids=None,grow=4):
     return m
 def ramp(x,stops):
     k=np.array([s[0] for s in stops]); c=np.array([rgb(s[1]) for s in stops]); return np.stack([np.interp(x,k,c[:,i]) for i in range(3)],-1)
-def paint(p,ids,stops,low=4,high=97,soft=1.0,keep=0.0):
-    """Gives pieces of a suit another colour: dark spots take the first colour, bright ones the last. Everything the artist painted stays readable. keep: how much of the old hue stays"""
-    if ids is None or not isinstance(ids,np.ndarray): m=mask(p,ids)
-    else: m=ids
-    plain=m&(p.img[:,:,3]<0.72); L=p.img[:,:,:3]@LUM; a,b=np.percentile(L[plain],[low,high]); x=np.clip((L[plain]-a)/max(b-a,1e-3),0,1)**soft; new=ramp(x,stops); p.img[plain,:3]=new*(1-keep)+p.img[plain,:3]*keep
-    if ids is None or not isinstance(ids,np.ndarray): p.dye(1,ids)
-    return p
 def own(p): p.img=p.img.copy(); return p
 # ---------- The people from VRoid's free samples ----------
 class Vrm:
@@ -176,11 +169,12 @@ def cloth(h,w,stops,hem,folds=5,glow=False,sign=None,band=.035):
     if sign is not None:
         c,r,col,g=sign; m=mark(x-w/2,y-h*c,r*w); a[m,:3]=rgb(col); a[m,3]=.9 if g else .5
     return a
-def beard(f,c,stops):
-    """Grows on a face: along the jaw up to the ears, round the mouth, and bare where the lips are"""
-    s=f.copy(); V=s.V; low=V[np.abs(V[:,0])<.02][:,2].min(); t=(V[:,2]-low)/(c[2]-low); s=s.where(((t<.9)&(V[:,1]<c[1]+.075)).astype(float)); V=s.V; t=(V[:,2]-low)/(c[2]-low); full=1-smooth(.25,.75,t); s.V=V+s.N*(.0035+.010*full[:,None])+np.array([0,-.25,-1])*(.020*(1-smooth(0,.3,t))*(1-smooth(.02,.06,np.abs(V[:,0]))))[:,None]
-    ang=np.arctan2(V[:,0],-(V[:,1]-c[1]-.075)); s.UV=np.stack([.5+ang/3.4,np.clip(t/1.0,0,1)*.9+.05],1); n=512; y,x=np.mgrid[0:n,0:n]; a=np.abs((x/n-.5)*3.4)*.078; q=(y/n-.05)/.9; r=np.random.default_rng(4); st=np.repeat(r.random((1,n//3+1)),3,1)[:,:n]; st2=np.repeat(r.random((1,n//6+1)),6,1)[:,:n]; jag=(st*.6+st2*.4-.5)*.10
-    top=.313+.48*smooth(.030,.082,a)+jag*np.clip(a/.03,.06,1); chin=q<top; mo=(q>.338+jag*.03)&(q<.47-a*2.2+jag*.35)&(a<.036); side=(a>.026)&(a<.040)&(q<.45+jag*.5); m=chin|mo|side; im=np.zeros((n,n,4)); im[:,:,:3]=ramp(np.clip(.35+.5*(st*.5+st2*.5)+.25*(q-.3),0,1),stops); im[:,:,3]=np.where(m,.5,0); s.img=im; s.C[:]=1; s.name='hair'; s.W[:]=0; s.W[:,AT['head']]=1; return s
+def beard(f,c,stops,kind='full'):
+    """Grows on a face: along the jaw up to the ears, round the mouth, and bare where the lips are. kind: all of it, or only on the chin or the lip"""
+    s=f.copy(); V=s.V; low=V[np.abs(V[:,0])<.02][:,2].min(); t=(V[:,2]-low)/(c[2]-low); s=s.where(((t<.9)&(V[:,1]<c[1]+.075)).astype(float)); V=s.V; t=(V[:,2]-low)/(c[2]-low); full=1-smooth(.25,.75,t); full=full*(1-.8*smooth(.008,.026,np.abs(V[:,0]))) if kind=='chin' else full; s.V=V+s.N*(.0035+.010*full[:,None])+np.array([0,-.25,-1])*(.020*(1-smooth(0,.3,t))*(1-smooth(.02,.06,np.abs(V[:,0]))))[:,None]
+    ang=np.arctan2(V[:,0],-(V[:,1]-c[1]-.075)); s.UV=np.stack([.5+ang/3.4,np.clip(t/1.0,0,1)*.9+.05],1); n=512; y,x=np.mgrid[0:n,0:n]; a=np.abs((x/n-.5)*3.4)*.078; q=(y/n-.05)/.9; r=np.random.default_rng(4); st=np.repeat(r.random((1,n//3+1)),3,1)[:,:n]; st2=np.repeat(r.random((1,n//6+1)),6,1)[:,:n]; jag=(np.interp(np.arange(n),np.arange(0,n+9,9),r.random(n//9+2))-.5)[None]*np.ones((n,1))*.07
+    top=np.interp(a,[0,.004,.012,.030,.045,.060,.082,.2],[.425,.445,.450,.405,.415,.55,.79,.79])+jag*np.interp(a,[0,.03,.06],[.25,.4,1]); lips=np.abs(q-.326)<.019*np.sqrt(np.clip(1-(a/.024)**2,0,1))
+    m={'full':(q<top)&~lips,'chin':a<np.interp(q,[0,.12,.22,.30,.315,.316],[.026,.024,.016,.009,.007,0])*(1+jag*2),'lip':np.abs(q-.408+a*1.1)<.040*(.7+.3*smooth(0,.008,a))*np.sqrt(np.clip(1-a/.036,0,1))*(1+jag*3)}[kind]; im=np.zeros((n,n,4)); im[:,:,:3]=ramp(np.clip(.35+.5*(st*.5+st2*.5)+.25*(q-.3),0,1),stops); im[:,:,3]=np.where(m,.5,0); s.img=im; s.C[:]=1; s.name='hair'; s.W[:]=0; s.W[:,AT['head']]=1; return s
 # ---------- Putting somebody together ----------
 def push(p,body,room,only=None):
     """Lifts whatever sank into a body back out of it"""
@@ -192,45 +186,26 @@ def push(p,body,room,only=None):
         if q is None: continue
         o=(Vector(v)-q).dot(n)
         if o<room and d<.08: p.V[i]=np.array(q+n*room)
-def assemble(name,ps,J,size=2048):
-    """One mesh, one picture, one skeleton"""
-    from mathutils import Vector
+SIZES=((256,256),(512,512),(1024,1024),(2048,1024),(2048,2048))
+def pack(name,ps):
+    """Lays the pictures of all these parts out in one, each as big as it deserves (dense), and gives every part its place in it (UV2). It is the smallest of SIZES that takes them about as big as that, since a phone may have to keep every dot of it in memory. whole: also what no point of it lies on"""
     groups={}
     for p in ps: groups.setdefault(id(p.img),[]).append(p)
     boxes=[]
     for g in groups.values():
-        h,w=g[0].img.shape[:2]; U=np.concatenate([p.UV for p in g]); lo=np.maximum(np.floor(U.min(0)*[w,h]-3).astype(int),0); hi=np.minimum(np.ceil(U.max(0)*[w,h]+3).astype(int),[w,h]); s=max(getattr(p,'dense',1) for p in g); boxes.append([g,lo,hi,s])
-    for shrink in np.arange(1,.2,-.04):
-        sized=sorted(((b,max(4,int((b[2][0]-b[1][0])*b[3]*shrink)),max(4,int((b[2][1]-b[1][1])*b[3]*shrink))) for b in boxes),key=lambda q:-q[2]); x=y=row=0; at=[]
+        h,w=g[0].img.shape[:2]; U=np.concatenate([p.UV for p in g]); lo=np.maximum(np.floor(U.min(0)*[w,h]-3).astype(int),0); hi=np.minimum(np.ceil(U.max(0)*[w,h]+3).astype(int),[w,h]); lo,hi=(np.zeros(2,int),np.array([w,h])) if any(getattr(p,'whole',False) for p in g) else (lo,hi); s=max(getattr(p,'dense',1) for p in g); boxes.append([g,lo,hi,s])
+    for (wide,high),shrink in [(s,k) for s in SIZES for k in np.arange(1,.2 if s==SIZES[-1] else .87,-.04)]:
+        sized=sorted(((b,max(4,int((b[2][0]-b[1][0])*b[3]*shrink)),max(4,int((b[2][1]-b[1][1])*b[3]*shrink))) for b in boxes),key=lambda q:-q[2]); x=y=row=0; at=[]; fits=True
         for b,w,h in sized:
-            if x+w>size: x=0; y+=row+4; row=0
-            at.append((x,y)); x+=w+4; row=max(row,h)
-            if w>size: y=size*9
-        if y+row<=size: break
-    atlas=np.zeros((size,size,4),np.float32); atlas[:,:,3]=.5; print('INFO',name,'pictures',[(b[0][0].name,w,h) for b,w,h in sized],'shrunk to',round(shrink,2))
+            if x+w>wide: x=0; y+=row+4; row=0
+            at.append((x,y)); x+=w+4; row=max(row,h); fits&=w<=wide
+        if fits and y+row<=high: break
+    atlas=np.zeros((high,wide,4),np.float32); atlas[:,:,3]=.5; print('INFO',name,'pictures',[(b[0][0].name,w,h) for b,w,h in sized],'in',wide,high,'shrunk to',round(shrink,2))
     for (b,w,h),(X,Y) in zip(sized,at):
         g,lo,hi,_=b; im=g[0].img[lo[1]:hi[1],lo[0]:hi[0]]; H,W=im.shape[:2]; ys=(np.arange(h)+.5)*H/h-.5; xs=(np.arange(w)+.5)*W/w-.5; k=max(1,int(round(H/h)))
         if k>1: im=np.stack([np.stack([im[i::k][:H//k,j::k][:,:W//k] for i in range(k)]).mean(0) for j in range(k)]).mean(0); ys=(np.arange(h)+.5)*im.shape[0]/h-.5; xs=(np.arange(w)+.5)*im.shape[1]/w-.5
         y0=np.clip(np.floor(ys).astype(int),0,im.shape[0]-1); y1=np.minimum(y0+1,im.shape[0]-1); x0=np.clip(np.floor(xs).astype(int),0,im.shape[1]-1); x1=np.minimum(x0+1,im.shape[1]-1); fy=np.clip(ys-y0,0,1)[:,None,None]; fx=np.clip(xs-x0,0,1)[None,:,None]; atlas[Y:Y+h,X:X+w]=(im[y0][:,x0]*(1-fx)+im[y0][:,x1]*fx)*(1-fy)+(im[y1][:,x0]*(1-fx)+im[y1][:,x1]*fx)*fy
-        for p in g: p.UV2=((p.UV*[g[0].img.shape[1],g[0].img.shape[0]]-lo)*[w/W,h/H]+[X,Y])/size
-    n=0; F=[]
-    for p in ps: F.append(p.F+n); n+=len(p.V)
-    V=np.concatenate([p.V for p in ps]); N=np.concatenate([p.N for p in ps]); U=np.concatenate([p.UV2 for p in ps]); C=np.concatenate([p.C for p in ps]); W=np.concatenate([p.W for p in ps]); F=np.concatenate(F); F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]
-    l,r=(W[:,[AT[b+s] for b in('thigh','shin','foot')]].sum(1) for s in 'LR'); F=F[~((l[F].max(1)>.5)&(r[F].max(1)>.5)&(V[F][:,:,2].max(1)<.68))] # nothing may hold on to both knees
-    me=bpy.data.meshes.new(name); me.from_pydata(V.tolist(),[],F.tolist()); me.uv_layers.new(name='UVMap').data.foreach_set('uv',U[F].astype(np.float32).ravel()); c=me.color_attributes.new('Color','BYTE_COLOR','CORNER'); c.data.foreach_set('color_srgb',np.concatenate([np.clip(C,0,1),np.ones((len(C),1))],1)[F].astype(np.float32).ravel()); me.shade_smooth(); me.normals_split_custom_set_from_vertices(N.tolist())
-    im=bpy.data.images.new(name,size,size,alpha=True); im.alpha_mode='CHANNEL_PACKED'; im.pixels.foreach_set(atlas.ravel()); im.update()
-    sc=bpy.context.scene; rig=bpy.data.objects.new('Rig',bpy.data.armatures.new('Rig')); o=bpy.data.objects.new('Skin',me); sc.collection.objects.link(rig); sc.collection.objects.link(o); o.parent=rig; o.modifiers.new('a','ARMATURE').object=rig
-    bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='EDIT'); UP={'spine':'hips','chest':'spine','neck':'chest','head':'neck'}; used=[b for b in BONES+['gripL','gripR','hiltL','hiltR','tipL','tipR'] if b in J and (b in CORE or b[:-1] in('grip','hilt','tip') or W[:,AT[b]].any() or any(W[:,AT[b[:-1]+str(i)]].any() for i in range(3)))]
-    for b in used: e=rig.data.edit_bones.new(b); e.head=Vector(J[b]); e.tail=e.head+Vector((0,0,.08))
-    for b in used:
-        s=b[-1]; up=UP.get(b) or {'clav':'chest','arm':'clav'+s,'fore':'arm'+s,'hand':'fore'+s,'grip':'hand'+s,'hilt':'hand'+s,'tip':'hand'+s,'thigh':'hips','shin':'thigh'+s,'foot':'shin'+s}.get(b[:-1])
-        if b[:4] in('tail','gown'): up='hips' if s=='0' else b[:-1]+str(int(s)-1)
-        if b[:4] in('hair','cape','scar'): up=('head' if b[:4]=='hair' else 'chest') if s=='0' else b[:-1]+str(int(s)-1)
-        if up: rig.data.edit_bones[b].parent=rig.data.edit_bones[up]
-    bpy.ops.object.mode_set(mode='OBJECT')
-    top=np.argsort(-W,1)[:,:4]; 
-    for b in used:
-        if b[:-1] in('grip','hilt','tip'): continue
-        g=o.vertex_groups.new(name=b); w=np.where((top==AT[b]).any(1),W[:,AT[b]],0)
-        for i in np.where(w>.004)[0]: g.add([int(i)],float(w[i]),'REPLACE')
-    print('INFO',name,'faces',len(F),'points',len(V),'tall',V[:,2].max().round(2)); return rig,o,im
+        for p in g:
+            p.UV2=((p.UV*[g[0].img.shape[1],g[0].img.shape[0]]-lo)*[w/W,h/H]+[X,Y])/[wide,high]
+            if p.X is not None: p.X[:,5]*=g[0].img.shape[0]*h/H/high
+    return atlas

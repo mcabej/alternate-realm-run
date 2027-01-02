@@ -51,6 +51,11 @@ namespace RealmRun
         public List<string> clothes = new List<string>(),
             worn = new List<string>(); // what hangs in the wardrobe, and what he has on. Looks only: nothing here may change a fight
 
+        public Looks looks = new Looks();
+
+        /// <summary>How you look.</summary>
+        public Looks Looks => looks.Untouched ? Starts.Hunter.Looks : looks;
+
         // The base
         public List<Recruit> recruits = new List<Recruit>();
 
@@ -174,6 +179,8 @@ namespace RealmRun
                 strength = vitality = senses = 0;
             Gate = Open(Gate) ? Gate : 0;
             Weapon = Owns(Weapon) ? Weapon : Weapon.Sword;
+            looks = looks ?? new Looks();
+            looks.Repair();
             if (recruits == null)
                 recruits = new List<Recruit>();
             recruits.RemoveAll(r => r == null || string.IsNullOrEmpty(r.who));

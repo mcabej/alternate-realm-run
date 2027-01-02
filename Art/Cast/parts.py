@@ -5,11 +5,12 @@ TAILS=[f'tail{k}{i}' for k in ('F','B','L','R','FL','FR','SL','SR','BL','BR') fo
 HAIR=[f'{k}{i}' for k in ('hairB','hairL','hairR','capeL','capeB','capeR','scarfL','scarfR') for i in range(3)]
 BONES=CORE+TAILS+HAIR; AT={b:i for i,b in enumerate(BONES)}
 class Part:
-    """A piece of somebody: points, normals, where they are in a picture, a colour to multiply it by, which bones they follow, faces, and the piece of the original each face was in"""
-    def __init__(s,V,N,UV,C,W,F,I,img,name): s.V,s.N,s.UV,s.C,s.W,s.F,s.I,s.img,s.name=V,N,UV,C,W,F,I,img,name
-    def copy(s): return Part(s.V.copy(),s.N.copy(),s.UV.copy(),s.C.copy(),s.W.copy(),s.F.copy(),s.I.copy(),s.img,s.name)
+    """A piece of somebody: points, normals, where they are in a picture, a colour to multiply it by, which bones they follow, faces, and the piece of the original each face was in.
+    X: which dye every point takes (stamp in pieces.py). keys: how far each point goes in every other shape it can take"""
+    def __init__(s,V,N,UV,C,W,F,I,img,name,X=None,keys={}): s.V,s.N,s.UV,s.C,s.W,s.F,s.I,s.img,s.name,s.X,s.keys=V,N,UV,C,W,F,I,img,name,X,dict(keys)
+    def copy(s): return Part(s.V.copy(),s.N.copy(),s.UV.copy(),s.C.copy(),s.W.copy(),s.F.copy(),s.I.copy(),s.img,s.name,None if s.X is None else s.X.copy(),s.keys)
     def faces(s,keep):
-        F=s.F[keep]; used=np.unique(F); back=np.full(len(s.V),-1); back[used]=np.arange(len(used)); return Part(s.V[used],s.N[used],s.UV[used],s.C[used],s.W[used],back[F],s.I[keep],s.img,s.name)
+        F=s.F[keep]; used=np.unique(F); back=np.full(len(s.V),-1); back[used]=np.arange(len(used)); return Part(s.V[used],s.N[used],s.UV[used],s.C[used],s.W[used],back[F],s.I[keep],s.img,s.name,None if s.X is None else s.X[used],{k:d[used] for k,d in s.keys.items()})
     def islands(s,ids,drop=False): return s.faces(np.isin(s.I,list(ids))!=drop)
     def on(s,*bones): return s.W[:,[AT[b] for b in bones]].sum(1)   # how much each point follows these bones
     def where(s,points): return s.faces(points[s.F].mean(1)>0.5)
@@ -46,7 +47,7 @@ def read(o,img,name,bone,faces=None,turn=False,key=None):
 def joints(rig): return {b.name:np.array(b.head_local) for b in rig.data.bones}
 def game(role):
     with bpy.data.libraries.load(os.path.abspath(f'Art/{role}.blend')) as (a,b): b.objects=a.objects
-    rig=[o for o in b.objects if o.type=='ARMATURE'][0]; skin=[o for o in b.objects if o.type=='MESH'][0]; im=bpy.data.images.load(os.path.abspath(f'Assets/RealmRun/Resources/Textures/{role}.png')); im.alpha_mode='CHANNEL_PACKED'
+    rig=[o for o in b.objects if o.type=='ARMATURE'][0]; skin=[o for o in b.objects if o.type=='MESH'][0]; im=bpy.data.images.load(os.path.abspath('Art/Hero.png' if role=='Hero' else f'Assets/RealmRun/Resources/Textures/{role}.png')); im.alpha_mode='CHANNEL_PACKED'
     return read(skin,pixels(im),role,lambda n:n if n in AT else None), joints(rig)
 # ---------- Fitting a piece made for one skeleton onto another ----------
 NEXT={'hips':'spine','spine':'chest','chest':'neck','neck':'head','armL':'foreL','foreL':'handL','handL':'gripL','thighL':'shinL','shinL':'footL','armR':'foreR','foreR':'handR','handR':'gripR','thighR':'shinR','shinR':'footR'}
