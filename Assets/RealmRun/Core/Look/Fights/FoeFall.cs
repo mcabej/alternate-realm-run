@@ -8,27 +8,31 @@ namespace RealmRun
     {
         readonly Foe foe;
         readonly Fighter stance;
-        readonly double x,
-            face;
+        readonly Downfall fall;
+        readonly double face;
         readonly int cue;
         readonly Drop drop;
-        double d,
+        double x,
+            d,
+            aside,
             drift,
             down, // seconds since he was beaten
             falling; // how many of those he was in the air
         bool thudded;
 
         /// <summary>stance: what he was in the middle of. x, d: where he stood, across the hall and down it.</summary>
-        public FoeFall(Foe foe, Fighter stance, double x, double d)
+        public FoeFall(Foe foe, Fighter stance, Downfall fall, double aside, double x, double d)
         {
             this.foe = foe;
             this.stance = stance;
+            this.fall = fall;
+            this.aside = aside;
             this.x = x;
             this.d = d;
             face = stance.Face;
             cue = stance.Moves.Cue;
-            drift = foe.Body.Downfall.Drift;
-            drop = new Drop(foe.Y);
+            drift = fall.Drift;
+            drop = new Drop(foe.Y, foe.Flies > 0 ? 0 : fall.Up); // one that flies only drops
         }
 
         /// <summary>He has crumbled away.</summary>
@@ -38,11 +42,12 @@ namespace RealmRun
         {
             if (Over)
                 return;
-            var fall = foe.Body.Downfall;
             double k = foe.Size,
                 dt = cast.Time.Tick;
             down += dt;
+            x = Edges.Within(x + aside * dt);
             d += drift * dt;
+            aside *= Math.Exp(-5 * dt);
             drift *= Math.Exp(-5 * dt);
             drop.Step(new[] { course.FloorAt(x, d) }, dt);
             if (!drop.Over)

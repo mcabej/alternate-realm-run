@@ -239,13 +239,13 @@ namespace RealmRun
             Moves.Act == Act.Clash && !rang || Moves.Act == Act.Strike && b.Next.Go > 0.12 || Moves.Act == Act.Follow && Moves.At < 3;
 
         /// <summary>He is beaten, and from here on he only falls, out of whatever he was doing. d: where the rules have him down the hall.</summary>
-        public void GoDown(Foe e, double d)
+        public void GoDown(Foe e, Downfall fall, double aside, double d)
         {
             if (Fall != null)
                 return;
             if (Moves.Act != Act.None)
                 Moves.Start(Act.None);
-            Fall = new FoeFall(e, this, e.X, d + shove - step);
+            Fall = new FoeFall(e, this, fall, aside, e.X, d + shove - step);
         }
     }
 }

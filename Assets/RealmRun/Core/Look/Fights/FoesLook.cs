@@ -13,6 +13,7 @@ namespace RealmRun
         readonly CameraWork camera;
         readonly Clash clash;
         readonly HeroLook hero;
+        readonly Hits hits;
         readonly FoeMarks marks;
         readonly Dictionary<Foe, Fighter> stances = new Dictionary<Foe, Fighter>();
 
@@ -20,7 +21,7 @@ namespace RealmRun
         bool returned;
         Foe blocker;
 
-        public FoesLook(Pen pen, Cast cast, Debris debris, CameraWork camera, Clash clash, HeroLook hero)
+        public FoesLook(Pen pen, Cast cast, Debris debris, CameraWork camera, Clash clash, HeroLook hero, Hits hits)
         {
             this.pen = pen;
             this.cast = cast;
@@ -28,6 +29,7 @@ namespace RealmRun
             this.camera = camera;
             this.clash = clash;
             this.hero = hero;
+            this.hits = hits;
             marks = new FoeMarks(pen);
         }
 
@@ -38,14 +40,6 @@ namespace RealmRun
             double d = s.You.D + e.Z;
             switch (e.Kind)
             {
-                case EventKind.Hit:
-                    debris.Chips(e.Flag ? 7 : 2, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Plate, e.Flag ? 5 : 3);
-                    if (e.Pressed)
-                        debris.Chips(4, e.X, e.Y, d, Palette.White, 4);
-                    break;
-                case EventKind.Slash:
-                    debris.Chips(e.Flag ? 9 : 5, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Man, 5);
-                    break;
                 case EventKind.Parry: // a clash makes the sparks once the blades have met, but a wave that goes back at him never meets his
                     returned = e.Far;
                     if (returned)
@@ -57,26 +51,8 @@ namespace RealmRun
                     if (floor > Course.Bottomless)
                         debris.Dust(e.X, floor, d, 8, 3, s.You.Speed * 0.7);
                     break;
-                case EventKind.Stage:
-                    var q = e.Foe;
-                    if (q == null)
-                        break;
-                    debris.Dust(q.X, 0, s.You.D + q.Z, 30, 5, -3, 0.2);
-                    debris.Chips(18, q.X, q.Y, s.You.D + q.Z, Palette.Red, 9, 0.2);
-                    break;
                 case EventKind.Swing:
                     e.Blow.Look.Land(debris, camera, e.X, s.You.D, e.Flag);
-                    break;
-                case EventKind.Break:
-                    debris.Chips(16, e.X, e.Y, d, Palette.Gold, 7);
-                    break;
-                case EventKind.Combo:
-                    if (e.Combo != null)
-                        debris.Chips(10, e.X, e.Y, d, e.Flag ? Palette.Gold : Palette.Man, 7, 0.22);
-                    break;
-                case EventKind.Kill:
-                    bool big = e.Foe.Body.Downfall.Heavy;
-                    debris.Chips(big ? 16 : 5, e.X, e.Y, d, Palette.Man, big ? 8 : 5, big ? 0.22 : 0.14);
                     break;
             }
         }
@@ -149,7 +125,8 @@ namespace RealmRun
             o.Shake(bout, time, s.Moment.SwingSide, clash.Clean);
             if (e.Dead && !o.Locked)
             {
-                o.GoDown(e, d + e.Z);
+                var (fall, aside) = hits.Now.Fells(e);
+                o.GoDown(e, fall, aside, d + e.Z);
                 return;
             }
             o.Pass(bout, time, lead);

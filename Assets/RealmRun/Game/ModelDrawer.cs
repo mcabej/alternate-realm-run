@@ -140,6 +140,8 @@ namespace RealmRun
                     p.Mores.Add(new Vector4(glow, 0, 0));
                 }
             }
+            foreach (var lamp in pen.Lamps)
+                Night.Lamp(ToUnity.Point(lamp.At), (float)lamp.Reach, ToUnity.Color(lamp.Color), (float)lamp.Strength);
             Night.Shine();
             var eye = camera.transform;
             Graphics.RenderMesh(

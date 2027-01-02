@@ -17,6 +17,9 @@ namespace RealmRun
 
         internal static bool AtSide(double x) => Math.Abs(x) > HalfWidth - 0.01;
 
+        /// <summary>No further out than somebody can lie.</summary>
+        internal static double Within(double x) => Maths.Clamp(x, -Room + 0.3, Room - 0.3);
+
         internal static double ToSide(double x) => AtSide(x) ? Math.Sign(x) * Room : x;
 
         internal static void Sides(double from, double to, out double w, out double x)

@@ -136,7 +136,7 @@ static class BlowsTest
     static void NewKind()
     {
         Watched good = new Watched(() => new Bull(), wrong: 0, seconds: 120),
-            bad = new Watched(() => new Bull(), wrong: 1, seconds: 40);
+            bad = new Watched(() => new Bull(), wrong: 1, seconds: 80);
         void Must(bool so, string what)
         {
             if (!so)

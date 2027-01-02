@@ -55,7 +55,7 @@ static class Flock
             foreach (var e in happened.Where(e => e.Kind == EventKind.Hit))
             {
                 findings.Saw("flyer hit");
-                if (models.Where(m => m.Part == Parts.Gem).All(m => m.Place.Apply(0, 0, 0).Y < 1.2 + 1))
+                if (Aloft.Sparks(models).All(p => p.Y < 1.2 + 1))
                     findings.Wrong("sparks fly below the flyer you hit");
             }
             var attack = run.Fight?.Attack;

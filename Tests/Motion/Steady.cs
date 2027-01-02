@@ -12,7 +12,7 @@ sealed class Steady
         sinks = 0.01, // and as he is beaten, and how far off the floor his paws may be then
         runs = 13.1, // metres a second he goes in an attack from afar, as the rules have it
         steps = 18, // and as he is drawn, which is a step into the blow on top of that
-        slides = 2, // and once he is beaten
+        slides = 2, // and once he is beaten, if the blow does not throw him
         top = 0.95, // how much of the height of a leap he still has as he comes down out of his hang
         rest = 0.03, // seconds of his clip that may be left when his blow lands
         turns = 0.1, // seconds he needs to get into a blow, if he could not start it in time
@@ -176,7 +176,7 @@ sealed class Steady
     // Up close nothing holds him to a speed
     void Move(Figure f)
     {
-        double fastest = f.Beaten ? slides
+        double fastest = f.Beaten ? Math.Max(slides, Maths.Hypot(king.Body.Flung.Drift, king.Body.Flung.Aside))
             : attacked ? steps
             : double.MaxValue,
             far = Maths.Hypot(f.Body.M03 - x, f.Body.M23 - z);

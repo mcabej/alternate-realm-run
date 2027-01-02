@@ -27,6 +27,7 @@ namespace RealmRun
         readonly Cast cast = new Cast();
         readonly CameraWork camera;
         readonly Debris debris;
+        readonly Hits hits;
         readonly Clash clash;
         readonly HeroLook hero;
         readonly DuelLook duels;
@@ -41,11 +42,12 @@ namespace RealmRun
             var luck = new Luck(random ?? new Random().NextDouble);
             camera = new CameraWork(luck);
             debris = new Debris(luck);
-            clash = new Clash(Pen, luck, debris, camera);
-            hero = new HeroLook(Pen, cast, debris, camera, clash);
+            hits = new Hits(Pen, luck, debris, camera);
+            clash = new Clash(hits);
+            hero = new HeroLook(Pen, cast, debris, camera, clash, hits);
             duels = new DuelLook(Pen, cast, luck, debris, clash);
-            fallen = new FallenMobs(cast, debris);
-            foes = new FoesLook(Pen, cast, debris, camera, clash, hero);
+            fallen = new FallenMobs(cast, debris, hits);
+            foes = new FoesLook(Pen, cast, debris, camera, clash, hero, hits);
             everywhere = new ItemLooks(new ArenaLook(foes), new PowerGateLook());
         }
 
@@ -63,13 +65,16 @@ namespace RealmRun
         /// <summary>How often a foot of yours came down on the run. Even: the left one.</summary>
         public int Steps => hero.Steps;
 
+        /// <summary>The side the last one that hurt you came from: -1 left, 1 right, 0 from ahead. Nothing: there is no saying.</summary>
+        public double? HurtFrom => hits.Now.HurtFrom;
+
         /// <summary>Another run begins.</summary>
         public void Clear()
         {
             cast.Forget();
             camera.Clear();
             debris.Clear();
-            clash.Clear();
+            hits.Clear();
             hero.Clear();
             fallen.Clear();
             foes.Clear();
@@ -80,8 +85,8 @@ namespace RealmRun
         public void Seen(Run s, GameEvent e)
         {
             clash.Seen(e);
-            camera.Seen(e);
             hero.Seen(s, e);
+            hits.Now.Seen(s, e, hero.Way);
             fallen.Seen(s, e);
             foes.Seen(s, e);
             if (e.Kind == EventKind.Trap)
@@ -99,7 +104,7 @@ namespace RealmRun
             Around(s).Draw(Pen, s.You.D - behind, s.You.D + ViewDistance, s.Time);
             DrawItems(s);
             foes.Draw(s);
-            clash.Draw(time);
+            hits.Now.Draw(s, time);
             hero.Draw(s);
             fallen.Draw(s);
             debris.Draw(Pen, s.Realm, time.Tick);

@@ -17,12 +17,22 @@ namespace RealmRun
     sealed class Impact
     {
         const double Flash = 0.35; // seconds
+        bool heavy; // Trials.HeavyHits
         double slow,
+            slowed = 0.25, // how fast time goes in it
             red,
             breath;
 
         /// <summary>1 just after a hit, fading to 0.</summary>
         public double RedFlash { get; private set; }
+
+        /// <summary>Another run begins.</summary>
+        public void Begin()
+        {
+            heavy = Trials.HeavyHits.On;
+            slow = 0;
+            slowed = 0.25;
+        }
 
         /// <summary>Takes in everything that has just happened in this run. Gives back what to feel of it, or nothing.</summary>
         public Feel? Land(Run run)
@@ -33,6 +43,8 @@ namespace RealmRun
                 if (felt == null || f > felt.Value)
                     felt = f;
             }
+            if (heavy)
+                Weigh(run);
             foreach (var e in run.Moment.Events)
                 switch (e.Kind)
                 {
@@ -54,9 +66,10 @@ namespace RealmRun
                         break;
                     case EventKind.Kill when e.Foe == run.Fight?.Boss:
                         Want(Feel.Boss);
-                        slow = 0.9;
+                        if (!heavy)
+                            slow = 0.9;
                         break;
-                    case EventKind.Kill when run.Fight != null && run.Fight.Done != 0:
+                    case EventKind.Kill when !heavy && run.Fight != null && run.Fight.Done != 0:
                         slow = 0.4;
                         break;
                     case EventKind.Lose:
@@ -69,15 +82,26 @@ namespace RealmRun
             return felt;
         }
 
-        /// <summary>How fast time should go for this next frame of a run.</summary>
-        public double PaceOf(double dt)
+        void Weigh(Run run)
         {
-            double pace = slow > 0 ? 0.25 : 1;
+            Weights.Hold(run);
+            foreach (var e in run.Moment.Events)
+                if (Weights.Of(run, e) is Weight { Slow: > 0 } weight)
+                {
+                    slow = weight.Slow;
+                    slowed = weight.Pace;
+                }
+        }
+
+        /// <summary>How fast time should go for this next frame of a run.</summary>
+        public double PaceOf(Run run, double dt)
+        {
+            if (heavy && run.Moment.Freeze > 0) // first everything stops, and then it goes on slowly
+                return 1;
+            double pace = slow > 0 ? slowed : 1;
             slow -= dt;
             return pace;
         }
-
-        public void StopSlowMotion() => slow = 0;
 
         /// <summary>Time passes after the end of a run. True at the moment you have taken it in.</summary>
         public bool SinksIn(double dt) => breath > 0 && (breath -= dt) <= 0;

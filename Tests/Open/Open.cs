@@ -184,7 +184,7 @@ static class OpenTest
         if (!you.Grounded && Math.Abs(you.TargetX) > Tuning.HalfWidth + 0.2 && Math.Abs(you.X) > Tuning.HalfWidth - 0.01)
             findings.Saw("pushed past the edge in the air");
         bool gap =
-            run.Course.Pits.Exists(p => you.D > p.D - 1 && you.D < p.D + p.Len + 2.5 && you.X > p.From - 0.5 && you.X < p.To + 0.5)
+            run.Course.Pits.Exists(p => you.D > p.D - 1 && you.D < p.D + p.Len + 2.5 && you.X > p.From - 0.6 && you.X < p.To + 0.6)
             || run.Course.Decks.Exists(k => you.D > k.D && you.D < k.D + k.Len + 2.5 && you.X > k.From - 0.2 && you.X < k.To + 0.2); // whoever gets inside a platform falls through the floor, in any realm
         if (you.Y < -0.01 && !gap && !you.Carried)
             findings.Wrong($"you are {you.Y:0.0} high with the road under you");

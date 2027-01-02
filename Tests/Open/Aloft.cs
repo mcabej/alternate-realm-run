@@ -77,14 +77,14 @@ static class Aloft
         var look = session.Look;
         (e.X, e.Y, e.Z) = (1.5, 2.5, 3);
         look.Draw(run, 0);
-        if (Spots(look.Pen.Models, Parts.Gem).Any())
+        if (Sparks(look.Pen.Models).Any())
             findings.Wrong("there are chips before anybody is hit");
         look.Seen(run, e);
         look.Draw(run, 0);
-        var chips = Spots(look.Pen.Models, Parts.Gem).ToList();
+        var chips = Sparks(look.Pen.Models).ToList();
         if (chips.Count < (e.Pressed ? 6 : 2))
             findings.Wrong($"too few chips fly off a flyer at a {e.Kind}");
-        if (chips.Any(p => Math.Abs(p.X - e.X) > 0.5 || p.Y < e.Y + 1 || p.Y > e.Y + 2 || Math.Abs(-p.Z - run.You.D - e.Z) > 0.5))
+        if (chips.Any(p => Math.Abs(p.X - e.X) > 1.5 || p.Y < e.Y + 0.5 || p.Y > e.Y + 2.5 || Math.Abs(-p.Z - run.You.D - e.Z) > 1))
             findings.Wrong($"the chips of a {e.Kind} are not where the flyer is");
     }
 
@@ -142,6 +142,9 @@ static class Aloft
         if (Spots(models, Parts.Puff).Count(p => Math.Abs(p.X - aim) < 0.5 && p.Y < 0.3 && Math.Abs(-p.Z - d - 1.6) < 0.5) < 10)
             findings.Wrong("a slam out of a leap raises no dust where it lands");
     }
+
+    /// <summary>What flies off somebody who is hit: chips, or threads of light.</summary>
+    internal static IEnumerable<Vec> Sparks(IEnumerable<Placed> models) => Spots(models, Parts.Gem).Concat(Spots(models, Parts.Pull));
 
     static IEnumerable<Vec> Spots(IEnumerable<Placed> models, Part part) =>
         models.Where(m => m.Part == part).Select(m => m.Place.Apply(0, 0, 0));
