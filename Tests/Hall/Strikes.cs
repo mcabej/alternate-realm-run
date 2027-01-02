@@ -37,6 +37,7 @@ sealed class Strikes
             FireJets jets => jets.Out == 1,
             Darts darts => darts.Flying,
             Portcullis gate => gate.Shut && gate.Up == 0,
+            WeakFloor floor => floor.Falling >= 0,
             _ => false,
         };
 
@@ -52,6 +53,7 @@ sealed class Strikes
             ),
             Darts darts => Most(Drawn(look, TrapParts.Dart, darts.D + darts.Len / 2, 1.5), m => 0),
             Portcullis gate => Most(Drawn(look, TrapParts.Portcullis, gate.D, 0.1), m => -m.Place.M13),
+            WeakFloor floor => Most(Drawn(look, TrapParts.WeakSlab, floor.D + floor.Len / 2, floor.Len / 2), m => 0),
             _ => null,
         };
 

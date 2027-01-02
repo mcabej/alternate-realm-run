@@ -23,9 +23,22 @@ namespace RealmRun
             double high = jets.Shows(Peeps, 1);
             if (high <= 0.01)
                 return;
-            // three sheets one behind the other, so it is deep as you come past
+            // three sheets one behind the other, so it is deep as you come past. Each is half a metre wider than the row, which Light.shader knows
             for (int k = 1; k >= -1; k--)
-                pen.Put(Parts.Jet, x, Tall / 2, -(jets.D + k * 0.35), w + 0.5, Tall, 1, 0, 0, 0, Fire, high * (k == 0 ? 1 : 0.88));
+                pen.Put(
+                    k == 0 ? Parts.Jet : Parts.JetEdge,
+                    x,
+                    Tall / 2,
+                    -(jets.D + k * 0.35),
+                    w + 0.5,
+                    Tall,
+                    1,
+                    0,
+                    0,
+                    0,
+                    Fire,
+                    high * (k == 0 ? 1 : 0.88)
+                );
         }
 
         protected override void Stir(Cast cast, Debris debris, CameraWork camera, Run s, FireJets jets)
