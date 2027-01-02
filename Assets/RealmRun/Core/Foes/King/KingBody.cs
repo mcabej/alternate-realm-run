@@ -24,6 +24,22 @@ namespace RealmRun
                 Heavy = true,
             };
 
+        // You only ever get him on his knees, and from there he goes straight over on his back
+        public override Downfall Flung { get; } =
+            new Downfall
+            {
+                Clip = Clips.Fall,
+                From = 0.12,
+                Ease = 0.14,
+                Drift = 7,
+                Up = 2.4,
+                Aside = 2,
+                Lands = 0.3,
+                Stays = 1.9,
+                Fades = 1.3,
+                Heavy = true,
+            };
+
         protected override void Broken(Person f, double since) => f.Loop(Clips.Kneel, since, 0.3);
 
         public override Swing SwingOf(BlowKind blow, int nth, bool far) =>

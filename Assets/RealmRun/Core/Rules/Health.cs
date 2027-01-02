@@ -56,6 +56,9 @@ namespace RealmRun
             return true;
         }
 
+        /// <summary>What you are up against on the run right now, so whatever hurts you is its doing.</summary>
+        internal Item Facing { private get; set; }
+
         /// <summary>No more lives than you can have now.</summary>
         internal void Limit() => Lives = Math.Min(Lives, Max);
 
@@ -75,7 +78,14 @@ namespace RealmRun
             Safe = gate.Mercy;
             slowed = 1;
             moment.Freeze = 0.09;
-            moment.Add(new GameEvent { Kind = EventKind.Hurt, Why = why });
+            moment.Add(
+                new GameEvent
+                {
+                    Kind = EventKind.Hurt,
+                    Why = why,
+                    Item = Facing,
+                }
+            );
             if (Lives > 0)
                 return;
             Dead = true;

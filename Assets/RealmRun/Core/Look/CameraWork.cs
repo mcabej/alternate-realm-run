@@ -22,12 +22,18 @@ namespace RealmRun
 
         public CameraWork(Luck luck) => this.luck = luck;
 
+        public Knock Knock { get; } = new Knock();
+
         public Shot Shot => shot;
 
         /// <summary>How wide the screen is for its height.</summary>
         public double Aspect { get; set; } = 0.5;
 
-        public void Clear() => shake = punch = lift = near = orbit = look = tilt = aside = away = 0;
+        public void Clear()
+        {
+            shake = punch = lift = near = orbit = look = tilt = aside = away = 0;
+            Knock.Clear();
+        }
 
         /// <summary>It shakes for at least this long.</summary>
         public void Shake(double seconds) => shake = Math.Max(shake, seconds);
@@ -117,9 +123,9 @@ namespace RealmRun
             dipped = Ease(dipped, hero.Dip + (s.You.SlideLeft > 0 && s.Mode == Mode.Run ? 0.55 : 0), 16, dt);
             tilt = Ease(tilt, Clamp(hero.Drift * -0.0045, -0.06, 0.06), 9, dt);
             shot.Position.Y -= dipped;
-            shot.Fov += dipped * 5;
-            double cos = Math.Cos(tilt),
-                sin = Math.Sin(tilt);
+            shot.Fov += dipped * 5 - Knock.Zoom;
+            double cos = Math.Cos(tilt + Knock.Roll),
+                sin = Math.Sin(tilt + Knock.Roll);
             var right = shot.Right;
             shot.Right = right * cos + shot.Up * sin;
             shot.Up = shot.Up * cos - right * sin;
@@ -178,6 +184,8 @@ namespace RealmRun
             away = Ease(away, back, 6, dt);
             shot.Position += shot.Right * aside;
             shot.Position += shot.Back * away;
+            shot.Position += shot.Right * Knock.Side;
+            shot.Position += shot.Up * Knock.Up;
             FitHero(s, hero);
             shot.Position += shot.Right * Squeeze(out _); // this one is exact: you are never cut off, even mid-move
         }

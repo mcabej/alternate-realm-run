@@ -46,6 +46,8 @@ namespace RealmRun
 
         internal override bool NeedsWall => true;
 
+        internal override double Strikes(double x) => Side * Tuning.HalfWidth;
+
         internal override void Mirror() => Side = -Side;
 
         internal override void Meet(Run run, double away, double gap, double dt)

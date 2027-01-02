@@ -11,6 +11,7 @@ namespace RealmRun
         {
             public Figure Was;
             public Vec From; // where he stood
+            public bool Walled; // the walls stop him
             public bool Flew; // he comes down first, and crumbles where he lands
             public Drop Drop;
             public double X,
@@ -24,30 +25,29 @@ namespace RealmRun
 
         readonly Cast cast;
         readonly Debris debris;
+        readonly Hits hits;
         readonly List<Fallen> fallen = new List<Fallen>();
 
-        public FallenMobs(Cast cast, Debris debris)
+        public FallenMobs(Cast cast, Debris debris, Hits hits)
         {
             this.cast = cast;
             this.debris = debris;
+            this.hits = hits;
         }
 
         public void Clear() => fallen.Clear();
 
         public void Seen(Run s, GameEvent e)
         {
-            if (e.Kind != EventKind.Cut)
-                return;
-            Fell(e.Mob, (e.X - s.You.X) * 1.6 + (e.X < s.You.X ? -1.2 : 1.2), 4.5, s.You.Speed * 0.75, 0.75);
-            if (e.Flag) // sparks, if you caught him mid-swing
-                debris.Chips(6, e.X, e.Y, s.You.D + (e.Z - s.You.D), Palette.White, 6, 0.18);
+            if (hits.Now.Downs(s, e) is Mob mob)
+                Fell(mob, hits.Now.Tosses(s, e), 0.75);
         }
 
-        // He goes down from however he was seen a moment ago. vx, vy, vd: which way he is thrown, and one that flies only drops
-        void Fell(Mob who, double vx, double vy, double vd, double time)
+        // He goes down from however he was seen a moment ago. One that flies only drops
+        void Fell(Mob who, Throw thrown, double time)
         {
             var was = cast.Figures.Find(f => f.Who == who);
-            if (was == null)
+            if (was == null || fallen.Exists(f => f.Was.Who == who)) // nobody falls twice
                 return;
             var from = was.Body.Apply(0, 0, 0);
             bool flew = who.Flies > 0;
@@ -56,10 +56,11 @@ namespace RealmRun
                 {
                     Was = Lying(was),
                     From = from,
+                    Walled = thrown.Walled,
                     Flew = flew,
-                    Drop = new Drop(from.Y, flew ? 0 : vy),
-                    Vx = vx,
-                    Vd = vd,
+                    Drop = new Drop(from.Y, flew ? 0 : thrown.Up),
+                    Vx = thrown.Across,
+                    Vd = thrown.Along,
                     T = time,
                     All = time,
                 }
@@ -88,6 +89,11 @@ namespace RealmRun
                 double x = f.X,
                     d = f.D;
                 f.X += f.Vx * dt;
+                if (f.Walled && f.X * f.Vx > 0 && Edges.Within(f.From.X + f.X) != f.From.X + f.X)
+                {
+                    f.X = x;
+                    f.Vx = 0;
+                }
                 f.D += f.Vd * dt;
                 bool fell = !f.Drop.Over;
                 f.Drop.Step(Passed(s, f, x, d), dt);

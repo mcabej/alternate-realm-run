@@ -32,6 +32,8 @@ namespace RealmRun
 
         internal override bool NeedsWall => true;
 
+        internal override double Strikes(double x) => Side * Tuning.HalfWidth;
+
         internal override void Meet(Run run, double away, double gap, double dt)
         {
             if (trigger.Pass(away / Math.Max(8, run.You.Speed), dt))

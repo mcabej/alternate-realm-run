@@ -38,6 +38,9 @@ namespace RealmRun
             parry = -1;
         }
 
+        /// <summary>Whatever they were at, it is over.</summary>
+        public void Drop() => cut = parry = -1;
+
         /// <summary>Steel on steel. caught: it was your cut that was stopped.</summary>
         public void Meet(bool clean, bool caught)
         {

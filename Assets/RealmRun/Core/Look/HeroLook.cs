@@ -32,6 +32,7 @@ namespace RealmRun
                 Up = 9; // seconds since he was on his back
             public Foe Foe;
             public int Aside;
+            public bool Reels; // from a hit
             public readonly HeroArms Arms = new HeroArms();
 
             public double Bend => Land > 0 ? Math.Sin(Land / 0.2 * Math.PI) : 0;
@@ -50,22 +51,27 @@ namespace RealmRun
         readonly Debris debris;
         readonly CameraWork camera;
         readonly Clash clash;
+        readonly Hits hits;
         readonly HookChain chain = new HookChain();
         HeroStance me; // nothing until you have been seen
         bool cutLeft;
         double strides;
 
-        public HeroLook(Pen pen, Cast cast, Debris debris, CameraWork camera, Clash clash)
+        public HeroLook(Pen pen, Cast cast, Debris debris, CameraWork camera, Clash clash, Hits hits)
         {
             this.pen = pen;
             this.cast = cast;
             this.debris = debris;
             this.camera = camera;
             this.clash = clash;
+            this.hits = hits;
         }
 
         /// <summary>How often a foot of his came down on the run. Even: the left one.</summary>
         public int Steps { get; private set; }
+
+        /// <summary>The way his last cut went: l, r, u or d.</summary>
+        public char Way { get; private set; } = 'r';
 
         /// <summary>How far he sinks into his knees as he lands.</summary>
         public double Dip => me == null ? 0 : me.Bend * me.Hard * 0.3;
@@ -95,7 +101,7 @@ namespace RealmRun
             switch (e.Kind)
             {
                 case EventKind.Cut:
-                    me.Arms.Slice(cutLeft ? 'l' : 'r');
+                    Slice(cutLeft ? 'l' : 'r');
                     break;
                 case EventKind.Jump:
                     me.Land = 0;
@@ -118,10 +124,10 @@ namespace RealmRun
                     debris.Dust(s.You.X, 0, s.You.D + 0.4, 14, 3, 3);
                     break;
                 case EventKind.Hit:
-                    me.Arms.Slice(s.Moment.SwingSide > 0 ? 'r' : 'l');
+                    Slice(s.Moment.SwingSide > 0 ? 'r' : 'l');
                     break;
                 case EventKind.Slash:
-                    me.Arms.Slice(e.Way);
+                    Slice(e.Way);
                     break;
                 case EventKind.Parry:
                     me.Arms.Meet(e.Flag, caught: false);
@@ -130,6 +136,12 @@ namespace RealmRun
                     me.Arms.Meet(false, caught: true);
                     break;
             }
+        }
+
+        void Slice(char way)
+        {
+            Way = way;
+            me.Arms.Slice(way);
         }
 
         public void Draw(Run s)
@@ -239,7 +251,7 @@ namespace RealmRun
             f.Floor = floor;
             f.Aloft = onWall || lifted; // what he is pulled up onto is above his feet for a while
             f.Rise = SlopeAt(s, floor);
-            f.Hidden = s.Health.Safe > 0 && s.Time * 16 % 2 < 0.8 && s.Active; // blinks after a hit
+            f.Hidden = hits.Now.Blinks(s);
             f.Right = Wielding.InHand(s.Gear.Weapon);
             f.Planted = !run && s.You.Grounded;
             if (s.Gear.Weapon != Weapon.Hook && s.Gear.Has(Power.Reach))
@@ -253,6 +265,10 @@ namespace RealmRun
                 : s.Mode == Mode.Win ? Act.Wait
                 : Act.Run;
             var arms = m.Arms;
+            double reeling = hits.Now.Reels;
+            if (reeling >= 0 && !m.Reels)
+                arms.Drop();
+            m.Reels = reeling >= 0;
             arms.Pass(cast.Time, legs, clash.Hand, s.Gear.Weapon, fight);
             if (arms.Pushed > 0)
                 m.Slip = arms.Pushed;
@@ -324,6 +340,8 @@ namespace RealmRun
 
             if (arms.Busy)
                 arms.Lead(f, clash.At);
+            else if (m.Reels)
+                Reel(f, reeling, stands: fight && !duck);
             else if (fight && !duck)
                 Wielding.OnGuard(f, s.Gear.Weapon, s.Time);
             else if (run && !sliding)
@@ -342,6 +360,16 @@ namespace RealmRun
                 f.Sink = Math.Max(f.Sink, Math.Min(1, m.Brake * 5) * 0.16);
             if (s.Gear.Weapon == Weapon.Hook && chain.Out)
                 chain.Draw(pen, s.You, f);
+        }
+
+        // stands: all of him feels it. Otherwise his legs go on
+        static void Reel(Person f, double since, bool stands)
+        {
+            if (stands)
+                f.Play(Clips.Hurt, since * 0.95, 0.04);
+            else
+                f.Above(Clips.Hurt, since * 0.95);
+            f.ArmsEase = 0.04;
         }
 
         // On a ramp one foot stands higher than the other. Where the floor steps up or drops away there is no slope to follow

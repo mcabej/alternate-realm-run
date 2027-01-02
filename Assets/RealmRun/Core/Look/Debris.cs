@@ -83,6 +83,65 @@ namespace RealmRun
             }
         }
 
+        /// <summary>Dust that is driven out all round, along the floor.</summary>
+        public void Blast(double x, double y, double d, int n, double fast, double size)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                double round = (i + luck.Next()) / n * Math.PI * 2,
+                    w = size * (0.7 + luck.Next() * 0.7);
+                Throw(
+                    new Bit
+                    {
+                        X = x + Math.Cos(round) * 0.6,
+                        Y = y + 0.15,
+                        Low = y + w / 2,
+                        D = d + Math.Sin(round) * 0.6,
+                        W = w,
+                        H = w,
+                        L = w,
+                        Color = Palette.Dust,
+                        Part = Parts.Puff,
+                        Vx = Math.Cos(round) * fast,
+                        Vy = luck.Next() * 2.5,
+                        Vd = Math.Sin(round) * fast,
+                        R = luck.Next(),
+                        Vr = 4,
+                        T = 0.35 + luck.Next() * 0.25,
+                    }
+                );
+            }
+        }
+
+        /// <summary>n pieces that break off somebody and fly the way the blade went. along: how fast they are carried down the hall.</summary>
+        public void Splinters(int n, Vec at, Vec way, double fast, double along, int color)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                double w = 0.05 + luck.Next() * 0.12,
+                    speed = fast * (0.4 + luck.Next() * 0.8);
+                Throw(
+                    new Bit
+                    {
+                        X = at.X + luck.Off(0.5),
+                        Y = at.Y + luck.Off(0.7),
+                        D = -at.Z,
+                        W = w,
+                        H = w * 0.6,
+                        L = w,
+                        Color = color,
+                        Part = Parts.Rubble,
+                        Vx = way.X * speed + luck.Off(fast * 0.7),
+                        Vy = 2 + Math.Max(0, way.Y) * speed + luck.Next() * 4,
+                        Vd = along + luck.Off(fast * 0.6),
+                        R = luck.Next() * 6,
+                        Vr = luck.Off(26),
+                        T = 0.4 + luck.Next() * 0.35,
+                    }
+                );
+            }
+        }
+
         /// <summary>n chips off somebody who stands at this spot, d metres down the hall.</summary>
         public void Chips(int n, double x, double y, double d, int color, double up, double w = 0.16)
         {
@@ -114,7 +173,7 @@ namespace RealmRun
             {
                 b.X += b.Vx * dt;
                 if (realm.Walled)
-                    b.X = Clamp(b.X, -Edges.Room + 0.3, Edges.Room - 0.3);
+                    b.X = Edges.Within(b.X);
                 double low =
                     Edges.Past(realm, b.X) ? Course.Bottomless
                     : b.Low != 0 ? b.Low

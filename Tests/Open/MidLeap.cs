@@ -5,7 +5,8 @@ using RealmRun;
 /// <summary>The king of the stone hall, his guard broken in the middle of his leap. He does not fly, so your combo finds him on the floor, and there he dies.</summary>
 static class MidLeap
 {
-    const double dt = 1 / 60.0;
+    const double dt = 1 / 60.0,
+        hop = 0.3; // as high as the blow that kills him may throw him
 
     public static void Check(Findings findings)
     {
@@ -37,8 +38,8 @@ static class MidLeap
             if (broken && king.Y != 0)
                 findings.Wrong("a king whose guard you broke in his leap hangs in the air");
             foreach (var f in session.Look.Cast.Where(f => f.Who == king && f.Beaten))
-                if (f.Body.Apply(0, 0, 0).Y != 0 || f.Aloft)
-                    findings.Wrong("a king killed in his leap is still in the air when he is dead");
+                if (f.Body.Apply(0, 0, 0).Y > hop)
+                    findings.Wrong("a king killed in his leap is still up there when he is dead");
         }
         if (king.Dead)
             findings.Saw("king killed after his leap");

@@ -27,6 +27,7 @@ namespace RealmRun
         public override double Middle => 1.1;
         public override Vec Shield => new Vec(0, 1.38, 0.5);
         public override Downfall Downfall => Downfall.Flat;
+        public override Downfall Flung => Downfall.Flung;
 
         public sealed override void Arm(Figure f)
         {
