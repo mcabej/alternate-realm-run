@@ -13,6 +13,7 @@ static class Flock
         for (uint seed = 1; seed <= 4; seed++)
             Fight(findings, realm, seed);
         Duel(findings, realm);
+        Wings(findings, realm);
         Moods(findings);
     }
 
@@ -83,6 +84,18 @@ static class Flock
         findings.Saw(jay.Past ? "flyer struck in a duel" : "flyer without a duel");
         if (jay.Past && run.Tally.Hits == hits)
             findings.Wrong("a flyer cannot hurt you in a duel");
+    }
+
+    // A thing on the road brings its own dust with its look
+    static void Wings(Findings findings, Realm realm)
+    {
+        var session = Stage.Set(0, realm);
+        var run = session.Run;
+        Clear(run, null);
+        run.Course.Items.Insert(0, new Jay { X = 1, D = run.You.D + 30 });
+        session.Frame(dt);
+        if (!session.Look.Pen.Models.Any(m => m.Part == Parts.Puff && Math.Abs(m.Place.Apply(0, 0, 0).Z + run.You.D + 30) < 2))
+            findings.Wrong("a creature's look cannot raise dust");
     }
 
     // One in the crowd may be a real fighter, and a flyer no less
