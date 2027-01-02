@@ -9,7 +9,7 @@ sealed class Steady
         over = 0.16, // and seconds it may go on in one over the end of a loop
         skip = 7, // seconds of it that may go by in a second: 5 do at a trot, and fewer in a blow
         drop = 0.25, // metres he may go up or down in a frame
-        sinks = 0.01, // and as he is beaten, and how far off the floor his paws may be once he lies there
+        sinks = 0.01, // and as he is beaten, and how far off the floor his paws may be then
         runs = 13.1, // metres a second he goes in an attack from afar, as the rules have it
         steps = 18, // and as he is drawn, which is a step into the blow on top of that
         slides = 2, // and once he is beaten
@@ -125,11 +125,11 @@ sealed class Steady
         high = now;
     }
 
-    // now: how high his paws are. They may come up as he falls on his side, but he himself stays down once he has hit the floor
+    // now: how high his paws are. They may come up as he rolls on his side, which is after they were lowest, but he himself stays down once he has hit the floor
     void Lie(Figure f, double now)
     {
         double height = f.Body.Apply(0, 0, 0).Y;
-        if (now < -sinks || now > sinks && f.At == f.Move.Length)
+        if (now < -sinks || now > sinks && (f.At == f.Move.Length || f.At < Lowest(f.Move)))
             findings.Wrong($"{king.Name}: goes down with his paws {now:0.00} m off the floor");
         if (since > king.Body.Downfall.Lands)
             low = Math.Min(low, height);
@@ -138,6 +138,9 @@ sealed class Steady
         if (f.At == f.Move.Length)
             findings.Saw($"{king.Name} lay still");
     }
+
+    // Seconds into it when his paws are lowest
+    double Lowest(Clip clip) => Enumerable.Range(0, (int)(clip.Length / dt)).Select(n => n * dt).OrderBy(clip.Paws).First();
 
     // The rules say when a blow lands, and by then his clip has to be there
     void Land(Run run, Figure f)
@@ -157,7 +160,7 @@ sealed class Steady
             var swing = king.Body.SwingOf(coming.Kind, attack.Index, coming.Far);
             if (f.Move != swing.Clip)
             {
-                if (king.Thrown <= 0) // your combo has him in the air
+                if (king.Thrown <= 0) // your combo throws him back
                     findings.Wrong($"{king.Name}: his blow lands with {swing.Clip}, and he plays {f.Move}");
             }
             else if (busy > turns)

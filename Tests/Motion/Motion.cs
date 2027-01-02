@@ -7,8 +7,8 @@ using RealmRun;
 /// Every king, in every one of his stages, against somebody who only stands there, somebody who fights well and somebody who breaks his guard
 /// in the middle of a leap, until he lies there beaten, at 60 and at 120 frames a second. However the blows follow on from each other, his
 /// clips, his height, his attacks from afar and his fall may not jump from one frame to the next, and what glints before a blow is off the
-/// floor. A blow of one on four legs does not land before his clip is there, unless you parry it or it is a wave. How fast he moves up close is
-/// not looked at.
+/// floor. A blow of one on four legs does not land before his clip is there, unless you parry it, it is a wave, he could hardly
+/// start it in time or your combo throws him back. How fast he moves up close is not looked at.
 /// dotnet run -c Release
 /// </summary>
 static class MotionTest
