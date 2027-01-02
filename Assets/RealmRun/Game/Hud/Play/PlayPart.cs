@@ -17,6 +17,9 @@ namespace RealmRun
         protected Run Run => Session.Run;
         protected bool Running => Session.Page == Page.Playing;
 
+        /// <summary>You fell, and the bar that says how close you were stays up.</summary>
+        protected bool Fallen => Session.Defeat != null;
+
         /// <summary>He runs or fights, and nobody paused it.</summary>
         protected bool Moving => Running && !Session.Paused;
 
