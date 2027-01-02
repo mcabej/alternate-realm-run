@@ -9,7 +9,10 @@ namespace RealmRun
 
         static readonly Advice advice = new Advice("spikes", "Spikes! Jump over them");
 
-        readonly Trigger trigger = new Trigger(early: 0.45, warning: 0.55, stays: 1);
+        readonly Trigger trigger;
+
+        /// <summary>notice: seconds more than usual that you see it coming.</summary>
+        public Spikes(double notice = 0) => trigger = new Trigger(early: 0.45, warning: 0.55 + notice, stays: 1);
 
         /// <summary>0 to 1, how close they are to striking.</summary>
         public double Warning => trigger.Warning;
