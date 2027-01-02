@@ -15,7 +15,7 @@ The raw sounds were made with ElevenLabs. What makes them a game's sound is what
 
 ## Rules to keep
 
-1. **The loudest moment of a swing is the moment it lands.** You can parry with your eyes shut. `Ears.cs` starts each swing early by exactly the cue's `Peak`, also in slow motion, and cuts it short when the blow is called off.
+1. **The loudest moment of a swing is the moment it lands.** You can parry with your eyes shut. `Ears.SayAhead` starts each swing early by exactly the cue's `Peak`, also in slow motion. `FightThreats` cuts it short when the blow is called off.
 2. **A red blow sounds like nothing else.** It is an iron impact played backwards, so it pulls in and stops dead as the blow lands. Nothing you can parry has it.
 3. **Nobody talks, laughs or sings.** They only breathe, strain and fall.
 

@@ -1,36 +1,35 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using RealmRun;
 
 /// <summary>
-/// Somebody with busy thumbs who wanders over every screen: turns the gates, buys, packs, spends points and takes them back, runs, pauses in
-/// the middle of anything, leaves, falls, wins, banks and goes deeper. Everything goes in through the session, as fingers and keys do.
+/// Somebody with busy thumbs who wanders over every screen: turns the gates, buys, packs, spends points and takes them back, flicks the
+/// switches, runs, pauses in the middle of anything, leaves, falls, wins, banks and goes deeper. Everything goes in through the session, as
+/// fingers and keys do. Most of a gate is skipped, because the other players see all of it. For some a song takes a while to load.
 /// </summary>
 sealed class Wander
 {
-    const int frames = 7000;
-    static readonly JsonSerializerOptions all = new JsonSerializerOptions { IncludeFields = true };
-
-    readonly uint seed;
     readonly Random dice;
     readonly SaveData save;
     readonly Session session;
-    readonly Ears ears;
+    readonly Film film;
     readonly GateTest.Fighter fighter;
+    readonly Dictionary<Song, double> asked = new Dictionary<Song, double>();
+    readonly double loading;
     long now = 5000;
-    double clock,
+    double going, // 0 to 1 while he runs into the gate
         thumbX = 195,
-        thumbY = 600;
+        thumbY = 600,
+        hurry = 0.05; // how soon he taps on once it is over
     bool thumb,
-        skilled;
-    ulong happened;
+        skilled,
+        leaves;
 
-    Wander(uint seed)
+    public Wander(uint seed)
     {
-        this.seed = seed;
         dice = new Random((int)seed);
+        loading = seed % 3 / 2.0;
         save = new SaveData { xp = Growth.XpFor(1 + (int)seed * 2), seen = seed % 2 == 0 ? 0 : 100 };
         save.wallet.Add(Goods.Coins, 800 * (int)seed);
         for (int i = 0; i < seed % 7; i++)
@@ -38,7 +37,7 @@ sealed class Wander
         uint next = seed * 7919;
         var cosmetic = new Random((int)seed);
         session = new Session(save, new Look(cosmetic.NextDouble), () => next += 101, () => now) { Controls = { Width = 390 } };
-        ears = new Ears(session, (int)seed);
+        film = new Film($"wanderer {seed}", session, (int)seed);
         fighter = new GateTest.Fighter(
             new GateTest.Player
             {
@@ -49,44 +48,22 @@ sealed class Wander
             },
             (int)seed
         );
-        session.Happened += e => happened = SameTest.Mix(SameTest.Mix(happened, (ulong)e.Kind), session.Call);
-        session.Saved += () => happened = SameTest.Mix(SameTest.Mix(happened, 101), save.Coins);
-        session.PageChanged += () => happened = SameTest.Mix(SameTest.Mix(happened, 102), (ulong)session.Page);
-        session.Buzz += f => happened = SameTest.Mix(SameTest.Mix(happened, 103), (ulong)f);
     }
 
-    public static List<string> Play(uint seed, Dictionary<string, int> seen) => new Wander(seed).Play(seen);
-
-    List<string> Play(Dictionary<string, int> seen)
+    public Film Spend(int frames)
     {
-        var lines = new List<string>();
-        void Count(string what) => seen[what] = seen.GetValueOrDefault(what) + 1;
-        string hint = null;
-        session.PageChanged += () =>
-            Count(
-                "Page"
-                    + session.Page
-                    + (
-                        session.Paused ? "Paused"
-                        : session.Page == Page.End ? session.Run.Mode.ToString() + session.Run.Depth
-                        : ""
-                    )
-            );
-        while (lines.Count < frames)
+        while (film.Lines.Count < frames)
         {
-            Do();
-            double dt = Chance(0.02) ? 0.05 : 1 / 60.0;
-            session.Frame(dt);
-            clock += dt;
-            ears.Frame(dt, 0, clock, s => true);
-            if (session.Hint?.Words != hint && session.Hint != null)
-                Count("Hint " + session.Hint.Words);
-            hint = session.Hint?.Words;
-            lines.Add(
-                $"wanderer {seed} {lines.Count} {SameTest.Mix(SameTest.Rules(session), happened):x} {SameTest.Picture(session.Look):x} {SameTest.Sound(ears):x} {Screen():x} {SameTest.Mix(6, JsonSerializer.Serialize(save, all)):x}"
-            );
+            double dt = 1 / (25 + dice.NextDouble() * 95); // a phone does not keep time
+            if (going > 0)
+                RunIn(dt);
+            else
+                Do();
+            foreach (var song in film.Coming())
+                asked.TryAdd(song, film.Clock);
+            film.Frame(dt, going, song => asked.TryGetValue(song, out double at) && film.Clock - at > loading);
         }
-        return lines;
+        return film;
     }
 
     bool Chance(double chance) => dice.NextDouble() < chance;
@@ -105,6 +82,8 @@ sealed class Wander
             now += dice.Next(-50, 200);
         if (Chance(0.01))
             session.Return();
+        if (session.Page != Page.Playing)
+            Fiddle();
         switch (session.Page)
         {
             case Page.Menu:
@@ -128,6 +107,25 @@ sealed class Wander
         }
     }
 
+    // What can be done on any screen but the run
+    void Fiddle()
+    {
+        if (Chance(0.02))
+            film.Tapped();
+        if (Chance(0.005))
+            save.musicOff = Chance(0.3);
+        if (Chance(0.005))
+            save.soundOff = Chance(0.3);
+        if (Chance(0.005))
+            save.wallet.Add(Goods.Coins, 150);
+        if (Chance(hurry / 16))
+            session.ShowMenu();
+        else if (Chance(hurry / 16))
+            session.ShowHunter();
+        else if (Chance(hurry / 16))
+            session.Visit(session.Home.Forge);
+    }
+
     void AtMenu()
     {
         Thumbs(0.05);
@@ -141,8 +139,19 @@ sealed class Wander
             session.ShowHunter();
         else if (Chance(0.02))
             session.Visit(session.Home.Forge);
-        else if (Chance(0.08))
+        else if (Chance(0.03))
             Start();
+        else if (!session.Choice.Shut && Chance(0.06))
+            going = 0.001;
+    }
+
+    void RunIn(double dt)
+    {
+        going += dt / 0.55;
+        if (going < 1)
+            return;
+        going = 0;
+        Start();
     }
 
     void Start()
@@ -150,6 +159,7 @@ sealed class Wander
         if (Chance(0.6)) // so that hints are given again
             save.known.Clear();
         skilled = Chance(0.7);
+        hurry = Chance(0.3) ? 0.001 : 0.05; // some stay until the song is over
         session.OnlyRealm = Chance(0.3) ? Realms.All[dice.Next(Realms.All.Count)] : null;
         session.StartRun();
         Skip();
@@ -191,12 +201,12 @@ sealed class Wander
     void AtEnd()
     {
         Thumbs(0.1);
-        if (!Chance(0.05))
+        if (!Chance(hurry))
             return;
         bool won = session.Run.Mode == Mode.Win;
-        if (won && Chance(0.7))
+        if (won && Chance(0.8))
         {
-            skilled = Chance(0.5);
+            skilled = Chance(0.7);
             session.GoDeeper();
             Skip();
         }
@@ -218,10 +228,14 @@ sealed class Wander
             session.Key("lrudx"[dice.Next(5)]);
         if (Chance(0.003))
             session.Pause();
-        if (Chance(session.CountDown == 0 ? 0.05 : 0.002)) // again and again, and it never gets to 0
+        if (!Chance(session.CountDown == 0 ? 0.05 : 0.002)) // again and again, and it never gets to 0
+            return;
+        if (!leaves)
             session.Resume();
-        if (Chance(0.003))
+        else if (Chance(0.5))
             session.ShowMenu();
+        else
+            Start();
     }
 
     void OnTheRun()
@@ -229,11 +243,13 @@ sealed class Wander
         var run = session.Run;
         bool fights = (skilled || Chance(0.5)) && run.Active && run.Fight != null;
         if (fights)
-            fighter.Play(run, clock);
+            fighter.Play(run, film.Clock);
         if (run.Active && run.Health.Lives < 2 && Chance(skilled ? 1 : 0.002))
             run.Health.Lives = run.Health.Max;
         if (Chance(fights ? 0.0004 : 0.001))
-            session.Pause();
+            Pause(0.3);
+        if (run.Fight?.Attack?.Left < 0.2 && Chance(0.0015)) // with the blow in the air, which must not be heard in the next run
+            Pause(0.7);
         if (fights && run.Fight.Done > 0 && Chance(0.003)) // gone while it is still in slow motion
         {
             session.Pause();
@@ -258,10 +274,16 @@ sealed class Wander
             session.Controls.HoldRight = !session.Controls.HoldRight;
     }
 
+    void Pause(double leaving)
+    {
+        session.Pause();
+        leaves = Chance(leaving);
+    }
+
     // One thumb that steers and flicks, and now and then another that only taps. busy: how often it starts something new
     void Thumbs(double busy)
     {
-        double ms = clock * 1000;
+        double ms = film.Clock * 1000;
         if (!thumb && Chance(busy))
         {
             thumb = true;
@@ -284,50 +306,5 @@ sealed class Wander
             return;
         session.Controls.Release(1);
         thumb = false;
-    }
-
-    // ---------- What the screens show ----------
-    ulong Screen()
-    {
-        var end = new EndWords(session.Run, session.Gain, save);
-        var said = new List<object>
-        {
-            session.Page,
-            session.Paused,
-            session.CountDown,
-            session.Choice.Shown,
-            session.Locked,
-            session.Choice.Shut,
-            session.Behind.GetType().Name,
-            session.Choice.Words,
-            session.Sheet.Title,
-            session.Sheet.NextGoal,
-            session.Sheet.LevelPart,
-            session.Sheet.XpWords,
-            session.Sheet.PointWords,
-            session.Sheet.StatWords(Stat.Strength),
-            session.Sheet.StatWords(Stat.Vitality),
-            session.Sheet.StatWords(Stat.Senses),
-            session.Room == session.Home.Forge,
-            session.Home.Forge.Refused,
-            session.Hint?.Words,
-            session.Call,
-            session.CallBig,
-            session.Pace,
-            session.RedFlash,
-            session.Controls.HoldLeft,
-            session.Controls.HoldRight,
-            session.Combo?.Keys,
-            session.Gain.Xp,
-            session.Gain.Levels,
-            session.Gain.Rank,
-            session.Gain.Opened,
-            end.Gained,
-        };
-        if (session.Run != null)
-            said.AddRange(new object[] { session.Run.FirstStrikeWords, end.NextPayTimes, session.NextGate()?.D, session.Run.You.TargetX });
-        if (session.Page == Page.End)
-            said.AddRange(new object[] { end.Title, end.Pay, end.Story });
-        return said.Aggregate(7ul, (h, thing) => SameTest.Mix(h, FormattableString.Invariant($"{thing}|")));
     }
 }

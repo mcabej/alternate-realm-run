@@ -42,7 +42,7 @@ static class SoundTest
             Listen(args.Length > 2 ? int.Parse(args[2]) : 1, 5, w);
             return 0;
         }
-        int wrong = Files() + Listed() + Shared() + Cut();
+        int wrong = Files() + Listed() + Shared() + Cut() + Newcomers.Check();
         wrong += Realms.All.Sum(Check);
         Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG");
         return wrong;
@@ -92,7 +92,7 @@ static class SoundTest
         {
             wrong++;
             Console.WriteLine(
-                $"{all.Unloaded + fights.Unloaded} times a song came on in {realm.GetType().Name} that Ears.Coming had not asked for"
+                $"{all.Unloaded + fights.Unloaded} times a song came on in {realm.GetType().Name} that Conductor.Coming had not asked for"
             );
         }
         if (late[(int)(late.Count * 0.95)] > 0.035 || all.Silent > late.Count * 0.02 || all.NoWarning > 0 || all.Twice > 0)
@@ -109,7 +109,7 @@ static class SoundTest
         foreach (Loop l in Enum.GetValues(typeof(Loop)))
             if (l != Loop.Around)
                 want.Add("Sounds/loop_" + l.ToString().ToLowerInvariant());
-        want.Add("Sounds/" + Ears.Menu);
+        want.Add("Sounds/" + Surroundings.Menu);
         foreach (var realm in Realms.All)
             want.Add("Sounds/" + realm.Sound.Around);
         foreach (var s in songs)
@@ -211,7 +211,7 @@ static class SoundTest
         foreach (string known in new[] { "steer" })
             save.Learn(known);
         var session = new Session(save, new Look(), () => seed) { OnlyRealm = realm };
-        var ears = new Ears(session, (int)seed);
+        var hearing = new Hearing(session, (int)seed);
         double clock = 0,
             going = 0;
         var lastTake = new Dictionary<Cue, int>();
@@ -228,7 +228,7 @@ static class SoundTest
 
         string around = null;
         var soon = new HashSet<Song>();
-        ears.Coming(soon);
+        hearing.Conductor.Coming(soon);
 
         bool Loaded(Song song)
         {
@@ -241,16 +241,16 @@ static class SoundTest
         {
             session.Frame(dt);
             clock += dt;
-            ears.Frame(dt, going, clock, Loaded);
+            hearing.Frame(dt, going, clock, Loaded);
             soon.Clear();
-            ears.Coming(soon);
-            if (around != ears.Around)
+            hearing.Conductor.Coming(soon);
+            if (around != hearing.Surroundings.Around)
             {
-                around = ears.Around;
+                around = hearing.Surroundings.Around;
                 to?.WriteLine($"around {N(clock)} {around}");
             }
             warnings.Add(session.Run?.Fight?.Attack?.Now.Kind.Sound.Warning);
-            foreach (var p in ears.Plays)
+            foreach (var p in hearing.Ears.Plays)
             {
                 t.Plays++;
                 t.Heard[p.Cue] = t.Heard.TryGetValue(p.Cue, out int n) ? n + 1 : 1;
@@ -274,27 +274,27 @@ static class SoundTest
                     $"play {N(clock + p.Delay)} {p.Cue.File(p.Take)} {N(p.Volume)} {N(p.Pitch)} {N(p.Pan)} {N(p.Skip)} {(int)p.Cue.Bus}"
                 );
             }
-            if (ears.Hush)
+            if (hearing.Ears.Hush)
                 to?.WriteLine($"hush {N(clock)}");
-            ears.Hush = false;
-            ears.Plays.Clear();
-            foreach (var s in ears.Band.Starts)
+            hearing.Ears.Hush = false;
+            hearing.Ears.Plays.Clear();
+            foreach (var s in hearing.Conductor.Band.Starts)
             {
                 if (s.Part == 0 && s.Copy == 0)
                     t.Songs[s.Song] = t.Songs.TryGetValue(s.Song, out int n) ? n + 1 : 1;
                 to?.WriteLine($"song {N(s.At)} {s.Song.Parts[s.Part]} {N(s.From)}");
             }
-            ears.Band.Starts.Clear();
+            hearing.Conductor.Band.Starts.Clear();
             if (to == null)
                 return;
             to.Write($"level {N(clock)}");
-            foreach (double b in ears.Buses)
+            foreach (double b in hearing.Levels.Buses)
                 to.Write(" " + N(b));
-            foreach (double l in ears.Loops)
+            foreach (double l in hearing.Levels.Loops)
                 to.Write(" " + N(l));
             foreach (var s in songs)
                 for (int p = 0; p < s.Parts.Count; p++)
-                    to.Write(" " + N(ears.Band.Level(s, p) * ears.Music));
+                    to.Write(" " + N(hearing.Conductor.Band.Level(s, p) * hearing.Levels.Music));
             to.WriteLine();
         }
 
