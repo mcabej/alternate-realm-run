@@ -4,7 +4,7 @@ using System.Linq;
 using RealmRun;
 
 /// <summary>
-/// Made-up players fight the brute and the king over and over, to see whether a change makes the fights quicker, slacker or too easy.
+/// Made-up players fight the brute and every king over and over, to see whether a change makes the fights quicker, slacker or too easy.
 /// dotnet run -c Release                          this version
 /// dotnet run -c Release -p:Core=C:/other/Core    another version of the rules
 /// dead: share of the fight where he is not open, no blow is close and no combo is on, so nothing asks anything of you.
@@ -65,7 +65,7 @@ static class BossPace
     static void Main(string[] args)
     {
         int times = args.Length > 0 ? int.Parse(args[0]) : 300;
-        foreach (string who in new[] { "KING", "BRUTE", "BRUTE AND HIS MEN" })
+        foreach (string who in Realms.All.Select(r => r.Kit.King(0, 0, 1).Name).Concat(new[] { "BRUTE", "BRUTE AND HIS MEN" }))
         {
             Console.WriteLine($"\n{who}  gate weapon  player    wins  seconds  dead   lull (90%)   hits taken");
             foreach (int gate in new[] { 0, 2, 4 })
@@ -89,10 +89,11 @@ static class BossPace
 
     static void Play(int gate, Weapon weapon, Player p, string who, uint seed, Tally t)
     {
-        bool king = who == "KING";
+        var realm = Realms.All.FirstOrDefault(r => r.Kit.King(0, 0, 1).Name == who);
+        bool king = realm != null;
         var dice = new Random((int)seed);
         double Norm() => Math.Sqrt(-2 * Math.Log(1 - dice.NextDouble())) * Math.Cos(6.283 * dice.NextDouble());
-        var s = new Run(gate, weapon, seed);
+        var s = new Run(gate, weapon, seed, null, realm);
         var stop = s.Course.Items.OfType<Arena>().Last(a => a.Boss == king);
         if (!king)
         {

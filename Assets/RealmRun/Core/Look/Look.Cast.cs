@@ -8,7 +8,7 @@ namespace RealmRun
         /// <summary>Everybody in sight this frame.</summary>
         public readonly List<Figure> Cast = new List<Figure>();
         readonly Figures<Person> people = new Figures<Person>();
-        readonly Figures<Figure> beasts = new Figures<Figure>();
+        readonly Figures<Animal> beasts = new Figures<Animal>();
 
         internal Person Enter(object who, PersonRole role, Mat body, double size = 1)
         {

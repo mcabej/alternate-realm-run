@@ -58,7 +58,7 @@ namespace RealmRun
                 D = d + e.Z;
             var body = e.Body;
             if (!stances.TryGetValue(e, out var o))
-                stances[e] = o = new Fighter();
+                stances[e] = o = body.Appear();
             var m = o.Moves;
             bool parried = e.Recoil > o.Recoil + 1e-6,
                 struck = !parried && e.Flinch > o.Flinch + 1e-6;
@@ -111,7 +111,9 @@ namespace RealmRun
                 front = f == null || f.Front == e;
             double warnGo = warn != null && warnLeft < lead ? Math.Pow(1 - Math.Max(0, warnLeft) / lead, 2.2) : 0;
             double warnWind = warn != null ? Clamp(a.Time / Math.Max(0.1, (warn.After - lead) * 0.75), 0, 1) : 0;
-            bool idle = f != null && !front && a == null && e.Open == 0 && o.Clash < 0; // those waiting their turn are pale, so the one to watch stands out
+            bool idle = f != null && !front && a == null && e.Open == 0 && o.Clash < 0,
+                aside = f != null && !broken && e.Open == 0 && o.Clash < 0 && e != (f.Attack?.Foe ?? f.Combo?.Foe ?? f.Front); // not the one to watch now, even if he is the one in front
+            o.Aside = Ease(o.Aside, aside ? 1 : 0, 14, dt);
 
             // What his arms are doing
             var blow = NextOf(a, e, out double left, out int nth);
@@ -179,7 +181,7 @@ namespace RealmRun
                 bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow; // the same clip goes on
                 if (blow != null && blow != o.Blow)
                 {
-                    o.Swing = body.SwingOf(blow.Kind, nth, blow.Leaps);
+                    o.Swing = body.SwingOf(blow.Kind, nth, blow.Far);
                     o.Hand = o.Swing.From;
                     o.Blow = blow;
                 }
@@ -206,7 +208,7 @@ namespace RealmRun
                 m.At = 1.86;
 
             // the long one is in the air exactly as long as the rules have him there
-            if (o.Swing.Springs && blow != null && blow.Far && left > 0)
+            if (o.Swing.Springs && blow != null && blow == o.Blow && blow.Far && left > 0)
                 m.At = left > LeapTime ? Math.Min(1, m.At) : 2 - left / LeapTime;
 
             // Where he stands. He steps into a swing, and a parry sends him back
@@ -216,12 +218,12 @@ namespace RealmRun
                 gapD = Math.Max(0.4, D - hd),
                 apart = Hypot(gapX, gapD);
             if (act == Act.Clash)
-                o.Step = Ease(o.Step, Clamp(apart - 1 - 0.6 * k, -0.5, 0.9), 60, beat);
+                o.Step = Ease(o.Step, Clamp(apart - 1 - body.Locks(k), -0.5, 0.9), 60, beat);
             else
                 o.Step =
                     act == Act.Strike
-                        ? Math.Max(o.Step, go * 0.35)
-                        : Ease(o.Step, act == Act.Follow ? 0.35 : 0, act == Act.Stagger ? 14 : 7, dt);
+                        ? Math.Max(o.Step, go * o.Swing.Reach)
+                        : Ease(o.Step, act == Act.Follow ? o.Swing.Reach : 0, act == Act.Stagger ? 14 : 7, dt);
             o.Shove = Ease(
                 o.Shove,
                 act == Act.Stagger || act == Act.Broken && e.Open == 0 && m.Since < 0.3 ? throwsBack[o.Clean ? 1 : 0] : 0,
@@ -250,12 +252,11 @@ namespace RealmRun
             who.Tint =
                 broken ? Palette.Gold
                 : isOpen ? 0xe0b84a
-                : 0xc4c9d6;
+                : s.Realm.Light(s.Tier).Mist.Hex;
             who.Tinted =
                 broken ? 0.55
                 : isOpen ? 0.35
-                : idle ? 0.55
-                : 0;
+                : 0.55 * o.Aside;
             // your cut stops on his blade
             if (o.Caught > 0)
             {

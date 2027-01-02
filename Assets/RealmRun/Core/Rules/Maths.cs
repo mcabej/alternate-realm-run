@@ -11,6 +11,12 @@ namespace RealmRun
 
         public static double Ease(double v, double to, double rate, double dt) => v + (to - v) * (1 - Math.Exp(-rate * dt));
 
+        public static double Smooth(double k)
+        {
+            k = Clamp(k, 0, 1);
+            return k * k * (3 - 2 * k);
+        }
+
         public static double Hypot(double x, double y) => Math.Sqrt(x * x + y * y);
 
         public static double Hypot(double x, double y, double z) => Math.Sqrt(x * x + y * y + z * z);

@@ -453,11 +453,5 @@ namespace RealmRun
             double k = Math.Min(1, t / takes);
             return t < takes ? Lerp(from, 3, 1 - (1 - k) * (1 - k)) : 3 + (t - takes);
         }
-
-        static double Smooth(double k)
-        {
-            k = Clamp(k, 0, 1);
-            return k * k * (3 - 2 * k);
-        }
     }
 }
