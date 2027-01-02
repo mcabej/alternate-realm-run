@@ -158,7 +158,10 @@ namespace RealmRun
             {
                 D = at,
                 Boss = true,
-                Foes = new List<Foe> { kit.King(0, 3.3, gate.Tough, gate.KingHp * (1 + (visit.Depth - 1) * 0.12)) },
+                Foes = new List<Foe>
+                {
+                    (visit.Easiest ? kit.FirstKing : kit.King)(0, 3.3, gate.Tough, gate.KingHp * (1 + (visit.Depth - 1) * 0.12)),
+                },
                 More = new List<FoeMaker>(),
             };
 

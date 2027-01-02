@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using static RealmRun.BlowKind;
+
+namespace RealmRun
+{
+    /// <summary>
+    /// The king of the stone hall as you meet him on the easiest gate. Each stage begins with its one new blow alone, and the next
+    /// move mixes it with a cut. Parry him and his guard falls apart. Keep hitting it while it is closed and he spins at your head.
+    /// </summary>
+    public sealed class FirstKing : Boss
+    {
+        const double beat = 0.45; // the last stage looks wild, but every blow of it comes one of these beats after the last, or two
+
+        static readonly Move[] first =
+        {
+            new Move((High, 0.85)),
+            new Move((High, 0.85), (Cut, 0.75)),
+            new Move((Cut, 0.75), (Cut, 0.46), (High, 0.8)),
+        };
+
+        static readonly BossStage[] later =
+        {
+            new BossStage(
+                "Stage 2: he jumps away",
+                new Move((Slam, 1.3)) { Far = true },
+                new Move((Cut, 1.5), (Slam, 1.07)) { Far = true },
+                new Move((Cut, 0.75), (Cut, 0.46), (High, 0.8))
+            ),
+            new BossStage(
+                "Last stage: he goes wild",
+                new Move((Low, 2 * beat)),
+                new Move((Low, 2 * beat), (Cut, 2 * beat)),
+                new Move((Cut, 2 * beat), (Cut, beat), (Cut, beat), (Cut, beat)) { Flurry = true },
+                new Move((Cut, 2 * beat), (Cut, beat), (High, 2 * beat))
+            ),
+        };
+
+        static readonly Move[] ripostes = { new Move((High, 0.7)) };
+
+        public FirstKing(double x, double z, double tough, double hardy = 1)
+            : base(x, z, size: 1.55, hp: 15 * hardy, guard: 17 * tough, first, later) { }
+
+        public override string Name => "King";
+
+        internal override Body Body { get; } = new KingBody();
+        internal override Voice Voice { get; } = new KingVoice();
+        internal override Poise Poise { get; } =
+            new Poise
+            {
+                Parried = 10,
+                Perfect = 14,
+                FlurryWears = false,
+                Pressed = 0.5,
+            };
+        internal override IReadOnlyList<Move> Ripostes => ripostes;
+
+        internal override double RestAfter(bool beaten, GateTuning gate, Chance chance) => 0;
+    }
+}
