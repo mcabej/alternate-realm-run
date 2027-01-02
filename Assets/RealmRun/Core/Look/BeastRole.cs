@@ -10,17 +10,12 @@ namespace RealmRun
 
         internal override Tumble Tumble { get; }
 
-        internal BeastRole(string name, int many, Skeleton skeleton, Finish finish, Tint? eyes, Vec eye, Tumble tumble, double face = 1.4)
-            : base(name, many, finish, eyes, face)
+        internal BeastRole(string name, int many, Skeleton skeleton, Finish finish, Tint? eyes, Vec eye, Tumble tumble)
+            : base(name, many, finish, eyes)
         {
             Skeleton = skeleton;
             Eye = eye;
             Tumble = tumble;
         }
-
-        public override string Head => Skeleton.Head;
-
-        // Its muzzle stands out in front of its head
-        public override Vec FaceAt(Vec head) => (head + new Vec(0, Eye.Y, Eye.Z)) * 0.5;
     }
 }
