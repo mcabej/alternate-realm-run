@@ -13,7 +13,7 @@ namespace RealmRun
         readonly RectTransform top;
         readonly PlayPart[] parts;
 
-        public PlayScreen(Stage stage, Session session, Sprite you)
+        public PlayScreen(Stage stage, Session session)
         {
             this.stage = stage;
             this.session = session;
@@ -27,7 +27,7 @@ namespace RealmRun
             parts = new PlayPart[]
             {
                 new PlayHurt(session, behind),
-                new PlayLives(session, top, you),
+                new PlayLives(session, top),
                 new PlayStop(session, top),
                 new PlayDistance(session, top),
                 new PlayKing(session, top),

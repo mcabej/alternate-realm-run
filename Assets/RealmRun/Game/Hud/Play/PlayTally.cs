@@ -19,11 +19,11 @@ namespace RealmRun
         public PlayTally(Session session, Transform parent)
             : base(session, Ui.Group("Tally", parent).Fill())
         {
-            var strike = Ui.Group("First strike", Body).Put(61, 32, 190, 20);
+            var strike = Ui.Group("First strike", Body).Put(0, 70, 222, 20);
             charge = Ui.Track("Charge", strike, Ui.Blade, 4).Put(0, 4, 96, 13);
             charge.Bright = 1;
             firstStrike = Ui.Words("Words", strike, 13, Ui.Ink, true, TextAnchor.MiddleLeft).Put(102, 0, 120, 20).Lift();
-            chain = Ui.Group("Chain", Body).Put(0, 84, 130, 80);
+            chain = Ui.Group("Chain", Body).Put(0, 92, 130, 80);
             count = Ui.Title("Count", chain, 60, Ui.White).Put(4, 0, 130, 64);
             count.GetComponent<Etch>().Lean = 0.16f;
             word = Ui.Title("Word", chain, 22, Ui.White, TextAnchor.LowerLeft, "chain");

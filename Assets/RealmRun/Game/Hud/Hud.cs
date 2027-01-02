@@ -15,13 +15,13 @@ namespace RealmRun
         readonly GateGlow glow;
         HudPage up;
 
-        /// <summary>you: the hero's face, which is always on the same picture.</summary>
+        /// <summary>you: the hero's face, for the menu and his own page. It is always on the same picture.</summary>
         public Hud(Session session, GateRoom room, Sprite you, Transform parent)
         {
             this.session = session;
             this.room = room;
             stage = new Stage(parent);
-            play = new PlayScreen(stage, session, you);
+            play = new PlayScreen(stage, session);
             CreditsPage credits = null;
             pages = new HudPage[]
             {

@@ -4,10 +4,9 @@ using UnityEngine.UI;
 
 namespace RealmRun
 {
-    /// <summary>The king you fight: his face, his name, his health, his guard and his stage.</summary>
+    /// <summary>The king you fight: his name, his health, his guard and his stage.</summary>
     sealed class PlayKing : PlayPart
     {
-        readonly Image face;
         readonly Text title,
             stage;
         readonly Forged health,
@@ -18,23 +17,16 @@ namespace RealmRun
         float was; // his health a moment ago
 
         public PlayKing(Session session, Transform parent)
-            : base(session, Ui.Group("King bars", parent).Row(64, 62))
+            : base(session, Ui.Group("King bars", parent).Row(50, 54))
         {
-            var frame = Ui.Portrait("King face", Body, out face);
-            frame.Light = Ui.Red;
-            frame.Bright = 0.8f;
-            var corner = frame.rectTransform;
-            corner.anchorMin = corner.anchorMax = corner.pivot = Vector2.one;
-            corner.sizeDelta = new Vector2(62, 62);
-            corner.anchoredPosition = Vector2.zero;
-            title = Ui.Title("King", Body, 24, Ui.White).Row(-3, 28, 4, 68);
-            stage = Ui.Words("Stage", Body, 14, Ui.Ink, true, TextAnchor.UpperRight).Row(5, 20, 0, 72).Lift();
-            health = Ui.Track("Health", Body, Ui.Red, 3).Row(26, 19, 0, 66);
+            title = Ui.Title("King", Body, 24, Ui.White).Row(-3, 28, 4);
+            stage = Ui.Words("Stage", Body, 14, Ui.Ink, true, TextAnchor.UpperRight).Row(5, 20).Lift();
+            health = Ui.Track("Health", Body, Ui.Red, 3).Row(26, 19);
             best = Ui.Block("Best", health.transform, Ui.Gold);
             best.gameObject.AddComponent<Outline>().effectColor = Ui.Paper;
             best.rectTransform.sizeDelta = new Vector2(4, -2);
             best.rectTransform.localRotation = Quaternion.Euler(0, 0, -18); // bars lean
-            guard = Ui.Track("Guard", Body, Ui.Gold).Row(48, 11, 0, 72);
+            guard = Ui.Track("Guard", Body, Ui.Gold).Row(48, 11);
         }
 
         Foe King => Run.Fight?.Boss;
@@ -48,10 +40,8 @@ namespace RealmRun
             best.rectTransform.anchorMin = new Vector2(left, 0);
             best.rectTransform.anchorMax = new Vector2(left, 1);
             var ahead = Run.Course.Items.OfType<Arena>().LastOrDefault(a => a.Boss)?.Foes[0];
-            if (ahead == null)
-                return;
-            title.text = "The " + ahead.Name;
-            face.sprite = Ui.FaceOf(ahead.Face);
+            if (ahead != null)
+                title.text = "The " + ahead.Name;
         }
 
         protected override void Show(float dt)
