@@ -7,10 +7,7 @@ namespace RealmRun
         // Gate D. The first only asks for parries. In the second the last one in throws a black blow as well
         static readonly Garrison crowded = new Garrison(
                 1.3,
-                new Post(new[] { Guards.Goon, Guards.Goon, Guards.YoungBlade }, new[] { Guards.Goon, Guards.YoungBlade, Guards.Goon })
-                {
-                    Crowded = true,
-                },
+                new Post(new[] { Guards.Goon, Guards.YoungBlade }, new[] { Guards.Goon, Guards.Goon, Guards.Goon }) { Crowded = true },
                 new Post(new[] { Guards.Goon }, new[] { Guards.Goon, Guards.Goon, Guards.Goon })
                 {
                     Crowded = true,

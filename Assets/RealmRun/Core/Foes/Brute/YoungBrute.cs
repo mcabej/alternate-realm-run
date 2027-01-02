@@ -11,20 +11,18 @@ namespace RealmRun
             new Move((Cut, 1.1), (Slam, 1))
         );
 
-        Move now;
-
         public YoungBrute(double x, double z, double tough, double hardy = 1)
             : base(x, z, size: 1.35, hp: 6 * hardy, guard: 13 * tough) { }
 
         internal override Body Body { get; } = new BruteBody();
         internal override Voice Voice { get; } = new BruteVoice();
 
-        internal override Move Next(GateTuning gate, Chance chance) => now = routine.Next();
+        internal override Move Next(GateTuning gate, Chance chance) => routine.Next();
 
         // He does not let go of a slam once he has raised it
         internal override void StrikeBack(Attacks attacks)
         {
-            if (now == null || now.Blows[0].Kind.CanParry)
+            if (attacks.Coming(this) != Slam)
                 base.StrikeBack(attacks);
         }
 

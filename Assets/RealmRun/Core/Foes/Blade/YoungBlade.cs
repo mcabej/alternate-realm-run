@@ -8,7 +8,7 @@ namespace RealmRun
         static readonly Move cut = new Move((Cut, 1));
 
         public YoungBlade(double x, double z, double tough, double hardy = 1)
-            : base(x, z, size: 1.08, hp: 3 * hardy, guard: 9 * tough, temper: 5) { }
+            : base(x, z, size: 1.08, hp: 3 * hardy, guard: 7 * tough, temper: 5) { }
 
         internal override Body Body { get; } = new BladeBody();
         internal override Voice Voice { get; } = new BladeVoice();

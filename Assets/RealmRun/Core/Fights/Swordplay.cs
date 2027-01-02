@@ -155,6 +155,20 @@ namespace RealmRun
                 damage.Kill(e);
         }
 
+        // The one you parried takes the next one's balance as he goes down
+        void FallAgainst(Foe next, bool perfect)
+        {
+            if (next.Dead || next.Z > 5.8)
+                return;
+            next.Open = perfect ? OpenPerfect : OpenGood;
+            next.OpenByDodge = false;
+            fight.Wait = Math.Max(fight.Wait, OpenGood * 0.8); // he reels before anybody strikes again
+            if (next.Frail)
+                return;
+            next.Rest = 2.4;
+            damage.Wear(next, perfect ? 5 : 3);
+        }
+
         void Parry(bool perfect)
         {
             var a = fight.Attack;
@@ -195,34 +209,16 @@ namespace RealmRun
             // a perfect one stops the rest of his attack
             if (perfect && a.Flurry == 0)
                 a.Blows = a.Blows.Where((b, i) => i <= a.Index || b.Foe != e).ToList();
-            if (!e.Frail)
+            if (e.Frail)
             {
-                Open(e, perfect);
-                damage.Wear(e, perfect ? 5 : 3);
+                damage.Kill(e);
+                if (fight.Crowded)
+                    FallAgainst(fight.Front, perfect);
                 return;
             }
-            damage.Kill(e);
-            if (fight.Crowded)
-                FallAgainst(fight.Front, perfect);
-        }
-
-        static void Open(Foe e, bool perfect)
-        {
             e.Open = perfect ? OpenPerfect : OpenGood;
             e.OpenByDodge = false;
-        }
-
-        // The one you parried takes the next one's balance as he goes down
-        void FallAgainst(Foe next, bool perfect)
-        {
-            if (next.Dead || next.Z > 5.8)
-                return;
-            Open(next, perfect);
-            fight.Wait = Math.Max(fight.Wait, OpenGood * 0.8); // he reels before anybody strikes again
-            if (next.Frail)
-                return;
-            next.Rest = 2.4;
-            damage.Wear(next, perfect ? 5 : 3);
+            damage.Wear(e, perfect ? 5 : 3);
         }
     }
 }
