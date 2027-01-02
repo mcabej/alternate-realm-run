@@ -18,7 +18,7 @@ namespace RealmRun
         public SoundShelf()
         {
             Hold(Cues.All);
-            Hold(Ears.Menu);
+            Hold(Surroundings.Menu);
         }
 
         /// <summary>Gets the sounds of a realm ready, and lets go of those of the one before.</summary>
@@ -37,7 +37,7 @@ namespace RealmRun
                     takes.Remove(old);
                 }
             foreach (string old in new List<string>(airs.Keys))
-                if (old != sound.Around && old != Ears.Menu)
+                if (old != sound.Around && old != Surroundings.Menu)
                 {
                     leaving.Add(airs[old]);
                     airs.Remove(old);
