@@ -49,10 +49,10 @@ namespace RealmRun
                 Worth = 500,
                 Xp = 100,
                 Speed = 17.5,
-                Level = 1.5,
+                Level = 1.2,
                 Room = 0.95,
                 Hold = 3.1,
-                Lives = 3,
+                Lives = 5,
                 Mercy = 1,
                 Pace = 0.95,
                 Lead = 0.37,
@@ -61,10 +61,10 @@ namespace RealmRun
                 Glint = true,
                 First = 0.42,
                 Tough = 1.15,
-                KingHp = 1.1,
+                KingHp = 0.8,
                 Rest = 0.85,
-                Twist = 0.12,
-                Joint = 0.35,
+                Twist = 0.05,
+                Joint = 0.15,
                 Every = 0.95,
                 Rebound = 1.05,
             },
@@ -229,6 +229,38 @@ namespace RealmRun
                 NoHeal = true,
             },
         };
+
+        // Gate D without the trial
+        static readonly GateTuning harderD = new GateTuning
+        {
+            Name = "D",
+            Title = "Gate D",
+            For = 1,
+            Worth = 500,
+            Xp = 100,
+            Speed = 17.5,
+            Level = 1.5,
+            Room = 0.95,
+            Hold = 3.1,
+            Lives = 3,
+            Mercy = 1,
+            Pace = 0.95,
+            Lead = 0.37,
+            Window = 0.195,
+            Beat = 0.14,
+            Glint = true,
+            First = 0.42,
+            Tough = 1.15,
+            KingHp = 1.1,
+            Rest = 0.85,
+            Twist = 0.12,
+            Joint = 0.35,
+            Every = 0.95,
+            Rebound = 1.05,
+        };
+
+        /// <summary>The gate as you run it now.</summary>
+        public static GateTuning GateAt(int tier) => tier == 0 && !Trials.GentlerD.On ? harderD : Gates[tier];
 
         /// <summary>How many times the pay each gate in a row is worth.</summary>
         public static readonly double[] PayTimes = { 1, 1.5, 2, 2.5, 3 };

@@ -32,6 +32,9 @@ static class SameTest
     // ---------- Playing ----------
     static int Write(string file)
     {
+        if (Environment.GetEnvironmentVariable("TRIALS") == "off")
+            foreach (var trial in Trials.All)
+                trial.On = false;
         var plays = new List<(int gate, uint seed, bool wild)>();
         for (int gate = 0; gate < Tuning.Gates.Length; gate++)
         for (uint seed = 1; seed <= 4; seed++)

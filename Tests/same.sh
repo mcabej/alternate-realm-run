@@ -3,6 +3,7 @@
 # older one, and says where the rules, picture, sound, words, music, screens or save first differ. Needs .NET 8. About 30
 # seconds with four cores, and a minute with two.
 # Tests/same.sh [commit]   commit: what to hold this copy against, origin/master if you leave it out
+# TRIALS=off Tests/same.sh  switches off every trial (Trials.cs) in both, to see that without them the game is as it was
 cd "$(dirname "$0")/.." || exit 1
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 
