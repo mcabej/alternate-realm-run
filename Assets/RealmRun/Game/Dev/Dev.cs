@@ -237,10 +237,10 @@ namespace RealmRun
                 dt = frozen && !held ? Frame : dt * pace;
             if (frozen && !held)
                 steps--;
-            // beside the pause button, but on the menu the name is there, and in the pause the switches
+            // beside the pause button, but on the menu the name is there, in the mirror its heading, and in the pause the switches
             tag.anchoredPosition =
                 hud.CornerTaken ? new Vector2(-100, -top - 1)
-                : session.Page == Page.Menu || session.Paused ? new Vector2(0, -top - 124)
+                : session.Page == Page.Menu || session.Room == session.Home.Mirror || session.Paused ? new Vector2(0, -top - 124)
                 : new Vector2(-66, 8 - top);
             Count(stop);
             hud.Hidden = bare && !open && !session.Paused;

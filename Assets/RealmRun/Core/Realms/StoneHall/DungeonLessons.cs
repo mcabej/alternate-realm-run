@@ -34,7 +34,8 @@ namespace RealmRun
                         p.Rank(43, -0.8, 0.8);
                         p.Rank(48, -0.7, 0.7);
                     }
-                )
+                ),
+                Darts.LowTip
             ),
             new Lesson(
                 new Piece(
@@ -63,7 +64,8 @@ namespace RealmRun
                         p.Rank(48, -0.8, 0.8);
                         p.Rank(53, -0.7, 0.7);
                     }
-                )
+                ),
+                Portcullis.Tip
             ),
             new Lesson(
                 new Piece(
@@ -89,7 +91,8 @@ namespace RealmRun
                         p.Fire(36, 2.1);
                         p.File(39, 3.4, 2, 1.4, 0.6, 0);
                     }
-                )
+                ),
+                FireJets.Tip
             ),
             new Lesson(
                 new Piece(
@@ -118,7 +121,8 @@ namespace RealmRun
                         p.File(35, 3.6, 2, 2.1, 2);
                         p.Rank(51, -0.4, 0.9);
                     }
-                )
+                ),
+                WeakFloor.Tip
             ),
         };
     }

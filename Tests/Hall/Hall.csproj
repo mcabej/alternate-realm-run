@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="Careless.cs" />
     <Compile Include="Hall.cs" />
+    <Compile Include="NewFirst.cs" />
     <Compile Include="Inside.cs" />
     <Compile Include="OnePiece.cs" />
     <Compile Include="Strikes.cs" />

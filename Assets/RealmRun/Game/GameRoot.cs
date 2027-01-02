@@ -78,7 +78,7 @@ namespace RealmRun
             Ui.Tapped = sounds.Tapped;
             Made();
             FitScreen();
-            hud.ShowPage();
+            session.Arrive();
         }
 
         Camera MakeCamera(string label, float depth, int background)
@@ -149,6 +149,7 @@ namespace RealmRun
             {
                 Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
                 room.Mirrored = session.Room == session.Home.Mirror;
+                room.Bearing = Bearing.Of(session.Home.Mirror.Looks);
                 room.Draw((int)session.Save.Weapon, session.Choice.Shown, session.Choice.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {

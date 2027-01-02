@@ -144,6 +144,14 @@ namespace RealmRun
 
         public void StartRun() => Begin(new Run(Save.Gate, Save.Weapon, newSeed(), Save.MakeHunter(), OnlyRealm));
 
+        /// <summary>The game is opened: you make your own hero if you have none, and otherwise you are at the menu.</summary>
+        public void Arrive()
+        {
+            ShowMenu();
+            if (Home.Mirror.First)
+                Visit(Home.Mirror);
+        }
+
         public void ShowMenu()
         {
             Home.PassTime();
