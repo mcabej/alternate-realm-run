@@ -140,7 +140,7 @@ namespace RealmRun
                     ? w.Dodged
                     : w.Parried
                 : press
-                    ? Pressed
+                    ? e.Poise.Pressed
                     : w.Guarded;
 
         void StrikeDown(Foe e)
@@ -189,7 +189,7 @@ namespace RealmRun
             // his own wave goes back at him. It cannot break him while he is out of reach
             if (a.Now.IsWave)
             {
-                e.Guard = Math.Max(1, e.Guard - (perfect ? 5 : 3));
+                e.Guard = Math.Max(1, e.Guard - e.Poise.Worn(perfect, a.Flurry > 0));
                 return;
             }
             // a perfect one stops the rest of his attack
@@ -202,7 +202,7 @@ namespace RealmRun
             }
             e.Open = perfect ? OpenPerfect : OpenGood;
             e.OpenByDodge = false;
-            damage.Wear(e, perfect ? 5 : 3);
+            damage.Wear(e, e.Poise.Worn(perfect, a.Flurry > 0));
         }
     }
 }
