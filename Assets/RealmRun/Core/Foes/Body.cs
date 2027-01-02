@@ -16,11 +16,17 @@ namespace RealmRun
         /// <summary>Where your cut stops when he holds it off: to his left, up and ahead of him, when his Size is 1.</summary>
         public abstract Vec Shield { get; }
 
+        /// <summary>Metres he keeps from your locked blades. You are another metre away.</summary>
+        public virtual double Locks(double size) => 0.6 * size;
+
         /// <summary>How he goes down for good.</summary>
         public abstract Downfall Downfall { get; }
 
-        /// <summary>What he throws this blow with. nth: how many blows of this attack came before. leaps: he comes down from far away with it.</summary>
-        public abstract Swing SwingOf(BlowKind blow, int nth, bool leaps);
+        /// <summary>What he throws this blow with. nth: how many blows of this attack came before. far: he throws it from down the hall.</summary>
+        public abstract Swing SwingOf(BlowKind blow, int nth, bool far);
+
+        /// <summary>Somebody with this body comes into sight. What he is in the middle of is kept there, from one frame to the next.</summary>
+        internal virtual Fighter Appear() => new Fighter();
 
         /// <summary>The clip for what he is doing. time: seconds into the gate.</summary>
         public abstract void Pose(Figure f, Foe foe, Fighter stance, double time);

@@ -13,14 +13,19 @@ namespace RealmRun
             Ends;
         public readonly int From;
 
-        // both hands on it, and where the point of it is when he is wound up: to his right, up and ahead
+        /// <summary>Where the point of his weapon is when he is wound up: to his right, up and ahead, when his Size is 1.</summary>
+        public readonly Vec Point;
+
+        /// <summary>Both hands on it.</summary>
         public bool Two;
 
         /// <summary>He is in the air until it lands, as long as the rules keep him there.</summary>
         public bool Springs;
-        public Vec Point;
 
-        public Swing(Clip clip, int from, double starts, double wound, double lands, double ends)
+        /// <summary>Metres he throws himself at you with it, whatever his Size is.</summary>
+        public double Reach = 0.35;
+
+        public Swing(Clip clip, int from, double starts, double wound, double lands, double ends, Vec point)
         {
             Clip = clip;
             From = from;
@@ -28,6 +33,7 @@ namespace RealmRun
             Wound = wound;
             Lands = lands;
             Ends = ends;
+            Point = point;
         }
 
         /// <summary>at: 0 at the start, 1 wound up, 2 when it lands, 3 when the blade has stopped, and after that seconds.</summary>

@@ -58,7 +58,7 @@ namespace RealmRun
                 D = d + e.Z;
             var body = e.Body;
             if (!stances.TryGetValue(e, out var o))
-                stances[e] = o = new Fighter();
+                stances[e] = o = body.Appear();
             var m = o.Moves;
             bool parried = e.Recoil > o.Recoil + 1e-6,
                 struck = !parried && e.Flinch > o.Flinch + 1e-6;
@@ -179,7 +179,7 @@ namespace RealmRun
                 bool on = act == Act.Strike && m.Act == Act.Wind && blow == o.Blow; // the same clip goes on
                 if (blow != null && blow != o.Blow)
                 {
-                    o.Swing = body.SwingOf(blow.Kind, nth, blow.Leaps);
+                    o.Swing = body.SwingOf(blow.Kind, nth, blow.Far);
                     o.Hand = o.Swing.From;
                     o.Blow = blow;
                 }
@@ -206,7 +206,7 @@ namespace RealmRun
                 m.At = 1.86;
 
             // the long one is in the air exactly as long as the rules have him there
-            if (o.Swing.Springs && blow != null && blow.Far && left > 0)
+            if (o.Swing.Springs && blow != null && blow == o.Blow && blow.Far && left > 0)
                 m.At = left > LeapTime ? Math.Min(1, m.At) : 2 - left / LeapTime;
 
             // Where he stands. He steps into a swing, and a parry sends him back
@@ -216,12 +216,12 @@ namespace RealmRun
                 gapD = Math.Max(0.4, D - hd),
                 apart = Hypot(gapX, gapD);
             if (act == Act.Clash)
-                o.Step = Ease(o.Step, Clamp(apart - 1 - 0.6 * k, -0.5, 0.9), 60, beat);
+                o.Step = Ease(o.Step, Clamp(apart - 1 - body.Locks(k), -0.5, 0.9), 60, beat);
             else
                 o.Step =
                     act == Act.Strike
-                        ? Math.Max(o.Step, go * 0.35)
-                        : Ease(o.Step, act == Act.Follow ? 0.35 : 0, act == Act.Stagger ? 14 : 7, dt);
+                        ? Math.Max(o.Step, go * o.Swing.Reach)
+                        : Ease(o.Step, act == Act.Follow ? o.Swing.Reach : 0, act == Act.Stagger ? 14 : 7, dt);
             o.Shove = Ease(
                 o.Shove,
                 act == Act.Stagger || act == Act.Broken && e.Open == 0 && m.Since < 0.3 ? throwsBack[o.Clean ? 1 : 0] : 0,
