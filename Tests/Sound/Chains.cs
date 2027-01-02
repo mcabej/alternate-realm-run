@@ -1,59 +1,22 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using RealmRun;
 
 /// <summary>
-/// What a chain sounds like: its notes rise and fit the music, and the music opens with it. And how the music holds its breath before a blow
-/// you cannot parry: only then, only the music, and never for good.
+/// What a chain sounds like: the music opens with it. And how it holds its breath before a blow you cannot parry: only then, only the music, and
+/// never for good.
 /// </summary>
 static class Chains
 {
     const double dt = 1 / 60.0;
-    static readonly int[] minor = { 0, 2, 3, 5, 7, 8, 10 }; // semitones above D
 
     /// <summary>How many things are wrong.</summary>
-    public static int Check() => Notes() + Swells() + Breath(dies: false) + Breath(dies: true);
+    public static int Check() => Swells() + Breath(dies: false) + Breath(dies: true);
 
     static int Fail(string what)
     {
         Console.WriteLine("chain: " + what);
         return 1;
-    }
-
-    static int Notes()
-    {
-        var ears = new Ears(new Random(1), new Duck(), () => Weapon.Sword);
-        var climb = new Climb(ears);
-        var run = new Run(0, Weapon.Sword, 1);
-        int wrong = 0;
-        List<double> Rings(EventKind kind, int times, bool perfect = false)
-        {
-            ears.Plays.Clear();
-            for (int i = 0; i < times; i++)
-            {
-                ears.Pass(0.3);
-                climb.Hear(run, new GameEvent { Kind = kind, Flag = perfect });
-            }
-            return ears.Plays.Select(p => Math.Round(12 * Math.Log2(p.Pitch), 6)).ToList();
-        }
-        var notes = Rings(EventKind.Cut, 200);
-        if (notes.Count != 200 || notes.Any(n => !minor.Contains((int)(n + 120) % 12) || n != Math.Floor(n)))
-            wrong += Fail("a cut rings no note, or one that is not in D minor, the key of the music");
-        if (notes.Min() < -12 || notes.Max() > 12)
-            wrong += Fail($"the notes go from {notes.Min()} to {notes.Max()}, too far from the recording");
-        if (Enumerable.Range(1, 5).Any(i => notes[i] <= notes[i - 1]) || Enumerable.Range(0, 30).Any(i => notes[i + 6] <= notes[i]))
-            wrong += Fail("a chain does not rise");
-        Rings(EventKind.Drop, 1);
-        if (Rings(EventKind.Cut, 1)[0] != notes[0])
-            wrong += Fail("once the chain is dropped, a cut does not ring the bottom note");
-        Rings(EventKind.Hurt, 1);
-        var parries = Rings(EventKind.Parry, 5);
-        if (parries.Count != 5 || Enumerable.Range(0, 5).Any(i => parries[i] != notes[i]))
-            wrong += Fail("after you are hurt, parries do not climb from the bottom");
-        if (Rings(EventKind.Parry, 1, perfect: true).Max() != 12)
-            wrong += Fail("a perfect parry does not ring the top note");
-        return wrong;
     }
 
     static int Swells()

@@ -57,8 +57,6 @@ namespace RealmRun
                             : 0,
                         weapon.Heft
                     );
-                    if (e.Flag)
-                        ears.Say(Cues.Beat);
                     break;
                 case EventKind.Combo:
                     if (e.Combo == null)

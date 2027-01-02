@@ -13,8 +13,6 @@ def _(i, r): return mix((fade(low(pitch(raw(pick(['shield_a', 'hamplate_a', 'pla
 def _(i, r): return mix((flesh(i, r, 1.5), 0, 0), (fade(pitch(raw(pick(['plate_a', 'hamplate_a'], i)), near(r, 1)), 0.03, 0.05), -5, 0), (thump(60, 0.09), -3, 0))
 @sound('slash', 5, -17)
 def _(i, r): return mix((whoosh(r, 0.22, 0.05, 2600), -6, 0), (flesh(i, r, 1), 0, 0.03), (fade(high(raw(pick(SWORDS, i)), 1800), 0.02, 0.05), -11, 0.03))
-@sound('beat', 3, -23)   # on top of a slash that was on the beat
-def _(i, r): return fade(high(pitch(raw('ring_a'), pick([0, 2, 4], i)), 1500), 0.04, 0.16)
 @sound('combo', 2, -14)
 def _(i, r): return hall(mix((flesh(i, r, 3), 0, 0), (fade(raw('slam_a'), 0.12, 0.16), -4, 0), (fade(raw(pick(['hamplate_a', 'plate_a'], i)), 0.05, 0.08), -5, 0.01), (thump(46, 0.2), 0, 0)), -15, 1.3)
 @sound('combo_sharp', 2, -13)
@@ -34,14 +32,3 @@ def _(i, r):
 def _(i, r): return hall(mix((fade(pitch(raw(pick(['hamplate_a', 'shield_a', 'plate_a'], i)), -2), 0.05, 0.1), 0, 0), (fade(pitch(raw(pick(SWORDS, i + 1)), -4), 0.04, 0.12), -3, 0), (fade(raw('scrape_a'), 0.12, 0.08), -7, 0.05), (thump(58, 0.1), -3, 0)), -17, 1.2)
 @sound('miss', 3, -27)   # too early, too late or dropped: a dull scuff, not a buzzer
 def _(i, r): return mix((fade(low(pitch(raw('hammerup_a'), pick([0, 2, -2], i)), 1800), 0.03, 0.03), 0, 0), (fade(high(raw('cloth_a'), 400), 0.03, 0.03), -7, 0))
-
-# The notes of a chain: three blades, each tuned to one overtone of the same D. The game pitches them up and down the scale of its music
-D = 440 * 2 ** (5 / 12)
-def tuned(name, hz):
-    """A blade that rings at so many hertz, whatever it rang at."""
-    x = raw(name); t = x[int(0.1 * SR):int(0.8 * SR)]; n = 1 << 19; f = np.abs(np.fft.rfft(t * np.hanning(len(t)), n)); f[:int(300 * n / SR)] = 0; return pitch(x, 12 * np.log2(hz / (np.argmax(f) * SR / n)))
-def blade(i, hold, tail): return low(mix((fade(tuned('ring_a', D), hold, tail), 0, 0), (fade(tuned(pick(['parry_d', 'parry_b', 'parry_c'], i), 2 * D), hold * 0.6, tail * 0.7), 3, 0), (fade(tuned('parry_a', 3 * D), hold * 0.4, tail * 0.5), -3, 0)), 7000, 1)
-@sound('ring', 3, -24)   # a cut
-def _(i, r): return blade(i, 0.05, 0.1)
-@sound('ring_long', 2, -21)   # a parry
-def _(i, r): return hall(blade(i, 0.12, 0.26), -17, 1.4)

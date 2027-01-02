@@ -117,12 +117,6 @@ namespace RealmRun
                 Duck = -3,
                 DuckTime = 0.2,
             },
-            Beat = new Cue("Beat")
-            {
-                Bus = Bus.Blows,
-                Takes = 3,
-                Bend = 0,
-            },
             Combo = new Cue("Combo")
             {
                 Bus = Bus.Blows,
@@ -166,20 +160,6 @@ namespace RealmRun
                 Takes = 3,
                 Duck = -4,
                 DuckTime = 0.3,
-            },
-            Ring = new Cue("Ring")
-            {
-                Bus = Bus.Blows,
-                Takes = 3,
-                Vary = 1,
-                Bend = 0,
-            },
-            RingLong = new Cue("RingLong")
-            {
-                Bus = Bus.Blows,
-                Takes = 2,
-                Vary = 1,
-                Bend = 0,
             },
             Miss = new Cue("Miss")
             {
@@ -424,15 +404,12 @@ namespace RealmRun
             Guard,
             Open,
             Slash,
-            Beat,
             Combo,
             ComboSharp,
             Break,
             Parry,
             ParryPerfect,
             Clash,
-            Ring,
-            RingLong,
             Miss,
             Dodge,
             WindLight,
