@@ -28,6 +28,7 @@ namespace RealmRun
                 new MenuPage(stage, session, room, you),
                 new PausePage(stage, session),
                 new EndPage(stage, session),
+                new DefeatPage(stage, session, you),
                 new HunterPage(stage, session, you, () => credits.Open()),
                 new ForgePage(stage, session),
                 new MirrorPage(stage, session, room),
@@ -57,7 +58,7 @@ namespace RealmRun
         }
 
         /// <summary>Whether a button over the game is under this spot, in pixels.</summary>
-        public bool Covers(Vector2 at) => !Hidden && play.Covers(at);
+        public bool Covers(Vector2 at) => !Hidden && (play.Covers(at) || up?.Covers(at) == true);
 
         /// <summary>Whether the page that is up has a button of its own in the top right corner.</summary>
         public bool CornerTaken => Choose()?.TakesCorner == true;
