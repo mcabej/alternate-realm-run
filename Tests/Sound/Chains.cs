@@ -44,6 +44,9 @@ static class Chains
             wrong += Fail($"the notes go from {notes.Min()} to {notes.Max()}, too far from the recording");
         if (Enumerable.Range(1, 5).Any(i => notes[i] <= notes[i - 1]) || Enumerable.Range(0, 30).Any(i => notes[i + 6] <= notes[i]))
             wrong += Fail("a chain does not rise");
+        Rings(EventKind.Drop, 1);
+        if (Rings(EventKind.Cut, 1)[0] != notes[0])
+            wrong += Fail("once the chain is dropped, a cut does not ring the bottom note");
         Rings(EventKind.Hurt, 1);
         var parries = Rings(EventKind.Parry, 5);
         if (parries.Count != 5 || Enumerable.Range(0, 5).Any(i => parries[i] != notes[i]))
