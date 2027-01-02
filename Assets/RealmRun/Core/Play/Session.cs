@@ -62,7 +62,12 @@ namespace RealmRun
             save.Repair();
             Choice = new GateChoice(save);
             Sheet = new HunterSheet(save, Changed);
-            Home = new Home(save, Changed, clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+            Home = new Home(
+                save,
+                Changed,
+                clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds()),
+                new Random((int)newSeed()).NextDouble
+            );
             ShowMenu();
         }
 

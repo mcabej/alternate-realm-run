@@ -12,6 +12,7 @@ namespace RealmRun
             hunterPoints,
             takeBack;
         Forged hunterBar;
+        Pick toMirror;
         readonly StatRow[] stats = new StatRow[3];
 
         sealed class StatRow
@@ -25,9 +26,17 @@ namespace RealmRun
         void MakeHunter()
         {
             hunter = MakePanel("Hunter", 10);
-            hunterTitle = Ui.Title("Title", hunter, 32, Ui.White);
-            hunterBar = MakeBar(hunter);
-            hunterXp = Ui.Words("XP", hunter, 15, Ui.Soft);
+            var top = Ui.Group("Top", hunter); // who he is, and next to that how he looks
+            Ui.Tall(top, 104);
+            hunterTitle = Ui.Title("Title", top, 30, Ui.White).Row(0, 38, 0, 112);
+            hunterTitle.resizeTextForBestFit = true;
+            hunterTitle.resizeTextMaxSize = 30;
+            hunterTitle.verticalOverflow = VerticalWrapMode.Truncate;
+            hunterBar = Ui.Track("XP", top, Ui.Gold).Row(45, 12, 0, 112);
+            hunterXp = Ui.Words("XP", top, 15, Ui.Soft).Row(63, 40, 0, 112);
+            toMirror = Ui.Choice("To the mirror", top, "Your look", 15, Ui.Blade, you, () => session.Visit(session.Home.Mirror));
+            toMirror.Face.Put(252, 0, 102, 104);
+            toMirror.Mark(true);
             hunterPoints = Ui.Words("Points", hunter, 19, Ui.Gold, true);
             for (int i = 0; i < 3; i++)
             {

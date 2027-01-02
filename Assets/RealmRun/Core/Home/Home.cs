@@ -6,17 +6,18 @@ namespace RealmRun
     public sealed class Home
     {
         public readonly Forge Forge;
+        public readonly Mirror Mirror;
         public readonly Room[] Rooms;
 
         readonly SaveData save;
         readonly Func<long> clock;
 
-        /// <summary>changed: called when something at home was bought, chosen or moved. clock: seconds since 1970.</summary>
-        internal Home(SaveData save, Action changed, Func<long> clock)
+        /// <summary>changed: called when something at home was bought, chosen or moved. clock: seconds since 1970. chance: for the mirror's surprises.</summary>
+        internal Home(SaveData save, Action changed, Func<long> clock, Func<double> chance)
         {
             this.save = save;
             this.clock = clock;
-            Rooms = new Room[] { Forge = new Forge(save, changed) };
+            Rooms = new Room[] { Forge = new Forge(save, changed), Mirror = new Mirror(save, changed, chance) };
         }
 
         /// <summary>A gate is over, won or lost.</summary>

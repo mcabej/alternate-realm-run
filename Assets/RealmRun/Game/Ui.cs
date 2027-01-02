@@ -226,11 +226,14 @@ namespace RealmRun
             return Pressable(face, click);
         }
 
-        /// <summary>Makes a plate do something when it is tapped.</summary>
         /// <summary>Called for every button, before it does its work.</summary>
         public static Action Tapped;
 
-        public static Button Pressable(Forged face, UnityAction click)
+        /// <summary>A button with nothing of its own to see: put what it shows in it.</summary>
+        public static Button Bare(string name, Transform parent, UnityAction click) => Pressable(Block(name, parent, Clear), click);
+
+        /// <summary>Makes a plate or a picture do something when it is tapped.</summary>
+        public static Button Pressable(Graphic face, UnityAction click)
         {
             face.raycastTarget = true;
             face.gameObject.AddComponent<Squeeze>();
