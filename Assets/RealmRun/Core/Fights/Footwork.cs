@@ -7,6 +7,12 @@ namespace RealmRun
     /// <summary>The ways they move in a fight.</summary>
     static class Footwork
     {
+        const double goes = 13, // metres a second on his way off down the hall
+            gathers = 0.06; // seconds he needs to get ready for the next leap once he is there
+
+        /// <summary>Seconds from one leap landing to the next starting: he has to get all the way back first, and he only sets off when it is too late to parry.</summary>
+        public static double Between(Foe e) => LateBy + (AwayAt - Landed(e)) / goes + gathers;
+
         /// <summary>Away down the hall, then back through the air onto the spot you stood on.</summary>
         public static void LeapIn(Foe e, Fight fight, Runner you, double dt)
         {
@@ -15,12 +21,12 @@ namespace RealmRun
             {
                 double p = Clamp(1 - a.Left / LeapTime, 0, 1);
                 e.X = Lerp(e.X, a.Aim, p);
-                e.Z = Lerp(AwayAt, Deep(e) + 0.2, p);
+                e.Z = Lerp(AwayAt, Landed(e), p);
                 e.Y = e.Flies + Math.Sin(p * Math.PI) * 3.2;
                 return;
             }
             e.X = Toward(e.X, Clamp(you.X, -1.6, 1.6), 3 * dt);
-            e.Z = Toward(e.Z, AwayAt, 13 * dt);
+            e.Z = Toward(e.Z, AwayAt, goes * dt);
             e.Y = e.Flies + (e.Z < AwayAt - 0.05 ? Math.Sin(Clamp((e.Z - 2) / (AwayAt - 2), 0, 1) * Math.PI) * 1.3 : 0);
         }
 
@@ -84,6 +90,9 @@ namespace RealmRun
 
         // How far in front of you he stands to strike
         static double Deep(Foe e) => 1.75 + (e.Size - 1);
+
+        // and where a leap brings him down
+        static double Landed(Foe e) => Deep(e) + 0.2;
 
         static double Toward(double v, double to, double by) => v + Clamp(to - v, -by, by);
     }
