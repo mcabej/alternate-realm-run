@@ -33,6 +33,7 @@ sealed class Steady
         aloft, // how high the rules have him, and how far off
         off,
         left, // seconds until his blow lands
+        busy, // and since he turned to it from something else
         x, // where he is drawn
         z;
     bool whole = true,
@@ -126,6 +127,7 @@ sealed class Steady
     // The rules say when a blow lands, and by then his clip has to be there
     void Land(Run run, Figure f)
     {
+        busy = f.Cue == cue ? busy + f.Beat : 0;
         var attack = run.Fight?.Attack;
         if (
             attack != null
@@ -138,8 +140,8 @@ sealed class Steady
         )
         {
             var swing = king.Body.SwingOf(coming.Kind, attack.Index, coming.Far);
-            if (f.Move == swing.Clip && since > turns)
-                if (f.At < swing.Lands - rest)
+            if (f.Move == swing.Clip && busy > turns)
+                if ((swing.Lands - f.At) * Math.Sign(swing.Lands - swing.Wound) > rest) // his clip runs backwards in some
                     findings.Wrong($"{king.Name}: his blow lands at {swing.Lands:0.00} s of {f.Move}, and he is only at {f.At:0.00}");
                 else
                     findings.Saw($"{king.Name} landed a blow on time");

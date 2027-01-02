@@ -6,8 +6,8 @@ using RealmRun;
 /// <summary>
 /// Every king, in every one of his stages, against somebody who only stands there, somebody who fights well and somebody who breaks his guard
 /// in the middle of a leap, until he lies there beaten, at 60 and at 120 frames a second. However the blows follow on from each other, his
-/// clips, his height, his attacks from afar and his fall may not jump from one frame to the next, his blows land when the rules say so, and what
-/// glints before one is off the floor. How fast he moves up close is not looked at.
+/// clips, his height, his attacks from afar and his fall may not jump from one frame to the next, no blow of one on
+/// four legs lands before his clip is there, and what glints before a blow is off the floor. How fast he moves up close is not looked at.
 /// dotnet run -c Release
 /// </summary>
 static class MotionTest
