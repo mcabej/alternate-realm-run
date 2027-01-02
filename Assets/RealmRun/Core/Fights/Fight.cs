@@ -19,6 +19,9 @@ namespace RealmRun
         public readonly Foe Boss;
         public readonly double FirstStrike;
 
+        /// <summary>See Post.</summary>
+        public readonly bool Crowded;
+
         /// <summary>The one who has stepped up to you.</summary>
         public Foe Front { get; private set; }
         public Attack Attack;
@@ -38,11 +41,12 @@ namespace RealmRun
         internal Fight(Arena arena, double firstStrike, Runner you, Moment moment)
         {
             Foes = arena.Foes;
+            Crowded = arena.Crowded;
             More = new Queue<FoeMaker>(arena.More);
             FirstStrike = firstStrike;
             Front = Foes.Find(e => e.Side == 0);
             Boss = arena.Boss ? Front : null;
-            Wait = Front?.FirstWait ?? 1.1;
+            Wait = Crowded ? 0.5 : Front?.FirstWait ?? 1.1;
             this.you = you;
             this.moment = moment;
             foreach (var e in Foes)

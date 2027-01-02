@@ -1,10 +1,30 @@
+using System.Linq;
+
 namespace RealmRun
 {
     static class StoneGarrisons
     {
-        public static readonly Garrison[] All =
-        {
-            new Garrison(
+        // Gate D. Cuts first, then a mix of cuts and one kind of black blow
+        static readonly Garrison crowded = new Garrison(
+                1.3,
+                new Post(
+                    new[] { Guards.Goon, Guards.YoungBlade, Guards.Goon, Guards.Goon },
+                    new[] { Guards.Goon, Guards.YoungBlade, Guards.Goon }
+                )
+                {
+                    Crowded = true,
+                },
+                new Post(
+                    new[] { Guards.Goon, Guards.Goon },
+                    new[] { Guards.Goon, Guards.YoungBrute, Guards.Goon },
+                    new[] { Guards.Goon, Guards.YoungTwin, Guards.Goon }
+                )
+                {
+                    Crowded = true,
+                }
+            ),
+            // Gate D without the trial
+            sparse = new Garrison(
                 1.3,
                 new Post(new[] { Guards.Goon, Guards.Goon }, new[] { Guards.Goon, Guards.Blade, Guards.Goon }),
                 new Post(
@@ -12,7 +32,10 @@ namespace RealmRun
                     new[] { Guards.Goon, Guards.Brute, Guards.Goon },
                     new[] { Guards.Goon, Guards.Twin, Guards.Goon }
                 )
-            ),
+            );
+
+        static readonly Garrison[] later =
+        {
             new Garrison(
                 2.1,
                 new Post(
@@ -79,5 +102,8 @@ namespace RealmRun
                 )
             ),
         };
+
+        public static readonly Garrison[] All = later.Prepend(crowded).ToArray(),
+            Sparse = later.Prepend(sparse).ToArray();
     }
 }

@@ -11,6 +11,9 @@ namespace RealmRun
         /// <summary>The groups that can wait there: who stands left, in the middle and right.</summary>
         public readonly IReadOnlyList<FoeMaker[]> Groups;
 
+        /// <summary>They stand so close that they cut in from the sides every other time, and one you parry falls against whoever is next.</summary>
+        public bool Crowded;
+
         public Post(FoeMaker[] later, params FoeMaker[][] groups)
         {
             Later = later;
