@@ -803,6 +803,8 @@ namespace RealmRun
 
         static float Eased(float k) => k * k * (3 - 2 * k);
 
+        static readonly Color hot = new Color(0.92f, 0.98f, 1, 0.9f); // steel that blazes
+
         void Held(Hand h, Person f, HeldModel part, bool cuts, ModelDrawer models, Vector3 home)
         {
             if (part == null)
@@ -820,6 +822,7 @@ namespace RealmRun
             float far = size * (float)f.Long;
             Color wash = ToUnity.Color(f.Tint);
             wash.a = (float)(f.Tinted * 0.7);
+            wash = Color.Lerp(wash, hot, (float)f.Ablaze);
             if (!f.Hidden)
                 models.Add(part, Matrix4x4.TRS(grip, way, new Vector3(size, size, far)), wash, 1, (float)f.Eclipsed, (float)f.Gone);
             if (Fresh)
@@ -829,6 +832,8 @@ namespace RealmRun
             h.Trail.Draw(home, ToUnity.Color(f.Trail), beat, f.Hidden ? null : models);
             if (f.Hidden)
                 return;
+            if (f.Ablaze > 0.02)
+                models.Blaze(grip, grip + aim * (models.LengthOf(part) * far), size, (float)f.Ablaze);
             if (f.Eclipsed > 0)
                 models.Eclipse(grip, grip + aim * (models.LengthOf(part) * far), size, (float)f.Eclipsed);
             var point = grip + aim * (models.LengthOf(part) * far * 0.8f); // a blade that cuts lights what is round it

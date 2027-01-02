@@ -97,7 +97,7 @@ namespace RealmRun
             wash.a = (float)f.Tinted;
             block.SetVector(tint, Vector4.one);
             block.SetVector(over, wash);
-            block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone));
+            block.SetVector(more, new Vector4(0.6f, 0, (float)f.Gone, (float)f.Lit));
             block.SetFloat(floorAt, floor < -9 || f.Gone > 0.5 ? -99 : floor);
             skin.SetPropertyBlock(block);
             if (skin.enabled == f.Hidden)
