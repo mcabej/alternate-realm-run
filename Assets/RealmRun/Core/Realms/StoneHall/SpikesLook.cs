@@ -15,7 +15,7 @@ namespace RealmRun
             double one = bed.Len / rows,
                 up = bed.Shows(Peep, Spikes.High);
             if (bed.Warns)
-                look.Flat(Parts.Strip, x, 0.06, bed.D + bed.Len / 2, w, bed.Len, RamLook.Blink(s, true), 0.9);
+                Eclipse.Lift(look, Swath.Floor(x, 0, bed.D, w, bed.Len), 0.4 + 0.6 * bed.Warning, s.Time);
             for (int k = 0; k < rows; k++)
             {
                 double z = -(bed.D + (k + 0.5) * one);

@@ -70,6 +70,17 @@ namespace RealmRun
         /// <summary>It glows by itself.</summary>
         public static readonly Finish Spark = new Finish { Rim = 0 };
 
+        /// <summary>A stone off the floor, edged in the light it is drawn towards.</summary>
+        public static readonly Finish Loose = new Finish
+        {
+            Alpha = Alpha.Nothing,
+            Rim = 1,
+            Shade = dusk,
+            Fire = 1,
+            Edge = new Tint(1.1f, 0.95f, 0.78f, 0.5f),
+            Lift = 1.7f,
+        };
+
         /// <summary>By night the hero is edged in ice, and everybody else in bone.</summary>
         public static readonly Finish Ice = Alive(new Tint(0.30f, 0.78f, 1.05f), 1.3f),
             Bone = Alive(new Tint(1.45f, 1.15f, 0.95f), 2.4f);

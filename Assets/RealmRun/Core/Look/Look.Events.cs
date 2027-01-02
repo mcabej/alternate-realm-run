@@ -40,6 +40,37 @@ namespace RealmRun
             }
         }
 
+        /// <summary>The stones that hung in the air over it are thrown aside.</summary>
+        internal void Scatter(double x, double d, double wide, double far, int n)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                double w = 0.1 + random() * 0.22,
+                    across = Off(1),
+                    along = Off(1);
+                bits.Add(
+                    new Bit
+                    {
+                        X = x + across * wide,
+                        Y = 0.3 + random() * 0.6,
+                        Low = w / 3,
+                        D = d + along * far,
+                        W = w,
+                        H = w * 0.7,
+                        L = w,
+                        Color = Eclipse.Stone,
+                        Part = Parts.Rubble,
+                        Vx = across * 9,
+                        Vy = 1.5 + random() * 4.5,
+                        Vd = along * 7,
+                        R = random() * 6,
+                        Vr = Off(20),
+                        T = 0.4 + random() * 0.35,
+                    }
+                );
+            }
+        }
+
         void Chips(Run s, int n, double x, double y, double z, int color, double up, double w = 0.16)
         {
             for (int i = 0; i < n; i++)

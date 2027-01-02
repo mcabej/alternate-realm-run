@@ -13,7 +13,8 @@ namespace RealmRun
         readonly Dictionary<(Finish, string), Material> surfaces = new Dictionary<(Finish, string), Material>();
         readonly List<UnityEngine.Object> made = new List<UnityEngine.Object>();
         readonly Mesh cube,
-            gem;
+            gem,
+            lump;
 
         /// <summary>A flat square that looks back at you.</summary>
         public readonly Mesh Card;
@@ -23,6 +24,7 @@ namespace RealmRun
             cube = Keep(PlainMeshes.Cube());
             Card = Keep(PlainMeshes.Card());
             gem = Keep(PlainMeshes.Gem());
+            lump = Keep(PlainMeshes.Lump());
         }
 
         public Pile Make(Part part) =>
@@ -33,11 +35,12 @@ namespace RealmRun
                 LightCard c => new Pile
                 {
                     Mesh = Card,
-                    Material = Keep(Materials.Light((int)c.Kind, 3000 + c.Order)),
+                    Material = Keep(Materials.Light(c.Kind, 3000 + c.Order)),
                     Light = true,
                     Turns = c.FacesYou,
                 },
                 Gem _ => new Pile { Mesh = gem, Material = Surface(Finish.Spark, null) },
+                Rubble _ => new Pile { Mesh = lump, Material = Surface(Finish.Loose, null) },
                 _ => throw new NotSupportedException($"Nobody knows how to make a {part.GetType().Name}"),
             };
 

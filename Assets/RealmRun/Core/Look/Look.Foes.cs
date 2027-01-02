@@ -106,7 +106,7 @@ namespace RealmRun
                     warnLeft -= WaveTime;
             }
             bool broken = f?.Combo != null && f.Combo.Foe == e,
-                red = warn != null && warn.Kind.Red,
+                dark = warn != null && !warn.Kind.CanParry,
                 isOpen = !broken && e.Open > 0,
                 front = f == null || f.Front == e;
             double warnGo = warn != null && warnLeft < lead ? Math.Pow(1 - Math.Max(0, warnLeft) / lead, 2.2) : 0;
@@ -245,7 +245,7 @@ namespace RealmRun
             var who = Enter(e, body.Role, Pen.Base, k);
             who.Floor = 0;
             who.Aloft = e.Y > 0.05;
-            who.Heat = red ? 0.35 + 0.65 * Math.Max(warnWind, warnGo) : 0;
+            who.Eclipsed = dark ? 0.55 + 0.45 * Math.Max(warnWind, warnGo) : 0;
             who.Cue = m.Cue;
             body.Arm(who);
             body.Pose(who, e, o, s.Time);
@@ -283,13 +283,13 @@ namespace RealmRun
             Pen.Home();
             var tip = who.Body.Apply(-o.Swing.Point.X, o.Swing.Point.Y, o.Swing.Point.Z);
             bool cuts = act == Act.Clash && !o.Rang || act == Act.Strike && go > 0.12 || act == Act.Follow && m.At < 3;
-            body.Streak(who, o, cuts, red: o.Blow != null && o.Blow.Kind.Red);
+            body.Streak(who, o, cuts, dark: o.Blow != null && !o.Blow.Kind.CanParry);
             if (act == Act.Clash && !o.Rang && o.Clash >= Snap - 0.002)
             {
                 o.Rang = true;
                 Ring(o.Clean, 0);
             }
-            if (warn != null && !red && s.Gate.Glint && warnLeft < lead + 0.02 && warnLeft > lead - 0.11 && o.Clash < 0)
+            if (warn != null && !dark && s.Gate.Glint && warnLeft < lead + 0.02 && warnLeft > lead - 0.11 && o.Clash < 0)
                 Pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.12, 1.1, 1.1, 1, 0, 0, 0, 0xffffff, 1);
             if (f == null || e.Dead)
                 return;

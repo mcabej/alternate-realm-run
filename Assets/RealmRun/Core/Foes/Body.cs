@@ -40,7 +40,7 @@ namespace RealmRun
         /// <summary>He holds off your cut: it stops on what he carries at this spot.</summary>
         public virtual void Ward(Figure f, Vec at) { }
 
-        /// <summary>What his blow leaves behind in the air. cuts: it is under way. red: it is one you cannot parry.</summary>
-        public virtual void Streak(Figure f, Fighter stance, bool cuts, bool red) { }
+        /// <summary>What his blow leaves behind in the air. cuts: it is under way. dark: it is one you cannot parry.</summary>
+        public virtual void Streak(Figure f, Fighter stance, bool cuts, bool dark) { }
     }
 }

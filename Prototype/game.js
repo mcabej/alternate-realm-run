@@ -19,7 +19,7 @@ const TIERS = Object.keys(GATES), PAYS = [1, 2, 3, 5, 8];
 const WEAPONS = {
   sword: { name: 'Sword', text: 'Easiest to parry with, and hits hardest after a parry.', reach: 1.35, turn: 21, hold: 1.35, hit: 1, guarded: 0.5, parried: 2.3, dodged: 1.7, beat: 0.27, commit: 0, parry: 1.15 },
   hammer: { name: 'Hammer', text: 'Batters guards and shields, but you can’t parry mid-swing.', reach: 1.25, turn: 14, hold: 1, hit: 2, guarded: 0.62, parried: 1.7, dodged: 1.7, beat: 0.5, commit: 0.2, parry: 0.95, smash: true },
-  hook: { name: 'Hook', text: 'Cuts from far away. Deadly after you dodge a red blow.', reach: 2.5, turn: 19, hold: 1, hit: 0.8, guarded: 0.5, parried: 1.9, dodged: 2.8, beat: 0.2, commit: 0, parry: 1 }
+  hook: { name: 'Hook', text: 'Cuts from far away. Deadly after you dodge a black blow.', reach: 2.5, turn: 19, hold: 1, hit: 0.8, guarded: 0.5, parried: 1.9, dodged: 2.8, beat: 0.2, commit: 0, parry: 1 }
 };
 const POWERS = {
   jump: { name: 'Double jump', text: 'Jump again in the air' }, steady: { name: 'Steady hands', text: 'Parries are easier to time' }, reach: { name: 'Long blade', text: 'Cut from further away on the run' }, heavy: { name: 'Heavy combos', text: 'Combos hit half as hard again' },
