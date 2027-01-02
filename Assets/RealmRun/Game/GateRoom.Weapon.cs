@@ -160,16 +160,17 @@ namespace RealmRun
                 f.Move = Mirrored ? Clips.AtEase : Clips.Folded; // folded arms would hide half of what he has on
                 f.At = time % f.Move.Length;
                 f.Ease = 0.3;
-                Shine(f);
+                shine.On(f, HeadHeight, Light);
                 Waiting();
             }
             else
             {
+                landed = Math.Max(0, landed); // he cannot take it while it is still on its way down
                 double k = Smooth(going / Spin),
                     t = Math.Max(0, going - Off),
                     on = Push / 2 * t * t,
                     steps = on / Stride;
-                f.Body = Mat.Of(0, 0, -on, 0, Maths.Lerp(Math.PI + Turned, Math.PI * 2, k), 0, 1, 1, 1);
+                f.Body = Mat.Of(0, 0, -on, 0, Maths.Lerp(Facing, Math.PI * 2, k), 0, 1, 1, 1);
                 f.Move = Clips.Run;
                 f.At = Clips.RunAt(0.05 + Math.Max(going * 1.1, steps), Stride);
                 f.Ease = 0.2;

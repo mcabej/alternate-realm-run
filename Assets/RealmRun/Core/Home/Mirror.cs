@@ -34,6 +34,15 @@ namespace RealmRun
             held = null;
         }
 
+        /// <summary>The save is another one now, and so is who is in it.</summary>
+        public void Anew()
+        {
+            before.Clear();
+            parted.Clear();
+            held = null;
+            Version++;
+        }
+
         public void Wear(Slot slot, Choice choice)
         {
             if (Looks[slot] != choice)

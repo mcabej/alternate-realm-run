@@ -188,6 +188,11 @@ static class MirrorTest
         p.Session.ShowMenu();
         p.Session.Visit(m);
         Is("a new visit starts afresh", m.CanUndo, false);
+        m.Surprise();
+        int version = m.Version;
+        m.Anew();
+        Is("another save has no steps to take back", m.CanUndo, false);
+        Is("and somebody else in it", m.Version != version, true);
         Is("one of them is not changed by what you do to him", Starts.Night.Looks[Dyes.Hair], 0x8a5fd0);
     }
 

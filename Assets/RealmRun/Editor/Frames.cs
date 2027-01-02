@@ -182,7 +182,7 @@ namespace RealmRun
                     shot++;
                 }
                 sheet.Apply();
-                File.WriteAllBytes(Path.Combine(folder, who + " " + act.Name + ".png"), sheet.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(folder, who.Replace(':', ' ') + " " + act.Name + ".png"), sheet.EncodeToPNG());
                 puppet.Show(false);
             }
             c.targetTexture = null;

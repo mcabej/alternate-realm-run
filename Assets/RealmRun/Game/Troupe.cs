@@ -17,6 +17,8 @@ namespace RealmRun
         readonly Rack rack = new Rack();
         Suit suit; // what the hero wears
         int worn = -1;
+        float made,
+            took; // when that was put together, and how many seconds it took
 
         public Troupe(Transform parent, ModelDrawer models)
         {
@@ -40,9 +42,16 @@ namespace RealmRun
         {
             if (worn == version)
                 return;
-            worn = version;
             if (suit != null && suit.Alter(looks))
+            {
+                worn = version;
                 return;
+            }
+            float now = Time.realtimeSinceStartup;
+            if (now < made + took * 3) // a finger on a slider asks for another body in every frame, and a slow phone cannot give him that
+                return;
+            worn = version;
+            gone.Clear();
             foreach (var p in Waiting(Roles.Hero))
                 p.Dispose();
             resting.Remove(Roles.Hero);
@@ -55,9 +64,14 @@ namespace RealmRun
                 on.Remove(who);
             }
             gone.Clear();
+            string before = suit?.Pictures[1];
             suit?.Dispose();
             suit = new Suit(looks, rack, parent);
+            if (before != null && before != suit.Pictures[1])
+                Undress(before);
             Ready(new[] { Roles.Hero });
+            made = Time.realtimeSinceStartup;
+            took = made - now;
         }
 
         /// <summary>From the floor to the middle of the hero's head, in metres.</summary>
@@ -74,6 +88,15 @@ namespace RealmRun
                 m.enableInstancing = false; // Unity draws every skin by itself
             }
             return m;
+        }
+
+        // The picture of an outfit is big, and nobody else wears it
+        void Undress(string picture)
+        {
+            if (!dress.Remove(picture, out var m))
+                return;
+            Resources.UnloadAsset(m.mainTexture);
+            UnityEngine.Object.Destroy(m);
         }
 
         Actor Make(Role role)

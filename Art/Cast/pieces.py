@@ -291,8 +291,8 @@ def file(name,things,extra):
     for x in [rig]+os: x.select_set(True)
     bpy.ops.export_scene.fbx(filepath=f'{RES}/Models/Wardrobe/{name}.fbx',use_selection=True,object_types={'ARMATURE','MESH'},add_leaf_bones=False,bake_anim=False,colors_type='SRGB',mesh_smooth_type='OFF',use_mesh_modifiers=False)
     for x in [rig]+os: bpy.data.objects.remove(x)
-def picture(name,ps,size):
-    a=pack(name,ps,size); im=bpy.data.images.new(name,size,size,alpha=True); im.alpha_mode='CHANNEL_PACKED'; im.pixels.foreach_set(a.ravel()); im.filepath_raw=f'{RES}/Textures/Wardrobe/{name}.png'; im.file_format='PNG'; im.save()
+def picture(name,ps):
+    a=pack(name,ps); im=bpy.data.images.new(name,a.shape[1],a.shape[0],alpha=True); im.alpha_mode='CHANNEL_PACKED'; im.pixels.foreach_set(a.ravel()); im.filepath_raw=f'{RES}/Textures/Wardrobe/{name}.png'; im.file_format='PNG'; im.save()
 if __name__=='__main__':
     what=sys.argv[sys.argv.index('--')+1:][-1]; [os.makedirs(f'{RES}/{d}/Wardrobe',exist_ok=True) for d in('Models','Textures')]; cast.samples()
     if what=='heads':
@@ -303,10 +303,10 @@ if __name__=='__main__':
             files[name]=(things,{})
         for g in (hairs(),tops(),overs()):
             for name,ps,J in g: files[name]=({name:ps},J)
-        picture('Heads',[p for t,_ in files.values() for ps in t.values() for p in ps],2048)
+        picture('Heads',[p for t,_ in files.values() for ps in t.values() for p in ps])
         for name,(t,J) in files.items(): file(name,t,J)
     else:
         name=what.capitalize(); make,kind=OUTFITS[name]; ps=make(); tails={b:BODY[b] for b in list(BODY) if b[:4] in('tail','gown')}; used={b for p in ps for b in TAILS if p.W[:,AT[b]].any()}; tails={b:x for b,x in tails.items() if b[:-1] in {u[:-1] for u in used}}; [BODY.pop(b) for b in list(BODY) if b[:4] in('tail','gown')]
         k=1/.86 if kind=='woman' else 1; gloves=hands(BODY,kind,(1.08 if kind=='woman' else 1.16)*k,GREY)
         for g in gloves: g.img[:,:,1:3]=0; g.img[:,:,0]=.18+.55*g.img[:,:,0]; stamp(g,UNDER if what=='ribbed' else LEATHER); g.dense=.5
-        picture(name,ps+gloves,2048); file(name,{name:ps+gloves},tails)
+        picture(name,ps+gloves); file(name,{name:ps+gloves},tails)

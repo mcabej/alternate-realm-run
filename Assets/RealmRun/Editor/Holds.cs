@@ -33,7 +33,7 @@ namespace RealmRun
             foreach (var who in Said("-who", Somebody.Everyone).Split(','))
             foreach (var w in Said("-arms", "Sword").Split(','))
                 if (who != "-")
-                    using (var p = new Studio(who, Path.Combine(folder, who.Split('/').Last() + " holds " + w + ".png"), 26))
+                    using (var p = new Studio(who, Path.Combine(folder, who.Replace(':', ' ') + " holds " + w + ".png"), 26))
                         Hero(p, (Weapon)Enum.Parse(typeof(Weapon), w));
             foreach (var kind in Said("-foes", "-").Split(','))
                 if (kind != "-")

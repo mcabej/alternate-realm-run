@@ -32,6 +32,17 @@ namespace RealmRun
         int gate = -1,
             weapon = -1;
         Action then;
+        readonly MirrorCamera mirror = new MirrorCamera();
+        readonly Shine shine;
+        bool wasMirrored;
+
+        /// <summary>From the floor to the middle of his head, in metres.</summary>
+        public float HeadHeight = 1.6f;
+
+        /// <summary>He stands in the mirror: the camera comes to him, his weapon goes up out of the way, and he can be turned round.</summary>
+        public bool Mirrored;
+
+        public readonly Turntable Turning = new Turntable();
         readonly GameObject whirl;
         readonly Material water;
         static readonly int color = Shader.PropertyToID("_Color"),
@@ -42,6 +53,7 @@ namespace RealmRun
 
         public GateRoom(Transform parent)
         {
+            shine = new Shine(Pen);
             whirl = GameObject.CreatePrimitive(PrimitiveType.Quad);
             whirl.name = "Whirl";
             UnityEngine.Object.Destroy(whirl.GetComponent<Collider>());
@@ -128,12 +140,58 @@ namespace RealmRun
             Stand();
         }
 
-        static int Hex(Color c) =>
+        /// <summary>The part of the screen nothing flat is in, from the bottom to the top of it, 0 to 1.</summary>
+        public Vector2 Free
+        {
+            set => mirror.Free = value;
+        }
+
+        /// <summary>The camera glides to this, and he turns so many degrees to show it.</summary>
+        public void Present(MirrorView at, float turn)
+        {
+            mirror.Look(at);
+            Turning.Face(turn);
+        }
+
+        /// <summary>So many times as large as now, as far as it goes.</summary>
+        public void Closer(float times) => mirror.Closer(times);
+
+        /// <summary>He is different. 1: all of him.</summary>
+        public void Flash(float much)
+        {
+            shine.Start(much);
+            if (much > 0.9f)
+                flare = Math.Min(flare, 0.45);
+        }
+
+        void Reflect(float dt)
+        {
+            if (Mirrored && !wasMirrored)
+                Turning.Reset();
+            if (!Mirrored && wasMirrored)
+            {
+                Turning.Face(0);
+                landed = -Falls - 0.45; // and his weapon comes down again
+            }
+            wasMirrored = Mirrored;
+            mirror.Move(Mirrored, HeadHeight, dt);
+            Turning.Frame(dt);
+            shine.Frame(dt);
+        }
+
+        // How far he is turned, in the hall's own space
+        double Facing => Maths.Lerp(Math.PI + Turned, Math.PI, mirror.Here) + Mathf.DeltaAngle(0, Turning.Angle) * Math.PI / 180;
+
+        // How high his weapon is pulled up, out of sight
+        double Lifted => Mirrored ? mirror.Here * mirror.Here * Top : 0;
+        bool Armed => !Mirrored || mirror.Here < 0.9f;
+
+        internal static int Hex(Color c) =>
             Mathf.RoundToInt(Mathf.Clamp01(c.r) * 255) << 16
             | Mathf.RoundToInt(Mathf.Clamp01(c.g) * 255) << 8
             | Mathf.RoundToInt(Mathf.Clamp01(c.b) * 255);
 
-        static double Drift(int n, double k)
+        internal static double Drift(int n, double k)
         {
             double s = Math.Sin(n * k) * 43758.5453;
             return s - Math.Floor(s);

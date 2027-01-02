@@ -186,26 +186,26 @@ def push(p,body,room,only=None):
         if q is None: continue
         o=(Vector(v)-q).dot(n)
         if o<room and d<.08: p.V[i]=np.array(q+n*room)
-def pack(name,ps,size):
-    """Lays the pictures of all these parts out in one, each as big as it deserves (dense), and gives every part its place in it (UV2). whole: also what no point of it lies on"""
+SIZES=((256,256),(512,512),(1024,1024),(2048,1024),(2048,2048))
+def pack(name,ps):
+    """Lays the pictures of all these parts out in one, each as big as it deserves (dense), and gives every part its place in it (UV2). It is the smallest of SIZES that takes them about as big as that, since a phone may have to keep every dot of it in memory. whole: also what no point of it lies on"""
     groups={}
     for p in ps: groups.setdefault(id(p.img),[]).append(p)
     boxes=[]
     for g in groups.values():
         h,w=g[0].img.shape[:2]; U=np.concatenate([p.UV for p in g]); lo=np.maximum(np.floor(U.min(0)*[w,h]-3).astype(int),0); hi=np.minimum(np.ceil(U.max(0)*[w,h]+3).astype(int),[w,h]); lo,hi=(np.zeros(2,int),np.array([w,h])) if any(getattr(p,'whole',False) for p in g) else (lo,hi); s=max(getattr(p,'dense',1) for p in g); boxes.append([g,lo,hi,s])
-    for shrink in np.arange(1,.2,-.04):
-        sized=sorted(((b,max(4,int((b[2][0]-b[1][0])*b[3]*shrink)),max(4,int((b[2][1]-b[1][1])*b[3]*shrink))) for b in boxes),key=lambda q:-q[2]); x=y=row=0; at=[]
+    for (wide,high),shrink in [(s,k) for s in SIZES for k in np.arange(1,.2 if s==SIZES[-1] else .87,-.04)]:
+        sized=sorted(((b,max(4,int((b[2][0]-b[1][0])*b[3]*shrink)),max(4,int((b[2][1]-b[1][1])*b[3]*shrink))) for b in boxes),key=lambda q:-q[2]); x=y=row=0; at=[]; fits=True
         for b,w,h in sized:
-            if x+w>size: x=0; y+=row+4; row=0
-            at.append((x,y)); x+=w+4; row=max(row,h)
-            if w>size: y=size*9
-        if y+row<=size: break
-    atlas=np.zeros((size,size,4),np.float32); atlas[:,:,3]=.5; print('INFO',name,'pictures',[(b[0][0].name,w,h) for b,w,h in sized],'shrunk to',round(shrink,2))
+            if x+w>wide: x=0; y+=row+4; row=0
+            at.append((x,y)); x+=w+4; row=max(row,h); fits&=w<=wide
+        if fits and y+row<=high: break
+    atlas=np.zeros((high,wide,4),np.float32); atlas[:,:,3]=.5; print('INFO',name,'pictures',[(b[0][0].name,w,h) for b,w,h in sized],'in',wide,high,'shrunk to',round(shrink,2))
     for (b,w,h),(X,Y) in zip(sized,at):
         g,lo,hi,_=b; im=g[0].img[lo[1]:hi[1],lo[0]:hi[0]]; H,W=im.shape[:2]; ys=(np.arange(h)+.5)*H/h-.5; xs=(np.arange(w)+.5)*W/w-.5; k=max(1,int(round(H/h)))
         if k>1: im=np.stack([np.stack([im[i::k][:H//k,j::k][:,:W//k] for i in range(k)]).mean(0) for j in range(k)]).mean(0); ys=(np.arange(h)+.5)*im.shape[0]/h-.5; xs=(np.arange(w)+.5)*im.shape[1]/w-.5
         y0=np.clip(np.floor(ys).astype(int),0,im.shape[0]-1); y1=np.minimum(y0+1,im.shape[0]-1); x0=np.clip(np.floor(xs).astype(int),0,im.shape[1]-1); x1=np.minimum(x0+1,im.shape[1]-1); fy=np.clip(ys-y0,0,1)[:,None,None]; fx=np.clip(xs-x0,0,1)[None,:,None]; atlas[Y:Y+h,X:X+w]=(im[y0][:,x0]*(1-fx)+im[y0][:,x1]*fx)*(1-fy)+(im[y1][:,x0]*(1-fx)+im[y1][:,x1]*fx)*fy
         for p in g:
-            p.UV2=((p.UV*[g[0].img.shape[1],g[0].img.shape[0]]-lo)*[w/W,h/H]+[X,Y])/size
-            if p.X is not None: p.X[:,5]*=g[0].img.shape[0]*h/H/size
+            p.UV2=((p.UV*[g[0].img.shape[1],g[0].img.shape[0]]-lo)*[w/W,h/H]+[X,Y])/[wide,high]
+            if p.X is not None: p.X[:,5]*=g[0].img.shape[0]*h/H/high
     return atlas
