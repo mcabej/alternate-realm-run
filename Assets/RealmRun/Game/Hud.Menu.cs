@@ -65,7 +65,7 @@ namespace RealmRun
             for (int i = 0; i < weaponPictures.Length; i++)
                 weaponPictures[i] = Resources.Load<Sprite>("Icons/" + (Weapon)i);
             var row = Ui.Group("Buttons", foot).Row(Foot - 82, 82);
-            toHunter = Ui.Choice("To hunter", row, "", 14, Ui.Gold, Resources.Load<Sprite>("Icons/Hero face"), session.ShowHunter);
+            toHunter = Ui.Choice("To hunter", row, "", 14, Ui.Gold, you, session.ShowHunter);
             toHunter.Face.Put(0, 0, 84, 82);
             toForge = Ui.Choice("To forge", row, "Forge", 14, Ui.Blade, weaponPictures[0], () => session.Visit(session.Forge));
             toForge.Face.Put(270, 0, 84, 82);
