@@ -42,6 +42,19 @@ namespace RealmRun
             return m;
         }
 
+        /// <summary>For a picture of somebody by himself: the plain light without the mist, and no torch near. picture: from Textures.</summary>
+        public static Material Studio(string picture)
+        {
+            var m = Copy("Figure");
+            m.enableInstancing = false;
+            m.mainTexture = Resources.Load<Texture2D>("Textures/" + picture);
+            m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f));
+            m.SetFloat("_Fire", 0.45f);
+            m.SetVector("_FogRange", new Vector4(900, 1000));
+            m.SetVector("_Torch", new Vector4(50, 50, 10));
+            return m;
+        }
+
         // Of a saved material, or a build leaves out the shader for many at once. It knows about the mist and the torches
         static Material Copy(string look)
         {

@@ -6,13 +6,15 @@ namespace RealmRun
     public sealed partial class Session
     {
         public Forge Forge { get; private set; }
+        public Mirror Mirror { get; private set; }
         public Room[] Rooms { get; private set; }
 
         /// <summary>The room you are in, or nothing.</summary>
         public Room Room { get; private set; }
         readonly Func<long> clock; // seconds since 1970
 
-        void MakeRooms() => Rooms = new Room[] { Forge = new Forge(this) };
+        void MakeRooms() =>
+            Rooms = new Room[] { Forge = new Forge(this), Mirror = new Mirror(this, new Random((int)newSeed()).NextDouble) };
 
         public void Visit(Room room)
         {

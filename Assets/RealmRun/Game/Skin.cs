@@ -7,7 +7,8 @@ namespace RealmRun
     static class Skin
     {
         static Sprite fade,
-            haze;
+            haze,
+            glow;
 
         /// <summary>Solid at the bottom, nothing at the top.</summary>
         public static Sprite Fade => fade != null ? fade : fade = Draw(4, 64, (x, y) => 1 - Mathf.SmoothStep(0, 1, y));
@@ -21,6 +22,12 @@ namespace RealmRun
                     64,
                     (x, y) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 1.3f, new Vector2(x * 2 - 1, y * 2 - 1).magnitude))
                 );
+
+        /// <summary>Solid in the middle, nothing at the edge.</summary>
+        public static Sprite Glow =>
+            glow != null
+                ? glow
+                : glow = Draw(64, 64, (x, y) => Mathf.Pow(Mathf.Clamp01(1 - new Vector2(x * 2 - 1, y * 2 - 1).magnitude), 1.8f));
 
         static Sprite Draw(int w, int h, Func<float, float, float> alpha)
         {
