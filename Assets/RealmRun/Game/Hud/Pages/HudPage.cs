@@ -20,6 +20,9 @@ namespace RealmRun
         /// <summary>Whether this is the page to be on now.</summary>
         public abstract bool Here { get; }
 
+        /// <summary>Whether you are in this room of your base.</summary>
+        protected bool In(Room room) => Session.Page == Page.Room && Session.Room == room;
+
         /// <summary>Where the music and sound switches stand on it.</summary>
         public virtual SwitchPlace Switches => SwitchPlace.Nowhere;
 
@@ -31,10 +34,16 @@ namespace RealmRun
             // first, or its buttons come on looking the way they were left
             if (on)
                 Frame();
+            bool enters = on && !Panel.gameObject.activeSelf;
             Ui.On(Panel, on);
+            if (enters)
+                Enter();
             if (on)
                 Show();
         }
+
+        /// <summary>It has just come on. Show follows.</summary>
+        protected virtual void Enter() { }
 
         protected abstract void Show();
 

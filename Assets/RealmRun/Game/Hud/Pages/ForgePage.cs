@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace RealmRun
 {
     /// <summary>The forge, where coins go.</summary>
-    sealed class ForgePage : RoomPage
+    sealed class ForgePage : PanelPage
     {
         readonly Forge room;
         readonly Text coins,
@@ -20,7 +20,7 @@ namespace RealmRun
         }
 
         public ForgePage(Stage stage, Session session)
-            : base(stage, session, session.Home.Forge, "Forge", 8)
+            : base(stage, session, "Forge", 8)
         {
             room = session.Home.Forge;
             var top = Ui.Group("Top", Panel);
@@ -69,6 +69,8 @@ namespace RealmRun
             return new Ware { Paper = paper };
         }
 
+        public override bool Here => In(room);
+
         protected override void Show()
         {
             coins.text = Save.Coins + " coins";
@@ -105,5 +107,7 @@ namespace RealmRun
             if (w.Picture != null)
                 w.Picture.color = owned ? Ui.White : Ui.Hex(0x7b84a6);
         }
+
+        public override void Back() => Session.ShowMenu();
     }
 }

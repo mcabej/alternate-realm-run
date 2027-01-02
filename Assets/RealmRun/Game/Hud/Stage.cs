@@ -26,6 +26,9 @@ namespace RealmRun
 
         public RectTransform Area { get; }
 
+        /// <summary>How high it is, in points.</summary>
+        public float Tall => Area.sizeDelta.y;
+
         /// <summary>How much of the top and the bottom the phone keeps for itself, in points.</summary>
         public float Top { get; private set; }
         public float Bottom { get; private set; }
