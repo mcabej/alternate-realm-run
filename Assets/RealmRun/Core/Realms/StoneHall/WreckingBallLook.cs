@@ -12,7 +12,7 @@ namespace RealmRun
             // the chain would go right through the camera
             if (b.D < s.You.D - 3)
                 return;
-            look.Flat(Parts.Strip, b.X, 0.05, b.D, WreckingBall.Radius * 2, 2.2, Palette.Red, 0.7);
+            look.Flat(Parts.Shade, b.X, 0.05, b.D, WreckingBall.Radius * 2 + 1.4, 3.4, 0); // its shadow
             pen.At(0, WreckingBall.Hook, b.D, 0, 0, b.Angle);
             double length = WreckingBall.Chain - WreckingBall.Radius;
             int n = (int)Math.Round(length);

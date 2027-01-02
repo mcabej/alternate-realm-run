@@ -13,7 +13,7 @@ namespace RealmRun
             double from = Math.Max(s.You.D - 1, b.D),
                 len = b.At - from;
             if (len > 0)
-                look.Flat(Parts.Strip, b.X, 0.05, from + len / 2, Boulder.Radius * 2, len, Palette.Red, 0.55);
+                Eclipse.Lift(look, Swath.Floor(b.X, 0, from, Boulder.Radius * 2, len), 0.6, s.Time); // it shakes the floor loose
             pen.At(b.X, b.Up, b.At, b.Rolled / Boulder.Radius);
             pen.Put(TrapParts.Boulder, 0, 0, 0);
             if (b.Rolled > 0 && look.Often(50))

@@ -5,7 +5,7 @@ namespace RealmRun
 {
     /// <summary>
     /// How you see where a blow will pass that you cannot parry. The weapon has gone black and drinks the light, and whatever is loose in its
-    /// way goes with it: threads of light, and the stones on the floor. There is never a mark painted on anything.
+    /// way goes with it: threads of light, and the stones on the floor. Traps shake those loose as well. There is never a mark painted on anything.
     /// </summary>
     static class Eclipse
     {
