@@ -31,7 +31,7 @@ namespace RealmRun
         public void Strike(Run s, Item by)
         {
             Culprit = by;
-            double x = striker?.X ?? Culprit?.X ?? s.You.X;
+            double x = striker?.X ?? Culprit?.Strikes(s.You.X) ?? s.You.X;
             From = Clamp((x - s.You.X) / 1.2, -1, 1);
             Age = 0;
         }

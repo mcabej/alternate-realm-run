@@ -3,12 +3,15 @@ namespace RealmRun
     /// <summary>The light a hit throws on the stone and on everybody near it. It never covers the screen.</summary>
     sealed class Flare
     {
-        const double Calm = 0.4; // seconds. One that comes sooner after another is dimmer, unless it weighs more, so nothing strobes
+        // One that comes within so many seconds of another is dimmer, so nothing strobes, unless it is so many times as strong
+        const double Calm = 0.4,
+            Heavier = 1.15;
 
         Vec at;
         double age = 9,
             lasts = 1,
             bright,
+            full, // what it would have been without another before it
             reach,
             along;
         int color;
@@ -20,10 +23,11 @@ namespace RealmRun
         /// <summary>Of two lights you see the brightest.</summary>
         public void Burn(Vec at, double light, double reach, double along, int color)
         {
-            double comes = light * (age > 0 && age < Calm && light <= bright ? 0.6 : 1);
+            double comes = light * (age > 0 && age < Calm && light <= full * Heavier ? 0.6 : 1);
             if (comes <= Left)
                 return;
             bright = comes;
+            full = light;
             this.at = at;
             this.reach = reach;
             this.along = along;

@@ -48,6 +48,8 @@ namespace RealmRun
 
         internal override bool NeedsWall => true;
 
+        internal override double Strikes(double x) => x;
+
         internal override void Meet(Run run, double away, double gap, double dt)
         {
             if (since >= 0)

@@ -37,6 +37,9 @@ namespace RealmRun
         /// <summary>Every tick while it is less than 60 metres ahead. away: metres until you reach it, less than 0 once you are past. gap: how far to the side of you it is.</summary>
         internal abstract void Meet(Run run, double away, double gap, double dt);
 
+        /// <summary>Where across the hall it gets at you from, if you are at x.</summary>
+        internal virtual double Strikes(double x) => X;
+
         /// <summary>A wall you cannot steer into.</summary>
         internal virtual bool Solid(double x, double d) => false;
 
