@@ -47,24 +47,8 @@ namespace RealmRun
                 );
         }
 
-        /// <summary>What he is drawn with in a studio: the light of the game without its mist and its torches.</summary>
-        public Material[] Cloth() =>
-            Array.ConvertAll(
-                suit == null ? new[] { Role.Name } : suit.Pictures,
-                picture =>
-                {
-                    var m = new Material(Resources.Load<Material>("Figure"))
-                    {
-                        mainTexture = Resources.Load<Texture2D>("Textures/" + picture),
-                        enableInstancing = false,
-                    };
-                    m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f));
-                    m.SetFloat("_Fire", 0.45f);
-                    m.SetVector("_FogRange", new Vector4(900, 1000));
-                    m.SetVector("_Torch", new Vector4(50, 50, 10));
-                    return m;
-                }
-            );
+        /// <summary>What he is drawn with in a studio.</summary>
+        public Material[] Cloth() => Array.ConvertAll(suit == null ? new[] { Role.Name } : suit.Pictures, Materials.Studio);
 
         public Puppet Puppet(Material[] cloth, Transform home) =>
             new Puppet(Role, suit == null ? new Doll(Role, cloth, home) : new Doll(suit, cloth, home));

@@ -1,7 +1,7 @@
 """Builds what somebody can be put together from (Core/Wardrobe) into Models/Wardrobe and Textures/Wardrobe: faces, hair, things on the head and outfits.
-Every piece is made for one and the same average body, so all of them fit each other; the game makes that body taller, slimmer or stronger (Game/Tailor.cs).
+Every piece is made for one and the same average body, so all of them fit each other; the game makes that body taller, slimmer or stronger (Core/Wardrobe/Physique.cs, Game/Wardrobe/Stature.cs).
 Nothing has a colour of its own. What can be dyed is grey in its picture (or as white as it gets), and each point says which dye it takes. See stamp.
-  blender -b --factory-startup --python Art/Cast/pieces.py -- OUT heads|coat|plate|iron|ribbed|hoodie|gown      (build.sh pieces runs them all at once)"""
+  blender -b --factory-startup --python Art/Cast/pieces.py -- heads|coat|plate|iron|ribbed|hoodie|gown      (build.sh runs them all at once)"""
 import bpy,sys,os; import numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from parts import *; from kit import *; from hand import hands,bare; import cast
 from cast import vrm,lower,bust,hero,suit,wear,fists,scarf
@@ -44,7 +44,8 @@ def mould(P,c,J,jaw=1,chin=0,cheek=1,eyes=1,tall=1,tilt=0,apart=0,nose=0,mouth=1
         m=np.exp(-((V[:,2]-MOUTH-J[2])/.011)**2-(V[:,0]/.035)**4)*(V[:,1]<J[1]-.05); V[:,0]*=1+(mouth-1)*m; V[:,2]+=lips*m
         n=np.exp(-((V[:,2]-NOSE-J[2])/.013)**2-(V[:,0]/.014)**2)*(V[:,1]<J[1]-.07); V[:,1]-=nose*.006*n; V[:,0]*=1+nose*.35*n; V[:,2]-=nose*.0025*n
         V[:,2]-=chin*(1-smooth(c[2]-.09,c[2]-.03,V[:,2]))*fore; V[:,1]-=abs(chin)*.3*(1-smooth(c[2]-.09,c[2]-.05,V[:,2]))*(V[:,1]<J[1])
-        if ears: e=smooth(.098,.122,np.abs(V[:,0]))*(V[:,1]>c[1]+.05); up=smooth(c[2]-.02,c[2]+.03,V[:,2]); V[:,0]+=side*.040*ears*e*up; V[:,2]+=.034*ears*e*up; V[:,1]+=.018*ears*e*up
+        if ears and q.name=='skin': # the upper half goes up, out and back, to a point
+            e=smooth(.086,.099,np.abs(V[:,0]))*(V[:,1]>c[1]+.05)*(V[:,2]<c[2]+.034)*ears; up=smooth(c[2]-.014,c[2]+.026,V[:,2]); y0=V[e>.5,1].mean()+.006; V[:,1]+=(y0-V[:,1])*.72*e*up**2+.030*e*up**1.5; V[:,0]+=side*.030*e*up**1.5; V[:,2]+=.046*e*up**1.5
     return P
 NOSE,MOUTH=.022,-.002
 ENDS=dict(Jaw=dict(jaw=1.22),Chin=dict(chin=.015),Cheeks=dict(cheek=1.10),Nose=dict(nose=1.8),Mouth=dict(mouth=1.5),Lips=dict(lips=.006),EyeSize=dict(eyes=1.22),EyeOpen=dict(tall=1.24),EyeTilt=dict(tilt=11),EyeApart=dict(apart=.0055),BrowHeight=dict(brow=.010),BrowTilt=dict(browtilt=-15),BrowThick=dict(browthick=1.9),Long=dict(ears=1)) # every slide at its far end, and long ears

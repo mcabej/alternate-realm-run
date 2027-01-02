@@ -25,6 +25,10 @@ namespace RealmRun
         /// <summary>The pictures it needs, in Textures: a part of the mesh each. Its last part is all of it once more, for the shadow.</summary>
         public readonly string[] Pictures;
 
+        /// <summary>The middle of his head, as the model stands there.</summary>
+        public readonly Vector3 Head;
+        readonly Vector3 ahead;
+
         public Suit(Looks looks, Rack rack, Transform parent)
         {
             foreach (var pattern in Patterns.Of(looks))
@@ -46,6 +50,8 @@ namespace RealmRun
             var places = worn.ConvertAll(g => Bones(g, named, bones, binds));
 
             var stature = new Stature(new Dictionary<string, Transform>(named), physique);
+            Head = stature["head"].MultiplyPoint3x4(named["head"].position + Vector3.up * 0.11f);
+            ahead = stature.Ahead;
             var made = bones.ConvertAll(b => b.localToWorldMatrix);
             var moves = bones.ConvertAll(b => stature[b.name]);
             var stand = new Dictionary<Transform, Vector3>();
@@ -106,7 +112,7 @@ namespace RealmRun
             mesh.RecalculateBounds();
             skin.sharedMesh = mesh;
             skin.bones = bones.ToArray();
-            skin.localBounds = mesh.bounds;
+            skin.updateWhenOffscreen = true; // the mesh says nothing about where he is once his bones have him
             Measure(named, bones, binds, on);
             Model.SetActive(false);
         }
@@ -244,6 +250,10 @@ namespace RealmRun
             mesh.colors32 = first;
             mesh.SetUVs(1, second);
         }
+
+        /// <summary>Turns the model so that a camera that looks along +Z sees him from the front, or from so many degrees to the side. The light falls on what it sees.</summary>
+        public Quaternion Toward(float side) =>
+            Quaternion.LookRotation(Vector3.back) * Quaternion.Inverse(Quaternion.Euler(0, side, 0) * Quaternion.LookRotation(ahead));
 
         public void Dispose()
         {

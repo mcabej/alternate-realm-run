@@ -9,7 +9,7 @@ namespace RealmRun
     /// <summary>Takes the pictures the screens show, of the weapons and the faces, from the game's own models, and the letters for the gate from its font. Take them again when a model changes.</summary>
     static class Pictures
     {
-        const string Folder = "Assets/RealmRun/Resources/Icons/";
+        internal const string Folder = "Assets/RealmRun/Resources/Icons/";
 
         [MenuItem("Realm Run/Take the pictures again")]
         public static void TakeAll()
@@ -17,12 +17,10 @@ namespace RealmRun
             Weapon("Sword", 1);
             Weapon("Hammer", 1);
             Weapon("Hook", 1);
-            Face("Hero", 0.52f, -24);
             foreach (string king in Realms.All.Select(r => r.Kit.King(0, 0, 1).Face).Distinct())
                 Face(king, 0.56f, 24);
-            foreach (var one in LineUp.All)
-                Face(one.Name, 0.50f, -24);
             Letters();
+            Tiles.TakeAll();
             AssetDatabase.Refresh();
         }
 
@@ -177,7 +175,6 @@ namespace RealmRun
             left.y = 0;
             var ahead = Vector3.Cross(Vector3.up, left.normalized); // the same way Puppet finds it
             var eye = Quaternion.Euler(0, side, 0) * ahead;
-            Directory.CreateDirectory(Folder + "Cast");
             Take(
                 body,
                 who + " face",
@@ -190,7 +187,7 @@ namespace RealmRun
         }
 
         // Once on black and once on white: what differs between the two is how much you see through it
-        static void Take(GameObject thing, string name, int w, int h, Vector3 from, Quaternion look, float half)
+        internal static void Take(GameObject thing, string name, int w, int h, Vector3 from, Quaternion look, float half)
         {
             const int Fine = 3;
             var scene = EditorSceneManager.NewPreviewScene();
@@ -207,9 +204,7 @@ namespace RealmRun
             c.transform.SetPositionAndRotation(from, look);
             c.aspect = (float)w / h;
             var block = new MaterialPropertyBlock();
-            block.SetVector("_Tint", Vector4.one);
-            block.SetVector("_Over", Vector4.zero);
-            block.SetVector("_More", new Vector4(0.6f, 0, 0));
+            Doll.Plain(block);
             foreach (var r in thing.GetComponentsInChildren<Renderer>())
                 r.SetPropertyBlock(block);
             var film = new RenderTexture(w * Fine, h * Fine, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };

@@ -89,7 +89,6 @@ namespace RealmRun
         // and how far the blade leans toward the fingers. Tried out on each of them with what he really holds
         static readonly Dictionary<string, (float along, float palm, float lean)> seats = new Dictionary<string, (float, float, float)>
         {
-            ["Hero"] = (0.121f, 0.003f, 8),
             ["Grunt"] = (0.080f, 0.022f, 0),
             ["Shieldman"] = (0.070f, 0.020f, 0),
             ["Lancer"] = (0.048f, 0.022f, 0),
@@ -129,7 +128,7 @@ namespace RealmRun
                 var tip = new GameObject("tip" + s).transform;
                 tip.SetParent(hand, false);
                 tip.position = hilt.position + (thumb * Mathf.Cos(lean * Mathf.Deg2Rad) + along * Mathf.Sin(lean * Mathf.Deg2Rad)) * 0.1f;
-                if (seats.ContainsKey(body.name) && body.name != "Hero")
+                if (seats.ContainsKey(body.name))
                     Curl(body, hand, hilt.position, along, palm);
             }
         }

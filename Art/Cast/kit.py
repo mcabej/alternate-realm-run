@@ -16,13 +16,6 @@ def mask(p,ids=None,grow=4):
     return m
 def ramp(x,stops):
     k=np.array([s[0] for s in stops]); c=np.array([rgb(s[1]) for s in stops]); return np.stack([np.interp(x,k,c[:,i]) for i in range(3)],-1)
-def paint(p,ids,stops,low=4,high=97,soft=1.0,keep=0.0):
-    """Gives pieces of a suit another colour: dark spots take the first colour, bright ones the last. Everything the artist painted stays readable. keep: how much of the old hue stays"""
-    if ids is None or not isinstance(ids,np.ndarray): m=mask(p,ids)
-    else: m=ids
-    plain=m&(p.img[:,:,3]<0.72); L=p.img[:,:,:3]@LUM; a,b=np.percentile(L[plain],[low,high]); x=np.clip((L[plain]-a)/max(b-a,1e-3),0,1)**soft; new=ramp(x,stops); p.img[plain,:3]=new*(1-keep)+p.img[plain,:3]*keep
-    if ids is None or not isinstance(ids,np.ndarray): p.dye(1,ids)
-    return p
 def own(p): p.img=p.img.copy(); return p
 # ---------- The people from VRoid's free samples ----------
 class Vrm:
@@ -216,28 +209,3 @@ def pack(name,ps,size):
             p.UV2=((p.UV*[g[0].img.shape[1],g[0].img.shape[0]]-lo)*[w/W,h/H]+[X,Y])/size
             if p.X is not None: p.X[:,5]*=g[0].img.shape[0]*h/H/size
     return atlas
-def assemble(name,ps,J,size=2048):
-    """One mesh, one picture, one skeleton"""
-    from mathutils import Vector
-    atlas=pack(name,ps,size)
-    n=0; F=[]
-    for p in ps: F.append(p.F+n); n+=len(p.V)
-    V=np.concatenate([p.V for p in ps]); N=np.concatenate([p.N for p in ps]); U=np.concatenate([p.UV2 for p in ps]); C=np.concatenate([p.C for p in ps]); W=np.concatenate([p.W for p in ps]); F=np.concatenate(F); F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]
-    l,r=(W[:,[AT[b+s] for b in('thigh','shin','foot')]].sum(1) for s in 'LR'); F=F[~((l[F].max(1)>.5)&(r[F].max(1)>.5)&(V[F][:,:,2].max(1)<.68))] # nothing may hold on to both knees
-    me=bpy.data.meshes.new(name); me.from_pydata(V.tolist(),[],F.tolist()); me.uv_layers.new(name='UVMap').data.foreach_set('uv',U[F].astype(np.float32).ravel()); c=me.color_attributes.new('Color','BYTE_COLOR','CORNER'); c.data.foreach_set('color_srgb',np.concatenate([np.clip(C,0,1),np.ones((len(C),1))],1)[F].astype(np.float32).ravel()); me.shade_smooth(); me.normals_split_custom_set_from_vertices(N.tolist())
-    im=bpy.data.images.new(name,size,size,alpha=True); im.alpha_mode='CHANNEL_PACKED'; im.pixels.foreach_set(atlas.ravel()); im.update()
-    sc=bpy.context.scene; rig=bpy.data.objects.new('Rig',bpy.data.armatures.new('Rig')); o=bpy.data.objects.new('Skin',me); sc.collection.objects.link(rig); sc.collection.objects.link(o); o.parent=rig; o.modifiers.new('a','ARMATURE').object=rig
-    bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='EDIT'); UP={'spine':'hips','chest':'spine','neck':'chest','head':'neck'}; used=[b for b in BONES+['gripL','gripR','hiltL','hiltR','tipL','tipR'] if b in J and (b in CORE or b[:-1] in('grip','hilt','tip') or W[:,AT[b]].any() or any(W[:,AT[b[:-1]+str(i)]].any() for i in range(3)))]
-    for b in used: e=rig.data.edit_bones.new(b); e.head=Vector(J[b]); e.tail=e.head+Vector((0,0,.08))
-    for b in used:
-        s=b[-1]; up=UP.get(b) or {'clav':'chest','arm':'clav'+s,'fore':'arm'+s,'hand':'fore'+s,'grip':'hand'+s,'hilt':'hand'+s,'tip':'hand'+s,'thigh':'hips','shin':'thigh'+s,'foot':'shin'+s}.get(b[:-1])
-        if b[:4] in('tail','gown'): up='hips' if s=='0' else b[:-1]+str(int(s)-1)
-        if b[:4] in('hair','cape','scar'): up=('head' if b[:4]=='hair' else 'chest') if s=='0' else b[:-1]+str(int(s)-1)
-        if up: rig.data.edit_bones[b].parent=rig.data.edit_bones[up]
-    bpy.ops.object.mode_set(mode='OBJECT')
-    top=np.argsort(-W,1)[:,:4]; 
-    for b in used:
-        if b[:-1] in('grip','hilt','tip'): continue
-        g=o.vertex_groups.new(name=b); w=np.where((top==AT[b]).any(1),W[:,AT[b]],0)
-        for i in np.where(w>.004)[0]: g.add([int(i)],float(w[i]),'REPLACE')
-    print('INFO',name,'faces',len(F),'points',len(V),'tall',V[:,2].max().round(2)); return rig,o,im

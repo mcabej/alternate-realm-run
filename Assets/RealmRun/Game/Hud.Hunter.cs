@@ -34,7 +34,7 @@ namespace RealmRun
             hunterTitle.verticalOverflow = VerticalWrapMode.Truncate;
             hunterBar = Ui.Track("XP", top, Ui.Gold).Row(45, 12, 0, 112);
             hunterXp = Ui.Words("XP", top, 15, Ui.Soft).Row(63, 40, 0, 112);
-            toMirror = Ui.Choice("To the mirror", top, "Your look", 15, Ui.Blade, FaceOf("Hero"), () => session.Visit(session.Mirror));
+            toMirror = Ui.Choice("To the mirror", top, "Your look", 15, Ui.Blade, you, () => session.Visit(session.Mirror));
             toMirror.Face.Put(252, 0, 102, 104);
             toMirror.Mark(true);
             hunterPoints = Ui.Words("Points", hunter, 19, Ui.Gold, true);

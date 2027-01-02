@@ -78,6 +78,14 @@ namespace RealmRun
             Root.SetPositionAndRotation(m.GetColumn(3), Quaternion.LookRotation(ahead, up));
         }
 
+        /// <summary>No colour over somebody, and he glows as much as he does in the game.</summary>
+        public static void Plain(MaterialPropertyBlock block)
+        {
+            block.SetVector(tint, Vector4.one);
+            block.SetVector(over, Vector4.zero);
+            block.SetVector(more, new Vector4(0.6f, 0, 0));
+        }
+
         /// <summary>The colours over him, and whether he is to be seen at all.</summary>
         public void Paint(Figure f)
         {

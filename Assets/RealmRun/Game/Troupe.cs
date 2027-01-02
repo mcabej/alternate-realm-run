@@ -60,6 +60,12 @@ namespace RealmRun
             Ready(new[] { Roles.Hero });
         }
 
+        /// <summary>From the floor to the middle of the hero's head, in metres.</summary>
+        public float HeadHeight => suit.Head.y;
+
+        /// <summary>The hero sits for his picture.</summary>
+        public void Sit(Portrait portrait) => portrait.Take(suit, worn);
+
         Material Cloth(Role role, string picture)
         {
             if (!dress.TryGetValue(picture, out var m))

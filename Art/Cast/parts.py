@@ -47,7 +47,7 @@ def read(o,img,name,bone,faces=None,turn=False,key=None):
 def joints(rig): return {b.name:np.array(b.head_local) for b in rig.data.bones}
 def game(role):
     with bpy.data.libraries.load(os.path.abspath(f'Art/{role}.blend')) as (a,b): b.objects=a.objects
-    rig=[o for o in b.objects if o.type=='ARMATURE'][0]; skin=[o for o in b.objects if o.type=='MESH'][0]; im=bpy.data.images.load(os.path.abspath(f'Assets/RealmRun/Resources/Textures/{role}.png')); im.alpha_mode='CHANNEL_PACKED'
+    rig=[o for o in b.objects if o.type=='ARMATURE'][0]; skin=[o for o in b.objects if o.type=='MESH'][0]; im=bpy.data.images.load(os.path.abspath('Art/Hero.png' if role=='Hero' else f'Assets/RealmRun/Resources/Textures/{role}.png')); im.alpha_mode='CHANNEL_PACKED'
     return read(skin,pixels(im),role,lambda n:n if n in AT else None), joints(rig)
 # ---------- Fitting a piece made for one skeleton onto another ----------
 NEXT={'hips':'spine','spine':'chest','chest':'neck','neck':'head','armL':'foreL','foreL':'handL','handL':'gripL','thighL':'shinL','shinL':'footL','armR':'foreR','foreR':'handR','handR':'gripR','thighR':'shinR','shinR':'footR'}

@@ -26,8 +26,10 @@ namespace RealmRun
         readonly Dictionary<string, Matrix4x4> moves = new Dictionary<string, Matrix4x4>();
         readonly IReadOnlyDictionary<string, Transform> was;
         readonly Dictionary<string, Vector3> now = new Dictionary<string, Vector3>();
-        readonly Vector3 left,
-            ahead;
+        readonly Vector3 left;
+
+        /// <summary>Where he looks.</summary>
+        public readonly Vector3 Ahead;
 
         /// <summary>named: a skeleton as it was made, standing at 0 and upright.</summary>
         public Stature(IReadOnlyDictionary<string, Transform> named, Physique p)
@@ -36,7 +38,7 @@ namespace RealmRun
             left = At("thighL") - At("thighR");
             left.y = 0;
             left.Normalize();
-            ahead = Vector3.Cross(Vector3.up, left);
+            Ahead = Vector3.Cross(Vector3.up, left);
             Lengthen(p);
             foreach (string b in new[] { "hips", "spine", "chest", "neck", "head", "tail" })
                 moves[b] = Move(b, "", p);
@@ -107,7 +109,7 @@ namespace RealmRun
             string at = bone == "tail" ? "hips" : bone + side;
             Vector3 across = left,
                 along = Vector3.up,
-                front = ahead;
+                front = Ahead;
             float wide = (float)g.Across,
                 deep = (float)g.Deep,
                 tall = (float)g.Along;
@@ -121,7 +123,7 @@ namespace RealmRun
                 if (side != "") // along the limb, whichever way it hangs
                 {
                     along = bones.normalized;
-                    front = Vector3.ProjectOnPlane(ahead, along).normalized;
+                    front = Vector3.ProjectOnPlane(Ahead, along).normalized;
                     across = Vector3.Cross(along, front);
                 }
                 if (bone != "hand")
