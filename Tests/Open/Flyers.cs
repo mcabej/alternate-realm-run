@@ -7,7 +7,7 @@ static class Flyers
         Die = new Clip("die", 1, "none");
 
     static BeastRole Role(string name) =>
-        new BeastRole(name, 1, Finish.Alive(new Tint(1, 1, 1), 1), null, default, new Tumble(Die, from: 0, pace: 1));
+        new BeastRole(name, 1, Skeleton.Fox, Finish.Alive(new Tint(1, 1, 1), 1), null, default, new Tumble(Die, from: 0, pace: 1));
 
     public static readonly BeastRole Gull = Role("Gull"),
         Harpy = Role("Harpy"),
