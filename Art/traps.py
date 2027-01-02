@@ -4,7 +4,7 @@
     blender -b --factory-startup --python Art/model.py -- Traps
 
 The first writes Art/Traps.blend and Resources/Textures/Traps.png, the second packs the models for the game. Nothing in here comes from anybody else.
-In the picture the alpha says what a spot is: half is plain, full glows.
+In the picture the alpha says how much a spot glows, and nothing else.
 """
 import bpy, bmesh, math, os, random, sys
 from mathutils import Matrix, Vector, noise
@@ -332,7 +332,7 @@ for o in made: o.location = (0, 0, 0)
 
 import numpy as np
 c, g = (np.array(sheets[k].pixels[:], dtype=np.float32).reshape(-1, 4) for k in ('colour', 'glow'))
-c[:, 3] = 0.5 + 0.5 * np.clip(g[:, 0], 0, 1)
+c[:, 3] = np.clip(g[:, 0], 0, 1)
 out = bpy.data.images.new('Traps', SIZE, SIZE, alpha=True); out.alpha_mode = 'CHANNEL_PACKED'; out.pixels.foreach_set(c.ravel()); out.file_format = 'PNG'
 target = os.path.join(here, '..', 'Assets', 'RealmRun', 'Resources', 'Textures', 'Traps.png'); out.filepath_raw = target; out.save()
 
