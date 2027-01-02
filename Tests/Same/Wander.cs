@@ -133,7 +133,7 @@ sealed class Wander
         Thumbs(0.05);
         if (Chance(0.03))
             session.Key("lrudx"[dice.Next(5)]);
-        if (Chance(0.02))
+        if (Chance(0.1))
             session.TurnGate(dice.Next(2) * 2 - 1);
         if (Chance(0.01))
             session.Pause();
@@ -141,7 +141,7 @@ sealed class Wander
             session.ShowHunter();
         else if (Chance(0.02))
             session.Visit(session.Home.Forge);
-        else if (Chance(0.05))
+        else if (Chance(0.08))
             Start();
     }
 
@@ -155,13 +155,17 @@ sealed class Wander
         Skip();
     }
 
-    // Most of the way is the same, so they start a little before one of the fights
+    // Most of the way is the same, so they start a little before one of the fights, or right in front of a gap
     void Skip()
     {
         var run = session.Run;
         var arenas = run.Course.Items.OfType<Arena>().ToList();
-        if (Chance(0.8))
+        if (run.Depth > 1)
+            run.You.D = arenas.Last().D - 40;
+        else if (Chance(0.7))
             run.You.D = arenas[dice.Next(arenas.Count)].D - 20 - 100 * dice.NextDouble();
+        else if (run.Course.Pits.Count > 0)
+            run.You.D = run.Course.Pits[dice.Next(run.Course.Pits.Count)].D - 10 - 20 * dice.NextDouble();
     }
 
     void AtHunter()
@@ -170,7 +174,7 @@ sealed class Wander
             session.Sheet.Raise(Any<Stat>());
         if (Chance(0.01))
             session.Sheet.TakeBack();
-        if (Chance(0.02))
+        if (Chance(0.05))
             session.ShowMenu();
     }
 
@@ -180,18 +184,19 @@ sealed class Wander
             session.Home.Forge.Tap(Any<Weapon>());
         if (Chance(0.1))
             session.Home.Forge.Tap(Any<ComboKind>());
-        if (Chance(0.02))
+        if (Chance(0.05))
             session.ShowMenu();
     }
 
     void AtEnd()
     {
         Thumbs(0.1);
-        if (!Chance(0.03))
+        if (!Chance(0.05))
             return;
         bool won = session.Run.Mode == Mode.Win;
-        if (won && Chance(0.5))
+        if (won && Chance(0.7))
         {
+            skilled = Chance(0.5);
             session.GoDeeper();
             Skip();
         }
@@ -215,23 +220,29 @@ sealed class Wander
             session.Pause();
         if (Chance(session.CountDown == 0 ? 0.05 : 0.002)) // again and again, and it never gets to 0
             session.Resume();
-        if (Chance(0.001))
+        if (Chance(0.003))
             session.ShowMenu();
     }
 
     void OnTheRun()
     {
         var run = session.Run;
-        bool fights = skilled && run.Active && run.Fight != null;
+        bool fights = (skilled || Chance(0.5)) && run.Active && run.Fight != null;
         if (fights)
             fighter.Play(run, clock);
-        if (run.Active && run.Health.Lives < 2 && Chance(skilled ? 1 : 0.005))
+        if (run.Active && run.Health.Lives < 2 && Chance(skilled ? 1 : 0.002))
             run.Health.Lives = run.Health.Max;
-        if (Chance(fights ? 0.0005 : 0.002))
+        if (Chance(fights ? 0.0004 : 0.001))
             session.Pause();
+        if (fights && run.Fight.Done > 0 && Chance(0.003)) // gone while it is still in slow motion
+        {
+            session.Pause();
+            session.ShowMenu();
+            return;
+        }
         if (fights && run.Fight.Boss is Foe king)
         {
-            if (Chance(0.02)) // or there would be no time left to see what comes after
+            if (Chance(0.05)) // or there would be no time left to see what comes after
             {
                 king.Hp = Math.Min(king.Hp, king.Floor + 1);
                 king.Guard = Math.Min(king.Guard, 1);
