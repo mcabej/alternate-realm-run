@@ -1,5 +1,7 @@
 # The gate room, the stone hall and its traps
 
+The boulder, the wrecking ball, the rams and the spikes were made for this game, by `Art/traps.py`.
+
 | In the game | Model | By | Licence |
 | --- | --- | --- | --- |
 | Wall | [brick wall](https://sketchfab.com/3d-models/1deb50eaecab4d7a8ea37cf6ae207cc3) | bumstrum | CC BY 4.0 |
@@ -27,4 +29,3 @@
 | Saw | [Sawblade](https://sketchfab.com/3d-models/4d29279e700f4cd788378381b281217d) | azzajess | CC BY 4.0 |
 | Saw | [Metal wood viking shield](https://sketchfab.com/3d-models/b2cf775eb4ca43f985958b01ad20b383) | dwelfster | CC BY 4.0 |
 | Saw | [Castle Materials](https://sketchfab.com/3d-models/11610527aea94bd59323966be9ea600d) | bumstrum | CC BY 4.0 |
-| Boulder, wrecking ball, rams and spikes | Made for this game with Blender, by `Art/traps.py` | Alternate Realm Run | Our own |
