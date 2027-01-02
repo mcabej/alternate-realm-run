@@ -128,7 +128,7 @@ namespace RealmRun
             {
                 D = at,
                 Foes = chance.Pick(post.Groups).Select((make, n) => make((n - 1) * 1.95, n == 1 ? 3.3 : 2.9, gate.Tough)).ToList(),
-                More = post.Later.ToList(),
+                More = post.Last.Count > 0 ? post.Later.Append(chance.Pick(post.Last)).ToList() : post.Later.ToList(),
                 Crowded = post.Crowded,
             };
         }

@@ -195,30 +195,33 @@ namespace RealmRun
             // a perfect one stops the rest of his attack
             if (perfect && a.Flurry == 0)
                 a.Blows = a.Blows.Where((b, i) => i <= a.Index || b.Foe != e).ToList();
-            Fell(e, perfect);
-            if (fight.Crowded && Beside(e) is Foe next)
-                Fell(next, perfect);
-        }
-
-        // A parry kills a weak one, and throws a strong one open
-        void Fell(Foe e, bool perfect)
-        {
-            if (e.Frail)
+            if (!e.Frail)
             {
-                damage.Kill(e);
+                Open(e, perfect);
+                damage.Wear(e, perfect ? 5 : 3);
                 return;
             }
-            e.Open = perfect ? OpenPerfect : OpenGood;
-            e.OpenByDodge = false;
-            e.Rest = 2.4;
-            damage.Wear(e, perfect ? 5 : 3);
+            damage.Kill(e);
+            if (fight.Crowded)
+                FallAgainst(fight.Front, perfect);
         }
 
-        // Who goes down or loses his balance along with him: after a weak one whoever you face next, after a strong one somebody weak
-        Foe Beside(Foe e)
+        static void Open(Foe e, bool perfect)
         {
-            var next = e.Dead ? fight.Front : fight.Waiting().Find(o => o.Frail);
-            return next != null && !next.Dead && next.Z < 5.8 ? next : null;
+            e.Open = perfect ? OpenPerfect : OpenGood;
+            e.OpenByDodge = false;
+        }
+
+        // The one you parried takes the next one's balance as he goes down
+        void FallAgainst(Foe next, bool perfect)
+        {
+            if (next.Dead || next.Z > 5.8)
+                return;
+            Open(next, perfect);
+            if (next.Frail)
+                return;
+            next.Rest = 2.4;
+            damage.Wear(next, perfect ? 5 : 3);
         }
     }
 }
