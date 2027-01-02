@@ -145,6 +145,7 @@ namespace RealmRun
     public sealed class Pen
     {
         public readonly List<Placed> Models = new List<Placed>(800);
+        public readonly List<Lamp> Lamps = new List<Lamp>();
         internal Mat Base = Mat.Identity;
 
         /// <summary>Where you look from, for what always turns its flat side to you.</summary>
@@ -153,6 +154,7 @@ namespace RealmRun
         public void Clear()
         {
             Models.Clear();
+            Lamps.Clear();
             Base = Mat.Identity;
         }
 
@@ -184,6 +186,18 @@ namespace RealmRun
                     Color = color,
                     Glow = glow,
                     Place = Base * Mat.Of(x, y, z, rx, ry, rz, w, h, l),
+                }
+            );
+
+        /// <summary>It lights whatever is round it for this frame, and there is nothing to see of it itself. reach: in metres.</summary>
+        internal void Shine(Vec at, double reach, int color, double strength) =>
+            Lamps.Add(
+                new Lamp
+                {
+                    At = at,
+                    Reach = reach,
+                    Color = color,
+                    Strength = strength,
                 }
             );
 

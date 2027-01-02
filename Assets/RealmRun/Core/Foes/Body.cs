@@ -22,6 +22,9 @@ namespace RealmRun
         /// <summary>How he goes down for good.</summary>
         public abstract Downfall Downfall { get; }
 
+        /// <summary>How he goes down under Trials.HeavyHits.</summary>
+        public virtual Downfall Flung => Downfall;
+
         /// <summary>What he throws this blow with. nth: how many blows of this attack came before. far: he throws it from down the hall.</summary>
         public abstract Swing SwingOf(BlowKind blow, int nth, bool far);
 

@@ -175,8 +175,10 @@ namespace RealmRun
                     break;
                 if (i.Done)
                     continue;
+                Health.Facing = i;
                 if (Course.Asleep || !(i is Mob m) || Crowd.Act(m, dt))
                     i.Meet(this, i.D - You.D, Math.Abs(i.X - You.X), dt);
+                Health.Facing = null;
                 if (Mode != Mode.Run)
                     return;
             }

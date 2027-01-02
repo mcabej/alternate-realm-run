@@ -45,6 +45,9 @@ namespace RealmRun
 
         Vector3 BladeOf(Hand h) => h.Limb.C.rotation * h.Thumb;
 
+        // From his fist to where it lies on top of his shoulder
+        Vector3 OverShoulder(Hand h) => (h.Limb.A.position + Vector3.up * (0.11f * size) - GripOf(h)).normalized;
+
         // Brings a fist to a spot with its blade pointing some way. weight: 0 leaves the clip as it is
         void Put(Hand h, Vector3 to, Vector3 aim, float weight, Vector3 edge = default, bool kept = false, Hand lead = null)
         {
@@ -223,6 +226,7 @@ namespace RealmRun
                 aims = f.Other;
             }
             gripped = Fresh ? (float)f.Grip : Mathf.MoveTowards(gripped, (float)f.Grip, beat / 0.16f);
+            shouldered = Fresh ? (float)f.Shouldered : Mathf.MoveTowards(shouldered, (float)f.Shouldered, beat / 0.25f);
             // as the clip has them, but with the elbow where such a forearm can have it
             Store(clear);
             if (f.Grip <= 0 || gripped < 1)
@@ -232,6 +236,8 @@ namespace RealmRun
                     {
                         if (f.Raised > 0 && h == handR)
                             Put(h, GripOf(h), Vector3.up, (float)f.Raised);
+                        if (shouldered > 0 && h == handR && f.Right != null)
+                            Put(h, GripOf(h), OverShoulder(h), Eased(shouldered));
                         Put(h, GripOf(h), Vector3.zero, 1);
                         Free(h);
                     }

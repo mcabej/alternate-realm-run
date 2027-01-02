@@ -107,6 +107,9 @@ namespace RealmRun
         /// <summary>1 just after a hit, fading to 0.</summary>
         public double RedFlash => impact.RedFlash;
 
+        /// <summary>The side it came from: -1 left, 1 right, 0 from ahead. Nothing: all round.</summary>
+        public double? HurtFrom => Look.HurtFrom;
+
         /// <summary>How fast the rules run against the clock on the wall: less than 1 in slow motion.</summary>
         public double Pace { get; private set; } = 1;
 
@@ -131,7 +134,7 @@ namespace RealmRun
             felled.Clear();
             hints = new Hints(run, Save, Keep);
             callouts.Hush();
-            impact.StopSlowMotion();
+            impact.Begin();
             Controls.LiftThumb();
             Paused = false;
             Look.Clear();
@@ -300,7 +303,7 @@ namespace RealmRun
                 if (Playing)
                 {
                     hints.Pass(dt);
-                    Pace = hints.Pace * impact.PaceOf(dt);
+                    Pace = hints.Pace * impact.PaceOf(Run, dt);
                     Tick(dt);
                     if (Combo != null || NextGate() != null)
                         hints.TakeDown();

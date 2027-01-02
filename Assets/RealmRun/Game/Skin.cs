@@ -8,6 +8,7 @@ namespace RealmRun
     {
         static Sprite fade,
             haze,
+            hazeLeft,
             glow;
 
         /// <summary>Solid at the bottom, nothing at the top.</summary>
@@ -21,6 +22,18 @@ namespace RealmRun
                     64,
                     64,
                     (x, y) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 1.3f, new Vector2(x * 2 - 1, y * 2 - 1).magnitude))
+                );
+
+        /// <summary>The same, but only on the left.</summary>
+        public static Sprite HazeLeft =>
+            hazeLeft != null
+                ? hazeLeft
+                : hazeLeft = Draw(
+                    64,
+                    64,
+                    (x, y) =>
+                        Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.42f, 0, x))
+                        * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, 0.35f, 0.5f - Mathf.Abs(y - 0.5f)))
                 );
 
         /// <summary>Solid in the middle, nothing at the edge.</summary>

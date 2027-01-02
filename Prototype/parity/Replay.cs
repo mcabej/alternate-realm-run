@@ -163,6 +163,7 @@ static class Replay
     {
         Array.Copy(oldGates, Tuning.Gates, oldGates.Length);
         Array.Copy(oldPay, Tuning.PayTimes, oldPay.Length);
+        Trials.HeavyHits.On = false; // the prototype never had it
         int bad = 0;
         foreach (var f in files)
             if (!Check(f))

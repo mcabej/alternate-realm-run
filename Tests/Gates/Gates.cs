@@ -210,6 +210,8 @@ static class GateTest
                 fighter.Play(s, clock);
             s.Health.Lives = 50;
             s.Step(dt);
+            if (Trials.HeavyHits.On)
+                Weights.Hold(s);
             clock += dt;
             foreach (var e in s.Moment.Events)
                 if (e.Kind == EventKind.Life)
