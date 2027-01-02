@@ -9,7 +9,7 @@ sealed class Steady
         over = 0.16, // and seconds it may go on in one over the end of a loop
         skip = 7, // seconds of it that may go by in a second: 5 do at a trot, and fewer in a blow
         drop = 0.25, // metres he may go up or down in a frame
-        sinks = 0.01, // and once he is beaten, when his paws are no further than that off the floor either
+        sinks = 0.01, // and as he is beaten, and how far off the floor his paws may be once he lies there
         runs = 13.1, // metres a second he goes in an attack from afar, as the rules have it
         steps = 18, // and as he is drawn, which is a step into the blow on top of that
         slides = 2, // and once he is beaten
@@ -34,6 +34,7 @@ sealed class Steady
         off,
         left, // seconds until his blow lands
         busy, // and since he turned to it from something else
+        low = double.MaxValue, // the lowest he was put since he hit the floor
         x, // where he is drawn
         z;
     bool whole = true,
@@ -116,12 +117,26 @@ sealed class Steady
         since += f.Beat;
         paw = paws + gap * (1 - Maths.Smooth(since / f.Ease));
         double now = f.Body.Apply(0, 0, 0).Y + paw;
-        double most = f.Beaten ? sinks : drop;
+        double most = f.Beaten && !goesOn ? sinks : drop;
         if (clip != null && Math.Abs(now - high) > most)
             findings.Wrong($"{king.Name}: with {f.Move} his paws go {(now < high ? "down" : "up")} {most} m and more in a single frame");
-        if (f.Beaten && Math.Abs(now) > sinks)
-            findings.Wrong($"{king.Name}: goes down with his paws {now:0.00} m off the floor");
+        if (f.Beaten)
+            Lie(f, now);
         high = now;
+    }
+
+    // now: how high his paws are. They may come up as he falls on his side, but he himself stays down once he has hit the floor
+    void Lie(Figure f, double now)
+    {
+        double height = f.Body.Apply(0, 0, 0).Y;
+        if (now < -sinks || now > sinks && f.At == f.Move.Length)
+            findings.Wrong($"{king.Name}: goes down with his paws {now:0.00} m off the floor");
+        if (since > king.Body.Downfall.Lands)
+            low = Math.Min(low, height);
+        if (height > low + sinks)
+            findings.Wrong($"{king.Name}: hops up as he lies there");
+        if (f.At == f.Move.Length)
+            findings.Saw($"{king.Name} lay still");
     }
 
     // The rules say when a blow lands, and by then his clip has to be there
@@ -140,7 +155,12 @@ sealed class Steady
         )
         {
             var swing = king.Body.SwingOf(coming.Kind, attack.Index, coming.Far);
-            if (f.Move == swing.Clip && busy > turns)
+            if (f.Move != swing.Clip)
+            {
+                if (king.Thrown <= 0) // your combo has him in the air
+                    findings.Wrong($"{king.Name}: his blow lands with {swing.Clip}, and he plays {f.Move}");
+            }
+            else if (busy > turns)
                 if ((swing.Lands - f.At) * Math.Sign(swing.Lands - swing.Wound) > rest) // his clip runs backwards in some
                     findings.Wrong($"{king.Name}: his blow lands at {swing.Lands:0.00} s of {f.Move}, and he is only at {f.At:0.00}");
                 else

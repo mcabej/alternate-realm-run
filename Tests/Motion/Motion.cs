@@ -6,14 +6,15 @@ using RealmRun;
 /// <summary>
 /// Every king, in every one of his stages, against somebody who only stands there, somebody who fights well and somebody who breaks his guard
 /// in the middle of a leap, until he lies there beaten, at 60 and at 120 frames a second. However the blows follow on from each other, his
-/// clips, his height, his attacks from afar and his fall may not jump from one frame to the next, no blow of one on
-/// four legs lands before his clip is there, and what glints before a blow is off the floor. How fast he moves up close is not looked at.
+/// clips, his height, his attacks from afar and his fall may not jump from one frame to the next, and what glints before a blow is off the
+/// floor. A blow of one on four legs does not land before his clip is there, unless you parry it or it is a wave. How fast he moves up close is
+/// not looked at.
 /// dotnet run -c Release
 /// </summary>
 static class MotionTest
 {
     const double seconds = 75,
-        lies = 1; // seconds he is looked at once he is beaten
+        lies = 3; // seconds he is looked at once he is beaten
     static readonly Findings findings = new Findings();
 
     static int Main()
@@ -32,7 +33,9 @@ static class MotionTest
                 .SelectMany(n =>
                     new[] { $"{n}'s guard broken in his leap", $"{n} glinted", $"{n} drew back for a wave", $"{n} was beaten" }
                 )
-                .Concat(new[] { "Alpha leapt twice running", "Alpha came down out of a leap", "Alpha landed a blow on time" })
+                .Concat(
+                    new[] { "Alpha leapt twice running", "Alpha came down out of a leap", "Alpha landed a blow on time", "Alpha lay still" }
+                )
                 .ToArray()
         );
         Console.WriteLine(findings.Wrongs == 0 ? "all well" : $"{findings.Wrongs} things are wrong");

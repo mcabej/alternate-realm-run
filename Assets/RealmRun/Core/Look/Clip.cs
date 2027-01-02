@@ -44,6 +44,20 @@ namespace RealmRun
             return Maths.Lerp(paws[last], paws[last + 1], frame - last);
         }
 
+        /// <summary>
+        /// The same for somebody who goes down and stays there. When all his paws come up between two lower moments he is on his side already, and
+        /// they do not carry him. So it is never higher than both the lowest before it and the lowest after it.
+        /// </summary>
+        public double Under(double at) => Math.Max(Lowest(0, at), Lowest(at, Length));
+
+        double Lowest(double from, double to)
+        {
+            double low = Math.Min(Paws(from), Paws(to));
+            for (int n = (int)Math.Ceiling(from * frames); n <= to * frames && n < Measured.Length; n++)
+                low = Math.Min(low, paws[n]);
+            return low;
+        }
+
         /// <summary>at: seconds into it. Gives them back if there is something to see then.</summary>
         internal double Within(double at) =>
             at >= 0 && at <= Length

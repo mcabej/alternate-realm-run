@@ -61,7 +61,7 @@ namespace RealmRun
         }
 
         public sealed override void Lay(Figure f, Fighter o) =>
-            f.Body = Mat.Of(0, ((Prowler)o).Grounding.At(f, -f.Move.Paws(f.At) * f.Size), 0, 0, 0, 0, 1, 1, 1) * f.Body;
+            f.Body = Mat.Of(0, ((Prowler)o).Grounding.At(f, -f.Move.Under(f.At) * f.Size), 0, 0, 0, 0, 1, 1, 1) * f.Body;
 
         // Plays his clip, and gives back how far his paws are off the spot he is at, in metres, when his Size is 1
         double Move(Figure f, Foe e, Prowler o, double time)
