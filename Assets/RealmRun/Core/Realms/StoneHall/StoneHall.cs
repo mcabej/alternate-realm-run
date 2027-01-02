@@ -22,6 +22,9 @@ namespace RealmRun
             rhythm: StoneRhythm.Road
         );
 
+        // Without the trial
+        static readonly Kit sparse = kit.HeldBy(StoneGarrisons.Sparse);
+
         static readonly Soundscape sound = new Soundscape(
             step: Cues.Step,
             around: "loop_hall",
@@ -45,7 +48,7 @@ namespace RealmRun
 
         public override bool LiesBehind(int tier) => true;
 
-        public override Kit Kit => kit;
+        public override Kit Kit => Trials.Crowded.On ? kit : sparse;
 
         public override bool Walled => true;
 

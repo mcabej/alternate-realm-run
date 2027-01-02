@@ -71,7 +71,7 @@ namespace RealmRun
             if (fight.Attack != null && fight.Attack.Foe == e)
                 fight.Attack = null;
             if (fight.Attack == null)
-                fight.Wait = Math.Max(fight.Wait, 0.45 + 0.4 * gate.Rest);
+                fight.Wait = Math.Max(fight.Wait, 0.45 + (fight.Crowded ? 0 : 0.4 * gate.Rest));
             if (fight.Front == e)
                 fight.NextUp();
             if (fight.More.Count > 0)
