@@ -34,6 +34,7 @@ namespace RealmRun
         public long seen; // when time was last counted, in seconds since 1970. Zero: never
         public Pile wallet = new Pile(); // everything you can spend, by the names in Goods
         public Pile best = new Pile(); // best pay for each gate. Anything at all means its king has fallen
+        public Pile reached = new Pile(); // how far you got at each gate whose king still stands, as Reach counts it
         public string gate = "D",
             weapon = "Sword"; // the gate the menu stands at, and what is in hand
         public List<Lesson> known = new List<Lesson>(); // hints already shown
@@ -103,6 +104,15 @@ namespace RealmRun
                 best.Set(Tuning.Gates[gate].Name, pay);
         }
 
+        /// <summary>How far you ever got at this gate, as Reach counts it.</summary>
+        public int Reached(int gate) => Beaten(gate) ? Reach.All : reached.Of(Tuning.Gates[gate].Name);
+
+        public void Reaches(int gate, int far)
+        {
+            if (far > Reached(gate))
+                reached.Set(Tuning.Gates[gate].Name, far);
+        }
+
         public bool Beaten(int gate) => Paid(gate) > 0;
 
         public bool Open(int gate) => gate == 0 || Beaten(gate - 1) || Beaten(gate);
@@ -154,8 +164,11 @@ namespace RealmRun
                 wallet = new Pile();
             if (best == null)
                 best = new Pile();
+            if (reached == null)
+                reached = new Pile();
             wallet.Repair();
             best.Repair();
+            reached.Repair();
             if (known == null)
                 known = new List<Lesson>();
             known.RemoveAll(l => l == null);
