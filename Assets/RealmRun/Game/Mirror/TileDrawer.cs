@@ -10,7 +10,8 @@ namespace RealmRun
     {
         const float Gap = 9,
             Tallest = 158,
-            Shape = 0.8f; // how wide a tile is for its height
+            Shape = 0.8f, // how wide a tile is for its height
+            Slimmest = 0.66f;
         readonly SideRow row;
         readonly List<Tile> tiles = new List<Tile>();
         readonly List<Func<bool>> has = new List<Func<bool>>();
@@ -66,7 +67,7 @@ namespace RealmRun
         public override void Fit(float high)
         {
             float h = Mathf.Min(Tallest, high);
-            wide = Mathf.Round(h * Shape);
+            wide = SideRow.Peeking(Mathf.Round(h * Shape), Gap, h * Slimmest, tiles.Count);
             first = row.Fit(tiles.Count * (wide + Gap) - Gap);
             for (int i = 0; i < tiles.Count; i++)
                 tiles[i].Put(first + i * (wide + Gap), (high - h) / 2, wide, h);

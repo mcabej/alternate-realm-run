@@ -39,6 +39,20 @@ namespace RealmRun
         /// <summary>What goes in it. It starts at the left end.</summary>
         public Transform Content => content;
 
+        /// <summary>The size nearest to this one, and no larger, at which the last thing in sight is cut off by the side of the screen. Then you see that there is more.</summary>
+        public static float Peeking(float size, float gap, float least, int many)
+        {
+            if (Aside * 2 + many * (size + gap) - gap <= Hud.Points)
+                return size;
+            for (float s = size; s >= least; s--)
+            {
+                float fit = (Hud.Points - Aside) / (s + gap) % 1;
+                if (fit > 0.3f && fit < 0.8f)
+                    return s;
+            }
+            return size;
+        }
+
         /// <summary>Says how wide everything in it is together, and gives back where the first thing starts.</summary>
         public float Fit(float all)
         {

@@ -6,7 +6,7 @@ namespace RealmRun
     /// <summary>A tray of stones, one for each colour of a dye. Where two parts go together, they stand over it on their chain.</summary>
     sealed class DyeDrawer : Drawer
     {
-        const float Least = 44, // a thumb needs this much
+        const float Least = 43, // a thumb needs this much
             Across = 50.5f;
         readonly SideRow row;
         readonly Dye dye;
@@ -24,7 +24,7 @@ namespace RealmRun
                 if (p.One == dye)
                     pair = new PairSwitch(mirror, p, Box, () => Show(false));
             row = SideRow.Make("Colours", Box);
-            row.Fill(0, pair != null ? PairSwitch.High + 6 : 0);
+            row.Fill(0, pair != null ? PairSwitch.High : 0);
             gems = new Jewel[dye.Colours.Length];
             cells = new RectTransform[gems.Length];
             for (int i = 0; i < gems.Length; i++)
@@ -41,7 +41,7 @@ namespace RealmRun
         public override void Fit(float high)
         {
             if (pair != null)
-                high -= PairSwitch.High + 6;
+                high -= PairSwitch.High;
             int across = (int)((Hud.Points - 30) / Across),
                 rows = Mathf.Clamp((gems.Length + across - 1) / across, 1, Mathf.Max(1, (int)(high / Least)));
             across = (gems.Length + rows - 1) / rows;

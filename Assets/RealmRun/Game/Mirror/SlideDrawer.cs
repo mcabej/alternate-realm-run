@@ -7,7 +7,8 @@ namespace RealmRun
     /// <summary>A list of slides. What stands at the end he leans to is lit.</summary>
     sealed class SlideDrawer : Drawer
     {
-        const float High = 48;
+        const float Least = 46,
+            Most = 56; // how high one is
 
         sealed class Line
         {
@@ -28,19 +29,18 @@ namespace RealmRun
             window.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 12);
             content = Ui.Group("List", window.transform);
             var s = window.gameObject.AddComponent<ScrollRect>();
+            content.Row(0, 0);
             s.content = content;
             s.viewport = window.rectTransform;
             s.horizontal = false;
             s.scrollSensitivity = 30;
             foreach (var slide in slides)
                 lines.Add(Make(slide));
-            content.Row(0, lines.Count * High + 8);
         }
 
         Line Make(Slide slide)
         {
             var bar = Ui.Group(slide.Id, content).gameObject.AddComponent<SlideBar>();
-            bar.Row(4 + lines.Count * High, High, 12, 12);
             var line = new Line { Slide = slide, Bar = bar };
             Ui.Words("Name", bar.transform, 16, Ui.White, true, TextAnchor.UpperCenter, slide.Name).Row(1, 20);
             line.Low = Ui.Words("Low", bar.transform, 14, Ui.Soft, false, TextAnchor.UpperLeft, slide.Low).Row(3, 18, 10);
@@ -61,7 +61,15 @@ namespace RealmRun
             l.Most.color = Color.Lerp(faint, Ui.Blade, at / 60f);
         }
 
-        public override void Fit(float high) { }
+        public override void Fit(float high)
+        {
+            float tall = Least;
+            while (tall < Most && (high / tall % 1 < 0.35f || high / tall % 1 > 0.8f)) // the last one in sight is cut off, so you see that there are more
+                tall++;
+            for (int i = 0; i < lines.Count; i++)
+                lines[i].Bar.Row(4 + i * tall, tall, 12, 12);
+            content.sizeDelta = new Vector2(0, lines.Count * tall + 8);
+        }
 
         public override void Show(bool fresh)
         {

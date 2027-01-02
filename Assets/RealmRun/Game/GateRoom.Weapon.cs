@@ -138,7 +138,7 @@ namespace RealmRun
                 ? 0
                 : (float)(Math.Sin(landed * 60) * Math.Exp(-landed * 14)) * ((Weapon)weapon == Weapon.Hammer ? 0.035f : 0.014f);
 
-        // He waits with his arms folded, the way the clip has it, and nothing is done to that. Press Run and he turns, sprints, and pulls his weapon out of the floor as he passes it
+        // He waits with his arms folded, or at ease in the mirror, the way the clip has it, and nothing is done to that. Press Run and he turns, sprints, and pulls his weapon out of the floor as he passes it
         void Stand()
         {
             const double Spin = 0.24,
@@ -157,8 +157,8 @@ namespace RealmRun
             if (going < 0)
             {
                 f.Body = Mat.Of(0, 0, 0, 0, Facing, 0, 1, 1, 1);
-                f.Move = Clips.Folded;
-                f.At = time % Clips.Folded.Length;
+                f.Move = Mirrored ? Clips.AtEase : Clips.Folded; // folded arms would hide half of what he has on
+                f.At = time % f.Move.Length;
                 f.Ease = 0.3;
                 Shine(f);
                 Waiting();

@@ -6,7 +6,7 @@ namespace RealmRun
     /// <summary>Two stones on a chain. While the chain holds, both are dyed at once. Tap the chain to cut it, or the second stone to dye only that.</summary>
     sealed class PairSwitch
     {
-        public const float High = 38;
+        public const float High = 36;
         readonly Mirror mirror;
         readonly Pair pair;
         readonly Jewel[] gems = new Jewel[2];
@@ -31,7 +31,7 @@ namespace RealmRun
                 side.Put(second ? 190 : 0, 0, 140, High);
                 gems[i] = Ui.Group("Stone", side.transform).gameObject.AddComponent<Jewel>();
                 gems[i].raycastTarget = false;
-                gems[i].Put(second ? 2 : 112, 6, 26, 26);
+                gems[i].Put(second ? 2 : 112, 5, 26, 26);
                 words[i] = Ui.Words(
                         "Name",
                         side.transform,

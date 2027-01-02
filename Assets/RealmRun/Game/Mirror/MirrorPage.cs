@@ -10,8 +10,7 @@ namespace RealmRun
     {
         const float Share = 0.42f, // of the screen's height, at most
             Most = 330,
-            Side = 18,
-            Line = 38;
+            Side = 18;
         readonly Mirror mirror;
         readonly GateRoom gateRoom;
         readonly RectTransform controls,
@@ -26,7 +25,8 @@ namespace RealmRun
         Tab tab;
         Section section;
         Looks seen;
-        float room;
+        float room,
+            line; // how high the words of a tab are
 
         public MirrorPage(Hud hud, Session session, GateRoom gateRoom)
             : base(session, session.Mirror)
@@ -74,6 +74,7 @@ namespace RealmRun
                 small = Mathf.InverseLerp(Most, 272, all), // a short screen gets lower buttons
                 footHigh = Mathf.Lerp(54, 48, small),
                 railHigh = Mathf.Lerp(52, 46, small);
+            line = Mathf.Lerp(38, 34, small);
             controls.sizeDelta = new Vector2(0, all);
             void Place(RectTransform r, float from, float tall, float side)
             {
@@ -88,7 +89,7 @@ namespace RealmRun
             room = all - from;
             Place(tray, from, room, 0);
             foreach (var pair in lines)
-                pair.Value.Box.Row(0, Line);
+                pair.Value.Box.Row(0, line);
             foreach (var pair in drawers)
                 Lay(pair.Key, pair.Value);
             gateRoom.Free = new Vector2((all + 26) / high, 1 - (top + 6) / high);
@@ -101,12 +102,12 @@ namespace RealmRun
 
         void Lay(Section s, Drawer d)
         {
-            float line = 0;
+            float over = 0;
             foreach (var t in Tab.All)
                 if (Worded(t) && t.Sections.Contains(s))
-                    line = Line + 2;
-            d.Box.Fill(0, line);
-            d.Fit(room - line);
+                    over = line + 2;
+            d.Box.Fill(0, over);
+            d.Fit(room - over);
         }
 
         public override void Open()
@@ -123,7 +124,7 @@ namespace RealmRun
                 if (Tab.All[i] == to)
                     rail.Pick(i);
             if (!lines.ContainsKey(to))
-                (lines[to] = new SectionLine(mirror, to, tray, Open)).Box.Row(0, Line);
+                (lines[to] = new SectionLine(mirror, to, tray, Open)).Box.Row(0, line);
             foreach (var pair in lines)
                 pair.Value.Box.gameObject.SetActive(pair.Key == to && Worded(to));
             Open(last.TryGetValue(to, out var s) && s.Wanted(mirror.Looks) ? s : to.Sections[0]);
@@ -137,7 +138,7 @@ namespace RealmRun
             foreach (var pair in drawers)
                 pair.Value.Box.gameObject.SetActive(pair.Key == to);
             gateRoom.Present(to.View, to.Turn);
-            lines[tab].Show(to, Line, true);
+            lines[tab].Show(to, line, true);
             drawers[to].Show(true);
         }
 
@@ -147,7 +148,7 @@ namespace RealmRun
                 return;
             if (!section.Wanted(mirror.Looks))
                 Open(tab.Sections[0]);
-            lines[tab].Show(section, Line, false);
+            lines[tab].Show(section, line, false);
             drawers[section].Show(false);
             undo.interactable = mirror.CanUndo;
             undoSign.color = mirror.CanUndo ? Ui.Ink : Ui.Hex(0x66739f);
