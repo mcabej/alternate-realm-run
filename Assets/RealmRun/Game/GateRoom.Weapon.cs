@@ -153,7 +153,7 @@ namespace RealmRun
             f.Floor = 0;
             f.Beat = step;
             f.Gaze = 0.4;
-            f.Planted = going < 0 && !Mirrored; // in the mirror the floor turns with him
+            f.Planted = going < 0 && !Mirrored; // in the mirror a finger turns him, feet and all
             if (going < 0)
             {
                 f.Body = Mat.Of(0, 0, 0, 0, Facing, 0, 1, 1, 1);

@@ -48,6 +48,7 @@ namespace RealmRun
         public readonly Turntable Turning = new Turntable();
         readonly GameObject whirl;
         readonly Material water;
+        readonly Puddles puddles;
         static readonly int color = Shader.PropertyToID("_Color"),
             flares = Shader.PropertyToID("_Flare"),
             rank = Shader.PropertyToID("_Rank"),
@@ -68,16 +69,23 @@ namespace RealmRun
             r.sharedMaterial = water;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            puddles = new Puddles(parent, whirl.transform, StoneParts.Ground);
             Show(false);
         }
 
-        public void Dispose() => UnityEngine.Object.Destroy(water);
+        public void Dispose()
+        {
+            UnityEngine.Object.Destroy(water);
+            puddles.Dispose();
+        }
 
         /// <summary>Whether he is there at all.</summary>
         public void Show(bool on)
         {
-            if (whirl.activeSelf != on)
-                whirl.SetActive(on);
+            if (whirl.activeSelf == on)
+                return;
+            whirl.SetActive(on);
+            puddles.Show(on);
         }
 
         /// <summary>The colour everything is lit in right now. It flows from one gate's to the next.</summary>
@@ -142,6 +150,7 @@ namespace RealmRun
             Room();
             Broken();
             Stand();
+            puddles.Mirror(water, ToUnity.Point(hero.Body.Apply(0, 0, 0)));
         }
 
         /// <summary>The part of the screen nothing flat is in, from the bottom to the top of it, 0 to 1.</summary>
@@ -204,7 +213,6 @@ namespace RealmRun
         void Room()
         {
             int light = Hex(Light);
-            double pulse = 1 + 0.08 * Math.Sin(time * 2.1) + (1 - flare) * 0.9;
             const double wide = Edges.Room;
             Pen.Put(StoneParts.Ground, 0, -1.5, -8, wide * 2, 3, 40);
             for (int side = -1; side < 2; side += 2)
@@ -227,21 +235,6 @@ namespace RealmRun
                 Pen.Put(Parts.Crystals, side * 3.9, 0, -Gate + 3.2, 0.8, 0.8, 0.8, 0, side * 2, 0, light, 0.8);
             }
             Pen.Put(Parts.Portal, 0, 0, -Gate, 1, 1, 1);
-            double sign = Maths.Lerp(4.6, 3.2, mirror.Here);
-            Pen.Put(
-                Parts.Sigil,
-                0,
-                0.03,
-                Maths.Lerp(-0.2, 0, mirror.Here),
-                sign,
-                sign,
-                1,
-                -Math.PI / 2,
-                0,
-                Turning.Angle * Math.PI / 180,
-                light,
-                1.1 * pulse
-            );
             for (int n = 0; n < 34; n++) // sparks that drift out of the gate
             {
                 double life = (time * (0.10 + 0.10 * Drift(n, 3.1)) + Drift(n, 7.7)) % 1,
