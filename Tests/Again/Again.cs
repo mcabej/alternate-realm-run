@@ -83,7 +83,7 @@ static class AgainTest
         s.Frame(Frame);
     }
 
-    // Stands there until the king has taken the last life. taps: for every cut, and too early
+    // Stands there until the king has taken the last life. taps: for every cut, and too early, and nothing but a cut gets through to him
     static void FallToTheKing(Session s, bool taps = false)
     {
         s.Run.Health.Lives = 1;
@@ -92,7 +92,10 @@ static class AgainTest
         {
             s.Frame(Frame);
             var a = s.Run.Fight.Attack;
-            if (taps && a != null && a != tapped && a.Index == 0 && a.Now.Kind.CanParry && a.Left < 0.4)
+            bool cut = a?.Now.Kind.CanParry == true;
+            if (taps && !cut)
+                s.Run.Health.Protect(0.1);
+            if (taps && cut && a != tapped && a.Left < 0.4)
             {
                 tapped = a;
                 s.Run.Tap();
