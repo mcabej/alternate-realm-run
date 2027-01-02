@@ -50,7 +50,7 @@ namespace RealmRun
             toHunter = Ui.Choice("To hunter", row, "", 14, Ui.Gold, face.Now, session.ShowHunter);
             face.Put(toHunter.Picture);
             toHunter.Face.Put(0, 0, 84, 82);
-            toForge = Ui.Choice("To forge", row, "Forge", 14, Ui.Blade, weaponPictures[0], () => session.Visit(session.Forge));
+            toForge = Ui.Choice("To forge", row, "Forge", 14, Ui.Blade, weaponPictures[0], () => session.Visit(session.Home.Forge));
             toForge.Face.Put(270, 0, 84, 82);
             start = Ui.Press("Start", row, "", true, 42, 82, () => room.Enter(session.StartRun)).GetComponent<Forged>().Fill(93, 0, 93);
             startWord = start.GetComponentInChildren<Text>();
@@ -93,10 +93,10 @@ namespace RealmRun
 
         protected override void Show()
         {
-            bool shut = Session.Shut;
-            gateWords.text = Session.GateWords;
-            Ui.On(turns[0], Session.Shown > 0);
-            Ui.On(turns[1], Session.Shown < Tuning.Gates.Length - 1);
+            bool shut = Session.Choice.Shut;
+            gateWords.text = Session.Choice.Words;
+            Ui.On(turns[0], Session.Choice.Shown > 0);
+            Ui.On(turns[1], Session.Choice.Shown < Tuning.Gates.Length - 1);
             start.Kind = shut ? Forged.Shape.Plate : Forged.Shape.Gate;
             start.color = shut ? Ui.Stone : Ui.White;
             start.Bright = shut ? 0 : 0.9f;

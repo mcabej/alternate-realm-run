@@ -193,7 +193,7 @@ namespace RealmRun
                 return;
             open = true;
             sure = false;
-            gate = Run != null ? Run.Tier : session.Shown;
+            gate = Run != null ? Run.Tier : session.Choice.Shown;
             panel.gameObject.SetActive(true);
             scroll.verticalNormalizedPosition = 1;
             Show();

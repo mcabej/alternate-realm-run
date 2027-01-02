@@ -6,6 +6,10 @@ namespace RealmRun
     /// <summary>He marks a line at where you are, then charges down it. Slip past him close enough and you cut him. Stone does not stop him, as in the prototype.</summary>
     public sealed class Lancer : Mob
     {
+        static readonly Advice advice = new Advice("lancer", "Get off the red line", turn: 70);
+
+        internal override Advice Advice => Charge > 0 ? advice : null;
+
         // 0 waiting, 1 aiming, 2 charging
         public int Charge;
         public double Aimed,

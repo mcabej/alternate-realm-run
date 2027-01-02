@@ -10,7 +10,7 @@
     <Game Condition="'$(Game)' == ''">../..</Game>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Same.cs" />
+    <Compile Include="*.cs" />
     <Compile Include="$(Game)/Tests/Gates/Gates.cs" />
     <Compile Include="$(Game)/Tests/Gates/Ahead.cs" />
     <Compile Include="$(Game)/Tests/Gates/Habit.cs" />

@@ -36,7 +36,7 @@ namespace RealmRun
         internal Cutter Cutter { get; private set; }
         public Duels Duels { get; private set; }
         Reflexes reflexes;
-        Crowd crowd;
+        internal Crowd Crowd { get; private set; }
         Melee melee;
         public double Time;
         bool won;
@@ -89,7 +89,7 @@ namespace RealmRun
             reflexes = new Reflexes(Gate, Gear);
             Cutter = new Cutter(Course, You, Gear, Tally, Health, Moment);
             Duels = new Duels(Course, You, Gate, reflexes, Cutter, Tally, Health, Moment);
-            crowd = new Crowd(Course, You, Gear, Duels);
+            Crowd = new Crowd(Course, You, Gear, Duels);
         }
 
         int WorkOutPay()
@@ -174,7 +174,7 @@ namespace RealmRun
                     break;
                 if (i.Done)
                     continue;
-                if (Course.Asleep || !(i is Mob m) || crowd.Act(m, dt))
+                if (Course.Asleep || !(i is Mob m) || Crowd.Act(m, dt))
                     i.Meet(this, i.D - You.D, Math.Abs(i.X - You.X), dt);
                 if (Mode != Mode.Run)
                     return;
@@ -189,9 +189,13 @@ namespace RealmRun
         }
 
         // ---------- Fights ----------
+        // How much of their guard the next ones you meet have lost already, 0 to 1
+        double FirstStrike => Tally.Charge / FullCharge * Gate.First;
+        public string FirstStrikeWords => Fight != null ? "" : $"First strike {Math.Floor(FirstStrike * 100 + 0.5)}%";
+
         internal void StartFight(Arena arena)
         {
-            double share = Tally.Charge / FullCharge * Gate.First;
+            double share = FirstStrike;
             Tally.Charge = 0;
             arena.Done = true;
             You.Halt(arena.D);

@@ -45,7 +45,7 @@ namespace RealmRun
             if (tally.Charge != shownCharge)
             {
                 shownCharge = tally.Charge;
-                firstStrike.text = Session.FirstStrikeWords;
+                firstStrike.text = Run.FirstStrikeWords;
                 firstStrike.color = tally.Charge > 0 ? Ui.Ink : Ui.Soft;
                 charge.Part = (float)(tally.Charge / Tuning.FullCharge);
             }

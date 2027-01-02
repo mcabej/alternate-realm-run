@@ -70,19 +70,20 @@ namespace RealmRun
         protected override void Show()
         {
             var r = Session.Run;
-            title.text = Session.EndTitle;
-            pay.text = Session.EndPay;
+            var says = new EndWords(r, Session.Gain, Save);
+            title.text = says.Title;
+            pay.text = says.Pay;
             pay.color = Won ? Ui.Gold : Ui.Ink;
-            words.text = Session.EndWords;
+            words.text = says.Story;
             part.Light = Won ? Ui.Gold : Ui.Red;
             part.Part = Won ? r.BasePay / (float)r.Gate.Worth : (float)(r.You.D / r.Course.End);
-            gain.text = Session.GainWords;
-            level.Part = (float)Session.LevelPart;
+            gain.text = says.Gained;
+            level.Part = (float)Session.Sheet.LevelPart;
             scores[0].text = $"{r.Tally.Cuts} of {r.Course.Crowd}";
             scores[1].text = $"{r.Tally.Answered} of {r.Tally.Blows}";
             scores[2].text = r.Tally.Combos.ToString();
             scores[3].text = r.Tally.Hits.ToString();
-            again.text = Won ? $"Go deeper for {Session.NextPayTimes}×" : "Run again";
+            again.text = Won ? $"Go deeper for {says.NextPayTimes}×" : "Run again";
             back.text =
                 Won ? $"Bank {r.Pot} coins"
                 : Save.Points > 0 ? "Spend your points"

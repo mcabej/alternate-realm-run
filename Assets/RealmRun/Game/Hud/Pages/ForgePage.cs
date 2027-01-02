@@ -20,9 +20,9 @@ namespace RealmRun
         }
 
         public ForgePage(Stage stage, Session session)
-            : base(stage, session, session.Forge, "Forge", 8)
+            : base(stage, session, session.Home.Forge, "Forge", 8)
         {
-            room = session.Forge;
+            room = session.Home.Forge;
             var top = Ui.Group("Top", Panel);
             Ui.Tall(top, 38);
             Ui.Title("Title", top, 38, Ui.White, TextAnchor.MiddleLeft, "Forge").Fill();

@@ -101,7 +101,7 @@ namespace RealmRun
             float w = Mathf.Min(width, height * WidestShape);
             area = new Rect((width - w) / 2, 0, w, height);
             view.rect = new Rect(area.x / width, 0, w / width, 1);
-            session.Width = w;
+            session.Controls.Width = w;
             session.Look.Aspect = w / height;
             hud.Fit(area, safe);
             Fitted();
@@ -145,7 +145,7 @@ namespace RealmRun
             if (session.Run == null)
             {
                 Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
-                room.Draw((int)session.Save.Weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt);
+                room.Draw((int)session.Save.Weapon, session.Choice.Shown, session.Choice.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {
                     room.See(view);

@@ -8,6 +8,10 @@ namespace RealmRun
     /// <summary>Who is in a fight and how it stands.</summary>
     public sealed class Fight
     {
+        static readonly Advice hit = new Advice("hit", "Tap to hit the one in front. The pale ones are waiting.", turn: 110, gentle: true),
+            open = new Advice("open", "He’s open. Hit him now!", turn: 120),
+            press = new Advice("press", "He’s winding up. Get a hit in, then get ready", turn: 130);
+
         public readonly List<Foe> Foes;
         public readonly Queue<FoeMaker> More;
 
@@ -58,6 +62,22 @@ namespace RealmRun
         /// <summary>He is winding up and has not committed yet. A hit now counts, but stay too long and you spoil your parry.</summary>
         public bool CanPress(Foe e) =>
             Attack != null && e != null && e.Presses && Attack.Foe == e && !Attack.Now.Far && Attack.Left >= Spoil;
+
+        /// <summary>What you need to know at this moment. What to do about the blow on its way, its BlowKind says.</summary>
+        internal IEnumerable<Advice> Advice
+        {
+            get
+            {
+                if (Combo != null)
+                    yield break;
+                if (Attack == null && Time > 0.3)
+                    yield return hit;
+                if (Attack == null && Foes.Exists(e => !e.Dead && e.Open > 0.4))
+                    yield return open;
+                if (CanPress(Front) && Attack.Left > 0.75)
+                    yield return press;
+            }
+        }
 
         /// <summary>He has jumped away down the hall, and attacks from there.</summary>
         internal bool IsAway(Foe e) => Attack != null && Attack.Foe == e && Attack.Now.Far;

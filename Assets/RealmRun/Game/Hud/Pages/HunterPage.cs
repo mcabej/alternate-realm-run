@@ -32,7 +32,7 @@ namespace RealmRun
             points = Ui.Words("Points", Panel, 19, Ui.Gold, true);
             for (int i = 0; i < stats.Length; i++)
                 stats[i] = MakeStat((Stat)i);
-            takeBack = Ui.Press("Take back", Panel, "Take every point back", false, 16, 48, session.TakeBack);
+            takeBack = Ui.Press("Take back", Panel, "Take every point back", false, 16, 48, session.Sheet.TakeBack);
             var last = Ui.Group("Last row", Panel);
             Ui.Tall(last, 58);
             Ui.Press("Credits", last, "Credits", false, 15, 58, () => toCredits()).Fill(262);
@@ -47,7 +47,7 @@ namespace RealmRun
             Ui.Title("Name", paper.transform, 23, Ui.White, text: stat.ToString()).Row(9, 26, 14, 76);
             row.Points = Ui.Track("Points", paper.transform, Ui.Gold, Hunter.MostPoints).Row(38, 11, 15, 80);
             row.Words = Ui.Words("Words", paper.transform, 14, Ui.Ink).Row(53, 34, 14, 76);
-            row.More = Ui.Choice("More", paper.transform, "+", 34, Ui.Gold, null, () => Session.Raise(stat));
+            row.More = Ui.Choice("More", paper.transform, "+", 34, Ui.Gold, null, () => Session.Sheet.Raise(stat));
             row.Press = row.More.Face.GetComponent<Button>();
             var r = row.More.Face.rectTransform;
             r.anchorMin = r.anchorMax = new Vector2(1, 0.5f);
@@ -60,16 +60,17 @@ namespace RealmRun
 
         protected override void Show()
         {
-            title.text = Session.HunterTitle;
-            level.Part = (float)Session.LevelPart;
-            xp.text = $"{Session.XpWords}. {Session.NextGoal}";
-            points.text = Session.PointWords;
+            var sheet = Session.Sheet;
+            title.text = sheet.Title;
+            level.Part = (float)sheet.LevelPart;
+            xp.text = $"{sheet.XpWords}. {sheet.NextGoal}";
+            points.text = sheet.PointWords;
             points.color = Save.Points > 0 ? Ui.Gold : Ui.Soft;
             for (int i = 0; i < stats.Length; i++)
             {
                 var stat = (Stat)i;
                 bool can = Save.CanRaise(stat);
-                stats[i].Words.text = Session.StatWords(stat);
+                stats[i].Words.text = sheet.StatWords(stat);
                 stats[i].Points.Part = Save.Of(stat) / (float)Hunter.MostPoints;
                 stats[i].Press.interactable = can;
                 stats[i].More.Mark(can, !can);
