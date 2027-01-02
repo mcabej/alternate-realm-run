@@ -1,8 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RealmRun;
 
-/// <summary>Whoever plays the easiest gate again and again meets a trap he does not know in the first stretch of each run, until he knows them all.</summary>
+/// <summary>Whoever plays the easiest gate again and again meets a trap he does not know before the first fight of each run, until he knows them all.</summary>
 static class NewFirst
 {
     const double dt = 1 / 60.0;
@@ -10,22 +11,31 @@ static class NewFirst
     public static IEnumerable<string> Wrong(Realm realm)
     {
         var lessons = TrapLessons.All.Concat(DungeonLessons.All).ToArray();
-        foreach (var lesson in lessons.Where(l => !Says(realm, l)))
-            yield return $"{lesson.Taught.Name} never gives the tip it says it does, so the road would think nobody has met it";
-        for (uint seed = 1; seed <= 40; seed++)
+        foreach (var lesson in lessons.Where(l => l.Tip == null || !Says(realm, l)))
+            yield return $"{lesson.Taught.Name} does not say which tip it gives, or never gives it, so the road would think nobody has met it";
+        foreach (var unknown in lessons.Where(l => l.Tip != null))
         {
-            var told = new HashSet<string>();
-            for (uint run = 0; run < lessons.Length; run++)
+            var save = new SaveData();
+            foreach (var known in lessons.Where(l => l.Tip != null && l != unknown))
+                save.Learn(known.Tip.Name);
+            var kind = Trap(unknown);
+            for (uint seed = 13; seed < 160000; seed += 7919) // small ones next to each other give the same luck
             {
-                var first = realm.Kit.Rhythm.Write(new Chance(seed * 100 + run), told)[0];
-                told.Add(lessons.Single(l => first.Contains(l.Taught)).Tip.Name);
-            }
-            if (told.Count != lessons.Length)
-            {
-                yield return $"after {lessons.Length} runs somebody has met {told.Count} of the {lessons.Length} traps in the first stretch (seed {seed})";
-                yield break;
+                var course = new Run(0, Weapon.Sword, seed, save.MakeHunter(), realm).Course;
+                if (course.Items.TakeWhile(i => !(i is Arena)).Any(i => i.GetType() == kind))
+                    continue;
+                yield return $"somebody who knows every trap but the {kind.Name} does not meet it before the first fight (seed {seed})";
+                break;
             }
         }
+    }
+
+    // What the piece that teaches it has in it, besides the crowd
+    static Type Trap(Lesson lesson)
+    {
+        var course = new Course();
+        lesson.Taught.Make(new Layer(course, new Chance(1), false, 0, 1));
+        return course.Items.First(i => !(i is Mob)).GetType();
     }
 
     static bool Says(Realm realm, Lesson lesson)
