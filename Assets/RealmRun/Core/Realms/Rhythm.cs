@@ -5,46 +5,68 @@ namespace RealmRun
 {
     /// <summary>
     /// The order the pieces of a road come in, so that it builds up and lets go. Every danger is met by itself before it is met again, there is a
-    /// crowd to mow through between two of them, and each stretch ends with somebody to parry and his pack behind him.
+    /// crowd to mow through or a single fighter between two of them, and each stretch ends with somebody to parry and his pack behind him.
     /// </summary>
     public sealed class Rhythm
     {
         /// <summary>Seconds more than usual that a trap shows itself.</summary>
-        public double Notice;
+        public readonly double Notice;
+        readonly IReadOnlyList<Piece> opening,
+            mows,
+            ends;
+        readonly Piece slide,
+            leap,
+            duel;
+        readonly IReadOnlyList<Lesson> traps,
+            ways;
 
-        /// <summary>The first pieces of all, in this order.</summary>
-        public IReadOnlyList<Piece> Opening;
-
-        /// <summary>The dangers: what the hall does to you, and what stands in your way. A road has two of each.</summary>
-        public IReadOnlyList<Lesson> Traps,
-            Ways;
-
-        /// <summary>Nothing but a crowd. Five of them come by on a road.</summary>
-        public IReadOnlyList<Piece> Mows;
-
-        /// <summary>A real fighter halfway down a stretch, and the ones that end each stretch.</summary>
-        public Piece Duel;
-        public IReadOnlyList<Piece> Ends;
+        /// <summary>
+        /// opening: the first pieces of all, in this order. slide and leap: they ask again for what the opening taught. traps and ways: what the
+        /// hall does to you and what stands in your way, and a road has two of each. mows: nothing but a crowd, at least three of them.
+        /// duel: a real fighter halfway down a stretch. ends: what each stretch ends with.
+        /// </summary>
+        public Rhythm(
+            double notice,
+            IReadOnlyList<Piece> opening,
+            Piece slide,
+            Piece leap,
+            IReadOnlyList<Lesson> traps,
+            IReadOnlyList<Lesson> ways,
+            IReadOnlyList<Piece> mows,
+            Piece duel,
+            IReadOnlyList<Piece> ends
+        )
+        {
+            Notice = notice;
+            this.opening = opening;
+            this.slide = slide;
+            this.leap = leap;
+            this.traps = traps;
+            this.ways = ways;
+            this.mows = mows;
+            this.duel = duel;
+            this.ends = ends;
+        }
 
         public IEnumerable<Piece> Pieces =>
-            Opening
-                .Concat(Traps.Concat(Ways).SelectMany(l => new[] { l.Taught, l.Repeated }))
-                .Concat(Mows)
-                .Concat(Ends)
-                .Append(Duel)
+            opening
+                .Concat(traps.Concat(ways).SelectMany(l => new[] { l.Taught, l.Repeated }))
+                .Concat(mows)
+                .Concat(ends)
+                .Concat(new[] { slide, leap, duel })
                 .Distinct();
 
         /// <summary>The pieces of each of the three stretches.</summary>
         public IReadOnlyList<Piece>[] Write(Chance chance)
         {
-            var traps = Shuffled(Traps, chance);
-            var ways = Shuffled(Ways, chance);
-            var mows = Shuffled(Mows, chance);
+            var trap = Shuffled(traps, chance);
+            var way = Shuffled(ways, chance);
+            var mow = Shuffled(mows, chance);
             return new IReadOnlyList<Piece>[]
             {
-                Opening.Concat(new[] { mows[0], traps[0].Taught, Ends[0] }).ToList(),
-                new[] { ways[0].Taught, mows[1], traps[0].Repeated, Duel, ways[0].Repeated, mows[2], Ends[1] },
-                new[] { traps[1].Taught, mows[3], ways[1].Taught, Duel, traps[1].Repeated, mows[4], ways[1].Repeated, Ends[2] },
+                opening.Concat(new[] { mow[0], trap[0].Taught, ends[0] }).ToList(),
+                new[] { way[0].Taught, mow[1], trap[0].Repeated, duel, way[0].Repeated, slide, ends[1] },
+                new[] { trap[1].Taught, leap, way[1].Taught, duel, trap[1].Repeated, mow[2], way[1].Repeated, ends[2] },
             };
         }
 

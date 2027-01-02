@@ -105,13 +105,13 @@ namespace RealmRun
             Lay(piece, duel ? DuelSize(gate) : 1, visit.Easiest && stretch == 0 && n == 0 ? 0 : level, duel);
         }
 
-        // notice: seconds more than usual that its traps show themselves
-        void Lay(Piece piece, double size, double level, bool duel, double notice = 0)
+        // plain: nobody in the crowd has tricks of his own. notice: seconds more than usual that its traps show themselves
+        void Lay(Piece piece, double size, double level, bool plain, double notice = 0)
         {
             int before = course.Items.Count;
             piece.Make(new Layer(course, chance, chance.Next() < 0.5, at, size) { Notice = notice });
             foreach (var mob in course.Items.Skip(before).OfType<Mob>())
-                tempers.Give(mob, level, duel);
+                tempers.Give(mob, level, plain);
             at += piece.Length * size + Gap * gate.Room * (gate.Speed / 16);
         }
 
