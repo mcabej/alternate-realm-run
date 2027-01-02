@@ -40,8 +40,6 @@ namespace RealmRun
 
         partial void Light(ref Run run);
 
-        partial void Dress(Troupe troupe);
-
         void Awake()
         {
 #if !UNITY_WEBGL || UNITY_EDITOR // a browser paces the frames itself, and a set rate makes it stutter
@@ -128,7 +126,7 @@ namespace RealmRun
             }
             double dt = Math.Min(0.05, Time.unscaledDeltaTime);
             Before(ref dt);
-            Dress(troupe);
+            troupe.Wear(session.Mirror.Looks, session.Mirror.Version);
             Step(dt);
             After();
             sounds.Frame(Math.Min(0.05, Time.unscaledDeltaTime), room.Going);

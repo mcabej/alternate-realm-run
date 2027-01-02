@@ -32,7 +32,11 @@ namespace RealmRun
             player = new ClipPlayer(doll.Animator);
         }
 
-        public override void Dispose() => player.Dispose();
+        public override void Dispose()
+        {
+            player.Dispose();
+            base.Dispose();
+        }
 
         protected override void Bend(Figure f, float dt, ModelDrawer models)
         {

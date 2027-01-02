@@ -7,7 +7,7 @@ namespace RealmRun
     /// <summary>Reads the models, pictures and sounds in Resources the way the game wants them, so nobody has to set them by hand.</summary>
     sealed class ArtImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 20; // one more, and everything is read again
+        public override uint GetVersion() => 21; // one more, and everything is read again
 
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 
@@ -77,6 +77,12 @@ namespace RealmRun
             m.isReadable = false;
             m.meshCompression = ModelImporterMeshCompression.Low;
             m.optimizeMeshPolygons = m.optimizeMeshVertices = true;
+            if (!Ours("Models/Wardrobe/"))
+                return;
+            m.importAnimation = false; // the game cuts somebody to size out of these, so it has to get at every point just as it was made
+            m.isReadable = m.importBlendShapes = true;
+            m.importBlendShapeNormals = ModelImporterNormals.None;
+            m.meshCompression = ModelImporterMeshCompression.Off;
         }
 
         // Where a hilt lies in the fists of those who came without that in their skeleton (the line-up's are made in Art/Cast/hand.py): how far along the hand from the wrist, how deep in the palm, both in metres,
@@ -95,14 +101,14 @@ namespace RealmRun
 
         void OnPostprocessModel(GameObject body)
         {
-            if (!Ours("Models"))
+            if (!Ours("Models") || Ours("Models/Wardrobe/")) // what is put together there is measured then
                 return;
             var named = new Dictionary<string, Transform>();
             foreach (var b in body.GetComponentsInChildren<Transform>())
                 named[b.name] = b;
             if (!named.ContainsKey("handR"))
                 return;
-            Rings(body, named);
+            Measure(body, named);
             if (named.ContainsKey("hiltR"))
                 return;
             var (far, deep, lean) = seats.TryGetValue(body.name, out var seat) ? seat : (0.08f, 0.02f, 0f);
@@ -128,58 +134,22 @@ namespace RealmRun
             }
         }
 
-        // How big he is round his middle, clothes and armour and all, at a few heights. Each ring is one spot that lies as far to the side as he is wide there and as far ahead as he is deep (Girth)
-        static void Rings(GameObject body, Dictionary<string, Transform> named)
+        // How big he is round his middle (Girth)
+        static void Measure(GameObject body, Dictionary<string, Transform> named)
         {
-            Vector3 left = named["thighL"].position - named["thighR"].position,
-                low = named["hips"].position,
-                high = named["neck"].position;
-            left.y = 0;
-            left.Normalize();
-            var forward = Vector3.Cross(Vector3.up, left);
-            var spots = new List<Vector3>(); // to the side, up from hips to neck, ahead
+            var middle = new List<Vector3>();
             foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 var trunk = new HashSet<int>();
-                foreach (var name in new[] { "hips", "spine", "chest" })
+                foreach (string name in Tape.Trunk)
                     trunk.Add(System.Array.IndexOf(skin.bones, named[name]));
                 var points = skin.sharedMesh.vertices;
                 var on = skin.sharedMesh.boneWeights;
                 for (int i = 0; i < points.Length; i++)
                     if (trunk.Contains(on[i].boneIndex0))
-                    {
-                        var p = skin.transform.TransformPoint(points[i]) - low;
-                        float up = p.y / (high.y - low.y);
-                        p -= (high - low) * up;
-                        spots.Add(new Vector3(Mathf.Abs(Vector3.Dot(p, left)), up, Vector3.Dot(p, forward)));
-                    }
+                        middle.Add(skin.transform.TransformPoint(points[i]));
             }
-            string all = "";
-            for (int i = 0; i < Girth.Rings; i++)
-            {
-                List<float> wide = new List<float>(),
-                    deep = new List<float>();
-                foreach (var p in spots)
-                    if (Mathf.Abs(p.y - Girth.HeightOf(i)) < 0.12f)
-                    {
-                        if (Mathf.Abs(p.z) < 0.08f)
-                            wide.Add(p.x);
-                        if (p.x < 0.07f)
-                            deep.Add(p.z);
-                    }
-                float Most(List<float> of, float none)
-                {
-                    of.Sort();
-                    return of.Count < 4 ? none : Mathf.Max(0.05f, of[of.Count * 95 / 100]); // the odd buckle does not count
-                }
-                float side = Most(wide, 0.14f),
-                    front = Most(deep, 0.11f);
-                var ring = new GameObject("girth" + i).transform;
-                ring.SetParent(named["chest"], false);
-                ring.position = Vector3.Lerp(low, high, Girth.HeightOf(i)) + left * side + forward * front;
-                all += $" {side * 100:0} x {front * 100:0}";
-            }
-            Debug.Log($"[Girth] {body.name}, from his belt to his chest in cm:{all}");
+            Tape.Measure(named, middle);
         }
 
         // They came with thumbs that stick straight out of their fists. This bends whatever reaches past the hilt on the palm's side back round it, over the fingers, the way a thumb lies on what he holds

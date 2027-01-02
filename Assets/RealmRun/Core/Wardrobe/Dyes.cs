@@ -116,8 +116,9 @@ namespace RealmRun
             Under = new Dye("Under", "Under it", cloths),
             Leather = new Dye("Leather", "Leather", cloths),
             Metal = new Dye("Metal", "Metal", metals),
-            Trim = new Dye("Trim", "Light", trims),
-            Over = new Dye("Over", "Cape, scarf and horns", cloths);
+            Trim = new Dye("Trim", "Trim", trims),
+            Over = new Dye("Over", "Cape, scarf and horns", cloths),
+            Lining = new Dye("Lining", "Lining", cloths);
 
         /// <summary>Their places here are in the models (Art/Cast/pieces.py), so new ones go at the end.</summary>
         public static readonly IReadOnlyList<Dye> All = new[]
@@ -135,6 +136,7 @@ namespace RealmRun
             Metal,
             Trim,
             Over,
+            Lining,
         };
     }
 }

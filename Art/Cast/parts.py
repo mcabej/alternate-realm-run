@@ -5,11 +5,12 @@ TAILS=[f'tail{k}{i}' for k in ('F','B','L','R','FL','FR','SL','SR','BL','BR') fo
 HAIR=[f'{k}{i}' for k in ('hairB','hairL','hairR','capeL','capeB','capeR','scarfL','scarfR') for i in range(3)]
 BONES=CORE+TAILS+HAIR; AT={b:i for i,b in enumerate(BONES)}
 class Part:
-    """A piece of somebody: points, normals, where they are in a picture, a colour to multiply it by, which bones they follow, faces, and the piece of the original each face was in"""
-    def __init__(s,V,N,UV,C,W,F,I,img,name): s.V,s.N,s.UV,s.C,s.W,s.F,s.I,s.img,s.name=V,N,UV,C,W,F,I,img,name
-    def copy(s): return Part(s.V.copy(),s.N.copy(),s.UV.copy(),s.C.copy(),s.W.copy(),s.F.copy(),s.I.copy(),s.img,s.name)
+    """A piece of somebody: points, normals, where they are in a picture, a colour to multiply it by, which bones they follow, faces, and the piece of the original each face was in.
+    X: which dye every point takes (stamp in pieces.py). keys: how far each point goes in every other shape it can take"""
+    def __init__(s,V,N,UV,C,W,F,I,img,name,X=None,keys={}): s.V,s.N,s.UV,s.C,s.W,s.F,s.I,s.img,s.name,s.X,s.keys=V,N,UV,C,W,F,I,img,name,X,dict(keys)
+    def copy(s): return Part(s.V.copy(),s.N.copy(),s.UV.copy(),s.C.copy(),s.W.copy(),s.F.copy(),s.I.copy(),s.img,s.name,None if s.X is None else s.X.copy(),s.keys)
     def faces(s,keep):
-        F=s.F[keep]; used=np.unique(F); back=np.full(len(s.V),-1); back[used]=np.arange(len(used)); return Part(s.V[used],s.N[used],s.UV[used],s.C[used],s.W[used],back[F],s.I[keep],s.img,s.name)
+        F=s.F[keep]; used=np.unique(F); back=np.full(len(s.V),-1); back[used]=np.arange(len(used)); return Part(s.V[used],s.N[used],s.UV[used],s.C[used],s.W[used],back[F],s.I[keep],s.img,s.name,None if s.X is None else s.X[used],{k:d[used] for k,d in s.keys.items()})
     def islands(s,ids,drop=False): return s.faces(np.isin(s.I,list(ids))!=drop)
     def on(s,*bones): return s.W[:,[AT[b] for b in bones]].sum(1)   # how much each point follows these bones
     def where(s,points): return s.faces(points[s.F].mean(1)>0.5)

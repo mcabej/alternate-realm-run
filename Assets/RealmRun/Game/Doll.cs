@@ -22,10 +22,21 @@ namespace RealmRun
         /// <summary>By the names they have in the model.</summary>
         public readonly Dictionary<string, Transform> Bones = new Dictionary<string, Transform>();
 
+        /// <summary>What this body was made from. Two with the same one have the same bones.</summary>
+        public readonly object Mould;
+
         public Doll(Role role, Material[] materials, Transform parent)
+            : this(role, Resources.Load<GameObject>("Models/" + role.Name), materials, parent) { }
+
+        public Doll(Suit suit, Material[] materials, Transform parent)
+            : this(suit, suit.Model, materials, parent) { }
+
+        Doll(object mould, GameObject model, Material[] materials, Transform parent)
         {
-            Body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role.Name), parent);
-            Body.name = role.Name;
+            Mould = mould;
+            Body = Object.Instantiate(model, parent);
+            Body.name = mould.ToString();
+            Body.SetActive(true);
             Root = Body.transform;
             Root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             skin = Body.GetComponentInChildren<SkinnedMeshRenderer>();

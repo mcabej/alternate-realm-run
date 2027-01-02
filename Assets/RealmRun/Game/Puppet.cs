@@ -255,7 +255,7 @@ namespace RealmRun
                     panels.Add((ring[i], ring[(i + 1) % ring.Count]));
 
             // The clips play on a Humanoid made from this very skeleton. The game says at what moment, so nothing here has a clock of its own
-            doll.Animator.avatar = Human.Of(role, doll.Body, named, facing);
+            doll.Animator.avatar = Human.Of(doll, facing);
             player = new ClipPlayer(doll.Animator);
             bones = Array.ConvertAll(joints, n => named[n]);
             pose = new Quaternion[bones.Length];
@@ -264,7 +264,11 @@ namespace RealmRun
             transition = new Transition(bones.Length);
         }
 
-        public override void Dispose() => player.Dispose();
+        public override void Dispose()
+        {
+            player.Dispose();
+            base.Dispose();
+        }
 
         /// <summary>Where a fist is, which way a blade leaves it, which way its knuckles face, and how far the wrist is bent: toward the thumb, and toward the palm. Only for the tools that take a look at it.</summary>
         public (Vector3 at, Vector3 blade, Vector3 knuckles, float thumb, float palm) FistOf(bool left)

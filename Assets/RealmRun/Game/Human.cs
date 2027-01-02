@@ -9,7 +9,7 @@ namespace RealmRun
     /// </summary>
     public static class Human
     {
-        static readonly Dictionary<Role, Avatar> known = new Dictionary<Role, Avatar>();
+        static readonly Dictionary<object, Avatar> known = new Dictionary<object, Avatar>();
         static readonly (string ours, string theirs)[] parts =
         {
             ("hips", "Hips"),
@@ -34,9 +34,11 @@ namespace RealmRun
         };
 
         /// <summary>The body has to be fresh from its model: standing in the middle, unturned and at size 1.</summary>
-        public static Avatar Of(Role role, GameObject body, Dictionary<string, Transform> bones, Quaternion facing)
+        internal static Avatar Of(Doll doll, Quaternion facing)
         {
-            if (known.TryGetValue(role, out var avatar) && avatar != null)
+            GameObject body = doll.Body;
+            var bones = doll.Bones;
+            if (known.TryGetValue(doll.Mould, out var avatar) && avatar != null)
                 return avatar;
             var all = body.GetComponentsInChildren<Transform>(true);
             var was = new (Vector3 at, Quaternion turn)[all.Length];
@@ -86,10 +88,19 @@ namespace RealmRun
                     legStretch = 0.05f,
                 }
             );
-            avatar.name = role.Name;
+            avatar.name = body.name;
             for (int i = 0; i < all.Length; i++)
                 all[i].SetLocalPositionAndRotation(was[i].at, was[i].turn);
-            return known[role] = avatar;
+            return known[doll.Mould] = avatar;
+        }
+
+        /// <summary>Nobody will be made from this any more.</summary>
+        internal static void Forget(object mould)
+        {
+            if (!known.TryGetValue(mould, out var avatar))
+                return;
+            Object.Destroy(avatar);
+            known.Remove(mould);
         }
 
         // Points a bone somewhere, and keeps the side of it that looked forward looking forward

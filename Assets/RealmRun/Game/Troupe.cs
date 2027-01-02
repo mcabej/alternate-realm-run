@@ -11,14 +11,12 @@ namespace RealmRun
         readonly ModelDrawer models;
         readonly Dictionary<object, Actor> on = new Dictionary<object, Actor>();
         readonly Dictionary<Role, Stack<Actor>> resting = new Dictionary<Role, Stack<Actor>>();
-        readonly Dictionary<Role, Material[]> dress = new Dictionary<Role, Material[]>();
+        readonly Dictionary<string, Material> dress = new Dictionary<string, Material>();
         readonly List<object> gone = new List<object>();
         readonly Material shadow;
-
-        /// <summary>Who the hero looks like.</summary>
-        public PersonRole Hero = Roles.Hero;
-
-        Role Seen(Role r) => r == Roles.Hero ? Hero : r;
+        readonly Rack rack = new Rack();
+        Suit suit; // what the hero wears
+        int worn = -1;
 
         public Troupe(Transform parent, ModelDrawer models)
         {
@@ -26,7 +24,6 @@ namespace RealmRun
             this.models = models;
             shadow = Materials.Shadow();
             shadow.enableInstancing = false;
-            Ready(new[] { Roles.Hero });
         }
 
         /// <summary>Makes as many of everybody as are often in sight at once.</summary>
@@ -38,14 +35,47 @@ namespace RealmRun
                         Rest(Make(role));
         }
 
+        /// <summary>What the hero looks like from now on. version: another number whenever that is different from before.</summary>
+        public void Wear(Looks looks, int version)
+        {
+            if (worn == version)
+                return;
+            worn = version;
+            if (suit != null && suit.Alter(looks))
+                return;
+            foreach (var p in Waiting(Roles.Hero))
+                p.Dispose();
+            resting.Remove(Roles.Hero);
+            foreach (var pair in on)
+                if (pair.Value.Role == Roles.Hero)
+                    gone.Add(pair.Key);
+            foreach (var who in gone)
+            {
+                on[who].Dispose();
+                on.Remove(who);
+            }
+            gone.Clear();
+            suit?.Dispose();
+            suit = new Suit(looks, rack, parent);
+            Ready(new[] { Roles.Hero });
+        }
+
+        Material Cloth(Role role, string picture)
+        {
+            if (!dress.TryGetValue(picture, out var m))
+            {
+                dress[picture] = m = Materials.Of(role.Finish, picture);
+                m.enableInstancing = false; // Unity draws every skin by itself
+            }
+            return m;
+        }
+
         Actor Make(Role role)
         {
-            if (!dress.TryGetValue(role, out var set))
-            {
-                dress[role] = set = new[] { Materials.Of(role.Finish, role.Name), shadow };
-                set[0].enableInstancing = false; // Unity draws every skin by itself
-            }
-            var doll = new Doll(role, set, parent);
+            var doll =
+                role == Roles.Hero
+                    ? new Doll(suit, new[] { Cloth(role, suit.Pictures[0]), Cloth(role, suit.Pictures[1]), shadow }, parent)
+                    : new Doll(role, new[] { Cloth(role, role.Name), shadow }, parent);
             return role switch
             {
                 PersonRole person => new Puppet(person, doll),
@@ -73,7 +103,7 @@ namespace RealmRun
                 p.Seen = false;
             foreach (var f in cast)
             {
-                if (on.TryGetValue(f.Who, out var p) && p.Role != Seen(f.Role))
+                if (on.TryGetValue(f.Who, out var p) && p.Role != f.Role)
                 {
                     Rest(p);
                     on.Remove(f.Who);
@@ -81,8 +111,8 @@ namespace RealmRun
                 }
                 if (p == null)
                 {
-                    var waiting = Waiting(Seen(f.Role));
-                    p = waiting.Count > 0 ? waiting.Pop() : Make(Seen(f.Role));
+                    var waiting = Waiting(f.Role);
+                    p = waiting.Count > 0 ? waiting.Pop() : Make(f.Role);
                     on[f.Who] = p;
                     p.Show(true);
                 }
@@ -107,9 +137,10 @@ namespace RealmRun
             foreach (var pile in resting.Values)
             foreach (var p in pile)
                 p.Dispose();
+            suit?.Dispose();
             UnityEngine.Object.Destroy(shadow);
-            foreach (var set in dress.Values)
-                UnityEngine.Object.Destroy(set[0]);
+            foreach (var m in dress.Values)
+                UnityEngine.Object.Destroy(m);
         }
     }
 }

@@ -9,14 +9,10 @@ namespace RealmRun
         /// <summary>Nothing at all: no beard, no cape.</summary>
         public bool None => Id == "";
 
-        /// <summary>The models that are put together for it, in Resources/Models/Wardrobe.</summary>
-        public readonly string[] Pieces;
-
-        internal Choice(string id, string name, params string[] pieces)
+        internal Choice(string id, string name)
         {
             Id = id;
             Name = name;
-            Pieces = id == "" || pieces.Length > 0 ? pieces : new[] { id };
         }
 
         public override string ToString() => Id;

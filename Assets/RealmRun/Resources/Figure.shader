@@ -35,15 +35,15 @@ Shader "RealmRun/Figure"
                 UNITY_DEFINE_INSTANCED_PROP(float4, _More)  // glow, heat, gone
             UNITY_INSTANCING_BUFFER_END(Props)
 
-            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 normal : TEXCOORD1; float3 world : TEXCOORD2; float4 color : TEXCOORD3; float depth : TEXCOORD4; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float4 second : TEXCOORD1; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 normal : TEXCOORD1; float3 world : TEXCOORD2; float4 color : TEXCOORD3; float depth : TEXCOORD4; float4 second : TEXCOORD5; UNITY_VERTEX_INPUT_INSTANCE_ID };
 
             v2f vert(appdata v)
             {
                 v2f o; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o);
                 float4 world = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)); o.world = world.xyz; o.pos = mul(UNITY_MATRIX_VP, world); o.depth = -mul(UNITY_MATRIX_V, world).z;
                 float3x3 m = (float3x3)unity_ObjectToWorld; float3 sq = float3(dot(m._m00_m10_m20, m._m00_m10_m20), dot(m._m01_m11_m21, m._m01_m11_m21), dot(m._m02_m12_m22, m._m02_m12_m22));
-                o.normal = mul(m, v.normal / max(sq, 1e-6)); o.uv = v.uv; o.color = v.color; return o;
+                o.normal = mul(m, v.normal / max(sq, 1e-6)); o.uv = v.uv; o.color = v.color; o.second = v.second; return o;
             }
 
             float hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -56,7 +56,13 @@ Shader "RealmRun/Figure"
                 if (_World > 0) { float3 a = abs(n); uv = (a.y > a.x && a.y > a.z ? i.world.xz : a.x > a.z ? i.world.zy : i.world.xy) / _World; }
                 float4 t = tex2D(_MainTex, uv); float glow = t.a;
                 if (_World > 0 || _Alpha > 1.5) glow = 0; else if (_Alpha < 0.5) { clip(t.a - 0.25); glow = saturate(t.a * 2 - 1); }
-                float3 base = t.rgb * i.color.rgb * tint.rgb;
+                float3 base = t.rgb * i.color.rgb;
+                if (i.color.a < 0.5) // dyed: the picture's red is how light a spot is, with the dye in the middle, and its green how far it goes to the second dye
+                {
+                    float3 dye = lerp(i.color.rgb, i.second.rgb, max(t.g, i.second.a)), root = sqrt(dye);
+                    base = t.r < 0.5 ? lerp(0.55 * dye * root + 0.02, dye, t.r * 2) : lerp(dye, root, t.r * 2 - 1);
+                }
+                base *= tint.rgb;
                 float burn = 0; if (more.z > 0) { float d = noise(i.world * 9) * 0.75 + noise(i.world * 23) * 0.25 - more.z; clip(d); burn = 1 - saturate(d / 0.10); }
 
                 float3 view = normalize(_WorldSpaceCameraPos - i.world); float sun = dot(n, float3(-0.2798, 0.8393, -0.4663));

@@ -9,7 +9,7 @@ namespace RealmRun
 {
     /// <summary>
     /// Plays whole runs, with everybody in them, and holds every joint of every one of them against what a human's can do, sixty times a second. A knee that
-    /// folds forward for two frames is not in any still, and the player sees it all the same. From the menu, or in batch mode with -who "Hero,Cast/Ivory"
+    /// folds forward for two frames is not in any still, and the player sees it all the same. From the menu, or in batch mode with -who "Hunter,Ivory"
     /// -arms "Sword,Hammer" -gates "0,3". The ranges are those doctors measure (AAOS), with some room on top: these people fight, and where a joint
     /// starts is judged from the model's own bones. What is over one is logged with the clip and the moment, so it can be looked up.
     /// </summary>
@@ -32,7 +32,7 @@ namespace RealmRun
             var notes = new SortedDictionary<string, Note>(StringComparer.Ordinal);
             string first = null;
             Dt = 1 / double.Parse(Said("-rate", "60")); // frames a second: he has to hold together at all of them
-            foreach (var who in Said("-who", "Hero,Cast/Ivory,Cast/Knight,Cast/Giant,Cast/Frost,Cast/Ember,Cast/Night").Split(','))
+            foreach (var who in Said("-who", Somebody.Everyone).Split(','))
             foreach (var w in Said("-arms", "Sword,Hammer,Hook").Split(','))
             foreach (var g in Said("-gates", "3").Split(','))
                 Play(
@@ -43,7 +43,7 @@ namespace RealmRun
                     notes,
                     who == (first ?? (first = who)) && Said("-foes", "yes") != "no"
                 ); // the enemies do the same whoever he is, so once is enough for them
-            foreach (var who in Said("-who", "Hero").Split(','))
+            foreach (var who in Said("-who", "Hunter").Split(','))
                 Play(Somebody.Called(who), Weapon.Sword, 0, models, notes, false, true);
             string unseen = string.Join(
                 ", ",
@@ -89,7 +89,7 @@ namespace RealmRun
 
         // falls: he does nothing at all, until he falls
         static void Play(
-            PersonRole hero,
+            Somebody hero,
             Weapon w,
             int gate,
             ModelDrawer models,
@@ -215,17 +215,20 @@ namespace RealmRun
                 {
                     if (f.Role != Roles.Hero && !foes)
                         continue;
-                    var role = f.Role == Roles.Hero ? hero : (PersonRole)f.Role;
+                    var role = (PersonRole)f.Role;
                     here.Add(f.Who);
                     if (!on.TryGetValue(f.Who, out var p))
                     {
-                        p = spare.TryGetValue(role, out var pile) && pile.Count > 0 ? pile.Pop() : Make(role, home);
+                        p =
+                            spare.TryGetValue(role, out var pile) && pile.Count > 0
+                                ? pile.Pop()
+                                : Make(role == Roles.Hero ? hero : new Somebody(role), home);
                         p.puppet.Show(true);
                         p.bones.Fresh();
                         on[f.Who] = p;
                     }
                     p.puppet.Pose(f, (float)Dt, models);
-                    p.bones.Measure(p.puppet, f, role.Name.Replace("Cast/", ""), notes);
+                    p.bones.Measure(p.puppet, f, role == Roles.Hero ? hero.Name : role.Name, notes);
                 }
                 foreach (var gone in on.Keys.Where(k => !here.Contains(k)).ToList())
                 {
@@ -245,12 +248,11 @@ namespace RealmRun
             UnityEngine.Object.DestroyImmediate(home.gameObject);
         }
 
-        static (Puppet puppet, Skeleton bones) Make(PersonRole role, Transform home)
+        static (Puppet puppet, Skeleton bones) Make(Somebody one, Transform home)
         {
-            var m = Resources.Load<Material>("Figure");
             int n = home.childCount;
-            var p = new Puppet(role, new Doll(role, new[] { m }, home));
-            return (p, new Skeleton(Resources.Load<GameObject>("Models/" + role.Name), home.GetChild(n)));
+            var p = one.Puppet(one.Cloth(), home);
+            return (p, new Skeleton(one.Model, home.GetChild(n)));
         }
 
         /// <summary>The joints of one of them, each as a doctor would give it: from how he stands with his arms down, seen from the bone above it.</summary>

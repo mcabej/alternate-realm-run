@@ -37,6 +37,6 @@ namespace RealmRun
         /// <summary>Puts him where f is, with his bones the way f has them, and draws what he holds.</summary>
         protected abstract void Bend(Figure f, float dt, ModelDrawer models);
 
-        public abstract void Dispose();
+        public virtual void Dispose() => UnityEngine.Object.Destroy(Doll.Body);
     }
 }

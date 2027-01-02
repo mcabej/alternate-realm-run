@@ -1,8 +1,10 @@
 """Builds the line-up in Models/Cast out of the parts in Cast.blend and the outfits of the hero and his enemies. Run build.sh from the root of the repo."""
 import bpy,sys,os; import numpy as np; sys.path.insert(0,os.path.dirname(__file__)); import view; from parts import *; from kit import *; from hand import hands,bare
-out,who=sys.argv[sys.argv.index('--')+1:][:2]; bpy.ops.wm.open_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'Cast.blend'))
-for o in list(bpy.data.objects):
-    if o.name.startswith(('Skin','Rig','Icos')) or o.type in('LIGHT','CAMERA'): bpy.data.objects.remove(o)
+def samples():
+    """Opens what everybody is made out of"""
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'Cast.blend'))
+    for o in list(bpy.data.objects):
+        if o.name.startswith(('Skin','Rig','Icos')) or o.type in('LIGHT','CAMERA'): bpy.data.objects.remove(o)
 V=dict(ears=('Armature','Body','Face','Hair001'),gown=('Armature.001','Body.001','Face.001','Hair001.001'),bob=('Armature.002','Body.002','Face.002','Hair001.002'),long=('Armature.003','Body.003','Face.003','Hair001.003'),boy=('Armature.004','Body.004','Face.004','Hair001.004'),man=('Armature.005','Body.005','Face.005','Hair001.005'))
 def vrm(n): return Vrm(*V[n])
 def crown(v,parts,J,size,neck=1,bones=()):
@@ -99,7 +101,7 @@ def night():
     return [top,bare(g)]+hands(B,'woman',1.08,[(0,0x141128),(.6,0x241f40),(1,0x433c6e)])+crown(v,f,B,k)+crown(L,h,B,k),B
 CAST=dict(ivory=ivory,knight=knight,giant=giant,frost=frost,ember=ember,night=night)
 if __name__=='__main__':
-    ps,J=CAST[who](); rig,o,im=assemble(who,ps,J)
+    out,who=sys.argv[sys.argv.index('--')+1:][:2]; samples(); ps,J=CAST[who](); rig,o,im=assemble(who,ps,J)
     for x in list(bpy.data.objects):
         if x not in (rig,o): bpy.data.objects.remove(x)
     name=who.capitalize(); res=os.path.abspath('Assets/RealmRun/Resources'); os.makedirs(res+'/Models/Cast',exist_ok=True); os.makedirs(res+'/Textures/Cast',exist_ok=True); im.filepath_raw=f'{res}/Textures/Cast/{name}.png'; im.file_format='PNG'; im.save()

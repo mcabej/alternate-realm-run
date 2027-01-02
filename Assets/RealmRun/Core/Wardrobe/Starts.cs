@@ -15,12 +15,13 @@ namespace RealmRun
             (Dyes.Brows, 0x17151d),
             (Dyes.EyeLeft, 0x3aa0ff),
             (Dyes.EyeRight, 0x3aa0ff),
-            (Dyes.Cloth, 0x33343f),
-            (Dyes.Under, 0x17161c),
+            (Dyes.Cloth, 0x17161c),
+            (Dyes.Under, 0x33343f),
             (Dyes.Leather, 0x4a3022),
             (Dyes.Metal, 0x565e70),
             (Dyes.Trim, 0x5ae0ff),
-            (Dyes.Over, 0xb0303a)
+            (Dyes.Over, 0xb0303a),
+            (Dyes.Lining, 0x2c4f9a)
         );
 
         public static readonly Start Ivory = new Start(
@@ -38,7 +39,8 @@ namespace RealmRun
             (Dyes.Leather, 0x4a3022),
             (Dyes.Metal, 0xb58c45),
             (Dyes.Trim, 0xffc65c),
-            (Dyes.Over, 0x6e1620)
+            (Dyes.Over, 0x6e1620),
+            (Dyes.Lining, 0x6e1620)
         );
 
         public static readonly Start Knight = new Start(
@@ -61,7 +63,7 @@ namespace RealmRun
 
         public static readonly Start Giant = new Start(
             "Giant",
-            "Keen Clear BackCrop BeardFull Iron",
+            "Keen Clear NoFringe BackCrop BeardFull Iron",
             "Frame=-60 Build=90 Shoulders=50 Jaw=60 Chin=40 Mood=-30 EyeSize=-35",
             (Dyes.Skin, 0x9a6a4c),
             (Dyes.Hair, 0xb9c0cc),

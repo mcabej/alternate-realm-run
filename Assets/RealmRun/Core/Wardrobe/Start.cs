@@ -13,7 +13,7 @@ namespace RealmRun
             foreach (string id in worn.Split(' '))
             foreach (var slot in Wardrobe.Slots)
             foreach (var c in slot.Choices)
-                if (c.Id == id)
+                if (c.Id == id || (c.None && id == "No" + slot.Id))
                     Looks[slot] = c;
             foreach (string set in slides.Split(' '))
             {

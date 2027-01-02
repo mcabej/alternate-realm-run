@@ -9,7 +9,7 @@ namespace RealmRun
 {
     /// <summary>
     /// Lays out how somebody moves, frame after frame, from the front, the side and the back, which is the only way to see a knee through a coat or a cape through a
-    /// back. It is the game's own Puppet that moves them. From the menu, or in batch mode with -who "Hero,Cast/Ivory" -frames C:/where/the/pictures/go.
+    /// back. It is the game's own Puppet that moves them. From the menu, or in batch mode with -who "Hunter,Ivory" -frames C:/where/the/pictures/go.
     /// </summary>
     static class Frames
     {
@@ -92,7 +92,7 @@ namespace RealmRun
             string folder = Said("-frames", "Temp/Frames");
             Directory.CreateDirectory(folder);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            foreach (var who in Said("-who", "Hero,Cast/Ivory,Cast/Knight,Cast/Giant,Cast/Frost,Cast/Ember,Cast/Night").Split(','))
+            foreach (var who in Said("-who", Somebody.Everyone).Split(','))
                 Lay(who, folder);
         }
 
@@ -114,26 +114,18 @@ namespace RealmRun
             var models = new ModelDrawer(c);
             var home = new GameObject("Cast").transform;
             var pen = new Pen();
-            var m = new Material(Resources.Load<Material>("Figure"))
-            {
-                mainTexture = Resources.Load<Texture2D>("Textures/" + who),
-                enableInstancing = false,
-            };
-            m.SetColor("_Shade", new Color(0.96f, 0.98f, 1.08f));
-            m.SetFloat("_Fire", 0.45f);
-            m.SetVector("_FogRange", new Vector4(900, 1000));
-            m.SetVector("_Torch", new Vector4(50, 50, 10));
             var stood = new GameObject("Stood", typeof(MeshFilter), typeof(MeshRenderer));
             var mesh = new Mesh();
             stood.GetComponent<MeshFilter>().sharedMesh = mesh;
-            stood.GetComponent<MeshRenderer>().sharedMaterial = m;
+            var one = Somebody.Called(who);
+            var cloth = one.Cloth();
+            stood.GetComponent<MeshRenderer>().sharedMaterials = cloth;
             var block = new MaterialPropertyBlock(); // Unity bends a skin once a frame, and here no frame ever passes, so each pose is taken as a mesh of its own
             var views = new[] { Vector3.forward, Vector3.right, Vector3.back };
             var sheet = new Texture2D(Wide * Across, High * views.Length, TextureFormat.RGB24, false);
-            var role = Somebody.Called(who);
             foreach (var act in acts)
             {
-                var puppet = new Puppet(role, new Doll(role, new[] { m }, home));
+                var puppet = one.Puppet(cloth, home);
                 var skin = home.GetComponentsInChildren<SkinnedMeshRenderer>().Last();
                 skin.forceRenderingOff = true;
                 var f = new Person
@@ -190,7 +182,7 @@ namespace RealmRun
                     shot++;
                 }
                 sheet.Apply();
-                File.WriteAllBytes(Path.Combine(folder, who.Split('/').Last() + " " + act.Name + ".png"), sheet.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(folder, who + " " + act.Name + ".png"), sheet.EncodeToPNG());
                 puppet.Show(false);
             }
             c.targetTexture = null;
