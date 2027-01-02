@@ -17,7 +17,7 @@ namespace RealmRun
         readonly List<Mark> marks = new List<Mark>();
 
         public PlayDistance(Session session, Transform parent)
-            : base(session, Ui.Group("Run bars", parent).Row(64, 12))
+            : base(session, Ui.Group("Run bars", parent).Row(50, 12))
         {
             bar = Ui.Track("Distance", Body, Ui.Ink).Row(1, 10);
         }

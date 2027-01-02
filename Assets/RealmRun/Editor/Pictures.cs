@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>Takes the pictures the screens show, of the weapons and the faces, from the game's own models, and the letters for the gate from its font. Take them again when a model changes.</summary>
+    /// <summary>Takes the pictures of the weapons that the screens show, from the game's own models, and the letters for the gate from its font. Take them again when a model changes.</summary>
     static class Pictures
     {
         internal const string Folder = "Assets/RealmRun/Resources/Icons/";
@@ -17,10 +17,6 @@ namespace RealmRun
             Weapon("Sword", 1);
             Weapon("Hammer", 1);
             Weapon("Hook", 1);
-            foreach (
-                var king in Realms.All.Select(r => r.Cast.Select(c => c.Role).First(c => c.Name == r.Kit.King(0, 0, 1).Face)).Distinct()
-            )
-                Face(king, 24);
             Letters();
             Tiles.TakeAll();
             AssetDatabase.Refresh();
@@ -163,19 +159,6 @@ namespace RealmRun
             using var points = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp);
             data[0].GetVertices(points);
             return points.ToArray();
-        }
-
-        static void Face(Role role, float side)
-        {
-            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role.Name));
-            var skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
-            skin.sharedMaterial = Dress(role.Name, 0, Color.white);
-            body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            var head = body.GetComponentsInChildren<Transform>().First(t => t.name == role.Head).position;
-            var at = role.FaceAt(new Vec(head.x, head.y, head.z));
-            var middle = new Vector3((float)at.X, (float)at.Y, (float)at.Z);
-            var eye = Quaternion.Euler(0, side, 0) * Vector3.forward; // Doll.Place turns every model as if it was made looking that way
-            Take(body, role.Name + " face", 320, 320, middle + eye * 5, Quaternion.LookRotation(-eye), (float)role.Face / 2);
         }
 
         // Once on black and once on white: what differs between the two is how much you see through it
