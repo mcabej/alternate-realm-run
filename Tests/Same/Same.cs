@@ -1,24 +1,23 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using RealmRun;
 
 /// <summary>
-/// Made-up players play whole gates, and every frame is boiled down to four numbers: where everything is, what is drawn, what is heard and
-/// what is written. Two copies of the game that give the same numbers are the same game. Tests/same.sh plays both and holds them together.
+/// Made-up players play whole gates and go through the screens, and every frame is boiled down to a few numbers: where everything is, what is
+/// drawn, what is heard, what is written and where the music is. Two copies of the game that give the same numbers are the same game.
+/// Tests/same.sh plays both and holds them together.
 /// Same write file     plays this copy and writes the numbers down
 /// Same hold old new   says where two of those files first differ
-/// Each copy writes with its own Same.cs, so a change to what is written shows up as a difference and never hides one.
+/// Each copy writes with its own Film.cs, so a change to what is written shows up as a difference and never hides one. What an older copy
+/// does not write yet cannot be held against it, and is named.
 /// </summary>
 static class SameTest
 {
     const double dt = 1 / 60.0;
     const int most = 60 * 150; // frames of each play
-    static readonly string[] sides = { "rules", "picture", "sound", "words" };
 
     static int Main(string[] args)
     {
@@ -37,29 +36,29 @@ static class SameTest
         for (int gate = 0; gate < Tuning.Gates.Length; gate++)
         for (uint seed = 1; seed <= 4; seed++)
             plays.Add((gate, seed, seed > 2));
-        var lines = new List<string>[plays.Count];
+        const int evenings = 6;
+        var films = new Film[plays.Count + evenings];
         var met = new SortedDictionary<string, int>();
         Parallel.For(
             0,
-            plays.Count,
+            films.Length,
             i =>
-            {
-                var seen = new Dictionary<string, int>();
-                lines[i] = Play(plays[i].gate, plays[i].seed, plays[i].wild, seen);
-                lock (met)
-                    foreach (var s in seen)
-                        met[s.Key] = met.GetValueOrDefault(s.Key) + s.Value;
-            }
+                films[i] =
+                    i < plays.Count
+                        ? Play(plays[i].gate, plays[i].seed, plays[i].wild)
+                        : new Evening((uint)(i - plays.Count + 1)).Spend(most)
         );
-        File.WriteAllLines(file, lines.SelectMany(l => l));
+        foreach (var s in films.SelectMany(f => f.Seen))
+            met[s.Key] = met.GetValueOrDefault(s.Key) + s.Value;
+        File.WriteAllLines(file, films.SelectMany(f => f.Lines));
         Console.WriteLine(
-            $"{lines.Sum(l => l.Count)} frames. What happened in them: {string.Join(", ", met.Select(m => $"{m.Key} {m.Value}"))}"
+            $"{films.Sum(f => f.Lines.Count)} frames. What happened in them: {string.Join(", ", met.Select(m => $"{m.Key} {m.Value}"))}"
         );
         return 0;
     }
 
     // wild: thumbs everywhere, which finds what a good player never runs into
-    static List<string> Play(int gate, uint seed, bool wild, Dictionary<string, int> seen)
+    static Film Play(int gate, uint seed, bool wild)
     {
         var save = new SaveData();
         for (int i = 0; i < gate; i++)
@@ -72,25 +71,8 @@ static class SameTest
         save.Weapon = (Weapon)((seed + gate) % 3);
         var cosmetic = new Random((int)seed);
         var session = new Session(save, new Look(cosmetic.NextDouble), () => seed * 7919 + (uint)gate, () => 1000) { Width = 390 };
-        var ears = new Ears(session, (int)seed);
-        ulong happened = 0;
-        session.Happened += e =>
-        {
-            string what = e.Kind == EventKind.Hurt ? "Hurt" + e.Why : e.Kind.ToString();
-            seen[what] = seen.GetValueOrDefault(what) + 1;
-            happened = Mix(Mix(Mix(Mix(Mix(happened, (ulong)e.Kind), e.X), e.Y), e.Z), e.Why);
-        };
-        var lines = new List<string>();
-        double clock = 0;
-        void Frame()
-        {
-            session.Frame(dt);
-            clock += dt;
-            ears.Frame(dt, 0, clock, s => true);
-            lines.Add(
-                $"{gate} {seed} {lines.Count} {Mix(Rules(session), happened):x} {Picture(session.Look):x} {Sound(ears):x} {Words(session):x}"
-            );
-        }
+        var film = new Film($"{gate} {seed}", session, (int)seed);
+        void Frame() => film.Frame(dt, 0, s => true);
 
         for (int i = 0; i < 120; i++) // the hall behind the menu
             Frame();
@@ -106,14 +88,14 @@ static class SameTest
         var runner = new GateTest.Runner(player, (int)seed);
         var fighter = new GateTest.Fighter(player, (int)seed);
         var dice = new Random((int)seed * 31 + gate);
-        while (session.Page == Page.Playing && lines.Count < most)
+        while (session.Page == Page.Playing && film.Lines.Count < most)
         {
             if (run.Active)
             {
                 if (run.Fight != null && (!wild || dice.NextDouble() < 0.9))
-                    fighter.Play(run, clock);
+                    fighter.Play(run, film.Clock);
                 else if (!wild)
-                    runner.Play(run, clock);
+                    runner.Play(run, film.Clock);
                 else
                 {
                     if (dice.NextDouble() < 0.03)
@@ -133,135 +115,61 @@ static class SameTest
         }
         for (int i = 0; i < 60; i++) // and how it ends
             Frame();
-        return lines;
-    }
-
-    // ---------- Boiling a frame down ----------
-    static ulong Mix(ulong h, ulong v)
-    {
-        h = (h ^ v) * 0x9E3779B97F4A7C15;
-        return h ^ (h >> 29);
-    }
-
-    static ulong Mix(ulong h, double v) => Mix(h, (ulong)BitConverter.DoubleToInt64Bits(v));
-
-    static ulong Mix(ulong h, string s)
-    {
-        foreach (char c in s ?? "-")
-            h = Mix(h, c);
-        return h;
-    }
-
-    static ulong Mix(ulong h, Mat m)
-    {
-        h = Mix(Mix(Mix(Mix(h, m.M00), m.M01), m.M02), m.M03);
-        h = Mix(Mix(Mix(Mix(h, m.M10), m.M11), m.M12), m.M13);
-        return Mix(Mix(Mix(Mix(h, m.M20), m.M21), m.M22), m.M23);
-    }
-
-    static ulong Mix(ulong h, Vec v) => Mix(Mix(Mix(h, v.X), v.Y), v.Z);
-
-    static ulong Rules(Session s)
-    {
-        var r = s.Run ?? s.Demo;
-        ulong h = Mix(Mix(Mix(Mix(Mix(Mix(1, r.You.D), r.You.X), r.You.Y), r.You.Speed), r.Time), r.Tally.Charge);
-        h = Mix(Mix(Mix(Mix(Mix(Mix(h, r.Health.Lives), r.Tally.Cuts), r.Tally.Hits), r.Tally.Chain), (ulong)r.Mode), r.Gear.Powers.Count);
-        for (int n = r.Course.First; n < r.Course.Items.Count && r.Course.Items[n].D < r.You.D + 90; n++)
-        {
-            var i = r.Course.Items[n];
-            h = Mix(Mix(Mix(Mix(h, i.D), i.X), i.Y), i.Done ? 1 : 0);
-        }
-        if (r.Fight != null)
-            foreach (var f in r.Fight.Foes)
-                h = Mix(Mix(Mix(Mix(Mix(h, f.X), f.Y), f.Z), f.Hp), f.Guard);
-        return h;
-    }
-
-    static readonly ConcurrentDictionary<Type, FieldInfo[]> fields = new ConcurrentDictionary<Type, FieldInfo[]>();
-
-    // By name, so it does not matter in which order they are
-    static FieldInfo[] FieldsOf(Type type) =>
-        type.GetFields().Where(f => f.FieldType != typeof(object)).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
-
-    // By name, so it does not matter what kind of thing one is
-    static string Name(object thing) => thing?.ToString() ?? "None";
-
-    static ulong Picture(Look look)
-    {
-        ulong h = 2;
-        foreach (var m in look.Pen.Models)
-            h = Mix(Mix(Mix(Mix(h, Name(m.Part)), m.Color), m.Glow), m.Place);
-        foreach (var f in look.Cast)
-        foreach (var field in fields.GetOrAdd(f.GetType(), FieldsOf))
-            h = field.GetValue(f) switch
-            {
-                double v => Mix(h, v),
-                Vec v => Mix(h, v),
-                Mat v => Mix(h, v),
-                bool v => Mix(h, v ? 1 : 0),
-                int v => Mix(h, (ulong)v),
-                var v => Mix(h, Name(v)),
-            };
-        var s = look.Shot;
-        return Mix(Mix(Mix(Mix(Mix(h, s.Position), s.Right), s.Up), s.Back), s.Fov);
-    }
-
-    static ulong Sound(Ears ears)
-    {
-        ulong h = ears.Hush ? 4u : 3u;
-        foreach (var p in ears.Plays)
-            h = Mix(Mix(Mix(Mix(Mix(Mix(Mix(h, Name(p.Cue)), p.Take), p.Volume), p.Pitch), p.Pan), p.Delay), p.Skip);
-        foreach (double v in ears.Buses.Concat(ears.Loops))
-            h = Mix(h, v);
-        h = Mix(Mix(h, ears.SawPan), ears.Music);
-        foreach (var s in ears.Band.Starts)
-            h = Mix(Mix(Mix(h, Name(s.Song.Parts[s.Part])), s.At), s.From);
-        ears.Hush = false;
-        ears.Plays.Clear();
-        ears.Band.Starts.Clear();
-        return h;
-    }
-
-    static readonly PropertyInfo[] words = typeof(Session).GetProperties().Where(p => p.PropertyType == typeof(string)).ToArray();
-
-    static ulong Words(Session s)
-    {
-        ulong h = Mix(Mix(Mix(5, s.Hint?.Words), s.Pace), s.RedFlash);
-        if (s.Run == null) // most of them are about a run
-            return h;
-        foreach (var w in words)
-            if (s.Page == Page.End || !w.Name.StartsWith("End")) // those are only for the end screen
-                h = Mix(h, (string)w.GetValue(s));
-        var gate = s.NextGate();
-        return gate == null ? h : Mix(Mix(h, (ulong)s.PowerOn(-1, gate)), (ulong)s.PowerOn(1, gate));
+        return film;
     }
 
     // ---------- Holding two together ----------
     static int Hold(string oldFile, string newFile)
     {
-        string[] was = File.ReadAllLines(oldFile),
-            now = File.ReadAllLines(newFile);
-        int bad = was.Length == now.Length ? 0 : 1;
-        if (bad > 0)
-            Console.WriteLine($"{was.Length} frames before, {now.Length} now");
-        var told = new HashSet<string>();
-        for (int i = 0; i < Math.Min(was.Length, now.Length); i++)
+        var was = Read(oldFile);
+        var now = Read(newFile);
+        int bad = 0;
+        foreach (string play in was.Keys.Union(now.Keys))
         {
-            if (was[i] == now[i])
+            if (!was.TryGetValue(play, out var before))
+            {
+                Console.WriteLine($"{play}: not held against the older copy, which does not play it");
                 continue;
-            string[] a = was[i].Split(' '),
-                b = now[i].Split(' ');
-            string play = $"gate {a[0]}, player {a[1]}";
-            if (a[0] != b[0] || a[1] != b[1])
-                break; // one of them ended sooner, and that has been told already
-            for (int s = 0; s < sides.Length; s++)
-                if (a[3 + s] != b[3 + s] && told.Add(play + s))
+            }
+            if (!now.TryGetValue(play, out var after))
+            {
+                bad++;
+                Console.WriteLine($"{play}: no longer played");
+                continue;
+            }
+            if (before.Count != after.Count)
+            {
+                bad++;
+                Console.WriteLine($"{play}: {before.Count} frames before, {after.Count} now");
+            }
+            for (int s = 0; s < Math.Min(before[0].Length, after[0].Length); s++)
+            for (int i = 0; i < Math.Min(before.Count, after.Count); i++)
+                if (before[i][s] != after[i][s])
                 {
                     bad++;
-                    Console.WriteLine($"{play}: the {sides[s]} differ from frame {a[2]} on, {int.Parse(a[2]) * dt:0.0} seconds in");
+                    Console.WriteLine($"{play}: the {Film.Sides[s]} differ from frame {i} on, {i * dt:0.0} seconds in");
+                    break;
                 }
         }
-        Console.WriteLine(bad == 0 ? $"The same game: {now.Length} frames, and nothing differs" : "NOT the same game");
+        int held = was.Values.First()[0].Length;
+        if (held < Film.Sides.Length)
+            Console.WriteLine($"not held against the older copy, which does not write it down: {string.Join(", ", Film.Sides.Skip(held))}");
+        Console.WriteLine(bad == 0 ? $"The same game: {was.Values.Sum(p => p.Count)} frames, and nothing differs" : "NOT the same game");
         return bad == 0 ? 0 : 1;
+    }
+
+    // The frames of each play, and in each frame its sides
+    static Dictionary<string, List<string[]>> Read(string file)
+    {
+        var plays = new Dictionary<string, List<string[]>>();
+        foreach (string line in File.ReadLines(file))
+        {
+            string[] words = line.Split(' ');
+            string play = $"gate {words[0]}, player {words[1]}";
+            if (!plays.TryGetValue(play, out var frames))
+                plays[play] = frames = new List<string[]>();
+            frames.Add(words.Skip(3).ToArray());
+        }
+        return plays;
     }
 }
