@@ -68,6 +68,11 @@ namespace RealmRun
                     calm,
                     f.Eclipsed
                 );
+            if (f.Ablaze > 0.02 && !f.Hidden)
+            {
+                var teeth = head.TransformPoint((left + right) / 2) + head.TransformDirection(jaws) * (0.1f * (float)f.Size);
+                models.Blaze(teeth, teeth + head.TransformDirection(jaws) * (0.4f * (float)f.Size), (float)f.Size * 0.9f, (float)f.Ablaze);
+            }
             if (f.Eclipsed > 0 && !f.Hidden) // its weapon is its jaws
                 models.Sun(
                     head.TransformPoint((left + right) / 2) + head.TransformDirection(jaws) * (0.36f * (float)f.Size),

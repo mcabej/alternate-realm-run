@@ -26,10 +26,13 @@ namespace RealmRun
 
         public double Beat; // the seconds that pass for him this frame
 
-        // a colour over all of him, how far his weapon has gone black and drinks the light, and how far he has crumbled away
+        // a colour over all of him, how far his weapon has gone black and drinks the light, how far it blazes because it comes at you from where you may not be looking,
+        // how much of the light you carry falls on him, which is how you know your next cut is for him, and how far he has crumbled away
         public int Tint;
         public double Tinted,
             Eclipsed,
+            Ablaze,
+            Lit,
             Gone;
         public bool Hidden, // he is there, but not to be seen this frame
             Beaten; // he goes down for good
@@ -46,7 +49,7 @@ namespace RealmRun
             Size = 1;
             Body = default;
             Move = null;
-            At = Rise = Beat = Tinted = Eclipsed = Gone = 0;
+            At = Rise = Beat = Tinted = Eclipsed = Ablaze = Lit = Gone = 0;
             Cue = Tint = 0;
             Ease = 0.15;
             Floor = -99;

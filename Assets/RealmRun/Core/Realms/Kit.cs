@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RealmRun
 {
@@ -21,13 +22,19 @@ namespace RealmRun
         /// <summary>The ones with real fighters in them, by level. Without any, only the crowd hides some.</summary>
         public readonly IReadOnlyList<Piece> Duels;
 
+        /// <summary>How the road goes at the easiest gate. Without one, chance alone picks the pieces there too.</summary>
+        public readonly Rhythm Rhythm;
+
+        public IEnumerable<Piece> AllPieces => Pieces.Concat(Duels).Concat(Rhythm?.Pieces ?? Enumerable.Empty<Piece>());
+
         public Kit(
             IReadOnlyList<Piece> pieces,
             IReadOnlyList<Garrison> garrisons,
             FoeMaker king,
             double nastiest,
             IReadOnlyList<Piece> opening = null,
-            IReadOnlyList<Piece> duels = null
+            IReadOnlyList<Piece> duels = null,
+            Rhythm rhythm = null
         )
         {
             Pieces = pieces;
@@ -36,6 +43,7 @@ namespace RealmRun
             Nastiest = nastiest;
             Opening = opening ?? Array.Empty<Piece>();
             Duels = duels ?? Array.Empty<Piece>();
+            Rhythm = rhythm;
         }
     }
 }

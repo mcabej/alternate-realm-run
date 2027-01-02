@@ -63,6 +63,7 @@ static class SaveTest
         Is("moves", List(s.moves), "Flurry Launcher Sweep Sunder");
         Is("carried", List(s.carried), "Sunder Flurry Sweep");
         Is("best pay", $"{s.Paid(0)} {s.Paid(1)} {s.Paid(2)} {s.Paid(3)}", "500 600 800 0");
+        Is("how far", $"{s.Reached(0)} {s.Reached(3)}", $"{Reach.All} 0");
         Is("rank", s.Rank, 2);
         Is("level", s.Level, 9);
         Is("points", s.Points, 0);
@@ -111,6 +112,7 @@ static class SaveTest
             version = 0,
             wallet = null,
             best = null,
+            reached = null,
             known = null,
             weapons = null,
             moves = null,
@@ -126,6 +128,9 @@ static class SaveTest
         };
         s.Repair();
         Is("empty", Words(s), "0 D Sword -1 1 Sword Flurry Launcher Flurry");
+        s.Reaches(0, 40);
+        s.Reaches(0, 30);
+        Is("the furthest counts", s.Reached(0), 40);
         Is("stats it cannot have", s.strength, 0);
         Is("lists", s.clothes.Count + s.worn.Count + s.recruits.Count, 0);
         s = new SaveData

@@ -50,6 +50,9 @@ namespace RealmRun
         /// <summary>Every frame while it is on.</summary>
         public virtual void Frame() { }
 
+        /// <summary>Whether a finger on this spot, in pixels, is for a button of its own. Only asked where every other spot is for the game.</summary>
+        public virtual bool Covers(Vector2 at) => false;
+
         /// <summary>Escape, or the back button on Android.</summary>
         public abstract void Back();
 
