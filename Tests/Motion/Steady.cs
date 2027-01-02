@@ -6,6 +6,7 @@ using RealmRun;
 sealed class Steady
 {
     const double back = 0.08, // seconds his clip may go back in a frame
+        over = 0.16, // and seconds it may go on in one over the end of a loop
         drop = 0.25, // metres he may go up or down in one
         feet = 0.3; // metres around where he stands that nothing glints in: his weapon may be low, but not there
 
@@ -35,7 +36,7 @@ sealed class Steady
         if (f == null)
             return;
         bool goesOn = f.Move == clip && f.Cue == cue;
-        if (goesOn && at - f.At > back && !(at > clip.Length - back && f.At < back)) // a loop starts again
+        if (goesOn && at - f.At > back && clip.Length - at + f.At > over)
             findings.Wrong($"{king.Name}: {clip} jumps back, from about {at:0.0} s to {f.At:0.0}");
         if (!goesOn && run.Fight?.Attack is { Parried: false, Now: { IsWave: true } } a) // one you sent back is over
             Wave(f, king.Body.SwingOf(a.Now.Kind, 0, true));

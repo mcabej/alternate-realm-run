@@ -46,12 +46,21 @@ namespace RealmRun
             }
             var first = Row(50);
             Chip(first, "The start", () => Go(-1));
+            Chip(first, "Traps", GoToTraps);
             Chip(first, "Fight 1", () => Go(0));
             Chip(first, "Fight 2", () => Go(1));
             var king = Row(50);
             Chip(king, "King", () => Go(2));
             Chip(king, "King stage 2", () => Go(2, 1));
             Chip(king, "King stage 3", () => Go(2, 2));
+        }
+
+        void GoToTraps()
+        {
+            var was = session.OnlyRealm;
+            session.OnlyRealm = new TrapHall();
+            Go(-1);
+            session.OnlyRealm = was;
         }
 
         // stop: 0 and 1 for the fights on the way, 2 for the king, less for the start

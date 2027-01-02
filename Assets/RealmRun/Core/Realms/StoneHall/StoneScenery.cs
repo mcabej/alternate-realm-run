@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace RealmRun
 {
@@ -6,22 +7,30 @@ namespace RealmRun
     sealed class StoneScenery : Scenery
     {
         const double FlameOut = 0.318,
-            FlameUp = 0.44;
+            FlameUp = 0.44,
+            PillarTop = 5.9,
+            PillarTall = 8.8;
 
         static readonly ItemLooks things = new ItemLooks(
             new BarrierLook(StoneParts.Barrier),
             new BeamLook(StoneParts.Beam, StoneParts.Post),
             new StoneSawLook(),
-            new StoneSlabLook()
+            new StoneSlabLook(),
+            new BoulderLook(),
+            new WreckingBallLook(),
+            new RamLook(),
+            new SpikesLook()
         );
 
         readonly Paving paving;
+        readonly Ram[] rams;
         internal override ItemLooks Things => things;
 
         public StoneScenery(Course course)
             : base(course)
         {
             paving = new Paving(course, StoneParts.Ground, StoneParts.Void, StoneParts.Dressed, StoneParts.Lip);
+            rams = course.Items.OfType<Ram>().ToArray();
         }
 
         public override void Draw(Pen pen, double a, double b, double time)
@@ -32,6 +41,22 @@ namespace RealmRun
         }
 
         static double Every(double from, double step) => Math.Ceiling(from / step) * step;
+
+        // Over a ram it stands on the frame, so that the ram does not come out through it. Gives back where it stands along the hall
+        double Pillar(Pen pen, int side, double d, double turn)
+        {
+            double foot = 0,
+                tall = 1;
+            foreach (var ram in rams)
+                if (ram.Side == side && Math.Abs(ram.D - d) < RamLook.Ledge * 2)
+                {
+                    d = Maths.Clamp(d, ram.D - RamLook.Ledge, ram.D + RamLook.Ledge);
+                    tall = (PillarTop - RamLook.Top) / PillarTall;
+                    foot = PillarTop * (1 - tall);
+                }
+            pen.Put(StoneParts.Pillar, side * Edges.Room, foot, -d, 1, tall, 1, 0, turn);
+            return d;
+        }
 
         void Walls(Pen pen, double a, double b, double time)
         {
@@ -44,19 +69,19 @@ namespace RealmRun
                     int n = (int)Math.Round(d / 5);
                     pen.Put(StoneParts.Wall, x, 0, -d, 1, 1, 1, 0, turn);
                     pen.Put(StoneParts.Cornice, x, 0, -d, 1, 1, 1, 0, turn);
-                    pen.Put(StoneParts.Pillar, x, 0, -(d + 2.5), 1, 1, 1, 0, turn);
+                    double post = Pillar(pen, k, d + 2.5, turn);
                     var open = paving.Ground.Across(d);
                     if (open.Count > 0 && (k < 0 ? open[0].From < -Edges.Room + 0.1 : open[open.Count - 1].To > Edges.Room - 0.1))
                         pen.Put(StoneParts.Skirting, x, 0, -d, 1, 1, 1, 0, turn);
                     if ((n + (k > 0 ? 1 : 0)) % 2 == 0)
                     {
                         double flick = 1 + Math.Sin(time * 13 + n * 2.1) * 0.10 + Math.Sin(time * 21 + n) * 0.06;
-                        pen.Put(StoneParts.Torch, x - k * 0.18, 3.3, -(d + 2.5), 1, 1, 1, 0, turn);
+                        pen.Put(StoneParts.Torch, x - k * 0.18, 3.3, -post, 1, 1, 1, 0, turn);
                         pen.Put(
                             Parts.Flame,
                             x - k * (0.18 + FlameOut),
                             3.3 + FlameUp,
-                            -(d + 2.5),
+                            -post,
                             1.05,
                             flick * 1.1,
                             1.05,

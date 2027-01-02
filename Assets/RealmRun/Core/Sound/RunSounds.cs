@@ -41,6 +41,9 @@ namespace RealmRun
                 case EventKind.Aim:
                     e.Mob.Aims(ears);
                     break;
+                case EventKind.Trap:
+                    e.Item.Springs(ears);
+                    break;
                 case EventKind.Power:
                     ears.Say(Cues.Power);
                     break;

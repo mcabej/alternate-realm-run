@@ -24,9 +24,9 @@ namespace RealmRun
             for (int n = run.Course.First; n < run.Course.Items.Count; n++)
             {
                 var item = run.Course.Items[n];
-                double away = item.D - run.You.D;
-                if (away > 60)
+                if (item.D - run.You.D > 60)
                     break;
+                double away = item.Heard - run.You.D;
                 var hum = item.Done ? null : item.Hum;
                 if (hum == null)
                     continue;
