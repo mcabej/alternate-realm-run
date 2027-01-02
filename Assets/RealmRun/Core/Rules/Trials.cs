@@ -10,6 +10,7 @@ namespace RealmRun
 
         public static readonly Trial GentlerD = Add("Gentler gate D", "5 lives, and a shorter, steadier king");
         public static readonly Trial SoundOfAChain = Add("Music of the chain", "Steel and music rise with your chain");
+        public static readonly Trial Rhythm = Add("Rhythm of the road", "Each trap taught, then again. More to cut");
 
         static Trial Add(string name, string what)
         {

@@ -11,6 +11,9 @@ namespace RealmRun
         readonly double start,
             k;
 
+        /// <summary>Seconds more than usual that a trap shows itself before it strikes.</summary>
+        public double Notice;
+
         public Layer(Course course, Chance chance, bool mirrored, double start, double stretch)
         {
             this.course = course;
@@ -31,6 +34,40 @@ namespace RealmRun
         }
 
         public void Enemy(double d, double x, double y = 0) => Put(d, new Grunt { X = x, Y = y });
+
+        /// <summary>He always charges at you.</summary>
+        public void Rusher(double d, double x, double y = 0) =>
+            Put(
+                d,
+                new Grunt
+                {
+                    X = x,
+                    Y = y,
+                    Mood = Mood.Rush,
+                }
+            );
+
+        public void Striker(double d, double x) => Put(d, new Grunt { X = x, Mood = Mood.Strike });
+
+        /// <summary>A row of the crowd, so many metres apart. 0: side by side.</summary>
+        public void Crowd(double d, double apart, params double[] across)
+        {
+            for (int n = 0; n < across.Length; n++)
+                Enemy(d + n * apart, across[n]);
+        }
+
+        /// <summary>Rushers one behind the other, so many metres apart.</summary>
+        public void File(double d, double apart, params double[] across) => Above(0, d, apart, across);
+
+        /// <summary>The same, on a deck so high.</summary>
+        public void Above(double height, double d, double apart, params double[] across)
+        {
+            for (int n = 0; n < across.Length; n++)
+                Rusher(d + n * apart, across[n], height);
+        }
+
+        /// <summary>Rushers side by side.</summary>
+        public void Rank(double d, params double[] across) => File(d, 0, across);
 
         public void Fighter(double d, double x) => Put(d, new Grunt { X = x, Mood = Mood.Duel });
 
@@ -75,12 +112,12 @@ namespace RealmRun
 
         /// <summary>side: the wall it comes out of, -1 or 1. reach: how far past the middle it comes.</summary>
         public void Ram(double d, int side, double reach = 0.3) =>
-            Put(d, new Ram { From = side < 0 ? -HalfWidth : -reach, To = side < 0 ? reach : HalfWidth });
+            Put(d, new Ram(Notice) { From = side < 0 ? -HalfWidth : -reach, To = side < 0 ? reach : HalfWidth });
 
         public void Spikes(double d, double a, double b, double len) =>
             Put(
                 d,
-                new Spikes
+                new Spikes(Notice)
                 {
                     From = a,
                     To = b,

@@ -42,7 +42,7 @@ static class HallTest
         return wrong == 0 ? 0 : 1;
     }
 
-    static IEnumerable<Piece> Pieces(Realm realm) => realm.Kit.Pieces.Concat(realm.Kit.Duels);
+    static IEnumerable<Piece> Pieces(Realm realm) => realm.Kit.AllPieces;
 
     static void Check(Realm realm, string[] only)
     {
