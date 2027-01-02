@@ -43,7 +43,7 @@ namespace RealmRun
 
     /// <summary>
     /// Something that just happened, for the picture, the words and the buzzes. In a fight X, Y and Z are where he stands:
-    /// across the hall, how high, and how far in front of you. X of a Swing is where it lands.
+    /// across the hall, how high, and how far in front of you, but for those that only name the Foe. X of a Swing is where it lands.
     /// </summary>
     public struct GameEvent
     {
