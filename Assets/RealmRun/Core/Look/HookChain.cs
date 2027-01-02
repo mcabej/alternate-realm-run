@@ -30,9 +30,7 @@ namespace RealmRun
             double n = Math.Max(0.5, Hypot(way.X, way.Z));
             f.AimRight = way * (1 / n);
             f.HandRight = pen.Base.Apply(0.28, 1.25, -0.42);
-
             f.HoldRight = 1;
-
             f.Right = null;
             f.TrailRight = false;
             pen.Home();

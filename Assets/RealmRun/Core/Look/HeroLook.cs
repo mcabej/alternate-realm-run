@@ -68,10 +68,10 @@ namespace RealmRun
         public int Steps { get; private set; }
 
         /// <summary>How far he sinks into his knees as he lands.</summary>
-        public double Dip => me.Bend * me.Hard * 0.3;
+        public double Dip => me == null ? 0 : me.Bend * me.Hard * 0.3;
 
         /// <summary>How fast he goes sideways.</summary>
-        public double Drift => me.Vx;
+        public double Drift => me?.Vx ?? 0;
 
         /// <summary>Where he is seen: in a fight he steps in to hit, whatever the rules say.</summary>
         public (double X, double D) Place(Run s) => (s.You.X + (me?.Ox ?? 0), s.You.D + (me?.Oz ?? 0));
