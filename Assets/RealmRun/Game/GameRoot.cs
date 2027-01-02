@@ -15,6 +15,7 @@ namespace RealmRun
         ModelDrawer models;
         Realm realm; // the one that is ready to be drawn
         Troupe troupe;
+        Portrait portrait;
         GateRoom room;
         Fingers fingers;
         Hud hud;
@@ -39,8 +40,6 @@ namespace RealmRun
         partial void After();
 
         partial void Light(ref Run run);
-
-        partial void Dress(Troupe troupe);
 
         void Awake()
         {
@@ -72,7 +71,8 @@ namespace RealmRun
                 hud.ShowPage();
             };
             room = new GateRoom(transform);
-            hud = new Hud(session, room, transform);
+            portrait = new Portrait();
+            hud = new Hud(session, room, portrait.Picture, transform);
             fingers = new Fingers(session, Covers);
             sounds = new Sounds(session, transform);
             Ui.Tapped = sounds.Tapped;
@@ -101,7 +101,7 @@ namespace RealmRun
             float w = Mathf.Min(width, height * WidestShape);
             area = new Rect((width - w) / 2, 0, w, height);
             view.rect = new Rect(area.x / width, 0, w / width, 1);
-            session.Width = w;
+            session.Controls.Width = w;
             session.Look.Aspect = w / height;
             hud.Fit(area, safe);
             Fitted();
@@ -128,7 +128,10 @@ namespace RealmRun
             }
             double dt = Math.Min(0.05, Time.unscaledDeltaTime);
             Before(ref dt);
-            Dress(troupe);
+            troupe.Wear(session.Home.Mirror.Looks, session.Home.Mirror.Version);
+            room.HeadHeight = troupe.HeadHeight;
+            if (session.Room != session.Home.Mirror) // in the mirror he changes all the time, and no frame with his face is in sight
+                troupe.Sit(portrait);
             Step(dt);
             After();
             sounds.Frame(Math.Min(0.05, Time.unscaledDeltaTime), room.Going);
@@ -145,7 +148,8 @@ namespace RealmRun
             if (session.Run == null)
             {
                 Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
-                room.Draw((int)session.Save.Weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt);
+                room.Mirrored = session.Room == session.Home.Mirror;
+                room.Draw((int)session.Save.Weapon, session.Choice.Shown, session.Choice.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {
                     room.See(view);
@@ -215,6 +219,7 @@ namespace RealmRun
         {
             Night.Falls(null, 0);
             troupe?.Dispose();
+            portrait?.Dispose();
             room?.Dispose();
             models?.Dispose();
         }

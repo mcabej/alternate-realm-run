@@ -20,9 +20,9 @@ namespace RealmRun
         }
 
         public ForgePage(Hud hud, Session session)
-            : base(session, session.Forge)
+            : base(session, session.Home.Forge)
         {
-            room = session.Forge;
+            room = session.Home.Forge;
             var forge = Panel = hud.MakePanel("Forge", 8);
             var top = Ui.Group("Top", forge);
             Ui.Tall(top, 38);

@@ -28,14 +28,6 @@ namespace RealmRun
             if (dev.OldLight)
                 run = null;
         }
-
-        partial void Dress(Troupe troupe)
-        {
-            if (troupe.Hero == dev.Who)
-                return;
-            troupe.Hero = dev.Who;
-            hud.Wear(dev.Who);
-        }
     }
 
     /// <summary>
@@ -169,7 +161,6 @@ namespace RealmRun
         void Fill()
         {
             GoToPart();
-            WhoPart();
             YouPart();
             EnemiesPart();
             TimePart();
@@ -193,7 +184,7 @@ namespace RealmRun
                 return;
             open = true;
             sure = false;
-            gate = Run != null ? Run.Tier : session.Shown;
+            gate = Run != null ? Run.Tier : session.Choice.Shown;
             panel.gameObject.SetActive(true);
             scroll.verticalNormalizedPosition = 1;
             Show();

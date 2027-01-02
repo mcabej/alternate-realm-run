@@ -103,19 +103,20 @@ namespace RealmRun
         {
             var r = session.Run;
             bool won = r.Mode == Mode.Win;
-            endTitle.text = session.EndTitle;
-            endPay.text = session.EndPay;
+            var words = new EndWords(r, session.Gain, session.Save);
+            endTitle.text = words.Title;
+            endPay.text = words.Pay;
             endPay.color = won ? Ui.Gold : Ui.Ink;
-            endWords.text = session.EndWords;
+            endWords.text = words.Story;
             endPart.Light = won ? Ui.Gold : Ui.Red;
             endPart.Part = won ? r.BasePay / (float)r.Gate.Worth : (float)(r.You.D / r.Course.End);
-            endGain.text = session.GainWords;
-            endBar.Part = (float)session.LevelPart;
+            endGain.text = words.Gained;
+            endBar.Part = (float)session.Sheet.LevelPart;
             scores[0].text = $"{r.Tally.Cuts} of {r.Course.Crowd}";
             scores[1].text = $"{r.Tally.Answered} of {r.Tally.Blows}";
             scores[2].text = r.Tally.Combos.ToString();
             scores[3].text = r.Tally.Hits.ToString();
-            again.text = won ? $"Go deeper for {session.NextPayTimes}×" : "Run again";
+            again.text = won ? $"Go deeper for {words.NextPayTimes}×" : "Run again";
             back.text =
                 won ? $"Bank {r.Pot} coins"
                 : session.Save.Points > 0 ? "Spend your points"

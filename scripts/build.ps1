@@ -143,14 +143,6 @@ foreach ($folder in @("Assets", "Packages", "ProjectSettings")) {
         throw "robocopy failed for $folder with exit code $LASTEXITCODE"
     }
 }
-# The line-up (docs/decisions/2027-01-01-main-character.md) is only tried out on staging, so the live download does not carry it
-if (-not $Staging) {
-    foreach ($folder in @("Models", "Textures", "Icons")) {
-        $cast = Join-Path $warmDir "Assets\RealmRun\Resources\$folder\Cast"
-        if (Test-Path $cast) { Remove-Item -Recurse -Force $cast }
-        if (Test-Path "$cast.meta") { Remove-Item -Force "$cast.meta" }
-    }
-}
 $syncSw.Stop()
 Write-Host ("    Synced project files in {0:F1}s" -f $syncSw.Elapsed.TotalSeconds)
 

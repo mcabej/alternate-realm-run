@@ -79,7 +79,7 @@ namespace RealmRun
         {
             play = Ui.Group("Play", stage);
             face = Portrait("Hero face", play, out var hero);
-            hero.sprite = FaceOf("Hero");
+            hero.sprite = you;
             face.Put(0, 0, 54, 54);
             lives = Ui.Group("Lives", play).Put(63, 1, 200, 26);
             strike = Ui.Group("First strike", play).Put(61, 32, 190, 20);
