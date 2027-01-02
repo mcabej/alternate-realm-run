@@ -7,8 +7,8 @@ namespace RealmRun
     sealed class Portrait : IDisposable
     {
         const int Size = 256;
-        const float High = 0.52f, // how much of him is on it, from its bottom to its top in metres
-            Side = -24; // degrees he is seen from the side
+        static readonly float High = (float)Roles.Hero.Face;
+        const float Side = -24; // degrees he is seen from the side
 
         readonly Texture2D sheet = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         int taken = -1;
