@@ -20,7 +20,10 @@ scene = bpy.context.scene
 scene.render.fps = 24  # what the clips are packed at, see model.py
 bpy.ops.import_scene.fbx(filepath=model)
 rig = next(o for o in scene.objects if o.type == 'ARMATURE')
-skin = next(o for o in scene.objects if o.type == 'MESH')
+skins = [o for o in scene.objects if o.type == 'MESH']
+if len(skins) != 1:
+    sys.exit(f'{model} has {len(skins)} meshes, and only one that is all of him can be measured: {", ".join(o.name for o in skins)}')
+skin = skins[0]
 for change in skin.modifiers:
     change.show_viewport = False  # only the paws are needed, and they are worked out below
 
