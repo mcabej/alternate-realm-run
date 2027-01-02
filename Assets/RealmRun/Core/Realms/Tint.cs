@@ -1,3 +1,5 @@
+using System;
+
 namespace RealmRun
 {
     /// <summary>A colour of light. 1 is as bright as the screen gets, and light may be brighter than that.</summary>
@@ -15,5 +17,10 @@ namespace RealmRun
             B = b;
             A = a;
         }
+
+        /// <summary>The nearest colour a surface can have: 0xRRGGBB. What is brighter than the screen gets is cut off.</summary>
+        public int Hex => Byte(R) << 16 | Byte(G) << 8 | Byte(B);
+
+        static int Byte(float v) => (int)Math.Round(Maths.Clamp(v, 0, 1) * 255);
     }
 }

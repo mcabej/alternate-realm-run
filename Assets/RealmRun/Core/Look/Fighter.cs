@@ -13,8 +13,9 @@ namespace RealmRun
             Shove,
             Jolt,
             JoltSide,
+            Aside,
             X,
-            D; // seconds he takes to wind up. Step: towards you. Shove: away from you. Jolt: shaken by a hit
+            D; // seconds he takes to wind up. Step: towards you. Shove: away from you. Jolt: shaken by a hit. Aside: how far he has sunk into the mist while somebody else is the one to watch, from 0 to 1
 
         // Caught: seconds left of him holding your blade off. Clash: seconds since you parried him. Down: seconds since he was beaten, and Falling: how many of those he was on his way down
         public double Clash = -1,
