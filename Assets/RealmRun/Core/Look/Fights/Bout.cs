@@ -52,6 +52,12 @@ namespace RealmRun
         /// <summary>Somebody else is the one to watch now, even if it is he who stands in front.</summary>
         public bool Aside => Fight != null && !Broken && Foe.Open == 0 && Foe != (Fight.Attack?.Foe ?? Fight.Combo?.Foe ?? Fight.Front);
 
+        /// <summary>He attacks, and it is not he who stands in front of you.</summary>
+        public bool Beside => Attack != null && !Front && !Broken;
+
+        /// <summary>He comes at you from the side with a blow you have to parry.</summary>
+        public bool CutsIn => Beside && !Dark && !Attack.Parried;
+
         /// <summary>You are warned of a blow you cannot parry.</summary>
         public bool Dark => Warning.Blow != null && !Warning.Blow.Kind.CanParry;
 

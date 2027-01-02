@@ -42,7 +42,7 @@ static class SoundTest
             Listen(args.Length > 2 ? int.Parse(args[2]) : 1, 5, w);
             return 0;
         }
-        int wrong = Files() + Listed() + Shared() + Cut() + Newcomers.Check();
+        int wrong = Files() + Listed() + Shared() + Cut() + Newcomers.Check() + Chains.Check();
         wrong += Realms.All.Sum(Check);
         Console.WriteLine(wrong == 0 ? "all well" : "SOMETHING IS WRONG");
         return wrong;
@@ -78,6 +78,11 @@ static class SoundTest
         Console.WriteLine(
             $"black blows with no warning: {all.NoWarning} of {all.Reds}. The same take twice running: {all.Twice}. Music: {string.Join(", ", all.Songs.Select(s => $"{s.Key} {s.Value}"))}"
         );
+        foreach (var ring in new[] { Cues.Ring, Cues.RingLong }.Where(c => !all.Heard.ContainsKey(c)))
+        {
+            wrong++;
+            Console.WriteLine($"{ring} is never heard, so a chain makes no music");
+        }
         foreach (var c in ready)
             if (!all.Heard.ContainsKey(c) && c.Bus != Bus.Screens && c != Cues.Portal)
                 Console.WriteLine($"never heard: {c}");

@@ -120,7 +120,7 @@ namespace RealmRun
                 Vector4 color = ToUnity.Color(m.Color);
                 float glow = (float)m.Glow;
                 if (Night.On)
-                    Glow(m, ref at, color, glow);
+                    Glow(m, ref at, ref color, glow);
                 if (p.Light)
                 {
                     float w = at.GetColumn(0).magnitude,
@@ -196,7 +196,8 @@ namespace RealmRun
             Card(mid, w * 5, 0.32f);
         }
 
-        static readonly Color corona = ToUnity.Color(Palette.Corona);
+        static readonly Color corona = ToUnity.Color(Palette.Corona),
+            steel = ToUnity.Color(Palette.Steel);
 
         /// <summary>Light runs out round a weapon that has gone black, from the fist to its point. With that point straight at you there is no blade to see, and a black sun takes its place. much: from 0 to 1.</summary>
         public void Eclipse(Vector3 fist, Vector3 point, float size, float much)
@@ -222,6 +223,33 @@ namespace RealmRun
                 Sun(point, size * 0.45f * at, much);
         }
 
+        /// <summary>A blade that blazes up, from the fist to its point, and lights the floor under it. much: 1, and more while it flares up.</summary>
+        public void Blaze(Vector3 fist, Vector3 point, float size, float much)
+        {
+            Vector3 way = point - fist,
+                mid = (fist + point) / 2,
+                to = (camera.transform.position - mid).normalized,
+                up = Vector3.Cross(to, way).normalized;
+            float wide = 0.3f * size * much,
+                far = way.magnitude + wide;
+            if (up != Vector3.zero)
+                sheath.Add(
+                    Matrix4x4.TRS(
+                        mid + to * (0.08f * size),
+                        Quaternion.LookRotation(Vector3.Cross(way, up), up),
+                        new Vector3(far, wide, 1)
+                    ),
+                    steel,
+                    new Vector4(0.6f * much, far, wide)
+                );
+            halo.Add(
+                Matrix4x4.TRS(mid + to * (0.1f * size), camera.transform.rotation, Vector3.one * (1.9f * size * much)),
+                steel,
+                new Vector4(0.3f * much, 2, 2)
+            );
+            Night.Lamp(mid, 5 * size, steel, 0.5f * much);
+        }
+
         /// <summary>A black sun. It is how you know that a blow cannot be parried.</summary>
         public void Sun(Vector3 at, float size, float much)
         {
@@ -235,7 +263,7 @@ namespace RealmRun
         }
 
         // By night the air glows round a flame, and whatever flares up in a fight lights the hall. The glows are flat pictures, since a real one over the whole screen costs a phone too much
-        void Glow(Placed m, ref Matrix4x4 at, Vector4 color, float glow)
+        void Glow(Placed m, ref Matrix4x4 at, ref Vector4 color, float glow)
         {
             Vector3 here = at.GetColumn(3);
             switch ((m.Part as LightCard)?.Kind)
@@ -257,8 +285,9 @@ namespace RealmRun
                     if (m.Color == Palette.White)
                         Night.Lamp(here, 5, new Color(1, 0.72f, 0.22f), 0.7f);
                     break;
-                case LightKind.Sigil:
-                    Night.Lamp(here + Vector3.up * 0.7f, at.GetColumn(0).magnitude * 1.05f, color, 0.5f * glow);
+                case LightKind.Moonbeam: // it falls on everybody round there, and a black blade drinks it too
+                    color *= Night.Left;
+                    Night.Lamp(here + Vector3.up * (1.6f - here.y) + Vector3.back * 2.4f, 7.5f, color, 0.55f * glow);
                     break;
                 case LightKind.Veil:
                     Night.Lamp(here, 7, color, 0.9f);

@@ -208,11 +208,9 @@ namespace RealmRun
             if (!coming || locked)
                 return;
 
-            // The mark says his blow is yours to answer. The flash says now, nearly
+            // His blade blazes: this blow is yours to answer. The flash says now, nearly
+            f.Ablaze = left > 0.02 ? Lerp(Fighter.Flares, 1, Clamp(u * 5, 0, 1)) : 0;
             var tip = f.Body.Apply(-swing.Point.X, swing.Point.Y, swing.Point.Z);
-            double pop = 0.8 + 0.5 * Clamp(1 - u * 6, 0, 1);
-            if (left > 0.02)
-                pen.Put(Parts.Alert, x, y + 2.45 * k, -d, pop, pop, 1, 0, 0, 0, 0xffffff, 1);
             double flash = left < lead + 0.03 ? Clamp((left - lead + 0.13) / 0.16, 0, 1) : 0;
             if (flash > 0)
                 pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.15, 1.2 + flash, 1.2 + flash, 1, 0, 0, 0, 0xffffff, 1);
