@@ -47,7 +47,7 @@ namespace RealmRun
                 }
             ),
             new Piece(
-                "chooseASide",
+                "sideToSide",
                 1,
                 40,
                 p =>

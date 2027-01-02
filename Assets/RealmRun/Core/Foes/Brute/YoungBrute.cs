@@ -12,7 +12,7 @@ namespace RealmRun
         );
 
         public YoungBrute(double x, double z, double tough, double hardy = 1)
-            : base(x, z, size: 1.35, hp: 6 * hardy, guard: 13 * tough) { }
+            : base(x, z, size: 1.35, hp: 6 * hardy, guard: 18 * tough) { }
 
         internal override Body Body { get; } = new BruteBody();
         internal override Voice Voice { get; } = new BruteVoice();

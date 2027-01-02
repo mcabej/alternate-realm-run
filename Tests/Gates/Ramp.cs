@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using RealmRun;
@@ -6,7 +7,8 @@ using RealmRun;
 /// <summary>
 /// How a gate gets harder from its first step to its king, part by part. The newcomer has to learn every kind of blow by meeting it, so a blow
 /// that comes out of nowhere shows up here. hurt: how often in that part, if nobody ever fell. fell: of 100 who set out, how many it ended.
-/// blows: to answer, every minute. rest: the longest time without one, in seconds.
+/// blows: to answer, every minute. What you jump, slide or steer past on the road is not in it. rest: the longest time without one, in seconds.
+/// lasts: seconds. seen: how often each black blow was thrown in a fight before the king.
 /// </summary>
 static class Ramp
 {
@@ -60,7 +62,8 @@ static class Ramp
         foreach (var p in players)
         {
             var sums = parts.Select(_ => new Part()).ToArray();
-            Parallel.For(0, tries, i => Play(gate, p, (uint)(i * 7919 + 13), sums));
+            var met = new[] { BlowKind.High, BlowKind.Low, BlowKind.Slam }.ToDictionary(kind => kind, _ => 0);
+            Parallel.For(0, tries, i => Play(gate, p, (uint)(i * 7919 + 13), sums, met));
             Console.WriteLine($"{p.Name}: wins {100 - 100 * sums.Sum(s => s.Fell) / tries:0}%");
             string Line(string name, Func<Part, double> what, string how) =>
                 $"  {name, -6}" + string.Concat(sums.Select(s => what(s).ToString(how).PadLeft(9)));
@@ -70,18 +73,21 @@ static class Ramp
             Console.WriteLine(Line("blows", s => 60 * s.Blows / s.Time, "0"));
             Console.WriteLine(Line("rest", s => s.Rest / tries, "0.0"));
             Console.WriteLine(Line("lasts", s => s.Time / tries, "0"));
+            Console.WriteLine(
+                $"  seen   high {100 * met[BlowKind.High] / tries}%, low {100 * met[BlowKind.Low] / tries}%, slam {100 * met[BlowKind.Slam] / tries}%"
+            );
         }
     }
 
-    static void Play(int gate, GateTest.Player p, uint seed, Part[] sums)
+    static void Play(int gate, GateTest.Player p, uint seed, Part[] sums, Dictionary<BlowKind, int> met)
     {
         const double dt = 1 / 60.0;
         var run = new Run(gate, Weapon.Sword, seed);
-        int lives = run.Health.Lives;
+        var hearts = new Hearts(run.Health);
+        var seen = new HashSet<BlowKind>();
         var runner = new GateTest.Runner(p, (int)seed);
         var fighter = new GateTest.Fighter(p, (int)seed);
         var mine = parts.Select(_ => new Part()).ToArray();
-        bool fell = false;
         double calm = 0;
         int last = 0;
         for (double clock = 0; run.Active && clock < 900; clock += dt)
@@ -95,20 +101,22 @@ static class Ramp
             if (at != last)
                 calm = 0;
             last = at;
+            hearts.Hold();
             if (run.Fight == null)
                 runner.Play(run, clock);
             else
                 fighter.Play(run, clock);
             int hits = run.Tally.Hits;
-            run.Health.Lives = 50;
+            bool fallen = hearts.Fell;
             run.Step(dt);
+            hearts.Count();
             var part = mine[at];
             part.Time += dt;
             part.Rest = Math.Max(part.Rest, calm += dt);
             foreach (var e in run.Moment.Events)
             {
-                if (e.Kind == EventKind.Life)
-                    lives++;
+                if (e.Kind == EventKind.Swing && at < 5)
+                    seen.Add(e.Blow);
                 if (e.Kind == EventKind.Parry || e.Kind == EventKind.Dodge || e.Kind == EventKind.Hurt)
                 {
                     part.Blows++;
@@ -117,12 +125,13 @@ static class Ramp
             }
             run.Moment.Events.Clear();
             part.Hurt += run.Tally.Hits - hits;
-            if (fell || (lives -= run.Tally.Hits - hits) > 0)
-                continue;
-            fell = true;
-            part.Fell = 1;
+            if (hearts.Fell && !fallen)
+                part.Fell = 1;
         }
         lock (sums)
+        {
+            foreach (var kind in met.Keys.Where(seen.Contains).ToList())
+                met[kind]++;
             for (int n = 0; n < sums.Length; n++)
             {
                 sums[n].Hurt += mine[n].Hurt;
@@ -131,5 +140,6 @@ static class Ramp
                 sums[n].Time += mine[n].Time;
                 sums[n].Rest += mine[n].Rest;
             }
+        }
     }
 }

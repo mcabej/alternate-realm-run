@@ -52,7 +52,7 @@ namespace RealmRun
                 Level = 1.2,
                 Room = 0.95,
                 Hold = 3.1,
-                Lives = 5,
+                Lives = 4,
                 Mercy = 1,
                 Pace = 0.95,
                 Lead = 0.37,

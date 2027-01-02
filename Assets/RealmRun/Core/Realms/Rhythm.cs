@@ -4,7 +4,7 @@ using System.Linq;
 namespace RealmRun
 {
     /// <summary>
-    /// The order the pieces of a road come in, so that it builds up and lets go. Every danger is met by itself before it is met again, there is a
+    /// The order the pieces of a road come in, so that it builds up and lets go. Every danger is met by itself before it is met again, mostly there is a
     /// crowd to mow through or a single fighter between two of them, and each stretch ends with somebody to parry and his pack behind him.
     /// </summary>
     public sealed class Rhythm
@@ -21,7 +21,8 @@ namespace RealmRun
             ways;
 
         /// <summary>
-        /// notice: seconds more than usual that a trap shows itself the first time you meet it. opening: the first pieces of all, in this order. slide and leap: they ask again for what the opening taught. traps and ways: what the
+        /// notice: seconds more than usual that a trap shows itself the first time you meet it. opening: the first
+        /// pieces of all, in this order. slide and leap: they ask again for what the opening taught. traps and ways: what the
         /// hall does to you and what stands in your way, and a road has two of each. mows: nothing but a crowd, at least three of them.
         /// mixes: what the opening taught, close together, at least three of them.
         /// duel: a real fighter halfway down a stretch. ends: what each stretch ends with.

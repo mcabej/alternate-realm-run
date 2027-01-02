@@ -191,31 +191,28 @@ static class GateTest
     static void Play(int gate, Weapon weapon, Hunter hunter, Player p, uint seed, Tally t)
     {
         var s = new Run(gate, weapon, seed, hunter);
-        int lives = s.Health.Lives;
+        var hearts = new Hearts(s.Health);
         var runner = new Runner(p, (int)seed);
         var fighter = new Fighter(p, (int)seed);
         double clock = 0,
             run = 0,
             groups = 0,
-            king = 0,
-            won = 0;
+            king = 0;
         const double dt = 1 / 60.0;
         while (s.Active && clock < 900)
         {
             int was = s.Tally.Hits;
             var f = s.Fight;
+            hearts.Hold();
             if (f == null)
                 runner.Play(s, clock);
             else
                 fighter.Play(s, clock);
-            s.Health.Lives = 50;
             s.Step(dt);
+            hearts.Count();
             if (Trials.HeavyHits.On)
                 Weights.Hold(s);
             clock += dt;
-            foreach (var e in s.Moment.Events)
-                if (e.Kind == EventKind.Life)
-                    won++;
             int hurt = s.Tally.Hits - was;
             if (f == null)
                 run += hurt;
@@ -237,7 +234,7 @@ static class GateTest
             t.All += s.Course.Crowd;
             t.Pay += s.BasePay;
             t.Time += clock;
-            if (s.Mode == Mode.Win && s.Tally.Hits < lives + won)
+            if (s.Mode == Mode.Win && !hearts.Fell)
                 t.Wins++;
         }
     }

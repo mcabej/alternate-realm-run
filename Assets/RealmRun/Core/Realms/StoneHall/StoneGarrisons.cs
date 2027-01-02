@@ -4,14 +4,14 @@ namespace RealmRun
 {
     static class StoneGarrisons
     {
-        // Gate D. Between them they show you the three black blows, one fighter at a time, before the king mixes them
+        // Gate D. Each young guard begins with a black blow of his own, so you meet all three of them before the king mixes them
         static readonly Garrison crowded = new Garrison(
                 1.3,
                 new Post(new[] { Guards.Goon, Guards.Goon, Guards.YoungBlade }, new[] { Guards.Goon, Guards.Goon, Guards.Goon })
                 {
                     Crowded = true,
                 },
-                new Post(new[] { Guards.YoungTwin, Guards.Goon, Guards.YoungBrute }, new[] { Guards.Goon, Guards.YoungBlade, Guards.Goon })
+                new Post(new[] { Guards.Goon, Guards.YoungBlade, Guards.YoungBrute }, new[] { Guards.Goon, Guards.YoungTwin, Guards.Goon })
                 {
                     Crowded = true,
                 }
