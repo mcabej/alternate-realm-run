@@ -25,6 +25,9 @@ namespace RealmRun
         /// <summary>The pictures it needs, in Textures: a part of the mesh each. Its last part is all of it once more, for the shadow.</summary>
         public readonly string[] Pictures;
 
+        /// <summary>How thick his thighs are, next to the one body everything was made for.</summary>
+        public readonly float Thighs;
+
         /// <summary>The middle of his head, as the model stands there.</summary>
         public readonly Vector3 Head;
         readonly Vector3 ahead;
@@ -37,6 +40,7 @@ namespace RealmRun
             Pictures = new[] { "Wardrobe/Heads", "Wardrobe/" + outfit.Pattern.File };
             var physique = new Physique(looks);
             bust = (float)physique.Bust;
+            Thighs = (float)(physique.Of("thigh").Across * physique.Tall);
 
             Model = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Models/Wardrobe/" + outfit.Pattern.File), parent);
             Model.name = "Suit";
