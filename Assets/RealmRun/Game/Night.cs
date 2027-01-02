@@ -61,7 +61,7 @@ namespace RealmRun
                 was = run;
                 lives = run.Health.Lives;
                 burn = 1;
-                wrath = hurt = 0;
+                wrath = hurt = drunk = 0;
                 sinceFlash = 9;
             }
             if (run.Health.Lives < lives)
@@ -81,8 +81,10 @@ namespace RealmRun
                 : 1;
             burn = Mathf.Lerp(burn, want, 1 - Mathf.Exp(-dt * 2.6f));
             wrath = Mathf.Lerp(wrath, stands && run.Fight.Boss.LastStage ? 1 : 0, 1 - Mathf.Exp(-dt * 2));
-            burns = burn * (1 - 0.65f * hurt * hurt);
-            float dusk = Mathf.Lerp(0.72f, 1, Mathf.InverseLerp(0.4f, 1, burn));
+            bool drinks = run.Fight?.Attack is { Parried: false } a && !a.Now.Kind.CanParry; // a blow you cannot parry, and it takes the light out of the hall until it lands
+            drunk = Mathf.Lerp(drunk, drinks ? 1 : 0, 1 - Mathf.Exp(-dt * (drinks ? 7 : 16)));
+            burns = burn * (1 - 0.65f * hurt * hurt) * (1 - 0.6f * drunk);
+            float dusk = Mathf.Lerp(0.72f, 1, Mathf.InverseLerp(0.4f, 1, burn)) * (1 - 0.3f * drunk);
 
             Shader.SetGlobalVector(hero, new Vector4((float)run.You.X, (float)run.You.Y + 0.3f, z, 0));
             Shader.SetGlobalVector(sight, new Vector4(seen, Dark / pace, From * pace, Mathf.Min(To * pace, (float)Look.ViewDistance - 4)));
@@ -104,6 +106,7 @@ namespace RealmRun
             burns,
             wrath,
             hurt,
+            drunk,
             z,
             seen,
             sinceFlash,
@@ -182,12 +185,5 @@ namespace RealmRun
             Shader.SetGlobalVectorArray(lampAt, ats);
             Shader.SetGlobalVectorArray(lampColor, colors);
         }
-
-        /// <summary>A warning on the floor. By plain light the part that is still to fill is the paler one. In the dark it has to be the dimmer one, and the full part the brightest thing on the floor.</summary>
-        public static int Warns(int color) =>
-            !On ? color
-            : color == Palette.Red ? 0xff3a1e
-            : color == Palette.Pale ? 0x94261c
-            : color;
     }
 }

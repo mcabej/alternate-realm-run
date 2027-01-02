@@ -46,7 +46,7 @@ namespace RealmRun
             SpringTime = 0.3; // seconds a swing and a leap take
         public const double Riposte = 0.1; // seconds between a parry on the run and your cut
         public const double StrikeWide = 0.55,
-            StrikeLong = 3.4; // half the width of a red swing, and how far in front of him it is marked
+            StrikeLong = 3.4; // half the width of a black swing, and how far in front of him the stones lift
 
         public const double FullCharge = 100;
 

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using static RealmRun.Maths;
 
 namespace RealmRun
 {
@@ -15,148 +14,136 @@ namespace RealmRun
     }
 
     /// <summary>
-    /// Turns a Run into models, figures and a camera. Nothing in the rules knows about it. This file puts a frame together, and the Look
-    /// files beside it each do one part.
+    /// Turns a Run into models, figures and a camera. Nothing in the rules knows about it. It only says who draws, and in which order.
     /// Prototype/parity compares the rules and the words, not the drawing.
     /// </summary>
-    public sealed partial class Look
+    public sealed class Look
     {
         public const double ViewDistance = 78,
             FogStart = 38;
-        const double Behind = 9;
+        const double behind = 9;
 
         public readonly Pen Pen = new Pen();
-        public Shot Shot;
-        public double Aspect = 0.5;
-        readonly Func<double> random; // cosmetic only, so it never touches the run's own chance
-
-        public Look(Func<double> random = null)
-        {
-            this.random = random ?? new Random().NextDouble;
-        }
-
-        sealed class Bit
-        {
-            public double X,
-                Y,
-                D,
-                W,
-                H,
-                L,
-                Vx,
-                Vy,
-                Vd,
-                R,
-                Vr,
-                T,
-                Low;
-            public int Color;
-            public Part Part;
-        }
-
-        List<Bit> bits = new List<Bit>();
+        readonly Cast cast = new Cast();
+        readonly CameraWork camera;
+        readonly Debris debris;
+        readonly Clash clash;
+        readonly HeroLook hero;
+        readonly DuelLook duels;
+        readonly FallenMobs fallen;
+        readonly FoesLook foes;
+        readonly ItemLooks everywhere;
         Scenery scenery;
 
-        /// <summary>How often a foot of his came down on the run. Even: the left one.</summary>
-        public int Steps { get; private set; }
-        double phase,
-            hook,
-            shake,
-            lift,
-            wide,
-            near,
-            orbit,
-            punch,
-            tilt,
-            dipped,
-            aside,
-            away,
-            look,
-            tick,
-            beat; // beat: seconds in this frame. tick: the same, but nothing while a blow lands and everyone holds still
-        Vec hookAt,
-            sparkAt;
-        bool sparkOn,
-            sparkBig;
-        double sparkAge;
-
-        public void Clear()
+        /// <summary>random: cosmetic only, so it never touches the run's own chance.</summary>
+        public Look(Func<double> random = null)
         {
-            bits.Clear();
-            fallen.Clear();
-            hook = shake = lift = near = orbit = punch = tilt = aside = away = look = 0;
-            sparkOn = false;
-            me = null;
-            scenery = null;
-            stances.Clear();
-            crowd.Clear();
+            var luck = new Luck(random ?? new Random().NextDouble);
+            camera = new CameraWork(luck);
+            debris = new Debris(luck);
+            clash = new Clash(Pen, luck, debris, camera);
+            hero = new HeroLook(Pen, cast, debris, camera, clash);
+            duels = new DuelLook(Pen, cast, luck, debris, clash);
+            fallen = new FallenMobs(cast, debris);
+            foes = new FoesLook(Pen, cast, debris, camera, clash, hero);
+            everywhere = new ItemLooks(new ArenaLook(foes), new PowerGateLook());
         }
 
-        // ---------- One frame ----------
-        /// <summary>pace: how fast the game is going, so the bodies slow down along with the rules.</summary>
+        /// <summary>Everybody in sight this frame.</summary>
+        public List<Figure> Cast => cast.Figures;
+        public Shot Shot => camera.Shot;
+
+        /// <summary>How wide the screen is for its height.</summary>
+        public double Aspect
+        {
+            get => camera.Aspect;
+            set => camera.Aspect = value;
+        }
+
+        /// <summary>How often a foot of yours came down on the run. Even: the left one.</summary>
+        public int Steps => hero.Steps;
+
+        /// <summary>Another run begins.</summary>
+        public void Clear()
+        {
+            cast.Forget();
+            camera.Clear();
+            debris.Clear();
+            clash.Clear();
+            hero.Clear();
+            fallen.Clear();
+            foes.Clear();
+            scenery = null;
+        }
+
+        /// <summary>Something just happened. Each takes from it what is his to show.</summary>
+        public void Seen(Run s, GameEvent e)
+        {
+            clash.Seen(e);
+            camera.Seen(e);
+            hero.Seen(s, e);
+            fallen.Seen(s, e);
+            foes.Seen(s, e);
+            if (e.Kind == EventKind.Trap)
+                LookOf(s.Realm, Around(s), e.Item.GetType()).Sprung(debris, camera, e);
+        }
+
+        /// <summary>One frame. pace: how fast the game is going, so the bodies slow down along with the rules.</summary>
         public void Draw(Run s, double dt, double pace = 1)
         {
+            var time = new FrameTime(dt, pace, still: s.Moment.Freeze > 0 && s.Active); // the bodies hold still for the moment a blow lands
             Pen.Clear();
-            people.Free();
-            beasts.Free();
-            Cast.Clear();
-            beat = dt * pace;
-            double live = tick = s.Moment.Freeze > 0 && s.Active ? 0 : beat; // the bodies hold still for the moment a blow lands
-            hook = Math.Max(0, hook - dt);
-            punch = Math.Max(0, punch - dt);
-            shake = Math.Max(0, shake - dt);
+            Pen.Eye = camera.Shot.Position;
+            cast.Begin(time);
+            camera.Settle(dt);
+            Around(s).Draw(Pen, s.You.D - behind, s.You.D + ViewDistance, s.Time);
+            DrawItems(s);
+            foes.Draw(s);
+            clash.Draw(time);
+            hero.Draw(s);
+            fallen.Draw(s);
+            debris.Draw(Pen, s.Realm, time.Tick);
+            camera.Follow(s, hero, dt);
+        }
+
+        /// <summary>The scenery of this run.</summary>
+        Scenery Around(Run s)
+        {
             if (scenery?.Course != s.Course)
                 scenery = s.Realm.Dress(s.Course);
-            scenery.Draw(Pen, s.You.D - Behind, s.You.D + ViewDistance, s.Time);
+            return scenery;
+        }
+
+        void DrawItems(Run s)
+        {
             for (int n = s.Course.First; n < s.Course.Items.Count; n++)
             {
                 var i = s.Course.Items[n];
                 if (i.D - s.You.D > ViewDistance)
                     break;
-                if (!i.Done && i.D + i.Len > s.You.D - Behind)
-                    Thing(s, i);
+                if (!i.Done && i.D + i.Len > s.You.D - behind)
+                    Draw(s, i);
             }
-            if (s.Fight != null)
-            {
-                Pen.Home();
-                Circle(s.You.D, s.Fight.Boss != null);
-                foreach (var e in s.Fight.Foes)
-                    DrawFoe(s, s.Fight, e, s.You.D);
-            }
-            DrawTheFallen(s.Course);
-            DrawSpark(dt, live);
-            DrawHero(s, live);
-            DrawCrumbling(s, live);
-            bits.RemoveAll(b => (b.T -= live) <= 0);
-            foreach (var b in bits)
-            {
-                b.X += b.Vx * live;
-                if (s.Realm.Walled)
-                    b.X = Clamp(b.X, -Edges.Room + 0.3, Edges.Room - 0.3);
-                double low =
-                    PastTheEdge(s, b.X) ? Course.Bottomless
-                    : b.Low != 0 ? b.Low
-                    : 0.2;
-                b.Vy -= 20 * live;
-                b.Y = Math.Max(low, b.Y + b.Vy * live);
-                b.D += b.Vd * live;
-                b.R += b.Vr * live;
-                Pen.At(b.X, b.Y, b.D, b.R, b.R * 0.5, b.R * 0.7);
-                double k = Math.Min(1, b.T * 4);
-                if (b.Part == Parts.Puff)
-                    Pen.Put(Parts.Puff, 0, 0, 0, b.W * 4, b.H * 4, 1, 0, 0, 0, 0xd8dcec, k * 0.55);
-                else
-                    Pen.Put(b.Part, 0, 0, 0, b.W * k * 0.8, b.H * k * 0.8, b.L * k * 0.8, 0, 0, 0, Light(b.Color), 0.4);
-            }
-            MoveCamera(s, dt);
         }
 
-        /// <summary>Beyond the side of a floor that just ends there.</summary>
-        static bool PastTheEdge(Run s, double x) => !s.Realm.Walled && Math.Abs(x) > Edges.Room;
+        void Draw(Run s, Item i)
+        {
+            var look =
+                LookOf(s.Realm, scenery, i.GetType())
+                ?? throw new InvalidOperationException(
+                    $"{s.Realm.GetType().Name} has no look for a {i.GetType().Name}: its Creature is not in the Cast, or it is a danger the Scenery does not draw"
+                );
+            if (i is Mob man && look.InDuel(man) is Duellist duellist)
+            {
+                duels.Draw(s, man, duellist);
+                return;
+            }
+            look.Draw(cast, Pen, s, i);
+            look.Stir(cast, debris, camera, s, i);
+        }
 
-        static int Light(int color) =>
-            color == Palette.Man || color == Palette.Plate ? 0xa97cff
-            : color == Palette.White ? 0xc8f0ff
-            : color; // what comes off the shadow folk is violet
+        /// <summary>How a kind of Item is drawn in this realm: as a danger or a creature of its own, or as it is everywhere. Null if it cannot be.</summary>
+        internal ItemLook LookOf(Realm realm, Scenery scenery, Type kind) =>
+            scenery.Things.For(kind) ?? realm.LookOf(kind) ?? everywhere.For(kind);
     }
 }

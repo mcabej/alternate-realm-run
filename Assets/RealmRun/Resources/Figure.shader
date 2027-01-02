@@ -32,7 +32,7 @@ Shader "RealmRun/Figure"
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)  // multiplies
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Over)  // laid over it, alpha says how much
-                UNITY_DEFINE_INSTANCED_PROP(float4, _More)  // glow, heat, gone
+                UNITY_DEFINE_INSTANCED_PROP(float4, _More)  // glow, eclipsed, gone
             UNITY_INSTANCING_BUFFER_END(Props)
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float4 second : TEXCOORD1; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -83,7 +83,7 @@ Shader "RealmRun/Figure"
                 }
                 if (_Night <= 0 && i.color.a < 0.5) c = min(c, 0.72) + 0.28 * (1 - exp(-max(c - 0.72, 0) / 0.28)); // somebody can choose white: full light may not burn the folds out of it
                 c = lerp(c, base * (1.25 + more.x * 0.9), glow);
-                c = lerp(c, float3(1.0, 0.16, 0.08) * (0.75 + 0.8 * dot(base, 0.4) + rim), more.y * (1 - 0.35 * glow));
+                c = lerp(c, 0.012 + float3(1.0, 0.89, 0.74) * rim * 0.5, more.y); // eclipsed: it gives back no light but along its rim
                 c = lerp(c, over.rgb * (0.45 + 0.65 * lit) * (0.62 + 1.1 * dot(base, 0.333)), over.a);
                 c = lerp(c, float3(0.66, 0.42, 1.0) * 1.5, burn);
                 c = _Night > 0 ? lerp(saturate(c), NightMist(-view), NightFog(i.depth, i.world.y < -0.03 ? lerp(_Edge.a, 1, _NightRift.a) : _Edge.a)) + _Edge.rgb * (_NightPierce * (NightFog(i.depth, 0) * rim * _Edge.a * 0.4 + max(NightFog(i.depth, 0), 0.75) * _Beacon * (0.06 + dot(base, 0.6)))) : lerp(saturate(c), _FogColor.rgb, smoothstep(_FogRange.x, _FogRange.y, i.depth));

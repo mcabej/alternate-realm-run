@@ -16,7 +16,7 @@ The raw sounds were made with ElevenLabs. What makes them a game's sound is what
 ## Rules to keep
 
 1. **The loudest moment of a swing is the moment it lands.** You can parry with your eyes shut. `Ears.SayAhead` starts each swing early by exactly the cue's `Peak`, also in slow motion. `FightThreats` cuts it short when the blow is called off.
-2. **A red blow sounds like nothing else.** It is an iron impact played backwards, so it pulls in and stops dead as the blow lands. Nothing you can parry has it.
+2. **A black blow, which cannot be parried, sounds like nothing else.** It is an iron impact played backwards, so it pulls in and stops dead as the blow lands. Nothing you can parry has it.
 3. **Nobody talks, laughs or sings.** They only breathe, strain and fall.
 
 Steel on steel has its own place too: the music has a dip at 4 kHz to leave room for it.
@@ -35,7 +35,7 @@ Aim for -18 to -20 LUFS over a whole run, with no peak over 0 dB, with the music
 
 - Letting the king grunt, cry out and roar at once. He has one throat, and so has the brute: a cry silences a grunt, and a roar silences both.
 - Whooshes made from a narrow band of noise. They sounded like a toy laser. Real air is nearly two octaves wide, so they are now made from recorded air.
-- A low hum as the red warning. It sounded like a spaceship, and a phone cannot play that low.
+- A low hum as the warning for a blow you cannot parry. It sounded like a spaceship, and a phone cannot play that low.
 - Chimes for powers and lives. Now a drum and a heartbeat. The embers after each kill went too: their soft swell in and out sounded like someone breathing through a gas mask
 - A "wrong" buzz for a mistimed tap. A dull scuff is enough.
 

@@ -1,6 +1,6 @@
 namespace RealmRun
 {
-    /// <summary>Where the light along the sides of a course comes from. Whatever a realm burns there has to be drawn at these spots.</summary>
+    /// <summary>Where the light along the sides of a course comes from. Whatever a realm burns there has to be drawn at these spots, or less than a metre off.</summary>
     public static class Torches
     {
         /// <summary>Metres from the middle, above the floor, and between two on one side. The two sides take turns.</summary>

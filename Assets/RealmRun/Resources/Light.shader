@@ -1,4 +1,4 @@
-// Everything made of light, drawn on one flat square each: sword arcs, waves, rings, warnings, sparks, dust and gates. _Kind picks which.
+// Everything made of light, drawn on one flat square each: sword arcs, waves, rings, sparks, dust and gates. _Kind picks which.
 Shader "RealmRun/Light"
 {
     SubShader
@@ -68,7 +68,7 @@ Shader "RealmRun/Light"
                     float2 q = float2(sin(turn), cos(turn)) * r; float tri = 1e3; for (int k = 0; k < 6; k++) { float b = k * 1.0472; float2 n = float2(sin(b), cos(b)); tri = min(tri, abs(dot(q, n) - 0.33) + step(0.66, r) * 9); }
                     body = ring(r, 0.93, 0.02) + ring(r, 0.84, 0.012) + ring(r, 0.66, 0.012) + signs * 0.9 + saturate(1 - tri / 0.012) * 0.7 + 0.10 * (1 - smoothstep(0.2, 0.95, r)); body *= 0.62 * g * step(r, 0.97);
                 }
-                else if (_Kind < 7.5) // Strip: a warning on the floor, arrows running towards you
+                else if (_Kind < 7.5) // Strip: on the floor from whoever cuts in to you, arrows running towards you
                 {
                     float ends = edge(1 - abs(p.x), 0.05) * edge(1 - abs(p.y), 0.05); float arrows = smoothstep(0.42, 0.5, abs(frac(m.y * 0.9 + abs(m.x) * 0.9 + T * 1.6) - 0.5) + 0.12); float side = smoothstep(more.y * 0.5 - 0.10, more.y * 0.5 - 0.05, abs(m.x));
                     solid = (0.42 + 0.30 * arrows + 0.45 * side) * ends * g; body = solid; core = side * ends * g * 0.35; if (_Night > 0) { solid = (0.50 + 0.10 * arrows + 0.35 * side) * ends * g; body = solid; core = (side * 0.45 + arrows * 0.22) * ends * g; }
@@ -87,13 +87,32 @@ Shader "RealmRun/Light"
                 {
                     float n = noise(p * 3 + tint.rg * 9) * 0.5; body = saturate(1 - r - n * 0.4); body = body * body * (3 - 2 * body) * g; solid = body;
                 }
+                else if (_Kind > 19.5) // Sheath: the light that runs out round a black blade, which lies along it
+                {
+                    float2 h = more.yz * 0.5; float off = length(float2(max(abs(m.x) - (h.x - h.y), 0), m.y)) / h.y; float lick = noise(float2(m.x * 7 - T * 6, T * 7 + (m.y > 0 ? 9 : 0)));
+                    body = pow(saturate(1 - off * (1.25 - 0.45 * lick)), 1.5) * g * 1.1; core = pow(saturate(1 - off * 1.7), 2) * g * 0.8;
+                }
+                else if (_Kind > 18.5) // Sun: black, and burning all round
+                {
+                    float2 way = p / max(r, 1e-3); float lick = noise(way * 2.3 + float2(T * 0.9, -T * 1.3)) * 0.6 + noise(way * 5.1 - T * 2.1) * 0.4; float disc = 1 - smoothstep(0.38, 0.42, r), out_ = saturate((r - 0.40) / 0.58);
+                    core = ring(r, 0.42, 0.055) * g; body = pow(1 - out_, 4.5 - 2.5 * lick) * (0.35 + 0.9 * lick) * (1 - disc) * g; solid = max(disc, core) * g; tint.rgb *= 1 - disc;
+                }
+                else if (_Kind > 17.5) // Shade: where the floor goes dark. It has no edge
+                {
+                    float2 in_ = more.yz * 0.5 - abs(m); float d = min(in_.x, in_.y) + (noise(i.world.xz * 1.7) - 0.5) * 0.7; solid = smoothstep(0, 0.9, d) * (0.34 + 0.22 * noise(i.world.xz * 3.1 + 5)) * g; tint.rgb = 0;
+                }
+                else if (_Kind > 16.5) // Pull: a thread of light, its head at the right
+                {
+                    float w = p.x * 0.5 + 0.5, b = saturate(1 - abs(p.y) / lerp(0.2, 1, w)); body = b * b * w * w * edge(1 - w, 0.06) * g; core = pow(b, 5) * pow(w, 4) * edge(1 - w, 0.06) * g * 0.8;
+                }
+                else if (_Kind > 15.5) // Rend: a black tear right across the hall, and the light that is torn along its edges
+                {
+                    float lick = noise(float2(m.x * 2.6 - T * 4, T * 9 + (p.y > 0 ? 7 : 0))) * 0.6 + noise(float2(m.x * 7 + T * 6, T * 13)) * 0.4; float y = abs(p.y), ends = edge(1 - abs(p.x), 0.12), h = (0.10 + 0.34 * lick * lick + 0.06 * sin(m.x * 1.3 + T * 5)) * ends, disc = 1 - smoothstep(h - 0.04, h, y);
+                    core = ring(y, h, 0.07) * ends; body = pow(saturate(1 - (y - h) / (0.25 + 0.5 * lick)), 2.5) * step(h, y) * ends * 0.8 + core; solid = max(disc, core); tint.rgb *= 1 - disc; body *= g; core *= g; solid *= g;
+                }
                 else if (_Kind > 14.5) // Halo: the air glows round a flame
                 {
                     body = pow(saturate(1 - r), 2.6) * g;
-                }
-                else if (_Kind > 13.5) // Spill: the light a warning throws on the stone round it. The warning itself is as much smaller as its margin, 0.9 m
-                {
-                    float2 off = max(abs(m) - (more.yz * 0.5 - 0.9), 0); body = pow(saturate(1 - length(off) / 0.9), 2) * g;
                 }
                 else if (_Kind > 12.5) // Streak: what a blade leaves behind. Across it from hilt to point, and up it from old to new
                 {

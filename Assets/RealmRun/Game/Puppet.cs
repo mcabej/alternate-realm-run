@@ -426,7 +426,7 @@ namespace RealmRun
             Vector3 ahead = q * Vector3.forward,
                 mid = head.position + q * new Vector3(0, 0.10f, 0.12f) * size,
                 side = q * Vector3.right * (0.045f * size);
-            models.Eyes(mid - side, mid + side, ahead, size, calm, f.Heat);
+            models.Eyes(mid - side, mid + side, ahead, size, calm, f.Eclipsed);
         }
 
         // Bends a limb of two bones so its end gets to a spot. The knee or elbow stays on the side it is on, as far as a knee or an elbow can be there. A limb that is nearly straight says nothing about

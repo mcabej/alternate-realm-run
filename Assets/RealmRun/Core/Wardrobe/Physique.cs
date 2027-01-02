@@ -91,8 +91,13 @@ namespace RealmRun
                     return new Girths(neck, neck);
                 case "head": // somebody tall has no bigger head for it, or hardly
                     return new Girths((1 + 0.11 * head) / Math.Sqrt(Tall));
-                case "tail": // the skirts of a coat
-                    return new Girths(Her(1.18, 1) * (1 + 0.07 * hips), Her(1.12, 1) * (1 + 0.05 * hips));
+                case "tail": // the skirts of a coat, which have to go round his hips and in front of his thighs
+                    Girths round = Of("hips"),
+                        thigh = Of("thigh");
+                    return new Girths(
+                        Math.Max(round.Across, Her(1.18, 1) * (1 + 0.07 * hips)),
+                        Math.Max(Math.Max(round.Deep, thigh.Deep), Her(1.12, 1) * (1 + 0.05 * hips))
+                    );
                 default:
                     return new Girths(1);
             }
