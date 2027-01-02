@@ -14,7 +14,7 @@ namespace RealmRun
         public static readonly Trial SoundOfAChain = Add("Music of the chain", "The music opens up as your chain grows");
         public static readonly Trial OneMoreGo = Add("One more go", "Fall, tap anywhere, and you run again");
         public static readonly Trial Rhythm = Add("Rhythm of the road", "Each trap taught, then again. More to cut");
-        public static readonly Trial Crowded = Add("Crowded groups on D", "Parry one and he knocks the next off balance");
+        public static readonly Trial Crowded = Add("Crowded groups on D", "Parry one into the next. Each fight ends on a mini boss");
 
         static Trial Add(string name, string what)
         {

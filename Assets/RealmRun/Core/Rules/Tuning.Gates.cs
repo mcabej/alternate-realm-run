@@ -61,7 +61,7 @@ namespace RealmRun
                 Glint = true,
                 First = 0.42,
                 Tough = 1.15,
-                KingHp = 0.8,
+                KingHp = 0.6,
                 Rest = 0.85,
                 Twist = 0.05,
                 Joint = 0.15,

@@ -46,6 +46,14 @@ static class Ramp
             Wrong = 0.06,
             Greedy = true,
         },
+        new GateTest.Player
+        {
+            Name = "off the beat",
+            Slow = 0.18,
+            Off = 0.06,
+            Wrong = 0.09,
+            OffBeat = true,
+        },
     };
 
     sealed class Part
@@ -63,7 +71,8 @@ static class Ramp
         {
             var sums = parts.Select(_ => new Part()).ToArray();
             var met = new[] { BlowKind.High, BlowKind.Low, BlowKind.Slam }.ToDictionary(kind => kind, _ => 0);
-            Parallel.For(0, tries, i => Play(gate, p, (uint)(i * 7919 + 13), sums, met));
+            var faced = new List<FaceToFace>();
+            Parallel.For(0, tries, i => Play(gate, p, (uint)(i * 7919 + 13), sums, met, faced));
             Console.WriteLine($"{p.Name}: wins {100 - 100 * sums.Sum(s => s.Fell) / tries:0}%");
             string Line(string name, Func<Part, double> what, string how) =>
                 $"  {name, -6}" + string.Concat(sums.Select(s => what(s).ToString(how).PadLeft(9)));
@@ -76,10 +85,12 @@ static class Ramp
             Console.WriteLine(
                 $"  seen   high {100 * met[BlowKind.High] / tries}%, low {100 * met[BlowKind.Low] / tries}%, slam {100 * met[BlowKind.Slam] / tries}%"
             );
+            foreach (string line in FaceToFace.Lines(faced))
+                Console.WriteLine("  " + line);
         }
     }
 
-    static void Play(int gate, GateTest.Player p, uint seed, Part[] sums, Dictionary<BlowKind, int> met)
+    static void Play(int gate, GateTest.Player p, uint seed, Part[] sums, Dictionary<BlowKind, int> met, List<FaceToFace> faced)
     {
         const double dt = 1 / 60.0;
         var run = new Run(gate, Weapon.Sword, seed);
@@ -88,6 +99,7 @@ static class Ramp
         var runner = new GateTest.Runner(p, (int)seed);
         var fighter = new GateTest.Fighter(p, (int)seed);
         var mine = parts.Select(_ => new Part()).ToArray();
+        var face = new FaceToFace();
         double calm = 0;
         int last = 0;
         for (double clock = 0; run.Active && clock < 900; clock += dt)
@@ -110,6 +122,7 @@ static class Ramp
             bool fallen = hearts.Fell;
             run.Step(dt);
             hearts.Count();
+            face.See(run, dt);
             var part = mine[at];
             part.Time += dt;
             part.Rest = Math.Max(part.Rest, calm += dt);
@@ -130,6 +143,7 @@ static class Ramp
         }
         lock (sums)
         {
+            faced.Add(face);
             foreach (var kind in met.Keys.Where(seen.Contains).ToList())
                 met[kind]++;
             for (int n = 0; n < sums.Length; n++)

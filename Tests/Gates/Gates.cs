@@ -27,7 +27,8 @@ static class GateTest
             Off,
             Wrong,
             Unsure;
-        public bool Greedy;
+        public bool Greedy,
+            OffBeat; // he always does the quick cuts, and flicks them too late for the beat
     }
 
     static readonly Player[] players =
@@ -381,14 +382,17 @@ static class GateTest
                 if (c != combo)
                 {
                     combo = c;
-                    keys = f.Alive.Count() > 2 && Array.IndexOf(s.Gear.Hunter.Moves, ComboKind.Sweep) >= 0 ? "llr" : "ddu";
+                    keys =
+                        f.Alive.Count() > 2 && Array.IndexOf(s.Gear.Hunter.Moves, ComboKind.Sweep) >= 0 ? "llr"
+                        : p.OffBeat ? "lrl"
+                        : "ddu";
                     flickAt = clock + 0.55;
                 }
                 if (keys != "" && clock >= flickAt)
                 {
                     s.Flick(keys[0]);
                     keys = keys.Substring(1);
-                    flickAt = clock + FightTuning.BeatTime + Norm() * p.Off;
+                    flickAt = clock + FightTuning.BeatTime + (p.OffBeat ? 0.25 : 0) + Norm() * p.Off;
                 }
                 return;
             }

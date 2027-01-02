@@ -67,6 +67,9 @@ namespace RealmRun
         /// <summary>What he has left at the end of this stage. However hard you hit, no stage can be skipped.</summary>
         public double Floor => Stage < Stages - 1 ? MaxHp * (Stages - 1 - Stage) / Stages : 0;
 
+        /// <summary>Beat him and you win a life back, on the beat or not, and one more for every stage before that which you end on the beat.</summary>
+        internal virtual bool PaysInLives => false;
+
         /// <summary>Seconds before the first attack of a fight he leads.</summary>
         internal virtual double FirstWait => 1.1;
 

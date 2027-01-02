@@ -3,7 +3,7 @@ using RealmRun;
 
 /// <summary>
 /// The lives of a made-up player who runs on after the last one is gone, so that the rest of the gate can be counted too. Lives won back count as
-/// they do in the game, but for one: at a gate with two lives, a life won back on the last one is missed.
+/// they do in the game, except where you have room for no more than two: there a life won back on the last one is missed.
 /// </summary>
 sealed class Hearts
 {
