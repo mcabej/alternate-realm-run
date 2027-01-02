@@ -16,8 +16,8 @@ namespace RealmRun
             Len;
         public bool Done;
 
-        /// <summary>It hums, louder as you come near.</summary>
-        public virtual bool Hums => false;
+        /// <summary>What you hear of it all the time it is near. Null if nothing.</summary>
+        internal virtual Hum Hum => null;
 
         /// <summary>It hangs on the wall beside the road, so it can only be where there is one.</summary>
         internal virtual bool NeedsWall => false;
