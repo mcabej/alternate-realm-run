@@ -28,11 +28,16 @@ namespace RealmRun
         }
 
         /// <summary>His blade flashes: tap now. tip: the point of it.</summary>
-        public void Flash(Vec tip) => pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.12, glint, glint, 1, 0, 0, 0, 0xffffff, 1);
+        public void Flash(Vec tip)
+        {
+            pen.Home();
+            pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.12, glint, glint, 1, 0, 0, 0, 0xffffff, 1);
+        }
 
         /// <summary>He cuts in from the side: a mark over his head, and a line from him to you.</summary>
         public void CutsIn(Runner you, Foe e, double x, double top, double d)
         {
+            pen.Home();
             pen.Put(Parts.Alert, x, top + 0.28, -d, 0.8, 0.8, 1, 0, 0, 0, 0xffffff, 1);
             pen.Put(
                 Parts.Strip,
@@ -53,6 +58,7 @@ namespace RealmRun
         /// <summary>What is left of his guard and of him.</summary>
         public void Bars(Foe e, double x, double top, double d)
         {
+            pen.Home();
             Bar(Palette.Gold, x, top, d, 0.13, e.Guard / e.MaxGuard);
             Bar(Palette.Red, x, top - 0.19, d, 0.07, e.Hp / e.MaxHp);
         }
@@ -66,6 +72,7 @@ namespace RealmRun
         /// <summary>The beat of a combo: a ring closing on him. Flick when it meets the inner one. slack: seconds you may be off.</summary>
         public void Beat(Combo c, double slack, double x, double y, double d)
         {
+            pen.Home();
             Ring(Palette.White, x, y, d, 0.85, 0.07);
             if (c.Keys != "" && c.Time < BeatTime + slack)
                 Ring(
