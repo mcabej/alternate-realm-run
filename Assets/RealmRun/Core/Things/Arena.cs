@@ -7,7 +7,8 @@ namespace RealmRun
     public sealed class Arena : Item
     {
         // who waits here, and who steps in later
-        public bool Boss;
+        public bool Boss,
+            Crowded;
         public List<Foe> Foes;
         public List<FoeMaker> More;
 

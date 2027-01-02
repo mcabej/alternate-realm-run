@@ -155,6 +155,20 @@ namespace RealmRun
                 damage.Kill(e);
         }
 
+        // The one you parried takes the next one's balance as he goes down
+        void FallAgainst(Foe next, bool perfect)
+        {
+            if (next.Dead || next.Z > 5.8)
+                return;
+            next.Open = perfect ? OpenPerfect : OpenGood;
+            next.OpenByDodge = false;
+            fight.Wait = Math.Max(fight.Wait, OpenGood * 0.8); // he reels before anybody strikes again
+            if (next.Frail)
+                return;
+            next.Rest = 2.4;
+            damage.Wear(next, perfect ? 5 : 3);
+        }
+
         void Parry(bool perfect)
         {
             var a = fight.Attack;
@@ -198,6 +212,8 @@ namespace RealmRun
             if (e.Frail)
             {
                 damage.Kill(e);
+                if (fight.Crowded)
+                    FallAgainst(fight.Front, perfect);
                 return;
             }
             e.Open = perfect ? OpenPerfect : OpenGood;

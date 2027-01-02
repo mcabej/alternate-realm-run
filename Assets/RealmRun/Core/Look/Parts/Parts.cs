@@ -28,14 +28,15 @@ namespace RealmRun
             Glint = new LightCard(LightKind.Glint, 10),
             Burst = new LightCard(LightKind.Burst, 10),
             Ring = new LightCard(LightKind.Ring, 10),
-            Sigil = new LightCard(LightKind.Sigil, -30),
             Moonbeam = new LightCard(LightKind.Moonbeam, -10),
             Bar = new LightCard(LightKind.Bar, 10),
             Puff = new LightCard(LightKind.Puff, 0, facesYou: true),
             Veil = new LightCard(LightKind.Veil, 0),
             Rend = new LightCard(LightKind.Rend, 10),
             Pull = new LightCard(LightKind.Pull, 11),
-            Shade = new LightCard(LightKind.Shade, -22);
+            Shade = new LightCard(LightKind.Shade, -22),
+            Jet = new LightCard(LightKind.Jet, 5), // this one lights the hall, and what burns round it does not
+            JetEdge = new LightCard(LightKind.Jet, 5);
 
         public static readonly Gem Gem = new Gem();
         public static readonly Rubble Rubble = new Rubble();
@@ -63,7 +64,6 @@ namespace RealmRun
             Glint,
             Burst,
             Ring,
-            Sigil,
             Moonbeam,
             Bar,
             Puff,
@@ -71,6 +71,8 @@ namespace RealmRun
             Rend,
             Pull,
             Shade,
+            Jet,
+            JetEdge,
             Gem,
             Rubble,
         };

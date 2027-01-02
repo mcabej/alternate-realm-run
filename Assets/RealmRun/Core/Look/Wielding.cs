@@ -15,13 +15,13 @@ namespace RealmRun
 
         static Clip GuardOf(Weapon w) => w == Weapon.Hammer ? Clips.Hasso : Clips.Chudan;
 
-        /// <summary>In a fight he has it ready, each in a guard of its own: the sword in both hands with its point at them, the hammer in both hands up by his shoulder, the hook in one hand before him.</summary>
+        /// <summary>In a fight he has it ready, each in a guard of its own: the sword in both hands with its point at them, the hammer in both hands up by his shoulder, the hook in one hand low beside him and the other hand up in front.</summary>
         internal static void Stand(Person f, Weapon w, double time)
         {
             if (TakesBoth(w))
                 f.Loop(GuardOf(w), time, 0.24);
             else
-                f.OnGuard(Clips.Ready, time * 1.2, 0.24);
+                f.OnGuard(time * 1.2, 0.24);
         }
 
         /// <summary>The same guard, over whatever clip his legs play.</summary>
@@ -37,7 +37,7 @@ namespace RealmRun
 
         const double recover = 0.28; // seconds from the end of a cut until it is back up. In half of that the blade whips round faster than in the cut itself
 
-        /// <summary>On the run he has a sword or a hammer in both hands up by his right shoulder, as a swordsman charges, so every cut starts from where a cut starts. A hook he holds ready in front of him, as in a fight.</summary>
+        /// <summary>On the run he has a sword or a hammer in both hands up by his right shoulder, as a swordsman charges, so every cut starts from where a cut starts. A hook he holds ready beside him, as in a fight.</summary>
         public static void Carry(Person f, Weapon w, double time)
         {
             bool runs = f.Move == Clips.Run;

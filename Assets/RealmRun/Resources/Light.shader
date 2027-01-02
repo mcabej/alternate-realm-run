@@ -63,13 +63,6 @@ Shader "RealmRun/Light"
                     float folds = 0.55 + 0.45 * noise(float2(x * 3.2 + T * 0.05, 3 + T * 0.07)) + 0.35 * noise(float2(x * 9 - T * 0.06, 7)); float shaft = pow(saturate(1 - x * x), 1.6) * smoothstep(0, 0.30, up) * smoothstep(1, 0.55, up) * smoothstep(5, 9, i.depth) * g;
                     body = shaft * (folds * 0.15 + step(0.72, which) * smoothstep(0.075, 0.01, length(mote)) * (0.35 + 0.35 * sin(T * 1.7 + which * 60)));
                 }
-                else if (_Kind < 6.5) // Sigil: a circle of old signs on the floor before the gate
-                {
-                    float turn = a + T * 0.12, back = a - T * 0.08; float two = abs(frac(turn / 6.28318 * 6) - 0.5), cell = back / 6.28318 * 36, pick = hash(float2(fmod(floor(cell) + 360, 36), 3)); float2 s = float2((frac(cell) - 0.5) * 2, (r - 0.75) / 0.05);
-                    float signs = pick < 0.25 ? max(line_(s.x, 0.14), line_(s.y - 0.4 + abs(s.x), 0.2)) : pick < 0.5 ? max(line_(length(s) - 0.55, 0.16), line_(s.x, 0.12) * step(0, s.y)) : pick < 0.75 ? max(line_(s.x - s.y * 0.6, 0.16), line_(s.x + s.y * 0.6, 0.16)) : max(line_(abs(s.x) - 0.35, 0.14), line_(s.y, 0.16) * step(abs(s.x), 0.4)); signs *= step(abs(s.x), 0.8) * step(abs(s.y), 1);
-                    float2 q = float2(sin(turn), cos(turn)) * r; float tri = 1e3; for (int k = 0; k < 6; k++) { float b = k * 1.0472; float2 n = float2(sin(b), cos(b)); tri = min(tri, abs(dot(q, n) - 0.33) + step(0.66, r) * 9); }
-                    body = ring(r, 0.93, 0.02) + ring(r, 0.84, 0.012) + ring(r, 0.66, 0.012) + signs * 0.9 + saturate(1 - tri / 0.012) * 0.7 + 0.10 * (1 - smoothstep(0.2, 0.95, r)); body *= 0.62 * g * step(r, 0.97);
-                }
                 else if (_Kind < 9.5) // Bar: g is how full
                 {
                     float2 h = more.yz * 0.5; float slant = m.y * 0.5; float x = m.x - slant; float inside = step(abs(x), h.x - h.y * 0.6); solid = inside * 0.85; float full = step(x, -h.x + h.y + (h.x - h.y) * 2 * g) * step(abs(x), h.x - h.y) * step(abs(m.y), h.y * 0.68);
@@ -78,6 +71,13 @@ Shader "RealmRun/Light"
                 else if (_Kind < 10.5) // Puff
                 {
                     float n = noise(p * 3 + tint.rg * 9) * 0.5; body = saturate(1 - r - n * 0.4); body = body * body * (3 - 2 * body) * g; solid = body;
+                }
+                else if (_Kind > 20.5) // Jet: fire that stands on a row of grates, one to a metre, and reaches a quarter of a metre past both its ends. g is how high it burns
+                {
+                    float up = p.y * 0.5 + 0.5, y = up / max(g, 0.02), wide = more.y - 0.5, cells = max(1, round(wide)), cell = (m.x / wide + 0.5) * cells, off = abs(frac(cell) - 0.5) * 2, seed = floor(cell) + floor(i.world.z * 3); float rise = T * (3.4 + hash(float2(seed, 2)));
+                    float n = cloud(float2(i.world.x * 1.5 + seed * 0.37, m.y * 0.85 - rise)), fine = noise(float2(i.world.x * 5.5, m.y * 2.4 - rise * 2.1)); float mouth = lerp(0.42, 1.25, saturate(y * 2.2)), tip = 0.62 + 0.38 * noise(float2(seed * 3.1, T * 7));
+                    float heat = saturate(1 - off / mouth * 0.75) * 1.25 + 0.25 - y / tip * 0.95 - (n - 0.38) * 2.1 * (0.25 + y) - fine * 0.35 * y; heat = saturate(heat) * edge(1 - abs(p.x), 0.05 + 0.10 * n) * step(y, 1.1) * saturate(g * 12);
+                    body = smoothstep(0.02, 0.45, heat); core = pow(smoothstep(0.35, 1.0, heat), 1.6) * 0.75; tint.rgb = lerp(tint.rgb * float3(0.75, 0.35, 0.3), lerp(tint.rgb, float3(1, 0.62, 0.20), 0.75), smoothstep(0.1, 0.7, heat)); solid = body * 0.72;
                 }
                 else if (_Kind > 19.5) // Sheath: the light that runs out round a black blade, which lies along it
                 {

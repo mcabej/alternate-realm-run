@@ -9,7 +9,6 @@ namespace RealmRun
         Burst,
         Ring,
         Moonbeam,
-        Sigil,
         Bar = 9,
         Puff,
         Veil,
@@ -21,6 +20,7 @@ namespace RealmRun
         Shade,
         Sun,
         Sheath,
+        Jet,
     }
 
     /// <summary>A flat picture made of light.</summary>

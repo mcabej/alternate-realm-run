@@ -18,7 +18,7 @@ namespace RealmRun
             if (f.Move != null)
                 f.Above(Clips.Ready, time % Clips.Ready.Length);
             else if (man.Alert)
-                f.OnGuard(Clips.Ready, time, 0.25);
+                f.OnGuard(time, 0.25);
             else
                 f.Wait(time, 0.25);
         }

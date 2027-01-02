@@ -9,6 +9,7 @@
     <Core Condition="'$(Core)' == ''">../../Assets/RealmRun/Core</Core>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Careless.cs" />
     <Compile Include="Hall.cs" />
     <Compile Include="Inside.cs" />
     <Compile Include="OnePiece.cs" />

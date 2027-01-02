@@ -16,10 +16,10 @@ namespace RealmRun
             if (o.Walks)
             {
                 o.Go(f, 1);
-                f.Above(Clips.ReadyShield, t % Clips.ReadyShield.Length);
+                f.Above(Clips.Ready, t % Clips.Ready.Length);
             }
             else
-                f.OnGuard(Clips.ReadyShield, t, 0.2);
+                f.OnGuard(t, 0.2);
             f.Hold(true, new Vec(0.18, 1.05, 0.34), default);
             pen.Put(Parts.Shield, 0, 0.92, 0.46);
         }

@@ -56,7 +56,7 @@ namespace RealmRun
             if ((fight.Wait -= dt) > 0)
                 return;
             var near = fight.Waiting();
-            int often = gate.Level < 2 ? 3 : 2;
+            int often = gate.Level < 2 && !fight.Crowded ? 3 : 2;
             turn++;
             if (fight.Front.Z > 4.4 && near.Count == 0)
                 return;

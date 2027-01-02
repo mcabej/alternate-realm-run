@@ -6,14 +6,21 @@ What holds now, on one page. How it came to be, in the user's own words and with
 
 **After a decision or a verdict**, write it in the file for that subject, or start a new one: `docs/decisions/<date>-<subject>.md`. Say who decided, in the user's words where you can, and whether it has been judged yet. Change this page only when one of the rules below changes. That way people working at the same time do not write in the same file.
 
+## Vision
+
+Fight through realms, bring back what you win, and use it to build a life in reality that changes how you fight next time.
+
+**The order:** one hall and one king until the run is addictive with no rewards at all. Then forging, cooking and building, one at a time. Then recruits. More realms come after that. Why, and when to move on: `docs/decisions/2027-01-02-the-loop.md`.
+
 ## What holds
 
 - Mobile first, portrait, missions and no story. Sci-fi and fantasy with an anime look; Solo Leveling is the reference feeling.
 - You run all the time and steer. Every fight stops you: group fights, the brute and the king are fought standing still.
 - Fights have a rhythm. Wait, read him, and earn your hits. Mashing loses.
 - No coins or pickups on the floor. Money comes from how well you fight.
+- Runs also give items: ingredients for the restaurant, materials for the blacksmith, building pieces for the base. How well you fight decides what you get.
 - Gates open one by one: D, C, B, A, S, Legendary, Mythical.
-- One hero, always you. Recruits work in the base and never fight. Clothes are looks, never stats.
+- One hero, always you. Recruits never fight beside you, and never earn what only you can earn. Clothes are looks, never stats.
 - The run stays the core. Everything in the base needs something only runs give.
 - The gate room is the menu. No plates or words on it beyond what is there.
 

@@ -68,6 +68,9 @@ namespace RealmRun
             );
         }
 
+        /// <summary>The blow he has on its way, if it is his turn.</summary>
+        public BlowKind Coming(Foe e) => fight.Attack?.Foe == e ? fight.Attack.Now.Kind : null;
+
         double Vary() => 1 + (chance.Next() - 0.35) * gate.Twist;
 
         List<Blow> Blows(Foe e, Move move, double quick = 1)

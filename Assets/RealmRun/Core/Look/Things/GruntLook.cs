@@ -109,7 +109,7 @@ namespace RealmRun
             else if (near > 0)
                 f.Play(SlashRight.Clip, SlashRight.Time(near), 0.25);
             else if (man.Alert)
-                f.OnGuard(Clips.Ready, t, 0.25);
+                f.OnGuard(t, 0.25);
             else
                 f.Wait(t, 0.25);
         }

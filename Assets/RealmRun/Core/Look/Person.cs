@@ -67,11 +67,11 @@ namespace RealmRun
             ArmsAt = at;
         }
 
-        /// <summary>He has it ready in one hand, over the legs of a swordsman on guard. Those that came with such clips are a squat.</summary>
-        internal void OnGuard(Clip arms, double time, double ease)
+        /// <summary>He has it ready in one hand, low beside him, and his empty hand or his shield in front. Over the legs of a swordsman on guard: those that came with the clip are a squat.</summary>
+        internal void OnGuard(double time, double ease)
         {
             Loop(Clips.Chudan, time, ease);
-            Above(arms, time % arms.Length);
+            Above(Clips.Ready, time % Clips.Ready.Length);
         }
 
         /// <summary>He is in no hurry: his weight on one leg, and his weapon over his shoulder.</summary>

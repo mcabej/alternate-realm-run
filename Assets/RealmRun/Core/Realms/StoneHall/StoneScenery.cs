@@ -19,18 +19,28 @@ namespace RealmRun
             new BoulderLook(),
             new WreckingBallLook(),
             new RamLook(),
-            new SpikesLook()
+            new SpikesLook(),
+            new DartsLook(),
+            new FireJetsLook(),
+            new PortcullisLook(),
+            new WeakFloorLook()
         );
 
         readonly Paving paving;
-        readonly Ram[] rams;
+        readonly (int Side, double D)[] frames; // what stands out from a wall, as high as a RamFrame
+        readonly double[] rails;
         internal override ItemLooks Things => things;
 
         public StoneScenery(Course course)
             : base(course)
         {
             paving = new Paving(course, StoneParts.Ground, StoneParts.Void, StoneParts.Dressed, StoneParts.Lip);
-            rams = course.Items.OfType<Ram>().ToArray();
+            frames = course
+                .Items.OfType<Ram>()
+                .Select(r => (r.Side, r.D))
+                .Concat(course.Items.OfType<Darts>().Select(t => (t.Side, t.D + t.Len / 2)))
+                .ToArray();
+            rails = course.Items.OfType<Portcullis>().Select(g => g.D).ToArray();
         }
 
         public override void Draw(Pen pen, double a, double b, double time)
@@ -42,15 +52,18 @@ namespace RealmRun
 
         static double Every(double from, double step) => Math.Ceiling(from / step) * step;
 
-        // Over a ram it stands on the frame, so that the ram does not come out through it. Gives back where it stands along the hall
-        double Pillar(Pen pen, int side, double d, double turn)
+        // Over a ram or a slab with darts it stands on the frame, so that nothing comes out through it, and the rail of a gate takes its place. Gives back where it stands along the hall, or nothing if there is none
+        double? Pillar(Pen pen, int side, double d, double turn)
         {
             double foot = 0,
                 tall = 1;
-            foreach (var ram in rams)
-                if (ram.Side == side && Math.Abs(ram.D - d) < RamLook.Ledge * 2)
+            foreach (double rail in rails)
+                if (Math.Abs(rail - d) < PortcullisLook.Ledge)
+                    return null;
+            foreach (var frame in frames)
+                if (frame.Side == side && Math.Abs(frame.D - d) < RamLook.Ledge * 2)
                 {
-                    d = Maths.Clamp(d, ram.D - RamLook.Ledge, ram.D + RamLook.Ledge);
+                    d = Maths.Clamp(d, frame.D - RamLook.Ledge, frame.D + RamLook.Ledge);
                     tall = (PillarTop - RamLook.Top) / PillarTall;
                     foot = PillarTop * (1 - tall);
                 }
@@ -69,19 +82,20 @@ namespace RealmRun
                     int n = (int)Math.Round(d / 5);
                     pen.Put(StoneParts.Wall, x, 0, -d, 1, 1, 1, 0, turn);
                     pen.Put(StoneParts.Cornice, x, 0, -d, 1, 1, 1, 0, turn);
-                    double post = Pillar(pen, k, d + 2.5, turn);
+                    double? post = Pillar(pen, k, d + 2.5, turn);
                     var open = paving.Ground.Across(d);
                     if (open.Count > 0 && (k < 0 ? open[0].From < -Edges.Room + 0.1 : open[open.Count - 1].To > Edges.Room - 0.1))
                         pen.Put(StoneParts.Skirting, x, 0, -d, 1, 1, 1, 0, turn);
-                    if ((n + (k > 0 ? 1 : 0)) % 2 == 0)
+                    bool torch = (n + (k > 0 ? 1 : 0)) % 2 == 0;
+                    if (torch && post is double at)
                     {
                         double flick = 1 + Math.Sin(time * 13 + n * 2.1) * 0.10 + Math.Sin(time * 21 + n) * 0.06;
-                        pen.Put(StoneParts.Torch, x - k * 0.18, 3.3, -post, 1, 1, 1, 0, turn);
+                        pen.Put(StoneParts.Torch, x - k * 0.18, 3.3, -at, 1, 1, 1, 0, turn);
                         pen.Put(
                             Parts.Flame,
                             x - k * (0.18 + FlameOut),
                             3.3 + FlameUp,
-                            -post,
+                            -at,
                             1.05,
                             flick * 1.1,
                             1.05,
@@ -92,7 +106,7 @@ namespace RealmRun
                             1
                         );
                     }
-                    else if (n % 4 != 0)
+                    else if (!torch && n % 4 != 0)
                         pen.Put(StoneParts.Banner, x, 4.7, -d, 1, 1, 1, 0, turn);
                     if ((n + (k > 0 ? 3 : 0)) % 6 == 0)
                         pen.Put(StoneParts.Beast, k * (Edges.Room + 0.42), 5.9, -d, 0.75, 0.75, 0.75, 0, k * -0.5);

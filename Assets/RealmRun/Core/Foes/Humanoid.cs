@@ -130,7 +130,7 @@ namespace RealmRun
                 f.Bow = 0.05 + Math.Sin(t * 2.4) * 0.02;
             }
             else if (m.Act == Act.Guard)
-                f.OnGuard(Clips.Ready, t, ease);
+                f.OnGuard(t, ease);
             else
                 f.Wait(t, ease);
         }

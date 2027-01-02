@@ -7,7 +7,12 @@ namespace RealmRun
     public class StoneHall : Realm
     {
         static readonly Kit kit = new Kit(
-            pieces: GentlePieces.All.Concat(MiddlingPieces.All).Concat(HardPieces.All).Concat(TrapPieces.All).ToArray(),
+            pieces: GentlePieces
+                .All.Concat(MiddlingPieces.All)
+                .Concat(HardPieces.All)
+                .Concat(TrapPieces.All)
+                .Concat(DungeonPieces.All)
+                .ToArray(),
             garrisons: StoneGarrisons.All,
             king: (x, z, tough, hardy) => new King(x, z, tough, hardy),
             nastiest: 6,
@@ -16,6 +21,9 @@ namespace RealmRun
             firstKing: (x, z, tough, hardy) => Trials.TheKing.On ? new FirstKing(x, z, tough, hardy) : (Foe)new King(x, z, tough, hardy),
             rhythm: StoneRhythm.Road
         );
+
+        // Without the trial
+        static readonly Kit sparse = kit.HeldBy(StoneGarrisons.Sparse);
 
         static readonly Soundscape sound = new Soundscape(
             step: Cues.Step,
@@ -40,7 +48,7 @@ namespace RealmRun
 
         public override bool LiesBehind(int tier) => true;
 
-        public override Kit Kit => kit;
+        public override Kit Kit => Trials.Crowded.On ? kit : sparse;
 
         public override bool Walled => true;
 
