@@ -27,6 +27,9 @@ namespace RealmRun
 
         public void Turn(bool on)
         {
+            // first, or its buttons come on looking the way they were left
+            if (on)
+                Frame();
             Ui.On(Panel, on);
             if (on)
                 Show();
