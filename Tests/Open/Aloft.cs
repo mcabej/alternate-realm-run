@@ -20,8 +20,20 @@ static class Aloft
         EventKind.Kill,
     };
 
+    static readonly GameEvent[] throwing =
+    {
+        new GameEvent { Kind = EventKind.Hit },
+        new GameEvent { Kind = EventKind.Hit, Pressed = true },
+        new GameEvent { Kind = EventKind.Break },
+        new GameEvent { Kind = EventKind.Slash },
+        new GameEvent { Kind = EventKind.Combo, Combo = ComboKind.Flurry },
+        new GameEvent { Kind = EventKind.Kill, Foe = new Harpy(0, 0, 1) },
+    };
+
     public static void Check(Findings findings, Realm realm)
     {
+        foreach (var e in throwing)
+            Chips(findings, Stage.Fight(0, realm, 1, new Harpy(0, 3.3, 1)), e);
         for (uint seed = 1; seed <= 4; seed++)
         {
             Fight(findings, Stage.Fight(0, realm, seed, new Harpy(0, 3.3, 1), new Harpy(-2.4, 4.7, 1), new Harpy(2.4, 4.7, 1)), 20);
@@ -36,7 +48,6 @@ static class Aloft
         double flies = run.Course.Items.OfType<Arena>().First(a => !a.Done).Foes.Min(f => f.Flies);
         var happened = new List<GameEvent>();
         session.Happened += happened.Add;
-        var before = new HashSet<Vec>(); // where chips were
         for (int n = 0; n < 60 * lasts; n++)
         {
             run.Health.Lives = 50;
@@ -54,19 +65,27 @@ static class Aloft
                 if (e.Kind == EventKind.Swing && e.Blow == BlowKind.Slam && e.Flag)
                     Down(findings, e, aim, run.You.D, models);
             }
-            // While everything stands still for a hit, a chip where there was none has just come off. Blades that meet throw their own
-            if (run.Moment.Freeze > 0 && !models.Any(m => m.Part == Parts.Burst))
-                foreach (var chip in Spots(models, Parts.Gem).Where(p => !before.Contains(p)))
-                {
-                    foreach (var e in happened.Where(e => onIt.Contains(e.Kind) && (e.Kind != EventKind.Combo || e.Combo != null)))
-                        findings.Saw($"chips of a {e.Kind}");
-                    if (chip.Y < flies + 1)
-                        findings.Wrong("chips fly off below a flyer");
-                }
-            before = Spots(models, Parts.Gem).ToHashSet();
             if (Spots(models, Parts.Puff).Any(p => p.Y > hop))
                 findings.Wrong("dust hangs in the air under a flyer");
         }
+    }
+
+    // Nothing else is in the air, so these are all of them
+    static void Chips(Findings findings, Session session, GameEvent e)
+    {
+        var run = session.Run;
+        var look = session.Look;
+        (e.X, e.Y, e.Z) = (1.5, 2.5, 3);
+        look.Draw(run, 0);
+        if (Spots(look.Pen.Models, Parts.Gem).Any())
+            findings.Wrong("there are chips before anybody is hit");
+        look.Seen(run, e);
+        look.Draw(run, 0);
+        var chips = Spots(look.Pen.Models, Parts.Gem).ToList();
+        if (chips.Count < (e.Pressed ? 6 : 2))
+            findings.Wrong($"too few chips fly off a flyer at a {e.Kind}");
+        if (chips.Any(p => Math.Abs(p.X - e.X) > 0.5 || p.Y < e.Y + 1 || p.Y > e.Y + 2 || Math.Abs(-p.Z - run.You.D - e.Z) > 0.5))
+            findings.Wrong($"the chips of a {e.Kind} are not where the flyer is");
     }
 
     // There is no floor to raise dust from
