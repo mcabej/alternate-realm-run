@@ -10,7 +10,7 @@ namespace RealmRun
             if (!b.Loose)
                 return;
             pen.Home();
-            double from = Math.Max(s.You.D - 1, 0),
+            double from = Math.Max(s.You.D - 1, b.D),
                 len = b.At - from;
             if (len > 0)
                 look.Flat(Parts.Strip, b.X, 0.05, from + len / 2, Boulder.Radius * 2, len, Palette.Red, 0.55);

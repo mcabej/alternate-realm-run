@@ -34,6 +34,9 @@ namespace RealmRun
             : since < warning + Strike + stays ? 1
             : Math.Max(0, 1 - (since - warning - Strike - stays) / Back);
 
+        /// <summary>How far it is to be seen. It creeps out as far as peep for a warning, strikes from there to whole, and goes all the way in again.</summary>
+        public double Shows(double peep, double whole) => Math.Max(since < warning + Strike ? Warning * peep : 0, Out * whole);
+
         /// <summary>It is out far enough to hurt.</summary>
         public bool Deadly => Out > 0.5;
 

@@ -13,7 +13,7 @@ namespace RealmRun
             Edges.Sides(bed.From, bed.To, out double w, out double x);
             int rows = Math.Max(1, (int)Math.Round(bed.Len));
             double one = bed.Len / rows,
-                up = Math.Max(bed.Warns ? bed.Warning * Peep : 0, bed.Out * Spikes.High);
+                up = bed.Shows(Peep, Spikes.High);
             if (bed.Warns)
                 look.Flat(Parts.Strip, x, 0.06, bed.D + bed.Len / 2, w, bed.Len, RamLook.Blink(s, true), 0.9);
             for (int k = 0; k < rows; k++)

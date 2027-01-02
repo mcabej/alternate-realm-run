@@ -5,6 +5,10 @@ namespace RealmRun
     /// <summary>A ram, the frame in the wall it comes out of, and how far it will reach.</summary>
     sealed class RamLook : ItemLook<Ram>
     {
+        /// <summary>Of its frame: how high it is, and how far along the wall from its middle something as wide as a pillar still stands on it.</summary>
+        internal const double Top = 2.42,
+            Ledge = 0.68;
+
         const double Deep = 1.7, // how wide a stretch of the hall it strikes
             Peeps = 0.45; // how far it grinds out of the wall before it strikes
 
@@ -19,7 +23,7 @@ namespace RealmRun
             if (ram.Warns || ram.Out > 0)
                 look.Flat(Parts.Strip, (wall + end) / 2, 0.05, ram.D, reach, Deep, Blink(s, ram.Warns), 0.9);
             double shaken = ram.Warns ? Math.Sin(s.Time * 70) * 0.02 : 0,
-                far = Math.Max(ram.Warning * Peeps * (ram.Warns ? 1 : ram.Out), ram.Out * reach);
+                far = ram.Shows(Peeps, reach);
             pen.Put(TrapParts.Ram, wall - ram.Side * (far - 0.05), 0, -ram.D + shaken, 1, 1, 1, 0, turn, 0, 0xffffff, ram.Warning);
         }
 

@@ -19,6 +19,8 @@ namespace RealmRun
         /// <summary>0 to 1, how far they are out.</summary>
         public double Out => trigger.Out;
 
+        internal double Shows(double peep, double whole) => trigger.Shows(peep, whole);
+
         internal override Advice Advice => Warns ? advice : null;
 
         internal override void Meet(Run run, double away, double gap, double dt)
