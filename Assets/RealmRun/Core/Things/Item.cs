@@ -44,7 +44,7 @@ namespace RealmRun
         /// <summary>What you need to know about it at this moment. Null if nothing.</summary>
         internal virtual Advice Advice => null;
 
-        /// <summary>It is you it stands in front of, so this is the moment to teach what to do about it.</summary>
-        internal virtual bool Faces(Run run) => true;
+        /// <summary>The same, if it also depends on you: whether you are near, in front of it, or can do something about it.</summary>
+        internal virtual Advice AdviceFor(Run run) => Advice;
     }
 }

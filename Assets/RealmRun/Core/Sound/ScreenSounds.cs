@@ -32,7 +32,7 @@ namespace RealmRun
             gate = s.Gate;
             refused = session.Room?.Refused;
             page = session.Page;
-            locked = session.Locked;
+            locked = session.Choice.Locked;
             moves = s.carried.Count;
         }
 
@@ -50,13 +50,16 @@ namespace RealmRun
                 ears.Say(Cues.Buy);
             else if (s.Coins > coins)
                 ears.Say(Cues.Bank);
-            else if (session.Room?.Refused != null && session.Room.Refused != refused || session.Locked >= 0 && session.Locked != locked)
+            else if (
+                session.Room?.Refused != null && session.Room.Refused != refused
+                || session.Choice.Locked >= 0 && session.Choice.Locked != locked
+            )
                 ears.Say(Cues.Locked);
             else if (s.Weapon != weapon)
                 ears.Say(WeaponSound.Of(s.Weapon).Take);
             else if (session.Page == Page.Hunter && page == Page.Hunter && s.Points < points)
                 ears.Say(Cues.Raise);
-            else if ((s.Gate != gate || session.Locked < 0 && locked >= 0) && session.Page == Page.Menu || s.carried.Count != moves)
+            else if ((s.Gate != gate || session.Choice.Locked < 0 && locked >= 0) && session.Page == Page.Menu || s.carried.Count != moves)
                 ears.Say(Cues.Choose);
             Remember();
         }

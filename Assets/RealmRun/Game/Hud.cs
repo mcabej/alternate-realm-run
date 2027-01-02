@@ -309,7 +309,7 @@ namespace RealmRun
             {
                 shownCharge = r.Tally.Charge;
                 shownFight = f != null;
-                firstStrike.text = session.FirstStrikeWords;
+                firstStrike.text = r.FirstStrikeWords;
                 firstStrike.color = r.Tally.Charge > 0 ? Ui.Ink : Ui.Soft;
                 charge.Part = (float)(r.Tally.Charge / Tuning.FullCharge);
                 charge.Bright = 1;

@@ -12,8 +12,8 @@ namespace RealmRun
         readonly Whim whim;
         Slide held;
 
-        public Mirror(Session session, Func<double> chance)
-            : base(session)
+        public Mirror(SaveData save, Action changed, Func<double> chance)
+            : base(save, changed)
         {
             whim = new Whim(chance);
         }
@@ -75,7 +75,7 @@ namespace RealmRun
         public void Split(Pair pair)
         {
             if (parted.Add(pair))
-                Session.Changed();
+                Changed();
         }
 
         /// <summary>Both halves get the colour of the first again.</summary>
@@ -85,7 +85,7 @@ namespace RealmRun
             if (Looks[pair.One] != Looks[pair.Other])
                 Change(l => l[pair.Other] = l[pair.One]);
             else
-                Session.Changed();
+                Changed();
         }
 
         /// <summary>For as long as a finger drags it. All of that is one step, and it is written down when he lets go.</summary>
@@ -108,7 +108,7 @@ namespace RealmRun
             held = null;
             if (Looks.Same(before[before.Count - 1])) // back where it was
                 before.RemoveAt(before.Count - 1);
-            Session.Changed();
+            Changed();
         }
 
         /// <summary>Become one of those you can start from.</summary>
@@ -125,7 +125,7 @@ namespace RealmRun
             before.RemoveAt(before.Count - 1);
             held = null;
             Version++;
-            Session.Changed();
+            Changed();
         }
 
         void Be(Looks somebody)
@@ -147,7 +147,7 @@ namespace RealmRun
             held = null;
             Save.looks = l;
             Version++;
-            Session.Changed();
+            Changed();
         }
 
         void Remember()

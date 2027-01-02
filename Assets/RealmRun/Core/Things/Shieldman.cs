@@ -5,6 +5,11 @@ namespace RealmRun
     /// <summary>He walks behind a shield. Slide under it or jump on it. A hammer goes straight through.</summary>
     public sealed class Shieldman : Mob
     {
+        static readonly Advice advice = new Advice("shield", "Shield: slide under it, or jump on it", turn: 40);
+
+        internal override Advice AdviceFor(Run run) =>
+            run.You.Nears(D) && Math.Abs(X - run.You.X) < 1.6 && !run.Gear.Smashes ? advice : null;
+
         internal override void Come(Crowd crowd, double away, double soon, double dt)
         {
             if (away > 3)
@@ -35,7 +40,5 @@ namespace RealmRun
         }
 
         internal override bool Busy(Runner you, double from, double to) => base.Busy(you, from, to) && Math.Abs(X - you.X) < 1.8;
-
-        internal override bool Faces(Run run) => Math.Abs(X - run.You.X) < 1.6 && !run.Gear.Smashes;
     }
 }

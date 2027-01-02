@@ -3,12 +3,13 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
 using RealmRun;
 
 /// <summary>One play of the game, kept as a line for each frame: which play it is, which frame, and a number for each of the Sides.</summary>
 sealed class Film
 {
-    public static readonly string[] Sides = { "rules", "picture", "sound", "words", "music" };
+    public static readonly string[] Sides = { "rules", "picture", "sound", "words", "music", "screens", "save" };
 
     static readonly Song[] songs = new[] { Songs.Menu, Songs.Win, Songs.Lose }
         .Concat(Realms.All.SelectMany(r => new[] { r.Sound.Run, r.Sound.King, r.Sound.Last }))
@@ -17,7 +18,7 @@ sealed class Film
 
     public readonly List<string> Lines = new List<string>();
 
-    /// <summary>What happened and which sounds of the screens were heard, and how often.</summary>
+    /// <summary>What happened, which screens, hints and songs came, which sounds of the screens were heard, and how often.</summary>
     public readonly Dictionary<string, int> Seen = new Dictionary<string, int>();
 
     public double Clock { get; private set; }
@@ -25,7 +26,10 @@ sealed class Film
     readonly string play;
     readonly Session session;
     readonly Hearing hearing;
-    ulong happened;
+    ulong happened,
+        told; // what the session has told the game around it
+    string hint;
+    Song song;
 
     /// <summary>play: two words that no other play has.</summary>
     public Film(string play, Session session, int seed)
@@ -37,6 +41,16 @@ sealed class Film
         {
             Saw(e.Kind == EventKind.Hurt ? "Hurt" + e.Why : e.Kind.ToString());
             happened = Mix(Mix(Mix(Mix(Mix(happened, (ulong)e.Kind), e.X), e.Y), e.Z), e.Why);
+            told = Mix(Mix(told, (ulong)e.Kind), session.Call);
+        };
+        session.Saved += () => told = Mix(Mix(told, 101), session.Save.Coins);
+        session.Buzz += f => told = Mix(Mix(told, 103), (ulong)f);
+        session.PageChanged += () =>
+        {
+            told = Mix(Mix(told, 102), (ulong)session.Page);
+            Saw(
+                $"Page{session.Page}{(session.Paused ? "Paused" : session.Page == Page.End ? $"{session.Run.Mode}{session.Run.Depth}" : "")}"
+            );
         };
     }
 
@@ -60,9 +74,23 @@ sealed class Film
         hearing.Frame(dt, going, Clock, ready);
         foreach (var p in hearing.Ears.Plays.Where(p => p.Cue.Bus == Bus.Screens))
             Saw(p.Cue.Name);
-        Lines.Add(
-            $"{play} {Lines.Count} {Mix(Rules(session), happened):x} {Picture(session.Look):x} {Sound():x} {Words(session):x} {Music():x}"
-        );
+        if (session.Hint?.Words != hint && session.Hint != null)
+            Saw("Hint " + session.Hint.Words);
+        hint = session.Hint?.Words;
+        if (hearing.Conductor.Band.Now != song)
+            Saw("Song " + Array.IndexOf(songs, hearing.Conductor.Band.Now));
+        song = hearing.Conductor.Band.Now;
+        var sides = new[]
+        {
+            Mix(Rules(session), happened),
+            Picture(session.Look),
+            Sound(),
+            Words(session),
+            Music(),
+            Mix(Screens(session), told),
+            Mix(7, JsonSerializer.Serialize(session.Save, everything)),
+        };
+        Lines.Add($"{play} {Lines.Count} {string.Join(" ", sides.Select(side => side.ToString("x")))}");
         hearing.Ears.Hush = false;
         hearing.Ears.Plays.Clear();
         hearing.Conductor.Band.Starts.Clear();
@@ -163,17 +191,66 @@ sealed class Film
         return h;
     }
 
-    static readonly PropertyInfo[] words = typeof(Session).GetProperties().Where(p => p.PropertyType == typeof(string)).ToArray();
-
     static ulong Words(Session s)
     {
         ulong h = Mix(Mix(Mix(5, s.Hint?.Words), s.Pace), s.RedFlash);
         if (s.Run == null) // most of them are about a run
             return h;
-        foreach (var w in words)
-            if (s.Page == Page.End || !w.Name.StartsWith("End")) // those are only for the end screen
-                h = Mix(h, (string)w.GetValue(s));
+        var end = new EndWords(s.Run, s.Gain, s.Save);
+        var said = new List<string>
+        {
+            s.Sheet.Title,
+            s.Sheet.NextGoal,
+            s.Sheet.XpWords,
+            s.Sheet.PointWords,
+            end.Gained,
+            s.Call,
+            s.Choice.Words,
+            s.Run.FirstStrikeWords,
+        };
+        if (s.Page == Page.End)
+            said.AddRange(new[] { end.Title, end.Pay, end.Story });
+        foreach (string words in said)
+            h = Mix(h, words);
         var gate = s.NextGate();
         return gate == null ? h : Mix(Mix(h, (ulong)s.PowerOn(-1, gate)), (ulong)s.PowerOn(1, gate));
     }
+
+    // What they show besides, and what the menu, the sheet and the forge say when nobody is on a run
+    static ulong Screens(Session s)
+    {
+        var shown = new List<object>
+        {
+            s.Page,
+            s.Paused,
+            s.CountDown,
+            s.Choice.Shown,
+            s.Choice.Locked,
+            s.Choice.Words,
+            s.Behind.GetType().Name,
+            s.Sheet.Title,
+            s.Sheet.NextGoal,
+            s.Sheet.LevelPart,
+            s.Sheet.XpWords,
+            s.Sheet.PointWords,
+            s.Sheet.StatWords(Stat.Strength),
+            s.Sheet.StatWords(Stat.Vitality),
+            s.Sheet.StatWords(Stat.Senses),
+            s.Room?.GetType().Name,
+            s.Home.Forge.Refused,
+            s.CallBig,
+            s.Controls.HoldLeft,
+            s.Controls.HoldRight,
+            s.Combo?.Keys,
+            s.Gain.Xp,
+            s.Gain.Levels,
+            s.Gain.Rank,
+            s.Gain.Opened,
+        };
+        if (s.Run != null)
+            shown.AddRange(new object[] { new EndWords(s.Run, s.Gain, s.Save).NextPayTimes, s.Run.You.TargetX });
+        return shown.Aggregate(8ul, (h, thing) => Mix(h, FormattableString.Invariant($"{thing}|")));
+    }
+
+    static readonly JsonSerializerOptions everything = new JsonSerializerOptions { IncludeFields = true };
 }

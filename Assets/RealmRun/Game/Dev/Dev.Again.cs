@@ -29,7 +29,7 @@ namespace RealmRun
         {
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new SaveData()), Save);
             Save.Repair();
-            session.Mirror.Anew();
+            session.Home.Mirror.Anew();
             undying = weak = quiet = OldLight = false;
             Rouse();
             lives = 0;
