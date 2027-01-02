@@ -17,7 +17,7 @@ namespace RealmRun
         );
 
         // Without the trial
-        static readonly Kit sparse = new Kit(kit.Pieces, StoneGarrisons.Sparse, kit.King, kit.Nastiest, kit.Opening, kit.Duels);
+        static readonly Kit sparse = kit.HeldBy(StoneGarrisons.Sparse);
 
         static readonly Soundscape sound = new Soundscape(
             step: Cues.Step,
