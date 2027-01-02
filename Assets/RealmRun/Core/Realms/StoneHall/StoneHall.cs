@@ -13,7 +13,8 @@ namespace RealmRun
             nastiest: 6,
             opening: new[] { "pack", "hurdles", "leap" }.Select(name => GentlePieces.All.First(p => p.Name == name)).ToArray(),
             duels: DuelPieces.All,
-            firstKing: (x, z, tough, hardy) => Trials.TheKing.On ? new FirstKing(x, z, tough, hardy) : (Foe)new King(x, z, tough, hardy)
+            firstKing: (x, z, tough, hardy) => Trials.TheKing.On ? new FirstKing(x, z, tough, hardy) : (Foe)new King(x, z, tough, hardy),
+            rhythm: StoneRhythm.Road
         );
 
         static readonly Soundscape sound = new Soundscape(
