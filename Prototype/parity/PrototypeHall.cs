@@ -36,7 +36,7 @@ sealed class PrototypeHall : StoneHall
     static readonly Kit whole = new StoneHall().Kit,
         kit = new Kit(
             pieces: pieces.Select(name => whole.Pieces.Single(p => p.Name == name)).ToArray(),
-            garrisons: whole.Garrisons,
+            garrisons: StoneGarrisons.Sparse,
             king: whole.King,
             nastiest: 3,
             opening: whole.Opening
