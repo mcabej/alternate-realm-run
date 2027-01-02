@@ -258,8 +258,8 @@ namespace RealmRun
         public void Dispose()
         {
             Human.Forget(this);
-            UnityEngine.Object.Destroy(mesh);
-            UnityEngine.Object.Destroy(Model);
+            Scrap.Throw(mesh);
+            Scrap.Throw(Model);
         }
     }
 }

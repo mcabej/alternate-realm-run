@@ -52,12 +52,15 @@ namespace RealmRun
             camera.transform.position = apart + turn * of.Head + Vector3.down * 0.05f + Vector3.back * 5;
             camera.Render();
             var before = RenderTexture.active;
-            RenderTexture.active = film;
+            var flat = RenderTexture.GetTemporary(Size, Size, 0, RenderTextureFormat.ARGB32); // not every phone can read a picture with smooth edges
+            Graphics.Blit(film, flat);
+            RenderTexture.active = flat;
             sheet.ReadPixels(new Rect(0, 0, Size, Size), 0, 0);
             sheet.Apply();
             RenderTexture.active = before;
             camera.targetTexture = null;
             RenderTexture.ReleaseTemporary(film);
+            RenderTexture.ReleaseTemporary(flat);
             body.SetActive(false); // it is there until the end of this frame
             UnityEngine.Object.Destroy(body);
             UnityEngine.Object.Destroy(camera.gameObject);

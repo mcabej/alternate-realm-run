@@ -226,7 +226,7 @@ namespace RealmRun
             at = Vector3.Lerp(at, new Vector3(0, 3.1f, (float)Gate + 4), Mathf.Clamp01(k * 3));
             var turn = Quaternion.LookRotation(at - eye);
             float fov = Mathf.Lerp(Fov, 78, k);
-            mirror.See(HeadHeight, camera.aspect, t, ref eye, ref turn, ref fov);
+            mirror.See(1 - Mathf.SmoothStep(0, 1, Going * 2.5f), HeadHeight, camera.aspect, t, ref eye, ref turn, ref fov);
             camera.transform.SetPositionAndRotation(eye, turn);
             camera.fieldOfView = fov;
         }

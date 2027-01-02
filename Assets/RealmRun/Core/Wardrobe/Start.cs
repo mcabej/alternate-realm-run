@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace RealmRun
 {
     /// <summary>Somebody to start from when you make your own.</summary>
@@ -20,7 +22,7 @@ namespace RealmRun
                 string[] parts = set.Split('=');
                 foreach (var s in Slides.All)
                     if (s.Id == parts[0])
-                        Looks[s] = int.Parse(parts[1]);
+                        Looks[s] = int.Parse(parts[1], CultureInfo.InvariantCulture);
             }
             foreach (var (dye, colour) in dyes)
                 Looks[dye] = colour;

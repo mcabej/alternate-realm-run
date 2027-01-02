@@ -1,15 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
 namespace RealmRun
 {
     /// <summary>Anybody there is, for the tools that look at one of them: one of those you can start from, or one of your enemies.</summary>
-    sealed class Somebody
+    sealed class Somebody : IDisposable
     {
         static readonly Rack rack = new Rack();
         readonly Suit suit;
+        readonly List<Material> cloth = new List<Material>();
 
         public readonly string Name;
         public readonly PersonRole Role;
@@ -50,15 +52,26 @@ namespace RealmRun
             foreach (string set in said.Skip(1))
             {
                 string[] parts = set.Split('=');
-                looks[Slides.All.First(s => s.Id == parts[0])] = int.Parse(parts[1]);
+                looks[Slides.All.First(s => s.Id == parts[0])] = int.Parse(parts[1], CultureInfo.InvariantCulture);
             }
             return new Somebody(name, looks);
         }
 
-        /// <summary>What he is drawn with in a studio.</summary>
-        public Material[] Cloth() => Array.ConvertAll(suit == null ? new[] { Role.Name } : suit.Pictures, Materials.Studio);
+        /// <summary>What he is drawn with in a studio. It is gone when he is.</summary>
+        public Material[] Cloth()
+        {
+            var made = Array.ConvertAll(suit == null ? new[] { Role.Name } : suit.Pictures, Materials.Studio);
+            cloth.AddRange(made);
+            return made;
+        }
 
         public Puppet Puppet(Material[] cloth, Transform home) =>
             new Puppet(Role, suit == null ? new Doll(Role, cloth, home) : new Doll(suit, cloth, home));
+
+        public void Dispose()
+        {
+            suit?.Dispose();
+            cloth.ForEach(Scrap.Throw);
+        }
     }
 }

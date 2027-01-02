@@ -214,6 +214,7 @@ namespace RealmRun
             readonly ModelDrawer models;
             readonly Transform home;
             readonly Pen pen = new Pen();
+            readonly Somebody one;
             readonly Puppet puppet;
             readonly SkinnedMeshRenderer skin;
             readonly GameObject stood;
@@ -242,7 +243,7 @@ namespace RealmRun
                 c.targetTexture = film;
                 models = new ModelDrawer(c);
                 home = new GameObject("Cast").transform;
-                var one = Somebody.Called(who);
+                one = Somebody.Called(who);
                 var cloth = one.Cloth();
                 puppet = one.Puppet(cloth, home);
                 skin = home.GetComponentInChildren<SkinnedMeshRenderer>();
@@ -409,8 +410,10 @@ namespace RealmRun
                 film.Release();
                 small.Release();
                 puppet.Dispose();
+                one.Dispose();
                 foreach (var o in new[] { home.gameObject, stood, c.gameObject })
                     UnityEngine.Object.DestroyImmediate(o);
+                UnityEngine.Object.DestroyImmediate(mesh);
                 Debug.Log("[Frames] " + Path.GetFileName(file) + " wrist to the thumb/to the palm: " + string.Join(" ", bent) + Sums);
             }
         }

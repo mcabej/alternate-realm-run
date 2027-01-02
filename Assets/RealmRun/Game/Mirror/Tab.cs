@@ -49,9 +49,9 @@ namespace RealmRun
                 "Marks",
                 Glyphs.Marks,
                 Section.Of(Wardrobe.Mark, MirrorView.Head),
-                Section.Of(Dyes.Mark, MirrorView.Head, "Its colour", wanted: l => !l[Wardrobe.Mark].None),
+                Section.Of(Dyes.Mark, MirrorView.Head, "Its colour", of: Wardrobe.Mark),
                 Section.Of(Wardrobe.Top, MirrorView.Head),
-                Section.Of(Dyes.Over, MirrorView.Head, "Its colour", wanted: l => l[Wardrobe.Top].Id == "TopHorns"),
+                Section.Of(Dyes.Over, MirrorView.Head, "Its colour", of: Wardrobe.Top),
                 Section.Of(Wardrobe.Ears, MirrorView.Head, turn: 38)
             ),
             new Tab(
@@ -59,7 +59,7 @@ namespace RealmRun
                 Glyphs.Outfit,
                 Section.Of(Wardrobe.Outfit, MirrorView.Whole),
                 Section.Of(Wardrobe.Over, MirrorView.Whole, turn: Behind),
-                Section.Of(Dyes.Over, MirrorView.Whole, "Its colour", Behind, l => !l[Wardrobe.Over].None),
+                Section.Of(Dyes.Over, MirrorView.Whole, "Its colour", Behind, Wardrobe.Over),
                 Section.Of(Dyes.Cloth, MirrorView.Whole),
                 Section.Of(Dyes.Under, MirrorView.Whole),
                 Section.Of(Dyes.Leather, MirrorView.Whole),

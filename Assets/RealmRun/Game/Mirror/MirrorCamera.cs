@@ -103,14 +103,14 @@ namespace RealmRun
             zoom = Mathf.SmoothDamp(zoom, zoomTo, ref zooms, 0.1f, 99, dt);
         }
 
-        /// <summary>Brings the menu's camera over to where this one is.</summary>
-        public void See(float head, float aspect, float time, ref Vector3 eye, ref Quaternion turn, ref float fov)
+        /// <summary>Brings the menu's camera over to where this one is. share: how much of a say it has in that, 0 to 1.</summary>
+        public void See(float share, float head, float aspect, float time, ref Vector3 eye, ref Quaternion turn, ref float fov)
         {
             if (way <= 0)
                 return;
             float half = Mathf.Tan(Fov / 2 * Mathf.Deg2Rad),
-                share = Free.y - Free.x,
-                far = Mathf.Max(now.Tall / (2 * half * share), now.Wide / (2 * half * aspect)) / zoom,
+                open = Free.y - Free.x,
+                far = Mathf.Max(now.Tall / (2 * half * open), now.Wide / (2 * half * aspect)) / zoom,
                 middle = Mathf.Lerp(now.Middle, head, Mathf.InverseLerp(1, 2.2f, zoom)); // closer to all of him is closer to his face
             var at = new Vector3(0, middle, 0);
             var from =
@@ -118,7 +118,7 @@ namespace RealmRun
             // he is not in the middle of the screen but in the middle of what is free of it, so it looks that much past him
             float up = Mathf.Atan((Free.x + Free.y - 1) * half) * Mathf.Rad2Deg;
             var to = Quaternion.LookRotation(at - from) * Quaternion.Euler(up, 0, 0);
-            float k = Here;
+            float k = Here * share;
             eye = Vector3.Lerp(eye, from, k);
             turn = Quaternion.Slerp(turn, to, k);
             fov = Mathf.Lerp(fov, Fov, k);

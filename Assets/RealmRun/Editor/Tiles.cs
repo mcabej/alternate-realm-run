@@ -94,11 +94,13 @@ namespace RealmRun
             using var suit = new Suit(looks, rack, null);
             var body = UnityEngine.Object.Instantiate(suit.Model);
             body.SetActive(true);
-            body.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterials = Array.ConvertAll(suit.Pictures, Materials.Studio);
+            var cloth = Array.ConvertAll(suit.Pictures, Materials.Studio);
+            body.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterials = cloth;
             var turn = suit.Toward(shot.Turn);
             body.transform.rotation = turn;
             var at = shot.Whole ? Vector3.up * shot.Up * suit.Head.y / 1.53f : turn * suit.Head + Vector3.up * shot.Up;
             Pictures.Take(body, Folder + name, Wide, High, at + Vector3.back * 5, Quaternion.identity, shot.Tall / 2);
+            Array.ForEach(cloth, Scrap.Throw);
         }
 
         static readonly Rack rack = new Rack();

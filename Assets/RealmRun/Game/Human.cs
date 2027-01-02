@@ -99,7 +99,7 @@ namespace RealmRun
         {
             if (!known.TryGetValue(mould, out var avatar))
                 return;
-            Object.Destroy(avatar);
+            Scrap.Throw(avatar);
             known.Remove(mould);
         }
 

@@ -172,7 +172,8 @@ static class ArtTest
             if (many != 1)
                 Wrong($"there are {many} meshes called {p.Mesh} in Models/Wardrobe/{p.File}.fbx");
         }
-        foreach (string odd in Woman.Differs(Path.Combine(Find("Art/Cast"), "pieces.py")))
+        string pieces = Path.Combine(Find("Art/Cast"), "pieces.py");
+        foreach (string odd in Woman.Differs(pieces).Concat(Marks.Differ(pieces)))
             Wrong(odd);
         Picture("every head", "Wardrobe/Heads");
         foreach (var outfit in Wardrobe.Outfit.Choices)

@@ -216,10 +216,11 @@ namespace RealmRun
                     sheet.ReadPixels(new Rect(0, 0, Wide, High), Wide * (n % across * views.Length + v), High * (rows - 1 - n / across));
                     RenderTexture.active = null;
                 }
+                puppet.Dispose();
                 UnityEngine.Object.DestroyImmediate(home.gameObject);
                 UnityEngine.Object.DestroyImmediate(stood);
                 UnityEngine.Object.DestroyImmediate(mesh);
-                UnityEngine.Object.DestroyImmediate(one.Model);
+                one.Dispose();
             }
             sheet.Apply();
             File.WriteAllBytes(file, sheet.EncodeToPNG());

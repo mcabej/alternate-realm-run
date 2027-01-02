@@ -88,6 +88,7 @@ namespace RealmRun
         }
 
         // falls: he does nothing at all, until he falls
+        // hero: he is thrown away at the end of it
         static void Play(
             Somebody hero,
             Weapon w,
@@ -103,6 +104,12 @@ namespace RealmRun
             var home = new GameObject("Cast").transform;
             var on = new Dictionary<object, (Puppet puppet, Skeleton bones)>();
             var spare = new Dictionary<Role, Stack<(Puppet, Skeleton)>>();
+            var people = new List<Somebody> { hero };
+            Somebody Foe(PersonRole role)
+            {
+                people.Add(new Somebody(role));
+                return people[people.Count - 1];
+            }
             var dice = new System.Random(5);
             Blow seen = null;
             double clock = 0,
@@ -222,7 +229,7 @@ namespace RealmRun
                         p =
                             spare.TryGetValue(role, out var pile) && pile.Count > 0
                                 ? pile.Pop()
-                                : Make(role == Roles.Hero ? hero : new Somebody(role), home);
+                                : Make(role == Roles.Hero ? hero : Foe(role), home);
                         p.puppet.Show(true);
                         p.bones.Fresh();
                         on[f.Who] = p;
@@ -245,6 +252,7 @@ namespace RealmRun
             foreach (var pile in spare.Values)
             foreach (var (p, _) in pile)
                 p.Dispose();
+            people.ForEach(p => p.Dispose());
             UnityEngine.Object.DestroyImmediate(home.gameObject);
         }
 

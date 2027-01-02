@@ -12,6 +12,7 @@
     <Compile Include="Art.cs" />
     <Compile Include="EveryFight.cs" />
     <Compile Include="Fbx.cs" />
+    <Compile Include="Marks.cs" />
     <Compile Include="Woman.cs" />
     <Compile Include="../Hall/Inside.cs" />
     <Compile Include="../Hall/OnePiece.cs" />

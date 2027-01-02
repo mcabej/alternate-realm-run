@@ -9,6 +9,7 @@ namespace RealmRun
     public sealed class MirrorPage : RoomPage
     {
         const float Share = 0.42f, // of the screen's height, at most
+            Least = 272,
             Most = 330,
             Side = 18;
         readonly Mirror mirror;
@@ -70,8 +71,9 @@ namespace RealmRun
         public override void Fit(float high, float top, float bottom)
         {
             float under = Mathf.Max(12, bottom + 4),
-                all = Mathf.Min(Mathf.Max(272, high * Share), Most + under - 12),
-                small = Mathf.InverseLerp(Most, 272, all), // a short screen gets lower buttons
+                usable = Mathf.Clamp(high * Share, Least, Most), // above the bar some phones have at the bottom
+                all = usable + under - 12,
+                small = Mathf.InverseLerp(Most, Least, usable), // a short screen gets lower buttons
                 footHigh = Mathf.Lerp(54, 48, small),
                 railHigh = Mathf.Lerp(52, 46, small);
             line = Mathf.Lerp(38, 34, small);

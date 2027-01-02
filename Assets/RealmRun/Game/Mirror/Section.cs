@@ -32,12 +32,13 @@ namespace RealmRun
         public static Section Of(Slot slot, MirrorView view, string name = null, float turn = 0) =>
             new Section(name ?? slot.Name, view, (m, at) => TileDrawer.Of(m, slot, at)) { Turn = turn };
 
-        public static Section Of(Dye dye, MirrorView view, string name = null, float turn = 0, Func<Looks, bool> wanted = null) =>
+        /// <param name="of">It is only there while what is in this slot is dyed with it.</param>
+        public static Section Of(Dye dye, MirrorView view, string name = null, float turn = 0, Slot of = null) =>
             new Section(name ?? dye.Name, view, (m, at) => new DyeDrawer(m, dye, at))
             {
                 Dye = dye,
                 Turn = turn,
-                wanted = wanted ?? always,
+                wanted = of == null ? always : l => l[of].Dye == dye,
             };
 
         public static Section Of(string name, IReadOnlyList<Slide> slides, MirrorView view) =>

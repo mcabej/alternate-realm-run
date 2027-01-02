@@ -117,7 +117,7 @@ namespace RealmRun
             var stood = new GameObject("Stood", typeof(MeshFilter), typeof(MeshRenderer));
             var mesh = new Mesh();
             stood.GetComponent<MeshFilter>().sharedMesh = mesh;
-            var one = Somebody.Called(who);
+            using var one = Somebody.Called(who);
             var cloth = one.Cloth();
             stood.GetComponent<MeshRenderer>().sharedMaterials = cloth;
             var block = new MaterialPropertyBlock(); // Unity bends a skin once a frame, and here no frame ever passes, so each pose is taken as a mesh of its own
@@ -183,13 +183,14 @@ namespace RealmRun
                 }
                 sheet.Apply();
                 File.WriteAllBytes(Path.Combine(folder, who.Replace(':', ' ') + " " + act.Name + ".png"), sheet.EncodeToPNG());
-                puppet.Show(false);
+                puppet.Dispose();
             }
             c.targetTexture = null;
             film.Release();
             small.Release();
             UnityEngine.Object.DestroyImmediate(home.gameObject);
             UnityEngine.Object.DestroyImmediate(stood);
+            UnityEngine.Object.DestroyImmediate(mesh);
             UnityEngine.Object.DestroyImmediate(c.gameObject);
             Debug.Log("[Frames] " + who);
         }

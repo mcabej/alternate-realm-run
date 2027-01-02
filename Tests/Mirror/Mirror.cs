@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using RealmRun;
 
@@ -22,8 +23,18 @@ static class MirrorTest
         Console.WriteLine($"{what}: {got}, should be {want}");
     }
 
+    // A phone in Swedish, Finnish or Norwegian has another sign for less than nothing, and it is in force before anything here is made
+    static void Abroad()
+    {
+        var there = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        there.NumberFormat.NegativeSign = "~"; // .NET forgives the sign they really have, and Unity does not
+        there.NumberFormat.NumberDecimalSeparator = ",";
+        CultureInfo.CurrentCulture = there;
+    }
+
     static int Main()
     {
+        Abroad();
         Names();
         Kept();
         Damaged();

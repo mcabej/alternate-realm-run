@@ -55,18 +55,18 @@ namespace RealmRun
                 new Choice("MarkScar", "Scar"),
                 new Choice("MarkCross", "Cross"),
                 new Choice("MarkFreckles", "Freckles"),
-                new Choice("MarkStripe", "Stripe"),
-                new Choice("MarkFangs", "Fangs"),
-                new Choice("MarkGate", "Gate"),
-                new Choice("MarkTears", "Tears"),
-                new Choice("MarkShade", "Shade")
+                new Choice("MarkStripe", "Stripe", Dyes.Mark),
+                new Choice("MarkFangs", "Fangs", Dyes.Mark),
+                new Choice("MarkGate", "Gate", Dyes.Mark),
+                new Choice("MarkTears", "Tears", Dyes.Mark),
+                new Choice("MarkShade", "Shade", Dyes.Mark)
             ),
             Top = new Slot(
                 "Top",
                 "Head",
                 none,
                 new Choice("TopCat", "Cat ears"),
-                new Choice("TopHorns", "Horns"),
+                new Choice("TopHorns", "Horns", Dyes.Over),
                 new Choice("TopCirclet", "Circlet")
             ),
             Outfit = new Slot(
@@ -79,7 +79,7 @@ namespace RealmRun
                 new Choice("Hoodie", "Hoodie"),
                 new Choice("Gown", "Night gown")
             ),
-            Over = new Slot("Over", "Over it", none, new Choice("Cape", "Cape"), new Choice("Scarf", "Scarf"));
+            Over = new Slot("Over", "Over it", none, new Choice("Cape", "Cape", Dyes.Over), new Choice("Scarf", "Scarf", Dyes.Over));
 
         public static readonly IReadOnlyList<Slot> Slots = new[] { Face, Eyes, Ears, Fringe, Back, Beard, Mark, Top, Outfit, Over };
     }
