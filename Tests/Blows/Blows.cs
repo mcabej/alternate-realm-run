@@ -120,7 +120,7 @@ static class BlowsTest
                 told.Add((Advice)field.GetValue(null));
             else if (field.FieldType.IsArray && field.FieldType.GetElementType().Assembly == type.Assembly)
                 foreach (var thing in (IEnumerable)field.GetValue(null))
-                    told.UnionWith(In(thing));
+                    told.UnionWith(In(thing).Where(a => a != null));
         return told;
     }
 

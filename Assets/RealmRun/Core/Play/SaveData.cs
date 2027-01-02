@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RealmRun
 {
@@ -154,6 +155,7 @@ namespace RealmRun
                 Vitality = vitality,
                 Senses = senses,
                 Moves = take.ToArray(),
+                Told = new HashSet<string>(known.Select(l => l.name)),
             };
         }
 

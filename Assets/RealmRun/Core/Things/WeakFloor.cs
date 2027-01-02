@@ -5,7 +5,7 @@ namespace RealmRun
     /// <summary>A cracked stretch of floor that falls away as you come near, and leaves a pit. Run where it holds.</summary>
     public sealed class WeakFloor : Span
     {
-        static readonly Advice advice = new Advice("weakfloor", "The floor gives way. Run where it holds");
+        internal static readonly Advice Tip = new Advice("weakfloor", "The floor gives way. Run where it holds");
 
         readonly Trigger trigger;
 
@@ -20,7 +20,7 @@ namespace RealmRun
         /// <summary>How long it has been falling, in seconds. Less than 0 while it holds.</summary>
         internal double Falling => trigger.Struck;
 
-        internal override Advice Advice => Warns ? advice : null;
+        internal override Advice Advice => Warns ? Tip : null;
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {

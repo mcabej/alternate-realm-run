@@ -8,7 +8,7 @@ namespace RealmRun
         public const double High = 2;
         const double Thick = 0.8; // half of it, along the hall
 
-        static readonly Advice advice = new Advice("ram", "The wall strikes. Get to the other side");
+        internal static readonly Advice Tip = new Advice("ram", "The wall strikes. Get to the other side");
 
         readonly Trigger trigger;
 
@@ -28,7 +28,7 @@ namespace RealmRun
 
         internal double Shows(double peep, double whole) => trigger.Shows(peep, whole);
 
-        internal override Advice Advice => Warns ? advice : null;
+        internal override Advice Advice => Warns ? Tip : null;
 
         internal override bool NeedsWall => true;
 

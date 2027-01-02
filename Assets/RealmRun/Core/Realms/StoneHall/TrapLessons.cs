@@ -32,7 +32,8 @@ namespace RealmRun
                         p.Spikes(29, -H, 0.4, 5);
                         p.File(26, 3.4, 2.1, 2.1, 2.1, 1.4);
                     }
-                )
+                ),
+                Spikes.Tip
             ),
             new Lesson(
                 new Piece(
@@ -56,7 +57,8 @@ namespace RealmRun
                         p.Boulder(25, 1.9, 24);
                         p.File(28, 3.4, -1, -1.6, -2, -1.6, -1, -0.4);
                     }
-                )
+                ),
+                Boulder.Tip
             ),
             new Lesson(
                 new Piece(
@@ -86,7 +88,8 @@ namespace RealmRun
                         p.Ball(45);
                         p.Rank(51, -0.8, 0.8);
                     }
-                )
+                ),
+                WreckingBall.Tip
             ),
             new Lesson(
                 new Piece(
@@ -110,7 +113,8 @@ namespace RealmRun
                         p.Ram(29, -1);
                         p.File(20, 3.4, 0, 1.3, 2.1, 2.1, 1.4);
                     }
-                )
+                ),
+                Ram.Tip
             ),
         };
     }
