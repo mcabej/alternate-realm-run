@@ -12,6 +12,7 @@ namespace RealmRun
             stage;
         readonly Forged health,
             guard;
+        readonly Image best; // a notch in his health, where you got him down to at your best
         Foe shown;
         int shownStage = -1;
         float was; // his health a moment ago
@@ -29,15 +30,23 @@ namespace RealmRun
             title = Ui.Title("King", Body, 24, Ui.White).Row(-3, 28, 4, 68);
             stage = Ui.Words("Stage", Body, 14, Ui.Ink, true, TextAnchor.UpperRight).Row(5, 20, 0, 72).Lift();
             health = Ui.Track("Health", Body, Ui.Red, 3).Row(26, 19, 0, 66);
+            best = Ui.Block("Best", health.transform, Ui.Gold);
+            best.gameObject.AddComponent<Outline>().effectColor = Ui.Paper;
+            best.rectTransform.sizeDelta = new Vector2(4, -2);
+            best.rectTransform.localRotation = Quaternion.Euler(0, 0, -18); // bars lean
             guard = Ui.Track("Guard", Body, Ui.Gold).Row(48, 11, 0, 72);
         }
 
         Foe King => Run.Fight?.Boss;
-        protected override bool Now => Running && King != null;
+        protected override bool Now => (Running || Fallen) && King != null;
 
         public override void Renew()
         {
             shownStage = -1;
+            float left = (Reach.All - Session.Furthest) / (float)(Reach.All - Reach.King);
+            Ui.On(best, left > 0 && left < 1);
+            best.rectTransform.anchorMin = new Vector2(left, 0);
+            best.rectTransform.anchorMax = new Vector2(left, 1);
             var ahead = Run.Course.Items.OfType<Arena>().LastOrDefault(a => a.Boss)?.Foes[0];
             if (ahead == null)
                 return;

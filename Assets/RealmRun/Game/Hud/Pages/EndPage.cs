@@ -6,6 +6,7 @@ namespace RealmRun
     /// <summary>The end of a gate, won or lost: what it gave you, and what you do next.</summary>
     sealed class EndPage : PanelPage
     {
+        readonly CanvasGroup group;
         readonly Text title,
             pay,
             gain,
@@ -19,6 +20,7 @@ namespace RealmRun
         public EndPage(Stage stage, Session session)
             : base(stage, session, "End", 12)
         {
+            group = Panel.GetComponent<CanvasGroup>();
             title = Ui.Title("Title", Panel, 64, Ui.White);
             pay = Ui.Words("Pay", Panel, 22, Ui.Ink, true);
             var row = Ui.Group("Part", Panel);
@@ -46,7 +48,7 @@ namespace RealmRun
             back = Ui.Press("Back", Panel, "", false, 16, 48, Home).GetComponentInChildren<Text>();
         }
 
-        public override bool Here => Session.Page == Page.End;
+        public override bool Here => Session.Page == Page.End && Session.Defeat == null;
         bool Won => Session.Run.Mode == Mode.Win;
 
         void Again()
@@ -91,6 +93,8 @@ namespace RealmRun
                 : Save.Points > 0 ? "Spend your points"
                 : "Back to the menu";
         }
+
+        public override void Frame() => group.blocksRaycasts = Session.Listens;
 
         // whether to take the coins is for the buttons to ask
         public override void Back() { }

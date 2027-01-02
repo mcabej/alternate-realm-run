@@ -1,0 +1,9 @@
+# Falling, and going again
+
+- 2027-01-02, user: wants to be the first addicted player, "i should find it disgustingly fun". Filmed before: 0.5 seconds after the last blow a page with twelve lines came up, and a thumb that was still hitting started the next run by accident a second after the fall. Built, not yet judged, and the dev menu switches it off ("One more go"):
+  - No page any more. He lies in the hall, the torches all but go out, and the bar of the road or of the king stays where it was. It says how close you were, what beat you and one thing to do better, and nothing else. If you tapped too early for the last blow it says that.
+  - Touch anywhere and you run. It counts the moment the finger comes down, and that finger steers at once.
+  - For a second after the last blow nothing counts, and then not until the thumb has rested for 0.45 seconds. Somebody who never stops tapping gets through after two. A rest of 0.3 was tried and was too short: a thumb that fights leaves gaps like that.
+  - Further than ever at a gate: the words turn gold and the torches blaze as if the king were down. Gold on the bar marks your best, also while you run. The first fall at a gate and a gate you have beaten make no record.
+  - XP and the counts of blows and hits are gone from a fall. Points to spend still show, on the one small button. A win looks as it did, but its buttons wait for the thumb as well.
+- Weighed and left out: after a fall to the king of D, going again from just in front of him for less pay. It puts a choice where there should be none, and it takes away what makes the king exciting, which is all you would lose. A whole run of D takes the made-up players about a minute and a half, so he is never far away. If that road bores somebody who has run it ten times, the road is what to look at.
