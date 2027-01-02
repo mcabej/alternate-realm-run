@@ -63,7 +63,7 @@ From how [Naughty Dog's and BioWare's Jonathan Cooper](https://www.gamedeveloper
 
 ## Adding a clip
 
-1. Get one that may be used in a game that is sold. Most of today's come from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (CC0), which has about 250. The swordsman comes from [CMU](http://mocap.cs.cmu.edu), by way of `Art/capture.py`, and so do those who wait, by way of `Art/waits.py`. Put the `.glb` in `Art/Moves`. Add a row in `Assets/RealmRun/Resources/Credits` if it comes from anywhere else.
+1. Get one that may be used in a game that is sold. Most of today's come from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (CC0), which has about 250. The swordsman comes from [CMU](http://mocap.cs.cmu.edu), by way of `Art/capture.py`, and so do most of those who wait, by way of `Art/waits.py`. Put the `.glb` in `Art/Moves`. Add a row in `Assets/RealmRun/Resources/Credits` if it comes from anywhere else.
 2. `blender -b --factory-startup --python Art/moves.py` packs them all into `Resources/Moves/Moves.fbx`.
 3. In `ArtImport.cs`, make the number in `GetVersion` one higher, or Unity may keep what it read before.
 4. Add it to `Clips.cs` with the seconds it lasts. `Tests/Art` holds both against the file.
