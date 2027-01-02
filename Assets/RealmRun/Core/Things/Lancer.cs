@@ -6,7 +6,7 @@ namespace RealmRun
     /// <summary>He marks a line at where you are, then charges down it. Slip past him close enough and you cut him. Stone does not stop him, as in the prototype.</summary>
     public sealed class Lancer : Mob
     {
-        static readonly Advice advice = new Advice("lancer", "Get off the red line", turn: 70);
+        static readonly Advice advice = new Advice("black-lancer", "Stones lift in his way. Get out of it", turn: 70);
 
         internal override Advice Advice => Charge > 0 ? advice : null;
 
@@ -40,7 +40,7 @@ namespace RealmRun
                 return;
             if (gap < 0.75 && run.You.Y < 1.15 && a < 0.9)
             {
-                if (run.Health.Hurt("A lancer ran you down. Get off the red line."))
+                if (run.Health.Hurt("A lancer ran you down. Get out of his way."))
                     Done = true;
             }
             else if (gap < Math.Max(1.75, run.Gear.Reach) && a < 0.35)

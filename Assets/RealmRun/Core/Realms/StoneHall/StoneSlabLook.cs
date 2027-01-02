@@ -3,7 +3,7 @@ namespace RealmRun
     /// <summary>A block of dressed stone with a carved face.</summary>
     sealed class StoneSlabLook : ItemLook<Slab>
     {
-        protected override void Draw(Look look, Pen pen, Run s, Slab slab)
+        protected override void Draw(Cast cast, Pen pen, Run s, Slab slab)
         {
             pen.Home();
             Edges.Sides(slab.From, slab.To, out double w, out double x);

@@ -20,10 +20,8 @@ namespace RealmRun
             CanParry = answers.Contains(Answer.Parry);
         }
 
+        /// <summary>If not, his weapon goes black, whoever throws it.</summary>
         public bool CanParry { get; }
-
-        /// <summary>Red is what you cannot parry, whoever throws it.</summary>
-        public bool Red => !CanParry;
 
         /// <summary>He follows you until this many seconds before it lands.</summary>
         public abstract double Commits { get; }

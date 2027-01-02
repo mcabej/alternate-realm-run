@@ -7,7 +7,7 @@ namespace RealmRun
     {
         const double Round = 0.62; // from its middle to the ground
 
-        protected override void Draw(Look look, Pen pen, Run s, Saw saw)
+        protected override void Draw(Cast cast, Pen pen, Run s, Saw saw)
         {
             pen.Home();
             double rut = saw.Swing * 2 + 0.5;

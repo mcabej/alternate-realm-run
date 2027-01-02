@@ -20,8 +20,9 @@ namespace RealmRun
         readonly Material sky,
             streak,
             shadow;
-        readonly Pile spill,
-            halo;
+        readonly Pile halo,
+            sheath,
+            sun;
         readonly Dictionary<HeldModel, float> lengths = new Dictionary<HeldModel, float>();
         readonly MaterialPropertyBlock paint = new MaterialPropertyBlock();
         readonly PartMaker maker = new PartMaker();
@@ -38,14 +39,15 @@ namespace RealmRun
         {
             this.camera = camera;
             Ready(Parts.All);
-            spill = Shine(14, 2975);
-            halo = Shine(15, 2990);
-            sky = maker.Keep(Materials.Light(12, 2501)); // after all that is solid, so it only costs where it shows
-            streak = maker.Keep(Materials.Light(13, 3005));
+            halo = Shine(LightKind.Halo, 2990);
+            sheath = Shine(LightKind.Sheath, 3009);
+            sun = Shine(LightKind.Sun, 3012); // over the threads of light that run into it
+            sky = maker.Keep(Materials.Light(LightKind.Sky, 2501)); // after all that is solid, so it only costs where it shows
+            streak = maker.Keep(Materials.Light(LightKind.Streak, 3005));
             shadow = maker.Keep(Materials.Shadow());
         }
 
-        Pile Shine(int kind, int queue) =>
+        Pile Shine(LightKind kind, int queue) =>
             new Pile
             {
                 Mesh = maker.Card,
@@ -99,13 +101,13 @@ namespace RealmRun
         }
 
         /// <summary>Something held in a hand, already in Unity's space.</summary>
-        public void Add(HeldModel part, Matrix4x4 place, Color wash, float glow, float heat, float gone)
+        public void Add(HeldModel part, Matrix4x4 place, Color wash, float glow, float eclipsed, float gone)
         {
             var p = PileOf(part);
             p.Places.Add(place * p.Fix);
             p.Tints.Add(Vector4.one);
             p.Overs.Add(wash);
-            p.Mores.Add(new Vector4(glow, heat, gone));
+            p.Mores.Add(new Vector4(glow, eclipsed, gone));
         }
 
         /// <summary>floor: where there is a level one, weapons throw a shadow on it, whether somebody holds them or not.</summary>
@@ -115,7 +117,7 @@ namespace RealmRun
             {
                 var p = PileOf(m.Part);
                 var at = ToUnity.Place(m.Place);
-                Vector4 color = ToUnity.Color(m.Part == Parts.Strip ? Night.Warns(m.Color) : m.Color);
+                Vector4 color = ToUnity.Color(m.Color);
                 float glow = (float)m.Glow;
                 if (Night.On)
                     Glow(m, ref at, color, glow);
@@ -153,8 +155,9 @@ namespace RealmRun
                         Shade(p, ground);
             foreach (var p in piles.Values)
                 Send(p);
-            Send(spill);
             Send(halo);
+            Send(sheath);
+            Send(sun);
             Forget();
         }
 
@@ -162,17 +165,18 @@ namespace RealmRun
         {
             foreach (var p in piles.Values)
                 p.Clear();
-            spill.Clear();
             halo.Clear();
+            sheath.Clear();
+            sun.Clear();
         }
 
         /// <summary>
-        /// Eyes in the dark. They are the first you see of somebody: that he is there, and not who he is. heat: they turn red when his blow is one
-        /// you cannot parry.
+        /// Eyes in the dark. They are the first you see of somebody: that he is there, and not who he is. eclipsed: they burn as white as the rim
+        /// of his weapon when his blow is one you cannot parry.
         /// </summary>
-        public void Eyes(Vector3 left, Vector3 right, Vector3 ahead, float size, Tint calm, double heat)
+        public void Eyes(Vector3 left, Vector3 right, Vector3 ahead, float size, Tint calm, double eclipsed)
         {
-            var color = Color.Lerp(ToUnity.Color(calm), new Color(1, 0.16f, 0.08f), (float)heat * 2);
+            var color = Color.Lerp(ToUnity.Color(calm), corona, (float)eclipsed * 2);
             Vector3 eye = camera.transform.position,
                 mid = (left + right) / 2,
                 to = (eye - mid).normalized;
@@ -192,7 +196,45 @@ namespace RealmRun
             Card(mid, w * 5, 0.32f);
         }
 
-        // By night a warning lights the stone round it, the air glows round a flame, and whatever flares up in a fight lights the hall. The glows are flat pictures, since a real one over the whole screen costs a phone too much
+        static readonly Color corona = ToUnity.Color(Palette.Corona);
+
+        /// <summary>Light runs out round a weapon that has gone black, from the fist to its point. With that point straight at you there is no blade to see, and a black sun takes its place. much: from 0 to 1.</summary>
+        public void Eclipse(Vector3 fist, Vector3 point, float size, float much)
+        {
+            Vector3 way = point - fist,
+                mid = (fist + point) / 2,
+                to = (camera.transform.position - mid).normalized,
+                up = Vector3.Cross(to, way).normalized;
+            float wide = 0.55f * size,
+                far = way.magnitude + wide;
+            if (up != Vector3.zero)
+                sheath.Add(
+                    Matrix4x4.TRS(
+                        mid - to * (0.06f * size),
+                        Quaternion.LookRotation(Vector3.Cross(way, up), up),
+                        new Vector3(far, wide, 1)
+                    ),
+                    corona,
+                    new Vector4(much, far, wide)
+                );
+            float at = Mathf.Clamp01((Vector3.Dot(way.normalized, to) - 0.82f) / 0.15f);
+            if (at > 0)
+                Sun(point, size * 0.45f * at, much);
+        }
+
+        /// <summary>A black sun. It is how you know that a blow cannot be parried.</summary>
+        public void Sun(Vector3 at, float size, float much)
+        {
+            float wide = Mathf.Lerp(0.3f, 1.15f, much) * size;
+            at += (camera.transform.position - at).normalized * (0.15f * size);
+            sun.Add(
+                Matrix4x4.TRS(at, camera.transform.rotation, Vector3.one * wide),
+                corona,
+                new Vector4(Mathf.Clamp01(much * 3), wide, wide)
+            );
+        }
+
+        // By night the air glows round a flame, and whatever flares up in a fight lights the hall. The glows are flat pictures, since a real one over the whole screen costs a phone too much
         void Glow(Placed m, ref Matrix4x4 at, Vector4 color, float glow)
         {
             Vector3 here = at.GetColumn(3);
@@ -203,9 +245,12 @@ namespace RealmRun
                     Night.Flash(here, m.Color == 0xffd24a, color, glow);
                     break;
                 case LightKind.Wave:
-                    // a red blow, or what the king throws
+                    // what the king throws
                     if (Mathf.Abs(at.GetColumn(1).y) > 0.1f)
                         Night.Lamp(here, 6.5f, color, glow < 1 ? 0.3f : 1.1f, true);
+                    break;
+                case LightKind.Rend:
+                    Night.Lamp(here, 4.5f, color, 0.6f, true);
                     break;
                 case LightKind.Ring:
                     // he is open to a combo
@@ -218,17 +263,6 @@ namespace RealmRun
                 case LightKind.Veil:
                     Night.Lamp(here, 7, color, 0.9f);
                     break;
-            }
-            if (m.Part == Parts.Strip && m.Color == Palette.Red)
-            {
-                const float margin = 0.9f;
-                float w = at.GetColumn(0).magnitude,
-                    h = at.GetColumn(1).magnitude;
-                spill.Add(
-                    at * Matrix4x4.Scale(new Vector3((w + margin * 2) / w, (h + margin * 2) / h, 1)),
-                    color,
-                    new Vector4(0.55f, w + margin * 2, h + margin * 2)
-                );
             }
             if (m.Part == Parts.Flame)
             {

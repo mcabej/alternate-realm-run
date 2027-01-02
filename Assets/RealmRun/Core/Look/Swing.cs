@@ -42,5 +42,12 @@ namespace RealmRun
             : at < 2 ? Maths.Lerp(Wound, Lands, at - 1)
             : at < 3 ? Maths.Lerp(Lands, Ends, at - 2)
             : Math.Min(Clip.Length, Ends + at - 3);
+
+        /// <summary>From a point in a swing on to where the blade has stopped, fast at first, and then back up at the clip's own speed. takes: seconds until it has stopped.</summary>
+        public static double Along(double from, double seconds, double takes)
+        {
+            double k = Math.Min(1, seconds / takes);
+            return seconds < takes ? Maths.Lerp(from, 3, 1 - (1 - k) * (1 - k)) : 3 + (seconds - takes);
+        }
     }
 }

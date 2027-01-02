@@ -5,9 +5,8 @@ using static RealmRun.Maths;
 namespace RealmRun
 {
     /// <summary>Those who fall on the run: thrown on their backs, then they crumble into light.</summary>
-    public sealed partial class Look
+    sealed class FallenMobs
     {
-        // ---------- Those who fall: thrown on their backs, then they crumble into light ----------
         sealed class Fallen
         {
             public Figure Was;
@@ -23,12 +22,31 @@ namespace RealmRun
                 Falling; // T: seconds until he is gone. Falling: seconds he was on his way down, which do not count for that
         }
 
+        readonly Cast cast;
+        readonly Debris debris;
         readonly List<Fallen> fallen = new List<Fallen>();
+
+        public FallenMobs(Cast cast, Debris debris)
+        {
+            this.cast = cast;
+            this.debris = debris;
+        }
+
+        public void Clear() => fallen.Clear();
+
+        public void Seen(Run s, GameEvent e)
+        {
+            if (e.Kind != EventKind.Cut)
+                return;
+            Fell(e.Mob, (e.X - s.You.X) * 1.6 + (e.X < s.You.X ? -1.2 : 1.2), 4.5, s.You.Speed * 0.75, 0.75);
+            if (e.Flag) // sparks, if you caught him mid-swing
+                debris.Chips(6, e.X, e.Y, s.You.D + (e.Z - s.You.D), Palette.White, 6, 0.18);
+        }
 
         // He goes down from however he was seen a moment ago. vx, vy, vd: which way he is thrown, and one that flies only drops
         void Fell(Mob who, double vx, double vy, double vd, double time)
         {
-            var was = Cast.Find(f => f.Who == who);
+            var was = cast.Figures.Find(f => f.Who == who);
             if (was == null)
                 return;
             var from = was.Body.Apply(0, 0, 0);
@@ -56,8 +74,9 @@ namespace RealmRun
             return f;
         }
 
-        void DrawCrumbling(Run s, double dt)
+        public void Draw(Run s)
         {
+            double dt = cast.Time.Tick;
             foreach (var f in fallen)
                 if (f.Flew && !f.Drop.Over)
                     f.Falling += dt;
@@ -77,12 +96,12 @@ namespace RealmRun
                     f.Vx *= Math.Exp(-7 * dt);
                     f.Vd *= Math.Exp(-7 * dt);
                     if (fell && f.Drop.Floor > Course.Bottomless)
-                        Dust(f.From.X + f.X, f.Drop.Height, -f.From.Z + f.D, 6);
+                        debris.Dust(f.From.X + f.X, f.Drop.Height, -f.From.Z + f.D, 6);
                 }
                 double gone = Clamp(1.25 - f.T / f.All * 1.25, 0, 1);
                 var w = f.Was;
                 var tumble = w.Role.Tumble;
-                var p = Enter(w.Who, w.Role, Mat.Of(f.X, f.Drop.Moved, -f.D, 0, 0, 0, 1, 1, 1) * w.Body, w.Size);
+                var p = cast.Enter(w.Who, w.Role, Mat.Of(f.X, f.Drop.Moved, -f.D, 0, 0, 0, 1, 1, 1) * w.Body, w.Size);
                 p.Follow(w);
                 if (f.Flew)
                     p.Floor = f.Drop.Floor;
@@ -104,7 +123,7 @@ namespace RealmRun
         static double Under(Run s, Fallen f, double x, double d)
         {
             x += f.From.X;
-            return PastTheEdge(s, x) ? Course.Bottomless
+            return Edges.Past(s.Realm, x) ? Course.Bottomless
                 : f.Flew ? s.Course.FloorWithin(x, -f.From.Z + d)
                 : f.From.Y;
         }
