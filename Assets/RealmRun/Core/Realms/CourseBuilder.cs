@@ -15,6 +15,7 @@ namespace RealmRun
         readonly IReadOnlyList<Piece> pieces,
             opening,
             duels;
+        readonly Rhythm rhythm; // null: chance alone picks the pieces
         readonly Visit visit;
         readonly GateTuning gate;
         readonly Chance chance,
@@ -37,6 +38,7 @@ namespace RealmRun
             pieces = Passable(kit.Pieces);
             opening = Passable(kit.Opening);
             duels = Passable(kit.Duels);
+            rhythm = visit.Easiest && Trials.Rhythm.On ? kit.Rhythm : null;
             crowd = chance.Copy();
             tempers = new Tempers(crowd);
             offer = visit.Offer.ToList();
@@ -44,12 +46,15 @@ namespace RealmRun
 
         public Course Build()
         {
+            var road = rhythm?.Write(chance);
             for (int stretch = 0; stretch < Stretches; stretch++)
             {
                 double level = Math.Min(kit.Nastiest, LevelOf(gate, stretch) + Deeper);
-                var fit = pieces.Where(p => Fits(p, level)).ToList();
-                for (int n = 0; n < PiecesEach; n++)
-                    AddPiece(stretch, n, level, fit);
+                if (road != null)
+                    foreach (var piece in road[stretch])
+                        Lay(piece, 1, level, true, rhythm.Notice);
+                else
+                    AddPieces(stretch, level);
                 at += 12;
                 course.Items.Add(stretch < Stretches - 1 ? Group(stretch) : King());
                 course.End = at;
@@ -72,12 +77,22 @@ namespace RealmRun
         /// <summary>Whether a trip that starts at this gate could ever meet the piece in it.</summary>
         public static bool Meets(Kit kit, bool walled, Piece piece, GateTuning gate) =>
             CanPass(piece, walled, gate)
-            && Enumerable
+            && (kit.Rhythm?.Pieces.Contains(piece) == true ? gate == Tuning.Gates[0] : ByChance(kit, piece, gate));
+
+        static bool ByChance(Kit kit, Piece piece, GateTuning gate) =>
+            Enumerable
                 .Range(0, Stretches)
                 .Select(stretch => Math.Min(kit.Nastiest, LevelOf(gate, stretch)))
                 .Any(level => kit.Duels.Contains(piece) ? piece.Level <= level : Fits(piece, level));
 
         // ---------- Pieces ----------
+        void AddPieces(int stretch, double level)
+        {
+            var fit = pieces.Where(p => Fits(p, level)).ToList();
+            for (int n = 0; n < PiecesEach; n++)
+                AddPiece(stretch, n, level, fit);
+        }
+
         void AddPiece(int stretch, int n, double level, List<Piece> fit)
         {
             var piece = Choose(fit, level);
@@ -87,11 +102,16 @@ namespace RealmRun
             bool duel = duels.Count > 0 && IsDuel(stretch, n);
             if (duel)
                 piece = ChooseDuel(level);
-            double size = duel ? DuelSize(gate) : 1;
+            Lay(piece, duel ? DuelSize(gate) : 1, visit.Easiest && stretch == 0 && n == 0 ? 0 : level, duel);
+        }
+
+        // notice: seconds more than usual that its traps show themselves
+        void Lay(Piece piece, double size, double level, bool duel, double notice = 0)
+        {
             int before = course.Items.Count;
-            piece.Make(new Layer(course, chance, chance.Next() < 0.5, at, size));
+            piece.Make(new Layer(course, chance, chance.Next() < 0.5, at, size) { Notice = notice });
             foreach (var mob in course.Items.Skip(before).OfType<Mob>())
-                tempers.Give(mob, visit.Easiest && stretch == 0 && n == 0 ? 0 : level, duel);
+                tempers.Give(mob, level, duel);
             at += piece.Length * size + Gap * gate.Room * (gate.Speed / 16);
         }
 
