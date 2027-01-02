@@ -35,6 +35,7 @@ namespace RealmRun
         readonly FoesLook foes;
         readonly ItemLooks everywhere;
         Scenery scenery;
+        LostBlades lost;
 
         /// <summary>random: cosmetic only, so it never touches the run's own chance.</summary>
         public Look(Func<double> random = null)
@@ -79,6 +80,7 @@ namespace RealmRun
             fallen.Clear();
             foes.Clear();
             scenery = null;
+            lost = null;
         }
 
         /// <summary>Something just happened. Each takes from it what is his to show.</summary>
@@ -102,6 +104,7 @@ namespace RealmRun
             cast.Begin(time);
             camera.Settle(dt);
             Around(s).Draw(Pen, s.You.D - behind, s.You.D + ViewDistance, s.Time);
+            lost.Draw(Pen, s.You.D - behind, s.You.D + ViewDistance, s.Tier);
             DrawItems(s);
             foes.Draw(s);
             hits.Now.Draw(s, time);
@@ -115,7 +118,10 @@ namespace RealmRun
         Scenery Around(Run s)
         {
             if (scenery?.Course != s.Course)
+            {
                 scenery = s.Realm.Dress(s.Course);
+                lost = new LostBlades(s.Course, s.Realm);
+            }
             return scenery;
         }
 

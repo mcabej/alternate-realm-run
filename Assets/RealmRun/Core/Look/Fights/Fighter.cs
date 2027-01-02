@@ -8,6 +8,9 @@ namespace RealmRun
     /// <summary>Somebody you fight, from one frame to the next: what he is busy with, how far along he is, and where he is drawn.</summary>
     class Fighter : Stance
     {
+        /// <summary>How much brighter than after it a blade is in the moment it blazes up.</summary>
+        public const double Flares = 1.8;
+
         static readonly double[] throwsBack = { 0.4, 0.62 }; // how far a parry sends him, and a perfect one
 
         // Clash: seconds since you parried him, or -1. Reel, struck, after: seconds left of it. Step: towards you. Shove: away from you
@@ -43,6 +46,12 @@ namespace RealmRun
 
         /// <summary>How far he has sunk into the mist while somebody else is the one to watch, from 0 to 1.</summary>
         public double Sunk { get; private set; }
+
+        /// <summary>How much of your light falls on him: your next cut is for him. From 0 to 1.</summary>
+        public double Lit { get; private set; }
+
+        /// <summary>How his blade blazes as he cuts in from the side: it flares up, and then burns on at 1.</summary>
+        public double Ablaze { get; private set; }
 
         /// <summary>You parried him perfectly.</summary>
         public bool Clean { get; private set; }
@@ -86,6 +95,15 @@ namespace RealmRun
         }
 
         public void Sink(in Bout b, double dt) => Sunk = Ease(Sunk, b.Aside && !Locked ? 1 : 0, 14, dt);
+
+        /// <summary>aimed: your next cut is for him. cutsIn: he comes at you from the side.</summary>
+        public void Shine(bool aimed, bool cutsIn, double dt)
+        {
+            Lit = Ease(Lit, aimed ? 1 : 0, 12, dt);
+            if (cutsIn && Ablaze < 0.1 && dt > 0)
+                Ablaze = Flares;
+            Ablaze = cutsIn ? Ease(Ablaze, 1, 5, dt) : Ease(Ablaze, 0, 18, dt);
+        }
 
         /// <summary>It shakes him, and locked blades come apart. side: the one your blade came from. clean: you met his wave perfectly.</summary>
         public void Shake(in Bout b, FrameTime time, int side, bool clean)

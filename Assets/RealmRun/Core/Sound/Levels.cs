@@ -13,13 +13,15 @@ namespace RealmRun
 
         readonly SaveData save;
         readonly Duck duck;
+        readonly Stillness still;
         readonly Surroundings surroundings;
         double lull; // how far the music steps back while the game is paused, in decibels
 
-        internal Levels(SaveData save, Duck duck, Surroundings surroundings)
+        internal Levels(SaveData save, Duck duck, Stillness still, Surroundings surroundings)
         {
             this.save = save;
             this.duck = duck;
+            this.still = still;
             this.surroundings = surroundings;
         }
 
@@ -31,7 +33,7 @@ namespace RealmRun
             for (int l = 0; l < Loops.Length; l++)
                 Loops[l] = sound * surroundings.Loudness((Loop)l) * Mixer.Gain(Mixer.Master + Mixer.LoopMix + duck.Now * Mixer.LoopsGive);
             lull = paused ? Math.Max(-10, lull - dt * 50) : Math.Min(0, lull + dt * 25);
-            Music = save.musicOff ? 0 : Mixer.Gain(Mixer.Master + duck.Now * Mixer.MusicGives + lull);
+            Music = save.musicOff ? 0 : Mixer.Gain(Mixer.Master + duck.Now * Mixer.MusicGives + still.Now + lull);
         }
     }
 }
