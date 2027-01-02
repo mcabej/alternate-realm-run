@@ -10,7 +10,7 @@ namespace RealmRun
         public readonly IReadOnlyList<Piece> Pieces;
 
         /// <summary>Who waits where you stop to fight, by level.</summary>
-        public readonly IReadOnlyList<Garrison> Garrisons;
+        public IReadOnlyList<Garrison> Garrisons { get; private set; }
         public readonly FoeMaker King;
 
         /// <summary>The king of the easiest gate.</summary>
@@ -49,6 +49,14 @@ namespace RealmRun
             Opening = opening ?? Array.Empty<Piece>();
             Duels = duels ?? Array.Empty<Piece>();
             Rhythm = rhythm;
+        }
+
+        /// <summary>The same, with others waiting where you stop to fight.</summary>
+        public Kit HeldBy(IReadOnlyList<Garrison> garrisons)
+        {
+            var held = (Kit)MemberwiseClone();
+            held.Garrisons = garrisons;
+            return held;
         }
     }
 }

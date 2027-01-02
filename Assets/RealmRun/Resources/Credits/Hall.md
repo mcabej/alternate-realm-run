@@ -1,6 +1,6 @@
 # The gate room, the stone hall and its traps
 
-The boulder, the wrecking ball, the rams and the spikes were made for this game, by `Art/traps.py`.
+All the traps but the saws and bars were made for this game, by `Art/traps.py`.
 
 | In the game | Model | By | Licence |
 | --- | --- | --- | --- |
