@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>A ring of light that runs up him from the sign on the floor when he becomes different. What it has passed is new.</summary>
+    /// <summary>A ring of light that runs up him from the floor when he becomes different. What it has passed is new.</summary>
     sealed class Shine
     {
         const float Takes = 0.85f; // seconds to run up him

@@ -63,13 +63,6 @@ Shader "RealmRun/Light"
                     float folds = 0.55 + 0.45 * noise(float2(x * 3.2 + T * 0.05, 3 + T * 0.07)) + 0.35 * noise(float2(x * 9 - T * 0.06, 7)); float shaft = pow(saturate(1 - x * x), 1.6) * smoothstep(0, 0.30, up) * smoothstep(1, 0.55, up) * smoothstep(5, 9, i.depth) * g;
                     body = shaft * (folds * 0.15 + step(0.72, which) * smoothstep(0.075, 0.01, length(mote)) * (0.35 + 0.35 * sin(T * 1.7 + which * 60)));
                 }
-                else if (_Kind < 6.5) // Sigil: a circle of old signs on the floor before the gate
-                {
-                    float turn = a + T * 0.12, back = a - T * 0.08; float two = abs(frac(turn / 6.28318 * 6) - 0.5), cell = back / 6.28318 * 36, pick = hash(float2(fmod(floor(cell) + 360, 36), 3)); float2 s = float2((frac(cell) - 0.5) * 2, (r - 0.75) / 0.05);
-                    float signs = pick < 0.25 ? max(line_(s.x, 0.14), line_(s.y - 0.4 + abs(s.x), 0.2)) : pick < 0.5 ? max(line_(length(s) - 0.55, 0.16), line_(s.x, 0.12) * step(0, s.y)) : pick < 0.75 ? max(line_(s.x - s.y * 0.6, 0.16), line_(s.x + s.y * 0.6, 0.16)) : max(line_(abs(s.x) - 0.35, 0.14), line_(s.y, 0.16) * step(abs(s.x), 0.4)); signs *= step(abs(s.x), 0.8) * step(abs(s.y), 1);
-                    float2 q = float2(sin(turn), cos(turn)) * r; float tri = 1e3; for (int k = 0; k < 6; k++) { float b = k * 1.0472; float2 n = float2(sin(b), cos(b)); tri = min(tri, abs(dot(q, n) - 0.33) + step(0.66, r) * 9); }
-                    body = ring(r, 0.93, 0.02) + ring(r, 0.84, 0.012) + ring(r, 0.66, 0.012) + signs * 0.9 + saturate(1 - tri / 0.012) * 0.7 + 0.10 * (1 - smoothstep(0.2, 0.95, r)); body *= 0.62 * g * step(r, 0.97);
-                }
                 else if (_Kind < 9.5) // Bar: g is how full
                 {
                     float2 h = more.yz * 0.5; float slant = m.y * 0.5; float x = m.x - slant; float inside = step(abs(x), h.x - h.y * 0.6); solid = inside * 0.85; float full = step(x, -h.x + h.y + (h.x - h.y) * 2 * g) * step(abs(x), h.x - h.y) * step(abs(m.y), h.y * 0.68);

@@ -9,7 +9,6 @@ namespace RealmRun
         Burst,
         Ring,
         Moonbeam,
-        Sigil,
         Bar = 9,
         Puff,
         Veil,
