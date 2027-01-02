@@ -167,6 +167,20 @@ namespace RealmRun
                 Duck = -4,
                 DuckTime = 0.3,
             },
+            Ring = new Cue("Ring")
+            {
+                Bus = Bus.Blows,
+                Takes = 3,
+                Vary = 1,
+                Bend = 0,
+            },
+            RingLong = new Cue("RingLong")
+            {
+                Bus = Bus.Blows,
+                Takes = 2,
+                Vary = 1,
+                Bend = 0,
+            },
             Miss = new Cue("Miss")
             {
                 Bus = Bus.Blows,
@@ -417,6 +431,8 @@ namespace RealmRun
             Parry,
             ParryPerfect,
             Clash,
+            Ring,
+            RingLong,
             Miss,
             Dodge,
             WindLight,
