@@ -36,7 +36,7 @@ namespace RealmRun
                 return;
             if (gap < 0.75 && run.You.Y < 1.15 && a < 0.9)
             {
-                if (run.Health.Hurt("A lancer ran you down. Get off the red line."))
+                if (run.Health.Hurt("A lancer ran you down. Get out of his way."))
                     Done = true;
             }
             else if (gap < Math.Max(1.75, run.Gear.Reach) && a < 0.35)

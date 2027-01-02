@@ -58,7 +58,7 @@ namespace RealmRun
             }
             bool strike = i.Mood == Mood.Strike,
                 shield = i is Shieldman,
-                red = strike && i.Alert,
+                dark = strike && i.Alert,
                 springs = i.Leap > 0 && i.Mood == Mood.Dodge;
             double away = i.D - s.You.D,
                 y = i.Y + (i.Leap > 0 ? Math.Sin(i.Leap / SpringTime * Math.PI) * (springs ? 0.12 : 0.3) : 0),
@@ -68,15 +68,13 @@ namespace RealmRun
             var m = o.Moves;
             o.GoTo(i.X, i.D, 1, tick);
 
-            if (red) // where his swing will land. It fills as you get there
+            if (dark)
             {
                 Pen.Home();
-                double part = Clamp(1 - away / (Math.Max(8, s.You.Speed) * 1.3), 0, 1),
-                    len = StrikeLong,
-                    mid = i.D - 0.3 - len / 2;
-                Flat(Parts.Strip, i.X, i.Y + 0.05, mid, StrikeWide * 2, len, Palette.Pale, 0.7);
-                if (part > 0.02)
-                    Flat(Parts.Strip, i.X, i.Y + 0.065, i.D - 0.3 - len * part / 2, StrikeWide * 2, len * part, Palette.Red);
+                double part = Clamp(1.15 - away / (Math.Max(8, s.You.Speed) * 1.3), 0, 1);
+                var way = Swath.Floor(i.X, i.Y, i.D - 0.3 - StrikeLong, StrikeWide * 2, StrikeLong);
+                Eclipse.Lift(this, way, part, t);
+                Eclipse.DrawInto(this, way, new Vec(i.X, i.Y + 2.3, -i.D), 16, t, Math.Min(1, part * 3));
             }
 
             o.Face = Ease(o.Face, i.Alert ? Math.Atan2(s.You.X - i.X, Math.Max(-3, away)) : 0, 12, tick);
@@ -153,10 +151,10 @@ namespace RealmRun
                 f.Grip = 1;
                 f.Long = 1.3;
             }
-            if (red)
+            if (dark)
             {
-                f.Heat = 0.45 + 0.55 * i.Raise;
-                f.Trail = Palette.Fire;
+                f.Eclipsed = 0.45 + 0.55 * i.Raise;
+                f.Trail = Palette.Void;
             }
         }
 

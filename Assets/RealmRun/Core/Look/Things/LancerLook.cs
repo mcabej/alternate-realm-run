@@ -5,18 +5,16 @@ namespace RealmRun
     /// <summary>The line he will charge down, and him.</summary>
     sealed class LancerLook : ItemLook<Lancer>
     {
+        const double Far = 18; // metres of his way that show
+
         protected override void Draw(Look look, Pen pen, Run s, Lancer man)
         {
             if (man.Charge > 0)
             {
                 pen.Home();
-                double from = Math.Max(s.You.D - 1, 0),
-                    len = man.D - from;
-                if (len > 0)
-                {
-                    int color = man.Charge == 1 && s.Time * 12 % 2 < 1 ? Palette.Pale : Palette.Red;
-                    look.Flat(Parts.Strip, man.Aim, 0.05, from + len / 2, 1.5, len, color, 0.8);
-                }
+                var way = Swath.Floor(man.Aim, man.Y, man.D - Far, 1.5, Far);
+                Eclipse.Lift(look, way, man.Charge == 1 ? 0.35 + man.Aimed : 1, s.Time);
+                Eclipse.DrawAlong(look, Swath.Floor(man.Aim, man.Y + 0.9, man.D - Far, 1.3, Far), new Vec(0, 0.2, -6), 40, s.Time, 1);
             }
             pen.At(man.X, man.Y, man.D);
 
@@ -29,7 +27,7 @@ namespace RealmRun
             f.Gaze = 0.6;
             f.Bow = man.Charge == 1 ? 0.2 : 0;
             if (man.Charge > 0)
-                f.Heat = runs ? 1 : 0.6;
+                f.Eclipsed = runs ? 1 : 0.6;
             if (runs)
                 f.Loop(Clips.PoleRun, beat * 0.792, 0.12);
             else

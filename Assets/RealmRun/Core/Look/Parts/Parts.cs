@@ -34,9 +34,13 @@ namespace RealmRun
             Alert = new LightCard(LightKind.Alert, 10),
             Bar = new LightCard(LightKind.Bar, 10),
             Puff = new LightCard(LightKind.Puff, 0, facesYou: true),
-            Veil = new LightCard(LightKind.Veil, 0);
+            Veil = new LightCard(LightKind.Veil, 0),
+            Rend = new LightCard(LightKind.Rend, 10),
+            Pull = new LightCard(LightKind.Pull, 11),
+            Shade = new LightCard(LightKind.Shade, -22);
 
         public static readonly Gem Gem = new Gem();
+        public static readonly Rubble Rubble = new Rubble();
 
         public static readonly IReadOnlyList<Part> All = new Part[]
         {
@@ -68,7 +72,11 @@ namespace RealmRun
             Bar,
             Puff,
             Veil,
+            Rend,
+            Pull,
+            Shade,
             Gem,
+            Rubble,
         };
     }
 }

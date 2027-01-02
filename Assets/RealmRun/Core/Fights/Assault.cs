@@ -107,7 +107,7 @@ namespace RealmRun
             if (a.Parried)
                 return;
             tally.AddBlow(true);
-            moment.Add(new GameEvent { Kind = EventKind.Dodge, Flag = b.Kind.Red && !b.IsWave });
+            moment.Add(new GameEvent { Kind = EventKind.Dodge, Flag = !b.Kind.CanParry && !b.IsWave });
             if (b.Kind.CanParry)
                 return;
             a.Foe.Open = b.IsWave ? 0 : OpenDodge * (b.Far ? 1.6 : 1);

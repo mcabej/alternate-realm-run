@@ -45,14 +45,14 @@ namespace RealmRun
 
         public sealed override void Ward(Figure f, Vec at) => ((Person)f).Through = at;
 
-        public sealed override void Streak(Figure f, Fighter o, bool cuts, bool red)
+        public sealed override void Streak(Figure f, Fighter o, bool cuts, bool dark)
         {
             var person = (Person)f;
             bool lefty = Pair && o.Hand < 0,
                 both = o.Swing == Swings.Cross;
             person.TrailRight = cuts && (!lefty || both);
             person.TrailLeft = cuts && (lefty || both);
-            person.Trail = red && o.Moves.Act != Act.Clash ? Palette.Fire : Palette.Steel;
+            person.Trail = dark && o.Moves.Act != Act.Clash ? Palette.Void : Palette.Steel;
         }
 
         public sealed override void Pose(Figure f, Foe e, Fighter o, double time)

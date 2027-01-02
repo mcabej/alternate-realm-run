@@ -39,11 +39,11 @@ namespace RealmRun
             new Lesson(new Advice("pit", "Jump the gap"), s => s.GapAhead(jumps: true)),
             new Lesson(new Advice("wall", "Too wide. Jump, then push into a side wall to run on it"), s => s.GapAhead(jumps: false)),
             new Lesson(
-                new Advice("lancer", "Get off the red line"),
+                new Advice("black-lancer", "Stones lift in his way. Get out of it"),
                 s => s.Run.Course.Items.Exists(i => i is Lancer l && l.Charge > 0 && !l.Done)
             ),
             new Lesson(
-                new Advice("striker", "Red swing: pass just beside him to cut him"),
+                new Advice("black-striker", "Black blade: pass just beside him to cut him"),
                 s =>
                     s.Run.Course.Items.Exists(i =>
                         i is Mob m

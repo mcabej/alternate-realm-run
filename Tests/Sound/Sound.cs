@@ -351,7 +351,7 @@ static class SoundTest
             var now = a?.Now; // a blow lands as its time runs out, unless it was parried or called off first
             if (blow != null && before == blow && !parried && left > 0 && (now == blow ? a.Left <= 0 && !a.Parried : left < dt))
             {
-                lands.Add((clock + (now == blow ? a.Left : 0) / session.Pace, blow.Kind.Red));
+                lands.Add((clock + (now == blow ? a.Left : 0) / session.Pace, !blow.Kind.CanParry));
                 blow = null;
             }
             if (duel != null && ahead == duel && due > 0 && duel.Coming && duel.Due <= 0)

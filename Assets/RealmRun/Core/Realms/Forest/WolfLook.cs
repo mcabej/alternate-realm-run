@@ -5,19 +5,31 @@ namespace RealmRun
     /// <summary>It, and the line it will leap down.</summary>
     sealed class WolfLook : ItemLook<Wolf>
     {
+        const double Far = 16; // metres of its way that show
+
         protected override void Draw(Look look, Pen pen, Run s, Wolf wolf)
         {
             bool springs = wolf.Hunt == Hunt.Crouching || wolf.Hunt == Hunt.Leaping;
             pen.At(wolf.X, wolf.Y, wolf.D, 0, wolf.Turn);
             if (springs)
             {
-                double len = Math.Max(0, wolf.D - s.You.D) / Math.Cos(wolf.Turn) + 1;
-                pen.Put(Parts.Strip, 0, 0.05, len / 2, 1.5, len, 1, -Math.PI / 2, 0, 0, Palette.Red, 0.8);
+                pen.Home();
+                var way = Swath.Floor(wolf.X, wolf.Y, wolf.D, 1.5, -Far, -wolf.Turn);
+                Eclipse.Lift(look, way, wolf.Hunt == Hunt.Crouching ? 0.4 + wolf.Since / Wolf.Crouch * 0.6 : 1, s.Time);
+                Eclipse.DrawAlong(
+                    look,
+                    Swath.Floor(wolf.X, wolf.Y + 0.7, wolf.D, 1.3, -Far, -wolf.Turn),
+                    new Vec(-Math.Sin(wolf.Turn), 0.05, -Math.Cos(wolf.Turn)) * 5,
+                    34,
+                    s.Time,
+                    1
+                );
+                pen.At(wolf.X, wolf.Y, wolf.D, 0, wolf.Turn);
             }
             var f = look.Enter(wolf, WolfBody.Wolf, pen.Base);
             f.Floor = wolf.Y;
             f.Aloft = wolf.Hunt == Hunt.Leaping;
-            f.Heat = springs ? 1 : 0;
+            f.Eclipsed = springs ? 1 : 0;
             switch (wolf.Hunt)
             {
                 case Hunt.Lurking:

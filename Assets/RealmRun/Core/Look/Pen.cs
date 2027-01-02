@@ -187,17 +187,17 @@ namespace RealmRun
         }
     }
 
-    /// <summary>Grey is the world, red hurts and cannot be parried, yellow is a guard and the chance you get when it breaks.</summary>
+    /// <summary>Grey is the world. What you cannot parry is black with a burning rim, and never just a colour. Yellow is a guard and the chance you get when it breaks.</summary>
     public static class Palette
     {
         public const int Mist = 0x6b78a4, // what the hall fades into
             Man = 0x666c75,
             Plate = 0x8d939b,
             Red = 0xd3291f,
-            Pale = 0xdb9f9b,
             Gold = 0xf2b705,
             Steel = 0x9fd8ff,
-            Fire = 0xff3a22, // what a blade leaves in the air
+            Void = 0x0a0706, // a blade that drinks the light
+            Corona = 0xffe3bd, // and the rim that burns round it
             Dust = 0xf1f2f4,
             White = 0xffffff,
             Shaded = 0x9aa0b4; // the side of a stone, next to a top in White
