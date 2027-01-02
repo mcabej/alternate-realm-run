@@ -19,7 +19,11 @@ sealed class Strikes
                 yield return $"a {item.GetType().Name} goes back from {before:0.00} to {far:0.00} in the middle of its strike";
             shown[item] = far;
             if (item is Ram { Out: 1 } || item is Spikes { Out: 1 })
+            {
                 struck.Add(item);
+                if (double.IsInfinity(far))
+                    yield return $"a {item.GetType().Name} strikes and is not drawn";
+            }
         }
     }
 

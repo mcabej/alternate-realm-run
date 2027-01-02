@@ -2,7 +2,7 @@ using System;
 
 namespace RealmRun
 {
-    /// <summary>An iron ball on a chain that swings from wall to wall. It is too big to jump: pass on the side it has just left.</summary>
+    /// <summary>An iron ball on a chain that swings from wall to wall. One jump does not clear it: pass on the side it has just left.</summary>
     public sealed class WreckingBall : Item
     {
         public const double Hook = 8.4,
