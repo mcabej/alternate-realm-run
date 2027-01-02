@@ -9,6 +9,9 @@ namespace RealmRun
 
         internal abstract void Draw(Cast cast, Pen pen, Run s, Item i);
 
+        /// <summary>What it throws up this frame, such as dust where it lands, and how that shakes the camera.</summary>
+        internal abstract void Stir(Cast cast, Debris debris, CameraWork camera, Run s, Item i);
+
         /// <summary>How he fights if he is a real fighter in a duel, which is then drawn instead. Null if he is not in one.</summary>
         internal abstract Duellist InDuel(Mob man);
     }
@@ -21,9 +24,14 @@ namespace RealmRun
 
         internal sealed override void Draw(Cast cast, Pen pen, Run s, Item i) => Draw(cast, pen, s, (T)i);
 
+        internal sealed override void Stir(Cast cast, Debris debris, CameraWork camera, Run s, Item i) =>
+            Stir(cast, debris, camera, s, (T)i);
+
         internal sealed override Duellist InDuel(Mob man) => InDuel((T)(Item)man);
 
         protected abstract void Draw(Cast cast, Pen pen, Run s, T i);
+
+        protected virtual void Stir(Cast cast, Debris debris, CameraWork camera, Run s, T i) { }
 
         protected virtual Duellist InDuel(T i) => null;
     }

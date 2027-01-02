@@ -26,7 +26,7 @@ sealed class Watched
     public Watched(Func<Foe> king, double wrong, double seconds)
     {
         var session = new Session(new SaveData(), new Look(new Random(1).NextDouble), () => 5) { OnlyRealm = new Den(king) };
-        var ears = new Ears(session);
+        var hearing = new Hearing(session);
         session.StartRun();
         var run = session.Run;
         var player = new GateTest.Fighter(
@@ -49,11 +49,11 @@ sealed class Watched
             session.Frame(dt);
             if (blow != null && left > 0 && left <= dt * session.Pace)
                 Landed.Add((blow.Kind, clock + left / session.Pace));
-            ears.Frame(dt, 0, clock, s => true);
-            foreach (var p in ears.Plays)
+            hearing.Frame(dt, 0, clock, s => true);
+            foreach (var p in hearing.Ears.Plays)
                 Peaks.Add((p.Cue, clock + p.Delay + p.Cue.Peak - p.Skip));
-            ears.Plays.Clear();
-            ears.Band.Starts.Clear();
+            hearing.Ears.Plays.Clear();
+            hearing.Conductor.Band.Starts.Clear();
             Words.Add(session.Hint?.Words);
             Words.Add(session.Call);
             var colors = session.Look.Pen.Models.Select(m => m.Color);

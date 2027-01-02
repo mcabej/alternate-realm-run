@@ -4,62 +4,27 @@ using static RealmRun.Maths;
 
 namespace RealmRun
 {
-    /// <summary>How loud everything is, and the music.</summary>
-    public sealed partial class Ears
+    /// <summary>Which song is on, and how loud each part of it is: with your chain, with the stages of a king, and with how it ended.</summary>
+    public sealed class Conductor
     {
-        // ---------- How loud everything is ----------
-        void Levels(Run run, Fight f, bool live, double going, double dt)
-        {
-            duck *= Math.Exp(-dt * 2.3 / duckTime);
-            if (duck > -0.05)
-                duck = 0;
-            var s = session.Save;
-            double sound = s.soundOff ? 0 : 1;
-            for (int b = 0; b < Buses.Length; b++)
-                Buses[b] = sound * Mixer.Gain(Mixer.Master + Mixer.Mix[b] + duck * Mixer.Gives[b]);
-            bool menu = run == null;
-            double fast = live && f == null && run.Active ? Clamp((run.You.Speed - 9) / 13, 0, 1) : 0;
-            // from one realm into another the old air goes before the new one comes
-            string around = run?.Realm.Sound.Around ?? Menu;
-            if (around != Around && loops[(int)Loop.Around] < 0.01)
-                Around = around;
-            Ease(
-                Loop.Around,
-                around != Around ? 0
-                    : menu ? 0.5
-                    : !live ? 0.35
-                    : f != null ? 0.8
-                    : 1,
-                around != Around ? 0.1 : 0.5,
-                dt
-            );
-            Ease(Loop.Wind, live && f == null ? (0.15 + 0.85 * fast * fast) * (run.You.Grounded ? 1 : 1.25) : 0, 0.3, dt);
-            Ease(Loop.Saw, live ? sawNear : 0, 0.08, dt);
-            Ease(
-                Loop.Portal,
-                menu
-                    ? session.Page == Page.Menu
-                        ? 0.8 + going
-                        : 0.35
-                    : 0,
-                0.4,
-                dt
-            );
-            Ease(Loop.Heart, live && run.Active && run.Health.Lives == 1 && run.Health.Max > 1 ? 1 : 0, 0.3, dt);
-            for (int l = 0; l < loops.Length; l++)
-                Loops[l] = sound * loops[l] * Mixer.Gain(Mixer.Master + Mixer.LoopMix + duck * Mixer.LoopsGive);
-            hush = session.Paused ? Math.Max(-10, hush - dt * 50) : Math.Min(0, hush + dt * 25);
-            Music = s.musicOff ? 0 : Mixer.Gain(Mixer.Master + duck * Mixer.MusicGives + hush);
-        }
+        public readonly Band Band = new Band();
 
-        void Ease(Loop l, double to, double slow, double dt) => loops[(int)l] += (to - loops[(int)l]) * (1 - Math.Exp(-dt / slow));
-
-        // ---------- The music ----------
+        readonly Session session;
+        readonly Ears ears;
         double over,
             drums; // over: seconds since the gate was won or lost
 
-        void Conduct(Run run, Fight f, double going, double now, double dt, Func<Song, bool> ready)
+        internal Conductor(Session session, Ears ears)
         {
+            this.session = session;
+            this.ears = ears;
+        }
+
+        /// <summary>going: 0 to 1 while he runs into the gate on the menu. now: the sound card's clock. ready: whether a song is loaded.</summary>
+        internal void Frame(double going, double now, double dt, Func<Song, bool> ready)
+        {
+            var run = session.Run;
+            var f = run?.Fight;
             Song want = Songs.Menu;
             double fade = 1.2,
                 first = 1 - going,
@@ -117,7 +82,7 @@ namespace RealmRun
             // a blow on the drums carries one over into the other
             foreach (var s in Band.Starts)
                 if (s.Part == 0 && s.Song.After != null && s.From > 0 && Band.IsOn(s.Song.After))
-                    Say(Cues.Fight, -3, delay: s.At - now);
+                    ears.Say(Cues.Fight, -3, delay: s.At - now);
         }
 
         /// <summary>Puts in the songs that may be wanted soon, so they should be loaded.</summary>

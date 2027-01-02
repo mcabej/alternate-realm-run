@@ -134,7 +134,7 @@ namespace RealmRun
             var time = cast.Time;
             var body = e.Body;
             if (!stances.TryGetValue(e, out var o))
-                stances[e] = o = new Fighter();
+                stances[e] = o = body.Appear();
             if (blocker == e)
             {
                 blocker = null;
@@ -171,7 +171,7 @@ namespace RealmRun
                 clash.Meet(who.Body.Apply(body.Shield.X, body.Shield.Y, body.Shield.Z));
                 body.Ward(who, clash.At);
                 who.Beat = time.Beat;
-                if (o.RingsAsHeld(time.Beat))
+                if (o.HoldOn(time.Beat))
                     clash.Ring(true, 0);
             }
             if (o.Locked)

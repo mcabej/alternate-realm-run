@@ -6,7 +6,7 @@ using static RealmRun.Moves;
 namespace RealmRun
 {
     /// <summary>Somebody you fight, from one frame to the next: what he is busy with, how far along he is, and where he is drawn.</summary>
-    sealed class Fighter : Stance
+    class Fighter : Stance
     {
         static readonly double[] throwsBack = { 0.4, 0.62 }; // how far a parry sends him, and a perfect one
 
@@ -137,7 +137,7 @@ namespace RealmRun
                 bool on = act == Act.Strike && m.Act == Act.Wind && blow == Blow; // the same clip goes on
                 if (blow != null && blow != Blow)
                 {
-                    Swing = b.Foe.Body.SwingOf(blow.Kind, b.Next.Nth, blow.Leaps);
+                    Swing = b.Foe.Body.SwingOf(blow.Kind, b.Next.Nth, blow.Far);
                     Hand = Swing.From;
                     Blow = blow;
                 }
@@ -164,7 +164,7 @@ namespace RealmRun
                 m.At = 1.86;
 
             // the long one is in the air exactly as long as the rules have him there
-            if (Swing.Springs && blow != null && blow.Far && left > 0)
+            if (Swing.Springs && blow != null && blow == Blow && blow.Far && left > 0)
                 m.At = left > LeapTime ? Math.Min(1, m.At) : 2 - left / LeapTime;
         }
 
@@ -191,12 +191,12 @@ namespace RealmRun
                 k = b.Foe.Size,
                 apart = Hypot(gapX, gapD);
             if (act == Act.Clash)
-                step = Ease(step, Clamp(apart - 1 - 0.6 * k, -0.5, 0.9), 60, time.Beat);
+                step = Ease(step, Clamp(apart - 1 - b.Foe.Body.Locks(k), -0.5, 0.9), 60, time.Beat);
             else
                 step =
                     act == Act.Strike
-                        ? Math.Max(step, b.Next.Go * 0.35)
-                        : Ease(step, act == Act.Follow ? 0.35 : 0, act == Act.Stagger ? 14 : 7, dt);
+                        ? Math.Max(step, b.Next.Go * Swing.Reach)
+                        : Ease(step, act == Act.Follow ? Swing.Reach : 0, act == Act.Stagger ? 14 : 7, dt);
             shove = Ease(
                 shove,
                 act == Act.Stagger || act == Act.Broken && b.Foe.Open == 0 && Moves.Since < 0.3 ? throwsBack[Clean ? 1 : 0] : 0,
@@ -212,8 +212,8 @@ namespace RealmRun
                 Face = Ease(Face, b.Fight == null ? 0 : Clamp(Math.Atan2(-gapX, gapD), -0.95, 0.95), 12, dt);
         }
 
-        /// <summary>He holds your blade off, and it rings once. True in the frame it does.</summary>
-        public bool RingsAsHeld(double beat)
+        /// <summary>He goes on holding your blade off, and it rings once. True in the frame it does.</summary>
+        public bool HoldOn(double beat)
         {
             Caught -= beat;
             return RingsAt(Moves.Since);

@@ -125,9 +125,12 @@ namespace RealmRun
                     $"{s.Realm.GetType().Name} has no look for a {i.GetType().Name}: its Creature is not in the Cast, or it is a danger the Scenery does not draw"
                 );
             if (i is Mob man && look.InDuel(man) is Duellist duellist)
+            {
                 duels.Draw(s, man, duellist);
-            else
-                look.Draw(cast, Pen, s, i);
+                return;
+            }
+            look.Draw(cast, Pen, s, i);
+            look.Stir(cast, debris, camera, s, i);
         }
 
         /// <summary>How a kind of Item is drawn in this realm: as a danger or a creature of its own, or as it is everywhere. Null if it cannot be.</summary>

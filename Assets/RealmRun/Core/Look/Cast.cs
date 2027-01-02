@@ -8,7 +8,7 @@ namespace RealmRun
         /// <summary>Everybody in sight this frame.</summary>
         public readonly List<Figure> Figures = new List<Figure>();
         readonly Figures<Person> people = new Figures<Person>();
-        readonly Figures<Figure> beasts = new Figures<Figure>();
+        readonly Figures<Animal> beasts = new Figures<Animal>();
         readonly Dictionary<object, Stance> stances = new Dictionary<object, Stance>();
 
         public FrameTime Time { get; private set; }
