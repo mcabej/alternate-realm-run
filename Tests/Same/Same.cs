@@ -17,7 +17,7 @@ using RealmRun;
 static class SameTest
 {
     const double dt = 1 / 60.0;
-    const int wanderers = 14;
+    const int wanderers = 24;
     const int most = 60 * 150; // frames of each play
     static readonly string[] sides = { "rules", "picture", "sound", "words", "save" };
 
