@@ -84,7 +84,7 @@ namespace RealmRun
 
         public void Move(bool here, float head, float dt)
         {
-            way = Mathf.MoveTowards(way, here ? 1 : 0, dt / Comes);
+            way = Mathf.MoveTowards(way, here ? 1 : 0, still ? 1 : dt / Comes); // who starts here has not come from anywhere
             var to = Of(head);
             if (still || way <= 0)
             {
