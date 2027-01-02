@@ -10,8 +10,15 @@ static class Flyers
         new BeastRole(name, 1, Skeleton.Fox, Finish.Alive(new Tint(1, 1, 1), 1), null, default, new Tumble(Die, from: 0, pace: 1));
 
     public static readonly BeastRole Gull = Role("Gull"),
+        Jay = Role("Jay"),
         Harpy = Role("Harpy"),
         Roc = Role("Roc");
 
-    public static readonly Creature[] All = { new Creature(Gull, new GullLook()), new Creature(Harpy), new Creature(Roc) };
+    public static readonly Creature[] All =
+    {
+        new Creature(Gull, new GullLook()),
+        new Creature(Jay, new JayLook()),
+        new Creature(Harpy),
+        new Creature(Roc),
+    };
 }

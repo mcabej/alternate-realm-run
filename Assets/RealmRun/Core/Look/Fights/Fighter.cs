@@ -41,6 +41,9 @@ namespace RealmRun
         public double Jolt { get; private set; }
         public double JoltSide { get; private set; }
 
+        /// <summary>How far he has sunk into the mist while somebody else is the one to watch, from 0 to 1.</summary>
+        public double Sunk { get; private set; }
+
         /// <summary>You parried him perfectly.</summary>
         public bool Clean { get; private set; }
 
@@ -81,6 +84,8 @@ namespace RealmRun
             reel = after = struckFor = 0;
             Moves.Start(Act.Clash);
         }
+
+        public void Sink(in Bout b, double dt) => Sunk = Ease(Sunk, b.Aside && !Locked ? 1 : 0, 14, dt);
 
         /// <summary>It shakes him, and locked blades come apart. side: the one your blade came from. clean: you met his wave perfectly.</summary>
         public void Shake(in Bout b, FrameTime time, int side, bool clean)
