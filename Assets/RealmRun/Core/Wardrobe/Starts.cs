@@ -136,8 +136,8 @@ namespace RealmRun
 
         public static readonly Start Dawn = new Start(
             "Dawn",
-            "Soft Clear FringeSwept BackTwin Ribbed",
-            "Frame=100 Height=10 Legs=20 Mood=25",
+            "Soft Clear FringeSwept BackLong Ribbed",
+            "Frame=100 Height=20 Legs=20 Mood=20",
             (Dyes.Skin, 0xb98260),
             (Dyes.Hair, 0xeed59a),
             (Dyes.Tips, 0xe0708f),
