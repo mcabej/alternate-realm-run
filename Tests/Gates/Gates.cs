@@ -10,6 +10,7 @@ using RealmRun;
 /// dotnet run -c Release                 every gate
 /// dotnet run -c Release 200 4           200 tries, on the fifth gate only
 /// dotnet run -c Release 45 3 25          the same for one gate, at hunter level 25
+/// dotnet run -c Release ramp             gate D part by part, from the first step to the king. ramp 60 2: 60 tries, on the third gate
 /// dotnet run -c Release career           starts from nothing and always runs the newest gate, to see how long the climb takes
 /// level: 1 is a new hunter with nothing, the other is the level the gate is meant for, with the points spread evenly.
 /// hits: how often they are hurt on the run, in the two group fights and by the king. They play on after their last life, so every
@@ -17,13 +18,15 @@ using RealmRun;
 /// </summary>
 static class GateTest
 {
-    // Slow: seconds before they react on the run. Off: how far out their timing is in a fight. Wrong: how often they misread a blow. Greedy: hits whatever is coming
+    // Slow: seconds before they react on the run. Off: how far out their timing is in a fight. Wrong: how often they misread a blow. Greedy: hits whatever is coming.
+    // Unsure: how often they misread a kind of blow the first time. It halves each time they meet it
     internal sealed class Player
     {
         public string Name;
         public double Slow,
             Off,
-            Wrong;
+            Wrong,
+            Unsure;
         public bool Greedy;
     }
 
@@ -78,6 +81,11 @@ static class GateTest
         if (args.Length > 0 && args[0] == "career")
         {
             Career();
+            return;
+        }
+        if (args.Length > 0 && args[0] == "ramp")
+        {
+            Ramp.Show(args.Length > 2 ? int.Parse(args[2]) : 0, args.Length > 1 ? int.Parse(args[1]) : 60);
             return;
         }
         int tries = args.Length > 0 ? int.Parse(args[0]) : 45,
@@ -183,31 +191,28 @@ static class GateTest
     static void Play(int gate, Weapon weapon, Hunter hunter, Player p, uint seed, Tally t)
     {
         var s = new Run(gate, weapon, seed, hunter);
-        int lives = s.Health.Lives;
+        var hearts = new Hearts(s.Health);
         var runner = new Runner(p, (int)seed);
         var fighter = new Fighter(p, (int)seed);
         double clock = 0,
             run = 0,
             groups = 0,
-            king = 0,
-            won = 0;
+            king = 0;
         const double dt = 1 / 60.0;
         while (s.Active && clock < 900)
         {
             int was = s.Tally.Hits;
             var f = s.Fight;
+            hearts.Hold();
             if (f == null)
                 runner.Play(s, clock);
             else
                 fighter.Play(s, clock);
-            s.Health.Lives = 50;
             s.Step(dt);
+            hearts.Count();
             if (Trials.HeavyHits.On)
                 Weights.Hold(s);
             clock += dt;
-            foreach (var e in s.Moment.Events)
-                if (e.Kind == EventKind.Life)
-                    won++;
             int hurt = s.Tally.Hits - was;
             if (f == null)
                 run += hurt;
@@ -229,7 +234,7 @@ static class GateTest
             t.All += s.Course.Crowd;
             t.Pay += s.BasePay;
             t.Time += clock;
-            if (s.Mode == Mode.Win && s.Tally.Hits < lives + won)
+            if (s.Mode == Mode.Win && !hearts.Fell)
                 t.Wins++;
         }
     }
@@ -337,6 +342,7 @@ static class GateTest
     {
         readonly Player p;
         readonly Random dice;
+        readonly Dictionary<BlowKind, int> met = new Dictionary<BlowKind, int>();
         Blow seen;
         Combo combo;
         string keys = "";
@@ -353,6 +359,13 @@ static class GateTest
         }
 
         double Norm() => GateTest.Norm(dice);
+
+        double Doubt(BlowKind kind)
+        {
+            int times = met.GetValueOrDefault(kind);
+            met[kind] = times + 1;
+            return p.Unsure * Math.Pow(0.5, times);
+        }
 
         public void Play(Run s, double clock)
         {
@@ -383,7 +396,7 @@ static class GateTest
             {
                 seen = b;
                 off = Norm() * p.Off;
-                wrong = dice.NextDouble() < p.Wrong;
+                wrong = dice.NextDouble() < (b == null ? p.Wrong : Math.Max(p.Wrong, Doubt(b.Kind)));
                 did = false;
             }
             if (b != null && !did && left <= Habit.Against(b).Before + off)

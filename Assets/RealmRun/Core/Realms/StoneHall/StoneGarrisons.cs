@@ -4,14 +4,16 @@ namespace RealmRun
 {
     static class StoneGarrisons
     {
-        // Gate D. The first only asks for parries. In the second the last one in throws a black blow as well
+        // Gate D. Each young guard begins with a black blow of his own, so you meet all three of them before the king mixes them
         static readonly Garrison crowded = new Garrison(
                 1.3,
-                new Post(new[] { Guards.Goon, Guards.YoungBlade }, new[] { Guards.Goon, Guards.Goon, Guards.Goon }) { Crowded = true },
-                new Post(new[] { Guards.Goon }, new[] { Guards.Goon, Guards.Goon, Guards.Goon })
+                new Post(new[] { Guards.Goon, Guards.Goon, Guards.YoungBlade }, new[] { Guards.Goon, Guards.Goon, Guards.Goon })
                 {
                     Crowded = true,
-                    Last = new[] { Guards.YoungBrute, Guards.YoungTwin },
+                },
+                new Post(new[] { Guards.Goon, Guards.YoungBlade, Guards.YoungBrute }, new[] { Guards.Goon, Guards.YoungTwin, Guards.Goon })
+                {
+                    Crowded = true,
                 }
             ),
             // Gate D without the trial

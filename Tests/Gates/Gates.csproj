@@ -11,6 +11,8 @@
     <Compile Include="Gates.cs" />
     <Compile Include="Ahead.cs" />
     <Compile Include="Habit.cs" />
+    <Compile Include="Hearts.cs" />
+    <Compile Include="Ramp.cs" />
     <Compile Include="Sparring.cs" />
     <Compile Include="$(Core)/**/*.cs" />
   </ItemGroup>

@@ -11,11 +11,7 @@ sealed class EveryFight : Inside
     protected override Course Build(Visit visit, Chance chance)
     {
         var course = new Course();
-        var groups =
-            from garrison in Kit.Garrisons
-            from post in garrison.Posts
-            from makers in post.Groups
-            select (makers, post.Later.Concat(post.Last));
+        var groups = from garrison in Kit.Garrisons from post in garrison.Posts from makers in post.Groups select (makers, post.Later);
         double at = 40;
         foreach (var (makers, later) in groups)
         {

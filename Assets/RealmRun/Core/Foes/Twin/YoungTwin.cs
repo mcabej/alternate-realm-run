@@ -12,7 +12,7 @@ namespace RealmRun
         );
 
         public YoungTwin(double x, double z, double tough, double hardy = 1)
-            : base(x, z, size: 1.02, hp: 3 * hardy, guard: 10 * tough, temper: 5) { }
+            : base(x, z, size: 1.02, hp: 3 * hardy, guard: 15 * tough, temper: 5) { }
 
         internal override Body Body { get; } = new TwinBody();
         internal override Voice Voice { get; } = new TwinVoice();
