@@ -29,14 +29,14 @@ namespace RealmRun
             new Piece(
                 "firstBars",
                 1,
-                38,
+                52,
                 p =>
                 {
                     p.File(2, 3, 0, 0.5);
                     p.Low(8, -H, 1.6);
-                    p.File(13, 3.4, 0.9, 0.5, 0, -0.4);
-                    p.High(29, -H, H);
-                    p.Rank(34, -0.7, 0.7);
+                    p.File(13, 3.4, 0.9, 0.5, 0, -0.5, -0.9, -0.4);
+                    p.High(43, -H, H);
+                    p.Rank(48, -0.7, 0.7);
                 }
             ),
         };
