@@ -125,7 +125,7 @@ namespace RealmRun
                 return;
             }
             if (!e.Presses || e.Open <= 0)
-                e.Heat += w.Hit;
+                e.Heat += w.Hit * Anger(e, press);
             e.Rest = 2;
             damage.Wear(e, w.Hit * Share(e, w, press) * (gear.Has(Power.Smash) ? 1.5 : 1));
             if (e.Dead || fight.Combo != null || e.Open > 0 || e.Heat < e.Patience)
@@ -134,13 +134,18 @@ namespace RealmRun
                 e.StrikeBack(attacks);
         }
 
+        double Anger(Foe e, bool press) =>
+            press ? e.Poise.AngerPressed
+            : fight.Attack != null ? e.Poise.AngerLate
+            : 1;
+
         static double Share(Foe e, WeaponTuning w, bool press) =>
             e.Open > 0
                 ? e.OpenByDodge
                     ? w.Dodged
                     : w.Parried
                 : press
-                    ? Pressed
+                    ? e.Poise.Pressed
                     : w.Guarded;
 
         void StrikeDown(Foe e)
@@ -189,7 +194,7 @@ namespace RealmRun
             // his own wave goes back at him. It cannot break him while he is out of reach
             if (a.Now.IsWave)
             {
-                e.Guard = Math.Max(1, e.Guard - (perfect ? 5 : 3));
+                e.Guard = Math.Max(1, e.Guard - (perfect ? e.Poise.Perfect : e.Poise.Parried));
                 return;
             }
             // a perfect one stops the rest of his attack
@@ -202,7 +207,7 @@ namespace RealmRun
             }
             e.Open = perfect ? OpenPerfect : OpenGood;
             e.OpenByDodge = false;
-            damage.Wear(e, perfect ? 5 : 3);
+            damage.Wear(e, perfect ? e.Poise.Perfect : e.Poise.Parried);
         }
     }
 }

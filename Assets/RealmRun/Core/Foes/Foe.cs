@@ -45,6 +45,7 @@ namespace RealmRun
 
         internal abstract Body Body { get; }
         internal abstract Voice Voice { get; }
+        internal virtual Poise Poise => Poise.Usual;
 
         /// <summary>Hits and a single parry end him. There is no guard to break first.</summary>
         public virtual bool Frail => false;

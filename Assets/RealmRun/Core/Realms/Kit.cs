@@ -12,6 +12,9 @@ namespace RealmRun
         public readonly IReadOnlyList<Garrison> Garrisons;
         public readonly FoeMaker King;
 
+        /// <summary>The king of the easiest gate.</summary>
+        public readonly FoeMaker FirstKing;
+
         /// <summary>The highest level a stretch can reach, however far you go.</summary>
         public readonly double Nastiest;
 
@@ -27,12 +30,14 @@ namespace RealmRun
             FoeMaker king,
             double nastiest,
             IReadOnlyList<Piece> opening = null,
-            IReadOnlyList<Piece> duels = null
+            IReadOnlyList<Piece> duels = null,
+            FoeMaker firstKing = null
         )
         {
             Pieces = pieces;
             Garrisons = garrisons;
             King = king;
+            FirstKing = firstKing ?? king;
             Nastiest = nastiest;
             Opening = opening ?? Array.Empty<Piece>();
             Duels = duels ?? Array.Empty<Piece>();
