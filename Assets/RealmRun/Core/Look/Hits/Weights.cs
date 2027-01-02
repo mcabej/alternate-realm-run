@@ -158,8 +158,8 @@ namespace RealmRun
             king = new Weight
             {
                 Freeze = 0.24,
-                Slow = 1.3,
-                Pace = 0.2,
+                Slow = 1.2,
+                Pace = 0.3,
                 Kick = 0.45,
                 Roll = 0.06,
                 Zoom = 9,
@@ -169,7 +169,7 @@ namespace RealmRun
                 Fast = 17,
                 Wide = 0.7,
                 Line = 6,
-                Light = 2.2,
+                Light = 1.8,
                 Reach = 17,
                 Color = 0xffdcaa,
             },
@@ -235,14 +235,14 @@ namespace RealmRun
             return new Weight
             {
                 Freeze = Lerp(0.028, 0.04, heat),
-                Kick = Lerp(0.05, 0.16, heat),
+                Kick = Lerp(0.07, 0.16, heat),
                 Roll = Lerp(0.005, 0.02, heat),
-                Sparks = (int)Lerp(9, 22, heat),
-                Shards = (int)Lerp(3, 8, heat),
-                Fast = Lerp(8, 14, heat),
-                Line = Lerp(2.2, 4, heat),
-                Light = Lerp(0.5, 1.4, heat),
-                Reach = Lerp(4, 7, heat),
+                Sparks = (int)Lerp(14, 24, heat),
+                Shards = (int)Lerp(4, 8, heat),
+                Fast = Lerp(9, 14, heat),
+                Line = Lerp(3, 4.4, heat),
+                Light = Lerp(0.75, 1.4, heat),
+                Reach = Lerp(4.5, 7, heat),
                 Color = Ice,
             };
         }
