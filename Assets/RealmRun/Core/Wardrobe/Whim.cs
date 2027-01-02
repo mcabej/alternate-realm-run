@@ -10,18 +10,20 @@ namespace RealmRun
         /// <param name="chance">From 0 up to 1.</param>
         public Whim(Func<double> chance) => this.chance = chance;
 
-        public Looks Make()
+        public Looks Make(bool feminine)
         {
             var l = new Looks();
             foreach (var slot in Wardrobe.Slots)
                 l[slot] = slot.Choices[0];
-            bool feminine = chance() < 0.5;
-            l[Wardrobe.Face] = Any(Wardrobe.Face);
+            string usual = feminine ? "Soft" : "Keen";
+            l[Wardrobe.Face] = chance() < 0.85 ? Wardrobe.Face.Find(usual) : Any(Wardrobe.Face);
             l[Wardrobe.Eyes] = chance() < 0.6 ? Wardrobe.Eyes.Choices[0] : Any(Wardrobe.Eyes);
             l[Wardrobe.Ears] = chance() < 0.8 ? Wardrobe.Ears.Choices[0] : Any(Wardrobe.Ears);
             l[Wardrobe.Fringe] = Any(Wardrobe.Fringe, skipNone: true);
-            l[Wardrobe.Back] = Any(Wardrobe.Back, skipNone: true);
-            l[Wardrobe.Outfit] = Any(Wardrobe.Outfit);
+            do l[Wardrobe.Back] = Any(Wardrobe.Back, skipNone: true);
+            while (!feminine && l[Wardrobe.Back].Id == "BackTwin"); // he can have it, but it takes somebody who means it
+            do l[Wardrobe.Outfit] = Any(Wardrobe.Outfit);
+            while (!feminine && l[Wardrobe.Outfit].Id == "Gown");
             if (chance() < 0.3)
                 l[Wardrobe.Over] = Any(Wardrobe.Over, skipNone: true);
             if (chance() < 0.35)
@@ -33,7 +35,12 @@ namespace RealmRun
 
             foreach (var s in Slides.All)
                 l[s] = (int)((chance() + chance() - 1) * 60); // most often near the middle
-            l[Slides.Frame] = (int)((feminine ? 1 : -1) * (30 + chance() * 70));
+            int way = feminine ? 1 : -1; // what tells a woman from a man never goes against her or him
+            l[Slides.Frame] = way * (int)(70 + chance() * 30);
+            foreach (var s in new[] { Slides.Hips, Slides.Chest })
+                l[s] = way * Math.Abs(l[s]);
+            foreach (var s in new[] { Slides.Shoulders, Slides.Waist, Slides.Jaw })
+                l[s] = -way * Math.Abs(l[s]);
 
             l[Dyes.Skin] = Of(Dyes.Skin, chance() < 0.9 ? 10 : Dyes.Skin.Colours.Length); // the last ones belong to no people on earth
             l[Dyes.Hair] = Of(Dyes.Hair);

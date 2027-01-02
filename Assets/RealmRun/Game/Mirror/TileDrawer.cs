@@ -41,10 +41,10 @@ namespace RealmRun
             return d;
         }
 
-        public static TileDrawer OfStarts(Mirror mirror, Transform parent)
+        public static TileDrawer OfStarts(Mirror mirror, bool feminine, Transform parent)
         {
-            var d = new TileDrawer(mirror, "Starts", parent);
-            foreach (var start in Starts.All)
+            var d = new TileDrawer(mirror, feminine ? "Women" : "Men", parent);
+            foreach (var start in feminine ? Starts.Women : Starts.Men)
                 d.Add(
                     start.Name,
                     "Start " + start.Name,
@@ -54,7 +54,7 @@ namespace RealmRun
                     () => mirror.Become(start),
                     () => mirror.Looks.Same(start.Looks)
                 );
-            d.Add("Surprise me", null, true, Glyphs.Surprise, Ui.Gold, mirror.Surprise, () => false);
+            d.Add("Surprise me", null, true, Glyphs.Surprise, Ui.Gold, () => mirror.Surprise(feminine), () => false);
             return d;
         }
 

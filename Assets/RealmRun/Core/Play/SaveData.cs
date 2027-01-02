@@ -53,6 +53,8 @@ namespace RealmRun
             worn = new List<string>(); // what hangs in the wardrobe, and what he has on. Looks only: nothing here may change a fight
 
         public Looks looks = new Looks();
+        public bool made; // you have made your own hero, or said that the one there is will do
+        public Looks waiting = new Looks(); // until then: the man you were making before you turned to a woman, or the other way round
 
         /// <summary>How you look.</summary>
         public Looks Looks => looks.Untouched ? Starts.Hunter.Looks : looks;
@@ -194,6 +196,8 @@ namespace RealmRun
             Weapon = Owns(Weapon) ? Weapon : Weapon.Sword;
             looks = looks ?? new Looks();
             looks.Repair();
+            waiting = waiting ?? new Looks();
+            waiting.Repair();
             if (recruits == null)
                 recruits = new List<Recruit>();
             recruits.RemoveAll(r => r == null || string.IsNullOrEmpty(r.who));
