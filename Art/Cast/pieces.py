@@ -210,7 +210,10 @@ def tops():
         t=np.linspace(0,1,14)[:,None]; path=np.concatenate([s*(.052+.050*np.sin(t*2.6)),-.030+.030*t+.095*t**2.2,.170+.120*np.sin(t*1.75)-.012*np.sin(t*np.pi)],1)*CROWN+h; horns.append(stamp(tube(path,(.0195*(1-t[:,0]**1.5)+.0008),img=im),OVER))
     yield 'TopHorns',horns,{}
     a=np.linspace(-np.pi,np.pi,49); rx,ry=.118,.1275; mid=-.014; ring=np.stack([np.sin(a)*rx,mid-np.cos(a)*ry,.128-.012*np.cos(a)+.010*np.exp(-(a/.16)**2)*-1],1)*CROWN+h; gl=np.zeros((32,32,4)); gl[:,:,0]=.35+.5*np.linspace(0,1,32)[:,None]; gl[:,:,3]=.5; band=tube(ring,np.full(49,.0032),6,gl,'band'); band.V[:,2]=ring.repeat(7,0)[:,2]+(band.V[:,2]-ring.repeat(7,0)[:,2])*1.9
-    g=ring[24]+[0,-.005,0]; o=np.array([[0,-.008,0],[.009,0,0],[0,0,.016],[-.009,0,0],[0,0,-.016],[0,.006,0]]); F=np.array([(0,1,2),(0,2,3),(0,3,4),(0,4,1),(5,2,1),(5,3,2),(5,4,3),(5,1,4)]); V=(o+g)[F].reshape(-1,3); N=np.repeat(np.cross(o[F][:,1]-o[F][:,0],o[F][:,2]-o[F][:,0]),3,0); N/=np.linalg.norm(N,axis=1,keepdims=True); N*=np.where((N*(V-g)).sum(1,keepdims=True)<0,-1,1); W=np.zeros((24,len(BONES))); W[:,AT['head']]=1; gi=gl.copy(); gi[:,:,0]=.62; gi[:,:,3]=.9; gem=Part(V,N,np.full((24,2),.5),np.ones((24,3)),W,np.arange(24).reshape(-1,3),np.zeros(8,int),gi,'gem'); yield 'TopCirclet',[stamp(band,METAL),stamp(gem,TRIM)],{}
+    g=ring[24]+[0,-.005,0]; o=np.array([[0,-.008,0],[.009,0,0],[0,0,.016],[-.009,0,0],[0,0,-.016],[0,.006,0]]); F=np.array([(0,1,2),(0,2,3),(0,3,4),(0,4,1),(5,2,1),(5,3,2),(5,4,3),(5,1,4)]); V=(o+g)[F].reshape(-1,3); N=np.repeat(np.cross(o[F][:,1]-o[F][:,0],o[F][:,2]-o[F][:,0]),3,0); N/=np.linalg.norm(N,axis=1,keepdims=True); N*=np.where((N*(V-g)).sum(1,keepdims=True)<0,-1,1); W=np.zeros((24,len(BONES))); W[:,AT['head']]=1; gi=gl.copy(); gi[:,:,0]=.62; gi[:,:,3]=.9; gem=Part(V,N,np.full((24,2),.5),np.ones((24,3)),W,np.arange(24).reshape(-1,3),np.zeros(8,int),gi,'gem')
+    c=h+np.array([0,mid,0])*CROWN
+    for p in (band,gem): q=(ring[24] if p is gem else p.V)-c; k=np.array([.885,.895,0]); p.keys={'Close':np.broadcast_to(q*[1,1,0]*(k-1),p.V.shape).copy()} # with no hair to lie on
+    yield 'TopCirclet',[stamp(band,METAL),stamp(gem,TRIM)],{}
 # ---------- Outfits ----------
 def worn(p,dye,value=1,ramp=True,second=None):
     """Half of every outfit: what it is dyed with, piece by piece. dye: one, or one for every piece"""
@@ -274,9 +277,9 @@ def gown():
     g=bits([2,6,7,9,10,20,21,30,31,40,43,38,39,62,71,73,74],{'hips':(.80,.78,1),'thigh':.95,'shin':.95}); return [t,unhand(g)]
 OUTFITS=dict(Coat=(coat,'man'),Plate=(plate,'man'),Iron=(iron,'man'),Ribbed=(ribbed,'man'),Hoodie=(hoodie,'man'),Gown=(gown,'woman'))
 def overs():
-    img=cloth(768,512,GREY,0xffffff,sign=(.60,.20,0xffffff,False)); flat=cloth(768,512,GREY,0x000000); L=flat[:,:,0]; on=(img[:,:,0]-L>.02)&(img[:,:,0]>.60); e=int(.035*512); y,x=np.mgrid[0:768,0:512]; edge=(x<e)|(x>512-e)|(y<e); s=mark(x-256,y-768*.60,.20*512); im=np.zeros_like(img); im[:,:,0]=.12+.72*np.clip(cloth(768,512,GREY,0x000000,band=0)[:,:,0],0,1); im[edge|s,0]=.55; im[edge|s,1]=1; im[:,:,3]=.5; c=cape(BODY,im,BODY['neck'][2]+.015,.30,.20,1.7,.16,back=.105); c.dense=.75; yield 'Cape',[stamp(c,OVER,second=TRIM)],{k:BODY.pop(k) for k in list(BODY) if k.startswith('cape')}
+    img=cloth(768,512,GREY,0xffffff,sign=(.60,.20,0xffffff,False)); flat=cloth(768,512,GREY,0x000000); L=flat[:,:,0]; on=(img[:,:,0]-L>.02)&(img[:,:,0]>.60); e=int(.035*512); y,x=np.mgrid[0:768,0:512]; edge=(x<e)|(x>512-e)|(y<e); s=mark(x-256,y-768*.60,.20*512); im=np.zeros_like(img); im[:,:,0]=.12+.72*np.clip(cloth(768,512,GREY,0x000000,band=0)[:,:,0],0,1); im[edge|s,0]=.55; im[edge|s,1]=1; im[:,:,3]=.5; c=cape(BODY,im,BODY['neck'][2]+.015,.30,.20,1.7,.16,back=.105); c.dense=.75; t=np.clip((BODY['neck'][2]+.015-c.V[:,2])/.9,0,1); c.keys={'Hood':np.stack([0*t,.055-.030*t,0*t],1)}; yield 'Cape',[stamp(c,OVER,second=TRIM)],{k:BODY.pop(k) for k in list(BODY) if k.startswith('cape')}
     ps=scarf(BODY,GREY,0xffffff)
-    for p in ps: a=p.img.copy(); glow=a[:,:,3]>.8; a[:,:,0]=np.where(glow,.6,.12+.74*a[:,:,0]); a[:,:,1]=glow; a[:,:,2]=0; p.img=a; stamp(p,OVER,second=TRIM); p.dense=.8
+    for p in ps: a=p.img.copy(); glow=a[:,:,3]>.8; a[:,:,0]=np.where(glow,.6,.12+.74*a[:,:,0]); a[:,:,1]=glow; a[:,:,2]=0; p.img=a; stamp(p,OVER,second=TRIM); p.dense=.8; n=BODY['neck']; q=p.V-n; p.keys={'Hood':np.stack([q[:,0]*.10,np.maximum(q[:,1],0)*.10+.012,0*t[:1]+.018+0*q[:,0]],1) if p is ps[0] else np.tile([0,.050,0],(len(q),1))} # over a hood that hangs there
     yield 'Scarf',ps,{k:BODY.pop(k) for k in list(BODY) if k.startswith('scarf')}
 # ---------- Files ----------
 def rigged(J,extra):
@@ -318,7 +321,7 @@ if __name__=='__main__':
     what=sys.argv[sys.argv.index('--')+1:][-1]; [os.makedirs(f'{RES}/{d}/Wardrobe',exist_ok=True) for d in('Models','Textures')]; cast.samples()
     if what=='heads':
         IRISES=irises(); files={}
-        for name,n,wide in (('Keen','boy',1.10),('Soft','bob',.95/.84)):
+        for name,n,wide in (('Keen','boy',1.10),('Soft','bob',.95/WOMAN['neck'][0])):
             things={}
             for x in somebodys(n,wide): things.update({name:x[0]} if len(x)==1 else {x[0]:x[1]})
             files[name]=(things,{})
