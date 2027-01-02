@@ -73,7 +73,7 @@ static class ArtTest
         foreach (var realm in Realms.All)
         {
             Parallel.For(0, Tuning.Gates.Length, tier => Play(realm, realm, tier, $"gate {Tuning.Gates[tier].Name}"));
-            Parallel.ForEach(realm.Kit.Pieces.Concat(realm.Kit.Duels), p => Play(realm, new OnePiece(realm, p, false), 0, p.Name));
+            Parallel.ForEach(realm.Kit.AllPieces, p => Play(realm, new OnePiece(realm, p, false), 0, p.Name));
             Play(realm, new EveryFight(realm), 0, "a fight with everybody");
         }
         foreach (var (name, swing) in swings)
