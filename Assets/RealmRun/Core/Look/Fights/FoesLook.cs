@@ -164,7 +164,7 @@ namespace RealmRun
             var who = cast.Enter(e, body.Role, pen.Base, k);
             who.Floor = 0;
             who.Aloft = e.Y > 0.05;
-            who.Heat = bout.Red ? 0.35 + 0.65 * Math.Max(bout.Winds, bout.Warning.Go) : 0;
+            who.Eclipsed = bout.Dark ? 0.55 + 0.45 * Math.Max(bout.Winds, bout.Warning.Go) : 0;
             who.Cue = o.Moves.Cue;
             body.Arm(who);
             body.Pose(who, e, o, s.Time);
@@ -184,13 +184,13 @@ namespace RealmRun
                 body.Lock(who, o, at);
                 who.Beat = time.Beat;
             }
-            body.Streak(who, o, o.Cuts(bout), red: o.Blow != null && o.Blow.Kind.Red);
+            body.Streak(who, o, o.Cuts(bout), dark: o.Blow != null && !o.Blow.Kind.CanParry);
             if (o.Locked && o.RingsAsLocked())
                 clash.Ring(o.Clean, 0);
 
             pen.Home();
             double left = bout.Warning.Left;
-            if (bout.Warning.Blow != null && !bout.Red && s.Gate.Glint && left < lead + 0.02 && left > lead - 0.11 && !o.Locked)
+            if (bout.Warning.Blow != null && !bout.Dark && s.Gate.Glint && left < lead + 0.02 && left > lead - 0.11 && !o.Locked)
                 marks.Flash(who.Body.Apply(-o.Swing.Point.X, o.Swing.Point.Y, o.Swing.Point.Z));
             if (f != null && !e.Dead)
                 Mark(s, bout, o, idle);

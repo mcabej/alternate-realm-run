@@ -1,6 +1,6 @@
 namespace RealmRun
 {
-    /// <summary>The pictures Light.shader can draw, in the order of its _Kind.</summary>
+    /// <summary>The pictures Light.shader can draw, numbered as its _Kind.</summary>
     public enum LightKind
     {
         Slash,
@@ -15,6 +15,14 @@ namespace RealmRun
         Bar,
         Puff,
         Veil,
+        Sky,
+        Streak,
+        Halo = 15,
+        Rend,
+        Pull,
+        Shade,
+        Sun,
+        Sheath,
     }
 
     /// <summary>A flat picture made of light.</summary>

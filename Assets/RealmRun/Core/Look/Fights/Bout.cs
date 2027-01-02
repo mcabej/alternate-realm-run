@@ -53,7 +53,7 @@ namespace RealmRun
         public bool Aside => Fight != null && !Broken && Foe.Open == 0 && Foe != (Fight.Attack?.Foe ?? Fight.Combo?.Foe ?? Fight.Front);
 
         /// <summary>You are warned of a blow you cannot parry.</summary>
-        public bool Red => Warning.Blow != null && Warning.Blow.Kind.Red;
+        public bool Dark => Warning.Blow != null && !Warning.Blow.Kind.CanParry;
 
         /// <summary>He has a guard, and it takes your hit for him.</summary>
         public bool Guards => !Open && !Broken && Foe.MaxGuard > 0 && !(Fight != null && Fight.CanPress(Foe));

@@ -93,6 +93,7 @@ namespace RealmRun
         {
             var time = new FrameTime(dt, pace, still: s.Moment.Freeze > 0 && s.Active); // the bodies hold still for the moment a blow lands
             Pen.Clear();
+            Pen.Eye = camera.Shot.Position;
             cast.Begin(time);
             camera.Settle(dt);
             Around(s).Draw(Pen, s.You.D - behind, s.You.D + ViewDistance, s.Time);

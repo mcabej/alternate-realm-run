@@ -52,6 +52,37 @@ namespace RealmRun
                 Dust(x, y, d, 1, up, back, size);
         }
 
+        /// <summary>The stones that hung in the air over it are thrown aside.</summary>
+        public void Scatter(double x, double d, double wide, double far, int n)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                double w = 0.1 + luck.Next() * 0.22,
+                    across = luck.Off(1),
+                    along = luck.Off(1);
+                Throw(
+                    new Bit
+                    {
+                        X = x + across * wide,
+                        Y = 0.3 + luck.Next() * 0.6,
+                        Low = w / 3,
+                        D = d + along * far,
+                        W = w,
+                        H = w * 0.7,
+                        L = w,
+                        Color = Eclipse.Stone,
+                        Part = Parts.Rubble,
+                        Vx = across * 9,
+                        Vy = 1.5 + luck.Next() * 4.5,
+                        Vd = along * 7,
+                        R = luck.Next() * 6,
+                        Vr = luck.Off(20),
+                        T = 0.4 + luck.Next() * 0.35,
+                    }
+                );
+            }
+        }
+
         /// <summary>n chips off somebody who stands at this spot, d metres down the hall.</summary>
         public void Chips(int n, double x, double y, double d, int color, double up, double w = 0.16)
         {

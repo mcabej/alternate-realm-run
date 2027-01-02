@@ -9,15 +9,26 @@ namespace RealmRun
         {
             bool springs = wolf.Hunt == Hunt.Crouching || wolf.Hunt == Hunt.Leaping;
             pen.At(wolf.X, wolf.Y, wolf.D, 0, wolf.Turn);
-            if (springs)
+            double far = wolf.D - s.You.D + 1; // right up to your feet, however fast the gate is
+            if (springs && far > 1)
             {
-                double len = Math.Max(0, wolf.D - s.You.D) / Math.Cos(wolf.Turn) + 1;
-                pen.Put(Parts.Strip, 0, 0.05, len / 2, 1.5, len, 1, -Math.PI / 2, 0, 0, Palette.Red, 0.8);
+                pen.Home();
+                var way = Swath.Floor(wolf.X, wolf.Y, wolf.D, 1.5, -far, -wolf.Turn);
+                Eclipse.Lift(pen, way, wolf.Hunt == Hunt.Crouching ? 0.4 + wolf.Since / Wolf.Crouch * 0.6 : 1, s.Time);
+                Eclipse.DrawAlong(
+                    pen,
+                    Swath.Floor(wolf.X, wolf.Y + 0.7, wolf.D, 1.3, -far, -wolf.Turn),
+                    new Vec(-Math.Sin(wolf.Turn), 0.05, -Math.Cos(wolf.Turn)) * 5,
+                    50,
+                    s.Time,
+                    1
+                );
+                pen.At(wolf.X, wolf.Y, wolf.D, 0, wolf.Turn);
             }
             var f = cast.Enter(wolf, WolfBody.Wolf, pen.Base);
             f.Floor = wolf.Y;
             f.Aloft = wolf.Hunt == Hunt.Leaping;
-            f.Heat = springs ? 1 : 0;
+            f.Eclipsed = springs ? 1 : 0;
             switch (wolf.Hunt)
             {
                 case Hunt.Lurking:

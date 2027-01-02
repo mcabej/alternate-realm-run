@@ -28,7 +28,7 @@ namespace RealmRun
             high = 2.2, // the top of its back as it comes down on you. Any higher and it goes by under you
             sharpest = 0.6;
 
-        static readonly Advice advice = new Advice("wolf", "It leaps down the red line. Get off it, or slide under");
+        static readonly Advice advice = new Advice("black-wolf", "Stones lift where it leaps. Get clear, or slide under");
 
         public Hunt Hunt { get; private set; }
 
@@ -71,7 +71,7 @@ namespace RealmRun
             bool underIt = run.You.SlideLeft > 0;
             if (Hunt == Hunt.Leaping && gap < wide && run.You.Y - Y < high && !underIt)
             {
-                if (away < 1 && away > -0.6 && run.Health.Hurt("A wolf leapt on you. Get off the red line, or slide under it."))
+                if (away < 1 && away > -0.6 && run.Health.Hurt("A wolf leapt on you. Get clear of the lifting stones, or slide under it."))
                     Done = true;
             }
             else if (InReach(run, away, gap))

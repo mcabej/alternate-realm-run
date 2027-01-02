@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>The plain meshes: a block, a flat square and a cut stone.</summary>
+    /// <summary>The plain meshes: a block, a flat square, a cut stone and a broken one.</summary>
     static class PlainMeshes
     {
         static Mesh Done(string name, List<Vector3> points, List<Vector3> normals, List<Vector2> uvs, List<int> triangles)
@@ -59,6 +59,47 @@ namespace RealmRun
                 new List<Vector2> { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) },
                 new List<int> { 0, 2, 1, 0, 3, 2 }
             );
+        }
+
+        /// <summary>A block whose corners are knocked about, so none of its sides is square.</summary>
+        public static Mesh Lump()
+        {
+            var corners = new[]
+            {
+                new Vector3(-0.50f, -0.30f, -0.38f),
+                new Vector3(0.34f, -0.34f, -0.50f),
+                new Vector3(-0.30f, -0.28f, 0.46f),
+                new Vector3(0.50f, -0.22f, 0.26f),
+                new Vector3(-0.32f, 0.24f, -0.44f),
+                new Vector3(0.42f, 0.34f, -0.22f),
+                new Vector3(-0.46f, 0.30f, 0.22f),
+                new Vector3(0.20f, 0.20f, 0.50f),
+            };
+            var p = new List<Vector3>();
+            var ns = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var t = new List<int>();
+            foreach (var side in new[] { (0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5) })
+            foreach (var (i, j, k) in new[] { (side.Item1, side.Item2, side.Item3), (side.Item1, side.Item3, side.Item4) })
+            {
+                Vector3 a = corners[i],
+                    b = corners[j],
+                    c = corners[k],
+                    n = Vector3.Cross(b - a, c - a).normalized;
+                if (Vector3.Dot(n, a + b + c) < 0)
+                {
+                    (b, c) = (c, b);
+                    n = -n;
+                }
+                foreach (var corner in new[] { a, b, c })
+                {
+                    t.Add(p.Count);
+                    p.Add(corner);
+                    ns.Add(n);
+                    uv.Add(new Vector2(0.5f, 0.5f));
+                }
+            }
+            return Done("Lump", p, ns, uv, t);
         }
 
         public static Mesh Gem()

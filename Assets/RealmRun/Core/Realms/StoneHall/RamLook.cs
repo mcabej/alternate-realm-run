@@ -21,13 +21,16 @@ namespace RealmRun
                 reach = Math.Abs(wall - end);
             pen.Put(TrapParts.RamFrame, wall, 0, -ram.D, 1, 1, 1, 0, turn);
             if (ram.Warns || ram.Out > 0)
-                pen.Flat(Parts.Strip, (wall + end) / 2, 0.05, ram.D, reach, Deep, Blink(s, ram.Warns), 0.9);
+                Eclipse.Lift(
+                    pen,
+                    Swath.Floor((wall + end) / 2, 0, ram.D - Deep / 2, reach, Deep),
+                    ram.Warns ? 0.4 + 0.6 * ram.Warning : 1,
+                    s.Time
+                );
             double shaken = ram.Warns ? Math.Sin(s.Time * 70) * 0.02 : 0,
                 far = ram.Shows(Peeps, reach);
             pen.Put(TrapParts.Ram, wall - ram.Side * (far - 0.05), 0, -ram.D + shaken, 1, 1, 1, 0, turn, 0, 0xffffff, ram.Warning);
         }
-
-        internal static int Blink(Run s, bool warns) => warns && s.Time * 12 % 2 < 1 ? Palette.Pale : Palette.Red;
 
         protected override void Sprung(Debris debris, CameraWork camera, Ram ram, GameEvent e)
         {

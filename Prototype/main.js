@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id), KEY = 'grey-run-1';
 let save = { coins: 0, gate: 'D', weapon: 'sword', best: {}, paid: {}, known: {} }, g = null, demo = null, W = 360, H = 640, last = 0, pace = 1, keys = {}, hint = null, held = 0;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, text = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; }, show = (id, on) => { if ($(id).hidden === on) $(id).hidden = !on; }, size = (id, v) => { $(id).style.transform = `scaleX(${clamp(v, 0, 1)})`; };
 const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
-const WHY = { pit: 'You fell down a pit.', low: 'You hit a low bar. Flick up to jump it.', high: 'You hit a high bar. Flick down to slide under it.', tall: 'You ran into a wall.', shield: 'You ran into a shield. Slide under it or jump on it.', lancer: 'A lancer ran you down. Get off the red line.', saw: 'You ran into a saw.', 'by-cut': 'You were cut. Tap just as the blow lands to parry it.', 'by-low': 'A low red blow caught you. Flick up to jump it.', 'by-high': 'A high red blow caught you. Flick down to slide under it.', 'by-slam': 'A slam caught you. Drag off the red floor.' };
+const WHY = { pit: 'You fell down a pit.', low: 'You hit a low bar. Flick up to jump it.', high: 'You hit a high bar. Flick down to slide under it.', tall: 'You ran into a wall.', shield: 'You ran into a shield. Slide under it or jump on it.', lancer: 'A lancer ran you down. Get out of his way.', saw: 'You ran into a saw.', 'by-cut': 'You were cut. Tap just as the blow lands to parry it.', 'by-low': 'A low black blow caught you. Flick up to jump it.', 'by-high': 'A high black blow caught you. Flick down to slide under it.', 'by-slam': 'A slam caught you. Drag away from the lifting stones.' };
 
 // ---------- Steering: drag anywhere to move, flick up or down ----------
 const STEER = 11, FLICK = 26; // STEER: metres for a drag as wide as the screen. FLICK: how far a flick must travel, in 360ths of the width
@@ -43,10 +43,10 @@ const TEACH = [
   ['shield', () => ahead('shield'), 'Shield: slide under it, or jump on it'],
   ['pit', () => g.pits.some((p) => p.r[1] - p.r[0] > 6 && p.len < 10 && soon(p.d)), 'Jump the gap'],
   ['wall', () => g.pits.some((p) => p.r[1] - p.r[0] > 6 && p.len > 10 && soon(p.d)), 'Too wide. Jump, then push into a side wall to run on it'],
-  ['lancer', () => g.items.some((i) => i.t === 'lancer' && i.st > 0 && !i.done), 'Get off the red line'],
+  ['lancer', () => g.items.some((i) => i.t === 'lancer' && i.st > 0 && !i.done), 'Stones lift in his way. Get out of it'],
   ['hit', () => g.fight && g.fight.t > 0.3 && !g.fight.atk && !combo(), 'Tap to hit the one in front. The others wait their turn.'],
   ['open', () => g.fight && !combo() && !g.fight.atk && g.fight.foes.some((e) => !e.dead && e.open > 0.4), 'He’s open. Hit him now!'],
-  ['side', () => blow('cut', 0.6) && g.fight.atk.foe !== g.fight.front, 'One cuts in from the side. Tap as it lands', true], ['parry', () => blow('cut', 0.5), 'Tap as the blow lands to parry', true], ['by-low', () => blow('low', 0.75), 'Red can’t be parried. Flick up!', true], ['by-high', () => blow('high', 0.75), 'Red can’t be parried. Flick down!', true], ['by-slam', () => blow('slam', 0.9), 'Drag off the red floor', true]
+  ['side', () => blow('cut', 0.6) && g.fight.atk.foe !== g.fight.front, 'One cuts in from the side. Tap as it lands', true], ['parry', () => blow('cut', 0.5), 'Tap as the blow lands to parry', true], ['by-low', () => blow('low', 0.75), 'Black can’t be parried. Flick up!', true], ['by-high', () => blow('high', 0.75), 'Black can’t be parried. Flick down!', true], ['by-slam', () => blow('slam', 0.9), 'Stones lift where it lands. Drag away!', true]
 ];
 const blow = (k, t) => { const a = g.fight && g.fight.atk, b = a && a.blows[a.i]; return !!b && b.k === k && b.t - a.t < t && !combo(); };
 const soon = (d) => d - g.d > 2 && d - g.d < g.v * 1.7, ahead = (t) => g.items.some((i) => i.t === t && !i.done && soon(i.d) && (!i.r || g.x > i.r[0] - 0.5 && g.x < i.r[1] + 0.5) && (t !== 'shield' || Math.abs(i.x - g.x) < 1.6 && !smashes(g)));

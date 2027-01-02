@@ -7,7 +7,7 @@ def _(i, r): return mix((whoosh(r, 0.32, 0.20, 2700 * 2 ** (near(r, 2) / 12)), 0
 def _(i, r): return mix((whoosh(r, 0.40, 0.24, 2100 * 2 ** (near(r, 2) / 12)), 0, 0), (swell(fade(high(raw('draw_a'), 2200), 0.24, 0.03), 0.22), -11, 0.0), (fade(raw('swgreat_a'), 0.16, 0.05), -12, 0.06))
 @sound('wind_heavy', 4, -17, peak=0.30)     # the brute: a slab of iron
 def _(i, r): return mix((whoosh(r, 0.52, 0.30, 720 * 2 ** (near(r, 2) / 12)), 0, 0), (whoosh(r, 0.50, 0.29, 1700), -10, 0), (swell(fade(pitch(raw('swhammer_a'), -2), 0.14, 0.05), 0.08), -8, 0.19))
-@sound('warn', 3, -18, peak=0.50)           # a red blow, one you cannot parry: low, hollow, rising, gone. Nothing else sounds like it
+@sound('warn', 3, -18, peak=0.50)           # a black blow, one you cannot parry: low, hollow, rising, gone. Nothing else sounds like it
 def _(i, r):
     n = int(0.50 * SR); iron = back(fade(pitch(raw('hamplate_a'), pick([-9, -8, -10], i)), 0.02, 0.16)[:n]); stone = back(fade(pitch(raw('slam_a'), pick([-3, -2, -4], i)), 0.03, 0.15)[:n]); edge = back(fade(pitch(raw('scrape_a'), pick([-10, -9, -11], i)), 0.05, 0.14)[:n])
     deep = back(fade(pitch(raw('sub_a'), pick([7, 8, 6], i)), 0.04, 0.16)[:n]); at = lambda x: 0.50 - len(x) / SR; y = mix((band(iron, 220, 1700), 2, at(iron)), (band(stone, 200, 1300), 2, at(stone)), (low(edge, 2600, 1), -12, at(edge)), (deep, -9, at(deep))); y = y[:n]; y[-200:] *= np.linspace(1, 0, 200); return hall(y, -16, 0.9)

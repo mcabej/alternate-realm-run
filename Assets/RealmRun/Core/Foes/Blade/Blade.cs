@@ -2,7 +2,7 @@ using static RealmRun.BlowKind;
 
 namespace RealmRun
 {
-    /// <summary>A swordsman: a cut or two, and a high red one to end on.</summary>
+    /// <summary>A swordsman: a cut or two, and a high black one to end on.</summary>
     public sealed class Blade : Foe
     {
         public Blade(double x, double z, double tough, double hardy = 1)
@@ -10,7 +10,7 @@ namespace RealmRun
 
         static readonly Move[] moves = { new Move((Cut, 1)), new Move((Cut, 1), (Cut, 0.62)), new Move((Cut, 1), (High, 0.95)) };
 
-        // On the easiest gate: no red ones
+        // On the easiest gate: no black ones
         static readonly Move[] easy = { moves[0], moves[1] };
 
         internal override Body Body { get; } = new BladeBody();

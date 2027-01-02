@@ -19,15 +19,15 @@ namespace RealmRun
         protected override void Draw(Cast cast, Pen pen, Run s, Grunt man)
         {
             bool strike = man.Mood == Mood.Strike,
-                red = strike && man.Alert,
+                dark = strike && man.Alert,
                 springs = man.Leap > 0 && man.Mood == Mood.Dodge;
             double away = man.D - s.You.D,
                 y = man.Y + (man.Leap > 0 ? Math.Sin(man.Leap / SpringTime * Math.PI) * (springs ? 0.12 : 0.3) : 0),
                 t = s.Time + man.Nerve * 9;
             var o = cast.StanceOf<Walker>(man);
             o.GoTo(man.X, man.D, 1, cast.Time.Tick);
-            if (red)
-                Mark(pen, man, Clamp(1 - away / (Math.Max(8, s.You.Speed) * 1.3), 0, 1));
+            if (dark)
+                Warn(pen, man, Clamp(1.15 - away / (Math.Max(8, s.You.Speed) * 1.3), 0, 1), t);
 
             o.Turn(s.You, man, cast.Time.Tick);
             pen.At(man.X, y, man.D, 0, o.Face, -o.Sway);
@@ -58,22 +58,20 @@ namespace RealmRun
                 f.Grip = 1;
                 f.Long = 1.3;
             }
-            if (red)
+            if (dark)
             {
-                f.Heat = 0.45 + 0.55 * man.Raise;
-                f.Trail = Palette.Fire;
+                f.Eclipsed = 0.45 + 0.55 * man.Raise;
+                f.Trail = Palette.Void;
             }
         }
 
-        // Where his red swing will land. It fills as you get there
-        static void Mark(Pen pen, Grunt man, double part)
+        // The stones lift where his black swing will land, and higher the sooner you get there
+        static void Warn(Pen pen, Grunt man, double part, double time)
         {
             pen.Home();
-            double len = StrikeLong,
-                mid = man.D - 0.3 - len / 2;
-            pen.Flat(Parts.Strip, man.X, man.Y + 0.05, mid, StrikeWide * 2, len, Palette.Pale, 0.7);
-            if (part > 0.02)
-                pen.Flat(Parts.Strip, man.X, man.Y + 0.065, man.D - 0.3 - len * part / 2, StrikeWide * 2, len * part, Palette.Red);
+            var way = Swath.Floor(man.X, man.Y, man.D - 0.3 - StrikeLong, StrikeWide * 2, StrikeLong);
+            Eclipse.Lift(pen, way, part, time);
+            Eclipse.DrawInto(pen, way, new Vec(man.X, man.Y + 2.3, -man.D), 16, time, Math.Min(1, part * 3));
         }
 
         // He brings it down as you meet

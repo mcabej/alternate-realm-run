@@ -16,7 +16,8 @@ namespace RealmRun
         readonly Transform[] neck; // from the lowest bone up to the head, which share a turn of it
         readonly Vector3 left,
             right,
-            ahead; // its eyes, and where they look, as its head has them
+            ahead, // its eyes, and where they look, as its head has them
+            jaws; // which way its open jaws are from between the eyes
         Clip move;
         int cue;
 
@@ -33,6 +34,7 @@ namespace RealmRun
             right = modelled.MultiplyPoint3x4(eye);
             left = modelled.MultiplyPoint3x4(Vector3.Scale(eye, new Vector3(-1, 1, 1)));
             ahead = modelled.MultiplyVector(Vector3.forward).normalized;
+            jaws = modelled.MultiplyVector(new Vector3(0, -1, 0.7f)).normalized;
             player = new ClipPlayer(doll.Animator);
         }
 
@@ -64,7 +66,13 @@ namespace RealmRun
                     head.TransformDirection(ahead),
                     (float)f.Size,
                     calm,
-                    f.Heat
+                    f.Eclipsed
+                );
+            if (f.Eclipsed > 0 && !f.Hidden) // its weapon is its jaws
+                models.Sun(
+                    head.TransformPoint((left + right) / 2) + head.TransformDirection(jaws) * (0.36f * (float)f.Size),
+                    (float)f.Size * 0.5f,
+                    (float)f.Eclipsed
                 );
         }
 

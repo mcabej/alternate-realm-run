@@ -6,7 +6,7 @@ namespace RealmRun
     /// <summary>The crowd you cut down on the run. They see you coming, and each has his own way of fighting back.</summary>
     sealed class Crowd
     {
-        static readonly Advice besideHim = new Advice("striker", "Red swing: pass just beside him to cut him", turn: 80);
+        static readonly Advice besideHim = new Advice("black-striker", "Black blade: pass just beside him to cut him", turn: 80);
 
         readonly Course course;
         readonly Gear gear;

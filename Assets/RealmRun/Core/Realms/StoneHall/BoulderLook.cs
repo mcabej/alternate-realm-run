@@ -13,7 +13,7 @@ namespace RealmRun
             double from = Math.Max(s.You.D - 1, b.D),
                 len = b.At - from;
             if (len > 0)
-                pen.Flat(Parts.Strip, b.X, 0.05, from + len / 2, Boulder.Radius * 2, len, Palette.Red, 0.55);
+                Eclipse.Lift(pen, Swath.Floor(b.X, 0, from, Boulder.Radius * 2, len), 0.6, s.Time); // it shakes the floor loose
             pen.At(b.X, b.Up, b.At, b.Rolled / Boulder.Radius);
             pen.Put(TrapParts.Boulder, 0, 0, 0);
         }
@@ -21,7 +21,7 @@ namespace RealmRun
         protected override void Stir(Cast cast, Debris debris, CameraWork camera, Run s, Boulder b)
         {
             if (b.Rolled > 0)
-                debris.Trail(b.X, 0, b.At, 50, cast.Time.Tick, 1.5, 2, 0.2);
+                debris.Trail(b.X, 0, b.At, aSecond: 50, tick: cast.Time.Tick, up: 1.5, back: 2, size: 0.2);
         }
 
         protected override void Sprung(Debris debris, CameraWork camera, Boulder b, GameEvent e)

@@ -17,7 +17,7 @@ namespace RealmRun
         public double Hit; // guard a tap wears off, scaled by the three below
         public double Guarded; // while he is covered
         public double Parried; // once you have parried him
-        public double Dodged; // once you have dodged a red blow
+        public double Dodged; // once you have dodged a black blow
         public double Beat; // seconds between taps
         public double Commit; // how much of that you cannot parry in
         public double Parry; // scales the parry window
@@ -64,7 +64,7 @@ namespace RealmRun
             {
                 Name = "Hook",
                 Price = 1000,
-                Text = "Cuts from far away. Deadly after you dodge a red blow.",
+                Text = "Cuts from far away. Deadly after you dodge a black blow.",
                 Reach = 2.5,
                 Turn = 19,
                 Hold = 1,

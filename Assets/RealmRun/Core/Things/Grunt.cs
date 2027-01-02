@@ -65,14 +65,14 @@ namespace RealmRun
         {
             if (InSwing(run, away, gap))
             {
-                if (away < 1.1 && run.Health.Hurt("You ran straight into a red swing. Pass beside him and you cut him."))
+                if (away < 1.1 && run.Health.Hurt("You ran straight into a black swing. Pass beside him and you cut him."))
                     Done = true;
             }
             else
                 base.Meet(run, away, gap, dt);
         }
 
-        // Straight in front of him is where his red swing lands. Over it or beside it he is yours
+        // Straight in front of him is where his black swing lands. Over it or beside it he is yours
         bool InSwing(Run run, double away, double gap) => Mood == Mood.Strike && gap < StrikeWide && run.You.Y - Y < 1.2 && away > -0.3;
 
         internal override void Strains(Ears ears)

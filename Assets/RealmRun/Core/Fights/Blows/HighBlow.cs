@@ -10,12 +10,13 @@ namespace RealmRun
 
         public override double Commits => 0.16;
 
-        internal override BlowLook Look { get; } = new SweepLook(1.62, glows: false);
+        internal override BlowLook Look { get; } = new SweepLook(1.62);
         internal override BlowSound Sound { get; } = new BlowSound(Cues.Warn, lands: null);
 
         internal override IReadOnlyList<BlowAdvice> Hints { get; } =
-            new[] { new BlowAdvice(0.75, new Advice("by-high", "Red can’t be parried. Flick down!")) };
+            new[] { new BlowAdvice(0.75, new Advice("black-high", "Black can’t be parried. Flick down!")) };
 
-        internal override bool Harm(Health health, Runner you) => health.Hurt("A high red blow caught you. Flick down to slide under it.");
+        internal override bool Harm(Health health, Runner you) =>
+            health.Hurt("A high black blow caught you. Flick down to slide under it.");
     }
 }

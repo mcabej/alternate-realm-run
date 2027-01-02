@@ -60,7 +60,7 @@ static class Flock
             }
             var attack = run.Fight?.Attack;
             if (attack != null)
-                Glow(findings, attack, session.Look.Cast);
+                Dark(findings, attack, session.Look.Cast);
             int waves = models.Count(m => m.Part == Parts.Wave);
             if (waves > 0)
                 findings.Saw("wave from a flyer");
@@ -69,15 +69,15 @@ static class Flock
         }
     }
 
-    // Red is the one whose red blow is on its way, and nobody for a mate
-    static void Glow(Findings findings, Attack attack, List<Figure> cast)
+    // Dark is the one whose black blow is on its way, and nobody for a mate
+    static void Dark(Findings findings, Attack attack, List<Figure> cast)
     {
         var left = attack.Blows.Skip(attack.Index).ToList();
-        if (left.Count > 1 && left[0].IsWave && left[1].Foe != left[0].Foe && left[1].Kind.Red)
+        if (left.Count > 1 && left[0].IsWave && left[1].Foe != left[0].Foe && !left[1].Kind.CanParry)
             findings.Saw("slam of a mate after a wave");
-        foreach (var f in cast.Where(f => f.Who is Foe && f.Heat > 0))
-            if (!left.Any(b => b.Foe == f.Who && b.Kind.Red))
-                findings.Wrong("a flyer glows red for the blow of a mate");
+        foreach (var f in cast.Where(f => f.Who is Foe && f.Eclipsed > 0))
+            if (!left.Any(b => b.Foe == f.Who && !b.Kind.CanParry))
+                findings.Wrong("a flyer goes dark for the blow of a mate");
     }
 
     // You just run on, so its blow has to get you, however high it flies

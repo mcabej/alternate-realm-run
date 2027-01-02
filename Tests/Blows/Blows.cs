@@ -53,16 +53,16 @@ static class BlowsTest
         return kinds;
     }
 
-    // Red always warns you, and nothing else ever does
+    // What you cannot parry always warns you, and nothing else ever does
     static void Marked(BlowKind kind)
     {
         string name = kind.GetType().Name;
-        if (kind.Red && kind.Sound.Warning == null)
+        if (!kind.CanParry && kind.Sound.Warning == null)
             Wrong($"{name} cannot be parried, and its Sound has no Warning");
         if (kind.CanParry && kind.Sound.Warning != null)
             Wrong($"{name} can be parried, and its Sound has the Warning of one that cannot");
         var run = Sparring.Meet(new Move((kind, 1.5)));
-        if (kind.Red && Drawn(pen => kind.Look.Warn(pen, run.Fight.Attack, run.You.D, 0.5)) == 0)
+        if (!kind.CanParry && Drawn(pen => kind.Look.Warn(pen, run.Fight.Attack, run.You.D, 0.5)) == 0)
             Wrong($"{name} cannot be parried, and its Look draws nothing to Warn you");
         run = Sparring.Meet(new Move((kind, 1.5)) { Far = true });
         if (Drawn(pen => kind.Look.Come(pen, run.Fight.Attack, run.You.D, FightTuning.WaveTime / 2)) == 0)
