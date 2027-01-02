@@ -62,6 +62,9 @@ namespace RealmRun
             s.value = value;
         }
 
+        /// <summary>A woman, or next to one. How she is built and how she stands follow from it, and nothing about what she can wear.</summary>
+        public bool Feminine => this[Slides.Frame] > 0;
+
         /// <summary>Nobody ever chose anything here.</summary>
         public bool Untouched => worn.Count + slides.Count + dyes.Count == 0;
 

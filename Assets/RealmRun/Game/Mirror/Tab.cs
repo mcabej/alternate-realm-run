@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RealmRun
 {
@@ -11,6 +12,12 @@ namespace RealmRun
         public readonly Glyph Sign;
         public readonly IReadOnlyList<Section> Sections;
 
+        /// <summary>How large its words are. The first choice of all gets the largest.</summary>
+        public int Letters { get; private set; } = 21;
+
+        /// <summary>What it opens with for somebody who looks like this.</summary>
+        public Section First(Looks looks) => Sections.First(s => s.About(looks));
+
         Tab(string name, Glyph sign, params Section[] sections)
         {
             Name = name;
@@ -20,7 +27,7 @@ namespace RealmRun
 
         public static readonly IReadOnlyList<Tab> All = new[]
         {
-            new Tab("Start", Glyphs.Start, Section.Starts()),
+            new Tab("Start", Glyphs.Start, Section.Starts(true), Section.Starts(false)) { Letters = 29 },
             new Tab("Body", Glyphs.Body, Section.Of("Body", Slides.Body, MirrorView.Whole)),
             new Tab(
                 "Face",

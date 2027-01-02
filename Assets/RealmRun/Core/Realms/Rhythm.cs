@@ -63,10 +63,10 @@ namespace RealmRun
         /// <summary>Seconds more than usual that the traps in this piece show themselves.</summary>
         public double NoticeFor(Piece piece) => traps.Any(l => l.Taught == piece) ? notice : 0;
 
-        /// <summary>The pieces of each of the three stretches.</summary>
-        public IReadOnlyList<Piece>[] Write(Chance chance)
+        /// <summary>The pieces of each of the three stretches. told: the names of the Advice you were given before. The traps you have not met come first.</summary>
+        public IReadOnlyList<Piece>[] Write(Chance chance, ISet<string> told)
         {
-            var trap = Shuffled(traps, chance);
+            var trap = Shuffled(traps, chance).OrderBy(l => l.Tip != null && told.Contains(l.Tip.Name)).ToList();
             var way = Shuffled(ways, chance);
             var mow = Shuffled(mows, chance);
             var mix = Shuffled(mixes, chance);

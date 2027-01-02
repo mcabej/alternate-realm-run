@@ -27,6 +27,7 @@ namespace RealmRun
             ReadyPole = new Clip("polearm-idle", 2.583),
             ReadyShield = new Clip("idle-shield", 2.458),
             Folded = new Clip("idle-foldarms", 2.458),
+            HandOnHip = new Clip("idle-listening", 1.625),
             Slash = new Clip("one-hand-slash-combo", 1.75),
             Overhead = new Clip("sword-attack", 1.875),
             Spin = new Clip("sword-regular-c", 1.667),

@@ -24,6 +24,9 @@ namespace RealmRun
         /// <summary>One more each time you look different.</summary>
         public int Version { get; private set; }
 
+        /// <summary>You have not made your own hero yet. Until you have, this comes before the menu.</summary>
+        public bool First => !Save.made;
+
         public bool CanUndo => before.Count > 0;
 
         public override void Enter()
@@ -108,21 +111,54 @@ namespace RealmRun
             held = null;
             if (Looks.Same(before[before.Count - 1])) // back where it was
                 before.RemoveAt(before.Count - 1);
+            else
+                Left(before[before.Count - 1]);
             Changed();
         }
 
         /// <summary>Become one of those you can start from.</summary>
         public void Become(Start start) => Be(start.Looks.Copy());
 
-        /// <summary>Somebody nobody thought of.</summary>
-        public void Surprise() => Be(whim.Make());
+        /// <summary>Your first hero is a woman or a man from now on: the one you were making before, or else the first there is to start from. Once you have a hero, this changes nobody.</summary>
+        public void Turn(bool feminine)
+        {
+            if (!First || Looks.Feminine == feminine)
+                return;
+            var kept = Save.waiting;
+            Be(!kept.Untouched && kept.Feminine == feminine ? kept : (feminine ? Starts.Women : Starts.Men)[0].Looks.Copy());
+        }
+
+        // Whoever goes over to the other side while you make your first hero leaves the one you were making there to wait
+        void Left(Looks was)
+        {
+            if (First && was.Feminine != Looks.Feminine)
+                Save.waiting = was.Copy();
+        }
+
+        /// <summary>Somebody nobody thought of, as much of a woman or a man as you are now.</summary>
+        public void Surprise() => Surprise(Looks.Feminine);
+
+        public void Surprise(bool feminine) => Be(whim.Make(feminine));
+
+        /// <summary>This is your hero. It can all be changed later, but nobody asks for it again.</summary>
+        public void Settle()
+        {
+            if (!First)
+                return;
+            Save.looks = Looks.Copy();
+            Save.made = true;
+            Save.waiting = new Looks();
+            Changed();
+        }
 
         public void Undo()
         {
             if (!CanUndo)
                 return;
+            var was = Looks;
             Save.looks = before[before.Count - 1];
             before.RemoveAt(before.Count - 1);
+            Left(was);
             held = null;
             Version++;
             Changed();
@@ -146,6 +182,7 @@ namespace RealmRun
             Remember();
             held = null;
             Save.looks = l;
+            Left(before[before.Count - 1]);
             Version++;
             Changed();
         }

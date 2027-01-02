@@ -15,6 +15,9 @@ sealed class Fbx
 
     public readonly IReadOnlyCollection<string> Bones;
 
+    /// <summary>The names of the shapes its meshes can take on.</summary>
+    public readonly IReadOnlyCollection<string> Shapes;
+
     /// <summary>The seconds each take lasts.</summary>
     public readonly IReadOnlyDictionary<string, double> Takes;
     public readonly bool There;
@@ -30,6 +33,10 @@ sealed class Fbx
             .ToDictionary(g => g.Key, g => g.Count());
         Bones = Regex
             .Matches(text, "([\\w. -]+)\0\u0001ModelS.\0\0\0LimbNode", RegexOptions.Singleline)
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet();
+        Shapes = Regex
+            .Matches(text, "([\\w. -]+)\0\u0001SubDeformerS.\0\0\0BlendShapeChannel", RegexOptions.Singleline)
             .Select(m => m.Groups[1].Value)
             .ToHashSet();
         Takes = Regex

@@ -46,7 +46,7 @@ namespace RealmRun
 
         public Course Build()
         {
-            var road = rhythm?.Write(chance);
+            var road = rhythm?.Write(chance, visit.Told);
             for (int stretch = 0; stretch < Stretches; stretch++)
             {
                 double level = Math.Min(kit.Nastiest, LevelOf(gate, stretch) + Deeper);

@@ -8,7 +8,7 @@ namespace RealmRun
         public const double High = 2.9,
             Deep = 1.3; // how high the fire is that hurts, and how far down the hall a row of grates reaches
 
-        static readonly Advice advice = new Advice("fire", "Fire! Run through the gap");
+        internal static readonly Advice Tip = new Advice("fire", "Fire! Run through the gap");
 
         readonly Trigger trigger;
 
@@ -25,7 +25,7 @@ namespace RealmRun
 
         internal double Shows(double peep, double whole) => trigger.Shows(peep, whole);
 
-        internal override Advice Advice => Warns ? advice : null;
+        internal override Advice Advice => Warns ? Tip : null;
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {
