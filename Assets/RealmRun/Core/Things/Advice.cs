@@ -22,6 +22,7 @@ namespace RealmRun
             Gentle = gentle;
         }
 
+        /// <summary>It is not worth saying in the middle of a fight, or about what you have passed.</summary>
         internal bool CanWait => Turn == int.MaxValue;
     }
 }

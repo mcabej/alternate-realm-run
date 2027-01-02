@@ -13,7 +13,7 @@ namespace RealmRun
 
     /// <summary>
     /// Says what to do, the first times something new is ahead. Whatever there is to know is asked of the things themselves: every Item, Pit and
-    /// BlowKind, the duels and the fight bring their own Advice. All that is decided here is which comes first, and how long it stays up.
+    /// BlowKind, the crowd, the duels and the fight bring their own Advice. All that is decided here is which comes first, and how long it stays up.
     /// </summary>
     sealed class Hints
     {
@@ -78,6 +78,7 @@ namespace RealmRun
                     continue;
                 Hear(advice);
             }
+            Hear(run.Crowd.Advice);
             Hear(run.Duels.Advice);
             if (run.Fight != null)
                 foreach (var advice in run.Fight.Advice)

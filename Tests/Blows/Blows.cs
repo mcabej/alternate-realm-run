@@ -33,6 +33,8 @@ static class BlowsTest
                 Fair(kind, far);
         }
         Apart(Told(kinds));
+        foreach (string wrong in OwnHint.Wrongs())
+            Wrong("somebody new in the crowd: " + wrong);
         NewKind();
         ParriedLeap();
         LongFlurry();

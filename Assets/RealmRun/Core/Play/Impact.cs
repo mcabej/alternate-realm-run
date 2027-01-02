@@ -25,7 +25,7 @@ namespace RealmRun
         public double RedFlash { get; private set; }
 
         /// <summary>Takes in everything that has just happened in this run. Gives back what to feel of it, or nothing.</summary>
-        public Feel? Hear(Run run)
+        public Feel? Land(Run run)
         {
             Feel? felt = null;
             void Want(Feel f)

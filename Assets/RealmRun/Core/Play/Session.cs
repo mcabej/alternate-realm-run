@@ -192,7 +192,7 @@ namespace RealmRun
         void ShowEnd()
         {
             var report = new Report(Run, felled, !Save.Beaten(Run.Tier));
-            Gain = new Gain(report, Save);
+            Gain = Gain.PutIn(Save, report);
             Home.Hear(report);
             Keep();
             Page = Page.End;
@@ -278,7 +278,7 @@ namespace RealmRun
                 if (e.Kind == EventKind.Kill)
                     felled.Add(e.Foe);
             }
-            if (impact.Hear(Run) is Feel felt)
+            if (impact.Land(Run) is Feel felt)
                 Buzz?.Invoke(felt);
             Run.Moment.Events.Clear();
         }

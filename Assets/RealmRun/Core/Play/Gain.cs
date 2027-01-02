@@ -18,7 +18,9 @@ namespace RealmRun
         internal Gain() { }
 
         /// <summary>Puts what this gate was good for, won or lost, in the save.</summary>
-        internal Gain(Report report, SaveData save)
+        internal static Gain PutIn(SaveData save, Report report) => new Gain(report, save);
+
+        Gain(Report report, SaveData save)
         {
             int level = save.Level,
                 rank = save.Rank,
