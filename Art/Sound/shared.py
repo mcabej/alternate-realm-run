@@ -34,6 +34,12 @@ takes("Swordsman's voice, one sharp forceful breath out as he strikes, muffled b
 takes('Low hoarse man dying, short breathy groan cut off, realistic, dry, close-mic, no words', begins=0.12, gruntdie_a='noWqmQIeqGXoNgCe5cV2')
 takes('Young man hit hard, short pained gasp through clenched teeth, realistic, dry, no words', begins=0.1, herohurt_a='Hfo3pENBGHlhgFG8btK9')
 
+# ---------- Wolves ----------
+takes('Large wolf, one short deep guttural snarl through bared teeth, close-mic, dry, no echo',
+    begins=0.2, snarl_a='opMWA1npTqjvP15PT2Nh', snarl_b='4sBnKFmMvoNPYPYvRV0Z', snarl_c='NYvctrWWxJBZRaUyJKjF', snarl_d='2OqJlCMwPHHszNFZA7rx')
+takes('Large wolf lunging, one savage short bark-growl ending in a jaw snap, close-mic, dry, no echo',
+    begins=0.2, lunge_a='Shtg1quwsJxTHGL7oxY2', lunge_b='tfKu1OYU1Z9GxHdDvCzv', lunge_c='CE1OlZHrjb2GAinySA0q', lunge_d='0FXwKQGLrVdHJWSCt3sh')
+
 # ---------- Air ----------
 takes('Wide blade of energy rushing toward and past the listener, airy tearing roar, doppler pass-by', wave_a='XQpQIu2AvhAozk31s48v')
 takes('Heavy war hammer swung through air, thick low whoosh, no impact', swhammer_a='wJDrSqerTZDyktkZSzrW')

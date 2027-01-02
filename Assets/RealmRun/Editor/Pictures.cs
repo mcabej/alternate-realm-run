@@ -17,11 +17,13 @@ namespace RealmRun
             Weapon("Sword", 1);
             Weapon("Hammer", 1);
             Weapon("Hook", 1);
-            Face("Hero", 0.52f, -24);
-            foreach (string king in Realms.All.Select(r => r.Kit.King(0, 0, 1).Face).Distinct())
-                Face(king, 0.56f, 24);
+            Face(Roles.Hero, -24);
+            foreach (
+                var king in Realms.All.Select(r => r.Cast.Select(c => c.Role).First(c => c.Name == r.Kit.King(0, 0, 1).Face)).Distinct()
+            )
+                Face(king, 24);
             foreach (var one in LineUp.All)
-                Face(one.Name, 0.50f, -24);
+                Face(one, -24);
             Letters();
             AssetDatabase.Refresh();
         }
@@ -165,28 +167,18 @@ namespace RealmRun
             return points.ToArray();
         }
 
-        // who: the file in Models, and in Textures
-        static void Face(string who, float high, float side)
+        static void Face(Role role, float side)
         {
-            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + who));
+            var body = Object.Instantiate(Resources.Load<GameObject>("Models/" + role.Name));
             var skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
-            skin.sharedMaterial = Dress(who, 0, Color.white);
+            skin.sharedMaterial = Dress(role.Name, 0, Color.white);
             body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            Transform Bone(string n) => body.GetComponentsInChildren<Transform>().First(t => t.name == n);
-            var left = Bone("thighL").position - Bone("thighR").position;
-            left.y = 0;
-            var ahead = Vector3.Cross(Vector3.up, left.normalized); // the same way Puppet finds it
-            var eye = Quaternion.Euler(0, side, 0) * ahead;
+            var head = body.GetComponentsInChildren<Transform>().First(t => t.name == role.Head).position;
+            var at = role.FaceAt(new Vec(head.x, head.y, head.z));
+            var middle = new Vector3((float)at.X, (float)at.Y, (float)at.Z);
+            var eye = Quaternion.Euler(0, side, 0) * Vector3.forward; // Doll.Place turns every model as if it was made looking that way
             Directory.CreateDirectory(Folder + "Cast");
-            Take(
-                body,
-                who + " face",
-                320,
-                320,
-                Bone("head").position + Vector3.up * high * 0.12f + eye * 5,
-                Quaternion.LookRotation(-eye),
-                high / 2
-            );
+            Take(body, role.Name + " face", 320, 320, middle + eye * 5, Quaternion.LookRotation(-eye), (float)role.Face / 2);
         }
 
         // Once on black and once on white: what differs between the two is how much you see through it
