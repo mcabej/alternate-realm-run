@@ -169,9 +169,9 @@ namespace RealmRun
                 Fast = 17,
                 Wide = 0.7,
                 Line = 6,
-                Light = 1.8,
+                Light = 1.4,
                 Reach = 17,
-                Color = 0xffdcaa,
+                Color = 0xffc070,
             },
             hurt = new Weight
             {
