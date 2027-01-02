@@ -10,7 +10,10 @@ namespace RealmRun
 
         static readonly Advice advice = new Advice("ram", "The wall strikes. Get to the other side");
 
-        readonly Trigger trigger = new Trigger(early: 0.5, warning: 0.65, stays: 0.9);
+        readonly Trigger trigger;
+
+        /// <summary>notice: seconds more than usual that you see it coming.</summary>
+        public Ram(double notice = 0) => trigger = new Trigger(early: 0.5, warning: 0.65 + notice, stays: 0.9);
 
         /// <summary>The wall it comes out of: -1 or 1.</summary>
         public int Side => From + To < 0 ? -1 : 1;
