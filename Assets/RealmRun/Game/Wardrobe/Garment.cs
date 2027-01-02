@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,6 +18,11 @@ namespace RealmRun
 
         /// <summary>How far each point goes when a slide is all the way at its end, by the name of that slide.</summary>
         public readonly Dictionary<string, Vector3[]> Shapes = new Dictionary<string, Vector3[]>();
+
+        /// <summary>Smooth normals of the base body shape, welded across UV seams so deformed normals follow cloth shapes without seams.</summary>
+        public readonly int[] Weld;
+        public readonly Vector3[] Smooth;
+        public readonly int Welded;
 
         /// <summary>For each point its place in <see cref="Dyes.All"/>, and that of the dye it goes to.</summary>
         public readonly byte[] Dye,
@@ -54,6 +60,22 @@ namespace RealmRun
                 string name = mesh.GetBlendShapeName(i);
                 Shapes[name.Substring(name.LastIndexOf('.') + 1)] = far;
             }
+            if (Shapes.ContainsKey("Chest") || Shapes.ContainsKey("Her") || Shapes.ContainsKey("Him"))
+            {
+                var map = new Dictionary<(int, int, int), int>(Points.Length);
+                Weld = new int[Points.Length];
+                for (int i = 0; i < Points.Length; i++)
+                {
+                    var p = Points[i];
+                    var key = (Mathf.RoundToInt(p.x * 10000f), Mathf.RoundToInt(p.y * 10000f), Mathf.RoundToInt(p.z * 10000f));
+                    if (!map.TryGetValue(key, out int id))
+                        map[key] = id = map.Count;
+                    Weld[i] = id;
+                }
+                Welded = map.Count;
+                Smooth = new Vector3[Welded];
+                AreaNormals(Points, Corners, Weld, Smooth);
+            }
             int many = Points.Length;
             Dye = new byte[many];
             Second = new byte[many];
@@ -72,6 +94,26 @@ namespace RealmRun
                 Second[i] = (byte)Mathf.RoundToInt(said[i].b / 16f);
                 Gone[i] = more[i].x;
                 Step[i] = more[i].y;
+            }
+        }
+
+        public static void AreaNormals(Vector3[] verts, int[] tris, int[] weld, Vector3[] into, int offset = 0)
+        {
+            Array.Clear(into, 0, into.Length);
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                int a = tris[t],
+                    b = tris[t + 1],
+                    c = tris[t + 2];
+                var n = Vector3.Cross(verts[offset + b] - verts[offset + a], verts[offset + c] - verts[offset + a]);
+                into[weld[a]] += n;
+                into[weld[b]] += n;
+                into[weld[c]] += n;
+            }
+            for (int i = 0; i < into.Length; i++)
+            {
+                float sq = into[i].sqrMagnitude;
+                into[i] = sq > 1e-12f ? into[i] / Mathf.Sqrt(sq) : Vector3.zero;
             }
         }
     }
