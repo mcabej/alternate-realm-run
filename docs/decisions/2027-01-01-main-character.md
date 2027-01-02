@@ -10,5 +10,5 @@
 - 2027-01-02, the user: "make the women build sexier and more attractive i want there to be clear distinction between male and female". This goes against what was written above, that there is no "man" or "woman" to pick.
   - Before, somebody feminine was a smaller man: narrower hips than his, and the same slack stance. Now the two ends of the frame are a woman with a waist, hips and a chest, and a man with shoulders. Anybody can still wear anything, and the slide still goes all the way from one to the other.
   - Attractive, grown up and dressed. No outfit gets smaller for it.
-  - A woman stands with a hand on her hip and her weight on one leg, out of 25 stances side by side. Folded arms in a wide stance made a man of her whatever her body was like. The man's stances are the ones the user saw before.
+  - A woman stands with a hand on her hip and her weight on one leg, out of 25 stances side by side. Folded arms in a wide stance made a man of her whatever her body was like. The man's stance was changed the same day: see the animation decisions.
   - Nobody to start from stands in the middle any more, today's hero included. His shoulders got a little broader for it.

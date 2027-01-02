@@ -301,12 +301,13 @@ namespace RealmRun
                     f.Raised = Clamp(Math.Min(m.Won, 1.3 - m.Won) / 0.3, 0, 1);
                     if (m.Won > 1.1)
                     {
-                        f.Above(Clips.AtEase, m.Won);
+                        f.Above(Clips.Shouldered, m.Won);
+                        f.Shouldered = 1;
                         f.ArmsEase = 0.4;
                     }
                 }
                 else
-                    f.Loop(Clips.AtEase, m.Won, 0.4);
+                    f.Wait(m.Won, 0.4);
             }
             else if (arms.Busy)
                 arms.Play(f);

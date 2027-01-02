@@ -39,6 +39,7 @@ namespace RealmRun
         public Vec Through;
         public double Aimed;
         public double Raised; // how far he points what is in his right hand at the sky, as far as his wrist goes. The clip he cheers with has an empty hand
+        public double Shouldered; // 1: what is in his right hand lies back over his shoulder, as far as his wrist goes
         public bool Other;
         public double Long; // stretches what he holds
 
@@ -53,7 +54,7 @@ namespace RealmRun
             Arms = null;
             Left = Right = null;
             HandLeft = HandRight = AimLeft = AimRight = EdgeRight = Through = default;
-            ArmsAt = Sink = Twist = Bow = Side = Nod = Gaze = Grip = HoldLeft = HoldRight = Aimed = Raised = ArmsEase = 0;
+            ArmsAt = Sink = Twist = Bow = Side = Nod = Gaze = Grip = HoldLeft = HoldRight = Aimed = Raised = Shouldered = ArmsEase = 0;
             Long = 1;
             Planted = Stuck = Other = TrailLeft = TrailRight = false;
             Trail = Palette.Steel;
@@ -64,6 +65,20 @@ namespace RealmRun
         {
             Arms = clip;
             ArmsAt = at;
+        }
+
+        /// <summary>He has it ready in one hand, low beside him, and his empty hand or his shield in front. Over the legs of a swordsman on guard: those that came with the clip are a squat.</summary>
+        internal void OnGuard(double time, double ease)
+        {
+            Loop(Clips.Chudan, time, ease);
+            Above(Clips.Ready, time % Clips.Ready.Length);
+        }
+
+        /// <summary>He is in no hurry: his weight on one leg, and his weapon over his shoulder.</summary>
+        internal void Wait(double time, double ease)
+        {
+            Loop(Clips.Shouldered, time, ease);
+            Shouldered = 1;
         }
 
         /// <summary>Takes a hand out of the clip, all in his own space: +X is his left. aim: where what it holds points. No aim: it points however the clip has it.</summary>

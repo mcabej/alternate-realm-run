@@ -7,7 +7,7 @@ namespace RealmRun
     /// <summary>Reads the models, pictures and sounds in Resources the way the game wants them, so nobody has to set them by hand.</summary>
     sealed class ArtImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 22; // one more, and everything is read again
+        public override uint GetVersion() => 24; // one more, and everything is read again
 
         bool Ours(string folder) => assetPath.StartsWith("Assets/RealmRun/Resources/" + folder);
 

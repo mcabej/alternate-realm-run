@@ -108,8 +108,10 @@ namespace RealmRun
             }
             else if (near > 0)
                 f.Play(SlashRight.Clip, SlashRight.Time(near), 0.25);
+            else if (man.Alert)
+                f.OnGuard(t, 0.25);
             else
-                f.Loop(man.Alert ? Clips.Ready : Clips.AtEase, t, 0.25);
+                f.Wait(t, 0.25);
         }
     }
 }

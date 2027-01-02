@@ -21,12 +21,9 @@ namespace RealmRun
             JumpDown = new Clip("jump-running", 1.208),
             DodgeLeft = new Clip("dodge-left", 1),
             DodgeRight = new Clip("dodge-right", 1),
-            Ready = new Clip("idle-sword", 2.042),
-            AtEase = new Clip("one-hand-weapon-idle", 2.583),
+            Ready = new Clip("idle-shield", 2.458),
             ReadyTwo = new Clip("two-handed-overhead-slam", 1.792),
             ReadyPole = new Clip("polearm-idle", 2.583),
-            ReadyShield = new Clip("idle-shield", 2.458),
-            Folded = new Clip("idle-foldarms", 2.458),
             HandOnHip = new Clip("idle-listening", 1.625),
             Slash = new Clip("one-hand-slash-combo", 1.75),
             Overhead = new Clip("sword-attack", 1.875),
@@ -59,6 +56,10 @@ namespace RealmRun
             LevelRight = new Clip("katana-level-right", 1.208),
             Kiri = new Clip("katana-down", 1.333),
             Kiriage = new Clip("katana-rising", 1.208);
+
+        // People who were recorded while they waited, with their weight on one leg: see Art/waits.py. AtEase: a hand on his hip. Shouldered: a fist in front of his chest, for what lies over his shoulder
+        public static readonly Clip AtEase = new Clip("at-ease", 4),
+            Shouldered = new Clip("shouldered", 3.5);
 
         static readonly (double lands, double leaves) leftDown = (0.045, 0.172),
             rightDown = (0.505, 0.605); // when the ball of each foot is on the floor in the run

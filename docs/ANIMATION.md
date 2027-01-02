@@ -10,7 +10,7 @@ How things move in this game, and the standard every new movement has to meet. R
 2. **From one clip to the next.** The new clip takes over at once, and what is left of the old one dies out along one smooth curve ([inertialization](https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions), made for Gears of War 4). No second clip to play, no foot dragged between two poses.
 3. **What the moment adds.** A lean, a jolt, his eyes on where he goes. Small, and on top.
 4. **Feet.** The ball of a foot that is down stays where it is. When he has moved too far for it, he takes a step.
-5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm. How he carries a weapon comes from a clip as well, on the run and in a fight. Only what no clip can know is placed: a lance pointed at whoever he charges, a fist on a chain. Then only that hand is placed, never the rest of him, and what he holds ready goes by his chest (`Near`), so it moves along with him. For a hand that is not told which way the edge faces, `Puppet` keeps the roll from jumping: no faster than 540° a second.
+5. **Hands.** Blades that meet, both hands on a long hilt, a hand on the shield. If one arm cannot get there, the hilt moves, not the arm. How he carries a weapon comes from a clip as well, on the run and in a fight. Only what no clip can know is placed: a lance pointed at whoever he charges, a fist on a chain, a weapon of any length laid on a shoulder of any width. Then only that hand is placed, never the rest of him, and what he holds ready goes by his chest (`Near`), so it moves along with him. For a hand that is not told which way the edge faces, `Puppet` keeps the roll from jumping: no faster than 540° a second.
 6. **Cloth**, last, since it hangs from all of the above. Three links to a chain. `tail…` is a coat or a tabard: it hangs from the hips, is open at the front and falls to either side of a raised thigh. `gown…` is a skirt that is closed all round: it hangs from the waist and lies over the thigh. `cape…` and `scarf…` hang from the chest, `hair…` from the head, and stay off the back.
 
 7. **Joints**, after every step that turns one. See below.
@@ -63,7 +63,7 @@ From how [Naughty Dog's and BioWare's Jonathan Cooper](https://www.gamedeveloper
 
 ## Adding a clip
 
-1. Get one that may be used in a game that is sold. Most of today's come from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (CC0), which has about 250. The swordsman comes from [CMU](http://mocap.cs.cmu.edu), by way of `Art/capture.py`. Put the `.glb` in `Art/Moves`. Add a row in `Assets/RealmRun/Resources/Credits` if it comes from anywhere else.
+1. Get one that may be used in a game that is sold. Most of today's come from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (CC0), which has about 250. The swordsman comes from [CMU](http://mocap.cs.cmu.edu), by way of `Art/capture.py`, and so do most of those who wait, by way of `Art/waits.py`. Put the `.glb` in `Art/Moves`. Add a row in `Assets/RealmRun/Resources/Credits` if it comes from anywhere else.
 2. `blender -b --factory-startup --python Art/moves.py` packs them all into `Resources/Moves/Moves.fbx`.
 3. In `ArtImport.cs`, make the number in `GetVersion` one higher, or Unity may keep what it read before.
 4. Add it to `Clips.cs` with the seconds it lasts. `Tests/Art` holds both against the file.
@@ -77,6 +77,7 @@ What goes wrong:
 - **A chain of cloth needs three links of the same length.** If two joints sit on the same spot the cloth is stiff, and the leg comes through it. On a black coat nobody sees that; on a white one everybody does.
 - **A new person has to be seen in every move.** A cape or a skirt that looks fine standing can have a knee through it on the run.
 - **The clips stay in place.** Where somebody goes is up to the rules. Nothing may come out of a clip.
+- **Look at the legs of somebody who only stands.** Most of Mesh2Motion's have them 62 cm apart, like a tripod. People wait with their feet 15 to 35 cm apart and their weight on one of them.
 - **Check the last frame of a clip.** Some of Mesh2Motion's snap to another pose there. Say a shorter length in `Clips.cs`.
 - **Never mirror a cut for two hands.** It puts the wrong hand on top. Get a cut that goes the other way.
 - **A clip can be wrong too.** `two-handed-horizontal-swing` has one fist 108 degrees askew on the hilt, so `moves.py` leaves it out. Run the joints over a new clip first.

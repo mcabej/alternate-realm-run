@@ -215,7 +215,7 @@ namespace RealmRun
                     Who = people,
                     Role = Roles.Hero,
                     Floor = 0,
-                    Move = Bearing.Of(people[n]).Shown,
+                    Move = Bearing.Of(people[n]),
                     Planted = true,
                     Beat = 1 / 60.0,
                 };

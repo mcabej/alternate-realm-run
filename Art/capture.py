@@ -44,8 +44,8 @@ def smooth(v, seconds, rate=RATE):
 
 
 # ---------- The take ----------
-def read(take):
-    """Where every joint is and how it is turned, for each frame. Frame 0 is a T-pose. Z is up, he faces -Y, metres, in a mirror."""
+def read(take, mirror=True):
+    """Where every joint is and how it is turned, for each frame. Frame 0 is a T-pose. Z is up, he faces -Y, metres, in a mirror or as he was."""
     joints, stack, chans = [], [], 0; lines = iter(open(os.path.join(here, 'Captures', take + '.bvh')))
     for line in lines:
         w = line.split()
@@ -66,7 +66,9 @@ def read(take):
         up = joints[j['parent']]['name'] if j['parent'] >= 0 else None
         if up: P[j['name']] = P[up] + turn(R[up], p); R[j['name']] = R[up] @ r
         else: P[j['name']] = p; R[j['name']] = r
-    C = np.array([[1., 0, 0], [0, 0, -1], [0, 1, 0]]); other = lambda x: x.replace('Left', '~').replace('Right', 'Left').replace('~', 'Right')  # Y up to Z up, and then the mirror
+    C = np.array([[1., 0, 0], [0, 0, -1], [0, 1, 0]])  # Y up to Z up, and then the mirror
+    if not mirror: return {k: turn(C, v) * UNIT for k, v in P.items()}, {k: C @ v @ C.T for k, v in R.items()}
+    other = lambda x: x.replace('Left', '~').replace('Right', 'Left').replace('~', 'Right')
     return {other(k): turn(FLIP @ C, v) * UNIT for k, v in P.items()}, {other(k): FLIP @ C @ v @ C.T @ FLIP for k, v in R.items()}
 
 
@@ -85,9 +87,9 @@ def reach(a, pole, c, up, low):
     way = c - a; n = np.linalg.norm(way, axis=-1, keepdims=True); d = way / n; n = np.clip(n, abs(up - low) + .01, (up + low) * .995); pole = unit(pole - d * dot(pole, d)); along = (n * n + up * up - low * low) / (2 * n); return a + d * along + pole * np.sqrt(np.maximum(0, up * up - along * along)), a + d * n
 
 
-def retarget(rig, take, yaw=0.):
+def retarget(rig, take, yaw=0., mirror=True):
     """The whole take on the clips' skeleton: for every bone its turn in the world, and where the pelvis and the sword are."""
-    P, R = read(take); Y = about([0., 0, 1], np.radians(yaw)); P = {k: turn(Y, v) if 1 else v for k, v in P.items()}; n = len(P['Hips'])
+    P, R = read(take, mirror); Y = about([0., 0, 1], np.radians(yaw)); P = {k: turn(Y, v) if 1 else v for k, v in P.items()}; n = len(P['Hips'])
     # the T-pose itself is not turned
     T = {k: R[k][0] for k in R}; TP = {k: turn(Y.T, P[k][0]) for k in P}; R = {k: Y @ v for k, v in R.items()}; rest, at = rig.rest, rig.at; G = {}
     for b in rest:
@@ -167,15 +169,14 @@ def easy(rig, G, hips, hilt, way, elbows):
 def swordplay(rig, m, a, b): return hold(rig, *prop(rig, m, a, b))
 
 
-def feet(rig, G, hips, rate=RATE, step=1.):
-    """Feet that are down stand flat on the floor. Where a shoe of his was a little over it or in it is the difference between his legs and these.
-    step: how much longer than his own the step between his feet is. They stay on the line he put them on."""
-    G = dict(G); at = stand(rig, G, hips); mid = (at['ball_l'] + at['ball_r']) / 2; D = {k: G[k] @ rig.rest[k].T for k in G}; up, low = rig.far('thigh_r', 'calf_r'), rig.far('calf_r', 'foot_r'); ease = {}
+def feet(rig, G, hips, rate=RATE):
+    """Feet that are down stand flat on the floor. Where a shoe of his was a little over it or in it is the difference between his legs and these."""
+    G = dict(G); at = stand(rig, G, hips); D = {k: G[k] @ rig.rest[k].T for k in G}; up, low = rig.far('thigh_r', 'calf_r'), rig.far('calf_r', 'foot_r'); ease = {}
     for side in SIDES:
         ball = at['ball' + side]; quick = np.linalg.norm(np.gradient(smooth(ball, .02, rate), 1 / rate, axis=0), axis=-1); down = smooth(((quick < .35) & (ball[:, 2] < ball[:, 2].min() + .05)).astype(float)[:, None], .05, rate); F = D['foot' + side]; ahead = turn(F, np.broadcast_to([0., -1, 0], ball.shape)); tilt = np.degrees(np.arcsin(ahead[:, 2:3].clip(-1, 1))); flat = ahead * [1, 1, 0]; home = np.zeros_like(F); flat = unit(flat); home[:, :, 1] = -flat; home[:, 2, 2] = 1; home[:, :, 0] = np.cross(home[:, :, 1], home[:, :, 2])
         sole = down * np.clip((32 + tilt) / 14, 0, 1); part = swing(np.broadcast_to([0., 0, 1], ahead.shape), F[:, :, 2]); lean = home @ np.swapaxes(F, -1, -2); ax = np.stack([lean[:, 2, 1] - lean[:, 1, 2], lean[:, 0, 2] - lean[:, 2, 0], lean[:, 1, 0] - lean[:, 0, 1]], -1); ang = np.arctan2(np.linalg.norm(ax, axis=-1), np.trace(lean, axis1=1, axis2=2) - 1)
-        F2 = about(ax + 1e-9, ang * sole[:, 0]) @ F; off = rig.at['ball' + side] - rig.at['foot' + side]; to = mid + (ball - mid) * [step, step, 1]; rest = rig.at['ball' + side][2]; to[:, 2] = ball[:, 2] * (1 - down[:, 0]) + rest * down[:, 0]; to[:, 2] = np.maximum(to[:, 2], rest); ankle = to - turn(F2, np.broadcast_to(off, to.shape))
-        knee, got = reach(at['thigh' + side], at['calf' + side] - (at['thigh' + side] + at['foot' + side]) / 2 + flat * (step - 1), ankle, up, low)
+        F2 = about(ax + 1e-9, ang * sole[:, 0]) @ F; off = rig.at['ball' + side] - rig.at['foot' + side]; to = ball.copy(); rest = rig.at['ball' + side][2]; to[:, 2] = ball[:, 2] * (1 - down[:, 0]) + rest * down[:, 0]; to[:, 2] = np.maximum(to[:, 2], rest); ankle = to - turn(F2, np.broadcast_to(off, to.shape))
+        knee, got = reach(at['thigh' + side], at['calf' + side] - (at['thigh' + side] + at['foot' + side]) / 2, ankle, up, low)
         for b, a, c in (('thigh', at['thigh' + side], knee), ('calf', knee, got)): d = rig.at[('calf' if b == 'thigh' else 'foot') + side] - rig.at[b + side]; G[b + side] = swing(turn(D[b + side], np.broadcast_to(d, a.shape)), c - a) @ D[b + side] @ rig.rest[b + side]
         G['foot' + side] = F2 @ rig.rest['foot' + side]; toes = D['ball' + side]; G['ball' + side] = (F2 if 1 else toes) @ rig.rest['ball' + side]; ease[side] = (down.mean(), np.linalg.norm(ankle - got, axis=-1).max())
     return G, ease
@@ -186,13 +187,11 @@ def take_out(c, pick):
     out = {k: v[pick] for k, v in c.items() if isinstance(v, np.ndarray)}; out['G'] = {k: v[pick] for k, v in c['G'].items()}; out['at'] = {k: v[pick] for k, v in c['at'].items()}; out['info'] = {k: tuple(x[pick] for x in v) for k, v in c['info'].items()}; return out
 
 
-def cut(rig, take, yaw, start, end, lower=0., sink=0., step=1., **_):
-    """A stretch of a take, in seconds, 24 frames a second, with his feet round the middle. sink and step push a stance further the way he stood in it:
-    so much lower in the hips, and so many times as long a step."""
+def cut(rig, take, yaw, start, end, lower=0., **_):
+    """A stretch of a take, in seconds, 24 frames a second, with his feet round the middle. lower: degrees the point of the sword comes down."""
     m = retarget(rig, take, yaw); i0 = max(1, int(start * RATE) - 60); i1 = min(m['n'], int(end * RATE) + 61); G, hips, hilt, way, elbows = prop(rig, m, i0, i1)
-    hips, hilt = hips - [0, 0, sink], hilt - [0, 0, sink]
     if lower: way = turn(about([1., 0, 0], np.radians(lower)), way)
-    c = easy(rig, G, hips, hilt, way, elbows); c['G'], ease = feet(rig, c['G'], c['hips'], step=step); c['at'] = stand(rig, c['G'], c['hips']); a, b = int(round(start * RATE)) - i0, int(round(end * RATE)) - i0; f = (c['at']['ball_l'] + c['at']['ball_r']) / 2; w = np.linspace(0, 1, b - a + 1)[:, None]; w = np.concatenate([np.zeros((a, 1)), w, np.ones((len(f) - b - 1, 1))]); k = 12; move = (f[max(0, a - k):a + k].mean(0) * (1 - w) + f[b - k:b + k].mean(0) * w) * [1, 1, 0]
+    c = easy(rig, G, hips, hilt, way, elbows); c['G'], ease = feet(rig, c['G'], c['hips']); c['at'] = stand(rig, c['G'], c['hips']); a, b = int(round(start * RATE)) - i0, int(round(end * RATE)) - i0; f = (c['at']['ball_l'] + c['at']['ball_r']) / 2; w = np.linspace(0, 1, b - a + 1)[:, None]; w = np.concatenate([np.zeros((a, 1)), w, np.ones((len(f) - b - 1, 1))]); k = 12; move = (f[max(0, a - k):a + k].mean(0) * (1 - w) + f[b - k:b + k].mean(0) * w) * [1, 1, 0]
     for key in ('hips', 'hilt', 'tip'): c[key] = c[key] - move
     c['at'] = {k: v - move for k, v in c['at'].items()}; c['ease'] = ease; return c, a, b
 
@@ -233,7 +232,7 @@ def carried(rig, run, take, yaw, mid, drop=(0, 0, 0), tip=0., lean=0., still=.5,
 
 
 CLIPS = dict([
-    ('katana-chudan', dict(make=sway, take='02_07', yaw=-16, mid=18.35, amp=.3, period=2.5, lower=3, sink=.11, step=1.5)),
+    ('katana-chudan', dict(make=sway, take='02_07', yaw=-16, mid=18.35, amp=.3, period=2.5, lower=3)),
     ('katana-hasso', dict(make=sway, take='02_07', yaw=-16, mid=8.82, amp=.1, period=2.5)),
     ('katana-run', dict(make=carried, run='sprint', take='02_07', yaw=-16, mid=8.75, drop=(-.06, .04, -.04), tip=-30, lean=22, still=.55)),
     ('katana-kesa-left', dict(make=cut, take='02_07', yaw=-16, start=8.75, end=9.95, swing=(8.95, 9.50))),
