@@ -87,6 +87,13 @@ Shader "RealmRun/Light"
                 {
                     float n = noise(p * 3 + tint.rg * 9) * 0.5; body = saturate(1 - r - n * 0.4); body = body * body * (3 - 2 * body) * g; solid = body;
                 }
+                else if (_Kind > 20.5) // Jet: fire that stands on a row of grates, one to a metre. g is how high it burns
+                {
+                    float up = p.y * 0.5 + 0.5, y = up / max(g, 0.02), cells = max(1, round(more.y)), cell = (p.x * 0.5 + 0.5) * cells, off = abs(frac(cell) - 0.5) * 2, seed = floor(cell) + floor(i.world.z * 3); float rise = T * (3.4 + hash(float2(seed, 2)));
+                    float n = cloud(float2(i.world.x * 1.5 + seed * 0.37, m.y * 0.85 - rise)), fine = noise(float2(i.world.x * 5.5, m.y * 2.4 - rise * 2.1)); float mouth = lerp(0.42, 1.25, saturate(y * 2.2)), tip = 0.62 + 0.38 * noise(float2(seed * 3.1, T * 7));
+                    float heat = saturate(1 - off / mouth * 0.75) * 1.25 + 0.25 - y / tip * 0.95 - (n - 0.38) * 2.1 * (0.25 + y) - fine * 0.35 * y; heat = saturate(heat) * edge(1 - abs(p.x), 0.05 + 0.10 * n) * step(y, 1.1) * saturate(g * 12);
+                    body = smoothstep(0.02, 0.45, heat); core = pow(smoothstep(0.35, 1.0, heat), 1.6) * 0.75; tint.rgb = lerp(tint.rgb * float3(0.75, 0.35, 0.3), lerp(tint.rgb, float3(1, 0.62, 0.20), 0.75), smoothstep(0.1, 0.7, heat)); solid = body * 0.72;
+                }
                 else if (_Kind > 19.5) // Sheath: the light that runs out round a black blade, which lies along it
                 {
                     float2 h = more.yz * 0.5; float off = length(float2(max(abs(m.x) - (h.x - h.y), 0), m.y)) / h.y; float lick = noise(float2(m.x * 7 - T * 6, T * 7 + (m.y > 0 ? 9 : 0)));

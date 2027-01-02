@@ -27,6 +27,9 @@ namespace RealmRun
         /// <summary>It is about to strike and has not yet.</summary>
         public bool Warns => since >= 0 && since < warning;
 
+        /// <summary>Seconds since it struck, or less than 0.</summary>
+        public double Struck => since < warning ? -1 : since - warning;
+
         /// <summary>0 to 1, how far it is out.</summary>
         public double Out =>
             since < warning ? 0

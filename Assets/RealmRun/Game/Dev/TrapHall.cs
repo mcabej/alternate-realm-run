@@ -1,4 +1,6 @@
 #if UNITY_EDITOR || REALMRUN_STAGING
+using System.Linq;
+
 namespace RealmRun
 {
     /// <summary>The stone hall with nothing but its traps in it, to try them out one after another.</summary>
@@ -9,7 +11,13 @@ namespace RealmRun
         public TrapHall()
         {
             var whole = base.Kit;
-            kit = new Kit(TrapPieces.All, whole.Garrisons, whole.King, whole.Nastiest, TrapPieces.All);
+            kit = new Kit(
+                DungeonPieces.All.Concat(TrapPieces.All).ToArray(),
+                whole.Garrisons,
+                whole.King,
+                whole.Nastiest,
+                DungeonPieces.All // the newest come first
+            );
         }
 
         public override Kit Kit => kit;

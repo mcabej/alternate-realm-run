@@ -19,18 +19,28 @@ namespace RealmRun
             new BoulderLook(),
             new WreckingBallLook(),
             new RamLook(),
-            new SpikesLook()
+            new SpikesLook(),
+            new DartsLook(),
+            new FireJetsLook(),
+            new PortcullisLook(),
+            new WeakFloorLook()
         );
 
         readonly Paving paving;
-        readonly Ram[] rams;
+        readonly (int Side, double D)[] frames; // what stands out from a wall, as high as a RamFrame
+        readonly double[] rails;
         internal override ItemLooks Things => things;
 
         public StoneScenery(Course course)
             : base(course)
         {
             paving = new Paving(course, StoneParts.Ground, StoneParts.Void, StoneParts.Dressed, StoneParts.Lip);
-            rams = course.Items.OfType<Ram>().ToArray();
+            frames = course
+                .Items.OfType<Ram>()
+                .Select(r => (r.Side, r.D))
+                .Concat(course.Items.OfType<Darts>().Select(t => (t.Side, t.D + t.Len / 2)))
+                .ToArray();
+            rails = course.Items.OfType<Portcullis>().Select(g => g.D).ToArray();
         }
 
         public override void Draw(Pen pen, double a, double b, double time)
@@ -42,15 +52,18 @@ namespace RealmRun
 
         static double Every(double from, double step) => Math.Ceiling(from / step) * step;
 
-        // Over a ram it stands on the frame, so that the ram does not come out through it. Gives back where it stands along the hall
+        // Over a ram or a slab with darts it stands on the frame, so that nothing comes out through it, and the rail of a gate takes its place. Gives back where it stands along the hall
         double Pillar(Pen pen, int side, double d, double turn)
         {
             double foot = 0,
                 tall = 1;
-            foreach (var ram in rams)
-                if (ram.Side == side && Math.Abs(ram.D - d) < RamLook.Ledge * 2)
+            foreach (double rail in rails)
+                if (Math.Abs(rail - d) < PortcullisLook.Ledge)
+                    return rail;
+            foreach (var frame in frames)
+                if (frame.Side == side && Math.Abs(frame.D - d) < RamLook.Ledge * 2)
                 {
-                    d = Maths.Clamp(d, ram.D - RamLook.Ledge, ram.D + RamLook.Ledge);
+                    d = Maths.Clamp(d, frame.D - RamLook.Ledge, frame.D + RamLook.Ledge);
                     tall = (PillarTop - RamLook.Top) / PillarTall;
                     foot = PillarTop * (1 - tall);
                 }

@@ -257,6 +257,9 @@ namespace RealmRun
                     if (m.Color == Palette.White)
                         Night.Lamp(here, 5, new Color(1, 0.72f, 0.22f), 0.7f);
                     break;
+                case LightKind.Jet:
+                    Night.Lamp(here, 7.5f, color, 1.5f * glow * glow);
+                    break;
                 case LightKind.Sigil:
                     Night.Lamp(here + Vector3.up * 0.7f, at.GetColumn(0).magnitude * 1.05f, color, 0.5f * glow);
                     break;
