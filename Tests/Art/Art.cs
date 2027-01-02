@@ -55,14 +55,15 @@ static class ArtTest
         foreach (var (name, role) in Named<Role>())
             if (!roles.Contains(role))
                 Wrong($"{name} is in no realm's Cast");
-        foreach (var role in roles.Concat(LineUp.All))
+        Worn();
+        foreach (var role in roles.Where(r => r != Roles.Hero)) // the hero comes out of the wardrobe
             if (role == null)
                 Wrong("a Creature has a Role that is not made yet: what it is made of stands below it");
             else
             {
                 There(role);
                 string called = role.Name.Split('/').Last(); // without the folder
-                if (role != Roles.Hero && !credited.Any(use => use == called || use.StartsWith(called + " and ")))
+                if (!credited.Any(use => use == called || use.StartsWith(called + " and ")))
                     Wrong(
                         $"no row in Credits says who made the {called}: under 'In the game' it has to say '{called}', or '{called} and' what else"
                     );
@@ -158,6 +159,34 @@ static class ArtTest
         from field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
         where typeof(T).IsAssignableFrom(field.FieldType)
         select ($"{type.Name}.{field.Name}", (T)field.GetValue(null));
+
+    // Nobody sampled these, so nobody is thanked for them
+    static readonly string[] ours = { "Coat", "TopHorns", "TopCirclet", "Cape", "Scarf" };
+
+    // Everything in the wardrobe has its mesh, its picture to wear, its picture on a tile and its makers
+    static void Worn()
+    {
+        foreach (var p in Patterns.All)
+        {
+            int many = In("Models/Wardrobe/" + p.File).Meshes.GetValueOrDefault(p.Mesh);
+            if (many != 1)
+                Wrong($"there are {many} meshes called {p.Mesh} in Models/Wardrobe/{p.File}.fbx");
+        }
+        string pieces = Path.Combine(Find("Art/Cast"), "pieces.py");
+        foreach (string odd in Woman.Differs(pieces).Concat(Marks.Differ(pieces)))
+            Wrong(odd);
+        Picture("every head", "Wardrobe/Heads");
+        foreach (var outfit in Wardrobe.Outfit.Choices)
+            Picture(outfit.Name, "Wardrobe/" + outfit.Id);
+        var tiles = Wardrobe.Slots.SelectMany(s => s.Choices).Where(c => !c.None).Select(c => c.Id);
+        foreach (string tile in tiles.Concat(Starts.All.Select(s => "Start " + s.Name)))
+            if (!File.Exists(Path.Combine(resources, "Icons/Wardrobe", tile + ".png")))
+                Wrong($"there is no Icons/Wardrobe/{tile}.png for the mirror");
+        foreach (var slot in new[] { Wardrobe.Face, Wardrobe.Fringe, Wardrobe.Back, Wardrobe.Top, Wardrobe.Outfit, Wardrobe.Over })
+        foreach (var choice in slot.Choices.Where(c => !c.None && !ours.Contains(c.Id)))
+            if (!credited.Contains($"{slot.Name}: {choice.Name}"))
+                Wrong($"no row in Credits says who made '{slot.Name}: {choice.Name}'");
+    }
 
     static void There(Role role)
     {

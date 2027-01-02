@@ -13,23 +13,24 @@ namespace RealmRun
         readonly HudPage[] pages;
         readonly Switches switches;
         readonly GateGlow glow;
-        readonly HeroFace face = new HeroFace();
         HudPage up;
 
-        public Hud(Session session, GateRoom room, Transform parent)
+        /// <summary>you: the hero's face, which is always on the same picture.</summary>
+        public Hud(Session session, GateRoom room, Sprite you, Transform parent)
         {
             this.session = session;
             this.room = room;
             stage = new Stage(parent);
-            play = new PlayScreen(stage, session, face);
+            play = new PlayScreen(stage, session, you);
             CreditsPage credits = null;
             pages = new HudPage[]
             {
-                new MenuPage(stage, session, room, face),
+                new MenuPage(stage, session, room, you),
                 new PausePage(stage, session),
                 new EndPage(stage, session),
-                new HunterPage(stage, session, () => credits.Open()),
+                new HunterPage(stage, session, you, () => credits.Open()),
                 new ForgePage(stage, session),
+                new MirrorPage(stage, session, room),
                 credits = new CreditsPage(stage, session),
             };
             switches = new Switches(stage, session, room);
@@ -54,9 +55,6 @@ namespace RealmRun
             get => stage.Hidden;
             set => stage.Hidden = value;
         }
-
-        /// <summary>The hero can look like somebody else.</summary>
-        internal void Wear(PersonRole who) => face.Wear(who);
 
         /// <summary>Whether a button over the game is under this spot, in pixels.</summary>
         public bool Covers(Vector2 at) => !Hidden && play.Covers(at);

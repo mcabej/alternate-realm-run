@@ -23,12 +23,20 @@ namespace RealmRun
         readonly Button takeBack;
 
         /// <summary>toCredits: somebody wants to read who made it all.</summary>
-        public HunterPage(Stage stage, Session session, Action toCredits)
+        public HunterPage(Stage stage, Session session, Sprite you, Action toCredits)
             : base(stage, session, "Hunter", 10)
         {
-            title = Ui.Title("Title", Panel, 32, Ui.White);
-            level = MakeLevelBar();
-            xp = Ui.Words("XP", Panel, 15, Ui.Soft);
+            var top = Ui.Group("Top", Panel); // who he is, and next to that how he looks
+            Ui.Tall(top, 104);
+            title = Ui.Title("Title", top, 30, Ui.White).Row(0, 38, 0, 112);
+            title.resizeTextForBestFit = true;
+            title.resizeTextMaxSize = 30;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            level = Ui.Track("XP", top, Ui.Gold).Row(45, 12, 0, 112);
+            xp = Ui.Words("XP", top, 15, Ui.Soft).Row(63, 40, 0, 112);
+            var toMirror = Ui.Choice("To the mirror", top, "Your look", 15, Ui.Blade, you, () => session.Visit(session.Home.Mirror));
+            toMirror.Face.Put(252, 0, 102, 104);
+            toMirror.Mark(true);
             points = Ui.Words("Points", Panel, 19, Ui.Gold, true);
             for (int i = 0; i < stats.Length; i++)
                 stats[i] = MakeStat((Stat)i);

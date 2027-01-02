@@ -32,14 +32,6 @@ namespace RealmRun
             Panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         }
 
-        /// <summary>A row with how far he is to his next level.</summary>
-        protected Forged MakeLevelBar()
-        {
-            var row = Ui.Group("Level bar", Panel);
-            Ui.Tall(row, 12);
-            return Ui.Track("XP", row, Ui.Gold).Fill();
-        }
-
         public override void Fit()
         {
             stack.padding.bottom = Mathf.RoundToInt(Mathf.Max(20, Stage.Bottom));

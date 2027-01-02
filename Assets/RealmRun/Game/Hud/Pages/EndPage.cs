@@ -25,7 +25,9 @@ namespace RealmRun
             Ui.Tall(row, 16);
             part = Ui.Track("Bar", row, Ui.Ink).Fill();
             gain = Ui.Words("Gain", Panel, 17, Ui.Gold, true);
-            level = MakeLevelBar();
+            var bar = Ui.Group("Level bar", Panel);
+            Ui.Tall(bar, 12);
+            level = Ui.Track("XP", bar, Ui.Gold).Fill();
             string[] scoreNames = { "Enemies cut on the run", "Blows parried or dodged", "Combos landed", "Hits taken" };
             var table = Ui.Group("Scores", Panel);
             Ui.Stack(table, 0, 0, 0, 0);

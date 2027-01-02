@@ -13,11 +13,11 @@ namespace RealmRun
             shownMost = -1;
         float lost;
 
-        public PlayLives(Session session, Transform parent, HeroFace hero)
+        public PlayLives(Session session, Transform parent, Sprite you)
             : base(session, Ui.Group("His lives", parent).Fill())
         {
             face = Ui.Portrait("Hero face", Body, out var picture).Put(0, 0, 54, 54);
-            hero.Put(picture);
+            picture.sprite = you;
             row = Ui.Group("Lives", Body).Put(63, 1, 200, 26);
         }
 
