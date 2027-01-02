@@ -10,14 +10,20 @@ static class MidLeap
 
     public static void Check(Findings findings)
     {
-        var session = Stage.Set(0, new StoneHall());
+        Check(findings, gate: 0, stage: 1); // the king of the first gate leaps in no other
+        Check(findings, gate: 1, stage: 2);
+    }
+
+    static void Check(Findings findings, int gate, int stage)
+    {
+        var session = Stage.Set(gate, new StoneHall());
         var run = session.Run;
         run.Course.Items.RemoveAll(i => !(i is Arena a && a.Boss));
         run.Course.Pits.Clear();
         run.Course.Decks.Clear();
         run.You.D = run.Course.Items[0].D - 20;
         var king = ((Arena)run.Course.Items[0]).Foes[0];
-        king.Stage = king.Stages - 1;
+        king.Stage = stage;
         for (int n = 0; n < 60 * 60 && session.Page == Page.Playing; n++)
         {
             run.Health.Lives = 50;
@@ -28,7 +34,7 @@ static class MidLeap
             session.Frame(dt);
             bool broken = run.Fight?.Combo != null;
             if (whole && broken && high > 1)
-                findings.Saw("king's guard broken in his leap");
+                findings.Saw($"guard of the king of gate {gate} broken in his leap");
             if (broken && king.Y != 0)
                 findings.Wrong("a king whose guard you broke in his leap hangs in the air");
             foreach (var f in session.Look.Cast.Where(f => f.Who == king && f.Beaten))

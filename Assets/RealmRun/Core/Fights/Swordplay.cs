@@ -140,7 +140,7 @@ namespace RealmRun
                     ? w.Dodged
                     : w.Parried
                 : press
-                    ? Pressed
+                    ? e.Poise.Pressed
                     : w.Guarded;
 
         void StrikeDown(Foe e)
@@ -153,6 +153,20 @@ namespace RealmRun
             }
             if (e.Hp <= 0)
                 damage.Kill(e);
+        }
+
+        // The one you parried takes the next one's balance as he goes down
+        void FallAgainst(Foe next, bool perfect)
+        {
+            if (next.Dead || next.Z > 5.8)
+                return;
+            next.Open = perfect ? OpenPerfect : OpenGood;
+            next.OpenByDodge = false;
+            fight.Wait = Math.Max(fight.Wait, OpenGood * 0.8); // he reels before anybody strikes again
+            if (next.Frail)
+                return;
+            next.Rest = 2.4;
+            damage.Wear(next, perfect ? 5 : 3);
         }
 
         void Parry(bool perfect)
@@ -189,7 +203,7 @@ namespace RealmRun
             // his own wave goes back at him. It cannot break him while he is out of reach
             if (a.Now.IsWave)
             {
-                e.Guard = Math.Max(1, e.Guard - (perfect ? 5 : 3));
+                e.Guard = Math.Max(1, e.Guard - e.Poise.Worn(perfect, a.Flurry > 0));
                 return;
             }
             // a perfect one stops the rest of his attack
@@ -198,11 +212,13 @@ namespace RealmRun
             if (e.Frail)
             {
                 damage.Kill(e);
+                if (fight.Crowded)
+                    FallAgainst(fight.Front, perfect);
                 return;
             }
             e.Open = perfect ? OpenPerfect : OpenGood;
             e.OpenByDodge = false;
-            damage.Wear(e, perfect ? 5 : 3);
+            damage.Wear(e, e.Poise.Worn(perfect, a.Flurry > 0));
         }
     }
 }

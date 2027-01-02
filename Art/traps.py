@@ -4,7 +4,7 @@
     blender -b --factory-startup --python Art/model.py -- Traps
 
 The first writes Art/Traps.blend and Resources/Textures/Traps.png, the second packs the models for the game. Nothing in here comes from anybody else.
-In the picture the alpha says what a spot is: half is plain, full glows.
+In the picture the alpha says how much a spot glows, and nothing else.
 """
 import bpy, bmesh, math, os, random, sys
 from mathutils import Matrix, Vector, noise
@@ -231,8 +231,79 @@ def bed():
     for n, (x, y) in enumerate(spots): s.spike((x, y, 0), (0, 0, 1), 0.085, 0.90 - 0.07 * (n % 2), 0.36)
     s.done()
 
+def dart_wall():
+    s = Shape('DartWall', 0.55); half, tall, out = 0.95, 2.2, 0.30   # a slab in front of the wall
+    s.box(DRESSED, (-out, -half, 0), (0.04, half, tall), 0.05)
+    for y in (-1, 1): s.box(IRON, (-out - 0.08, min(y * half, y * (half + 0.2)), 0), (0.04, max(y * half, y * (half + 0.2)), tall + 0.05), 0.05)
+    s.box(IRON, (-out - 0.1, -half - 0.26, tall), (0.04, half + 0.26, tall + 0.22), 0.05)
+    for y in (-1, 0, 1): s.spike((-0.14, y * 0.7, tall + 0.2), (0, 0, 1), 0.08, 0.26, 0.0001)
+    s.done()
+
+def dart_holes():
+    s = Shape('DartHoles', 0.9)   # its middle is where they come out, and the face of the slab is at 0
+    s.box(IRON, (-0.14, -0.92, -0.34), (0.02, 0.92, 0.34), 0.05)
+    for z in (-0.15, 0.15):
+        for i in range(4):
+            y = (i - 1.5) * 0.42 + (0.1 if z > 0 else -0.1)
+            s.cone(HOT, (-0.135, y, z), (-1, 0, 0), 0.125, 0.105, 0.03, 8); s.cone(DARK, (-0.15, y, z), (-1, 0, 0), 0.08, 0.08, 0.02, 8)
+    s.done()
+
+def dart():
+    s = Shape('Dart', 1.2)   # it flies along -X, and its point is at 0
+    s.spike((0.42, 0, 0), (-1, 0, 0), 0.085, 0.42, 0.6, 4)
+    s.cone(IRON, (0.38, 0, 0), (1, 0, 0), 0.040, 0.034, 0.77, 5)
+    for a in range(3):
+        turn = Matrix.Rotation(2 * math.pi * a / 3, 4, 'X'); fin = s.box(IRON, (0.88, -0.010, 0.02), (1.13, 0.010, 0.095), 0); bmesh.ops.transform(s.b, matrix=turn, verts=fin)
+    s.done()
+
+def grate():
+    s = Shape('FireGrate', 0.9)
+    s.box(HOT, (-0.47, -0.47, -0.05), (0.47, 0.47, 0.012), 0)   # what burns under it
+    for k in (-1, 1):
+        s.box(IRON, (min(k * 0.5, k * 0.40), -0.5, -0.05), (max(k * 0.5, k * 0.40), 0.5, 0.075), 0.02)
+        s.box(IRON, (-0.41, min(k * 0.5, k * 0.40), -0.05), (0.41, max(k * 0.5, k * 0.40), 0.075), 0.02)
+    for x in (-0.24, 0, 0.24): s.box(IRON, (x - 0.045, -0.41, -0.02), (x + 0.045, 0.41, 0.06), 0.015)
+    s.box(IRON, (-0.41, -0.05, -0.02), (0.41, 0.05, 0.052), 0.015)
+    s.done()
+
+def portcullis():
+    s = Shape('Portcullis', 0.5); side, tall, n = 4.0, 2.75, 13   # its points are at 0
+    for i in range(n):
+        x = -side + 0.1 + (2 * side - 0.2) * i / (n - 1)
+        s.box(IRON, (x - 0.085, -0.085, 0.36), (x + 0.085, 0.085, tall - 0.1), 0.025); s.spike((x, 0, 0.40), (0, 0, -1), 0.13, 0.40, 0.55, 4)
+    for z in (0.52, 1.12, 1.72): s.box(IRON, (-side, -0.11, z - 0.075), (side, 0.11, z + 0.075), 0.025)
+    s.box(IRON, (-side, -0.19, tall - 0.5), (side, 0.19, tall), 0.05)
+    for y in (-0.195, 0.195): s.box(HOT, (-side + 0.5, y - 0.01, tall - 0.29), (side - 0.5, y + 0.01, tall - 0.21), 0)
+    for x in (-2.6, 2.6): s.ring(IRON, (x, 0, tall + 0.08), 0.16, 0.18, 0.05)
+    s.done()
+
+def rail():
+    s = Shape('GateRail', 0.45); tall = WALL_TOP   # what the gate runs in, against the wall
+    s.box(DRESSED, (-0.34, -0.5, 0), (0.06, 0.5, 0.5), 0.05)
+    for y in (-1, 1): s.box(IRON, (-0.30, min(y * 0.16, y * 0.42), 0.3), (0.06, max(y * 0.16, y * 0.42), tall), 0.04)
+    s.box(DARK, (-0.12, -0.2, 0.3), (0.06, 0.2, tall), 0)
+    for z in (1.5, 3.1, 4.7): s.box(IRON, (-0.35, -0.47, z - 0.09), (0.06, 0.47, z + 0.09), 0.03)
+    s.box(IRON, (-0.4, -0.52, tall - 0.3), (0.06, 0.52, tall + 0.02), 0.05)
+    s.done()
+
+def weak_slab():
+    s = Shape('WeakSlab', 1.0); middle = Vector((0.07, -0.05)); deep = 0.42   # a metre of floor in pieces. The cracks go right through
+    rim = [Vector(p) for p in ((-0.5, -0.5), (-0.12, -0.5), (0.5, -0.5), (0.5, 0.06), (0.5, 0.5), (0.1, 0.5), (-0.5, 0.5), (-0.5, -0.1))]
+    for i, a in enumerate(rim):
+        b_, mid = rim[(i + 1) % len(rim)], middle + Vector((random.uniform(-0.05, 0.05), random.uniform(-0.05, 0.05)))
+        parts = [[mid, a.lerp(mid, 0.45), b_.lerp(mid, 0.45)], [a.lerp(mid, 0.45), a, b_, b_.lerp(mid, 0.45)]] if i % 3 else [[mid, a, b_]]
+        for shape in parts:
+            heart = sum(shape, Vector((0, 0))) / len(shape); top = random.uniform(0.022, 0.06); lean = Vector((random.uniform(-0.03, 0.03), random.uniform(-0.03, 0.03)))
+            def build(b, shape=shape, heart=heart, top=top, lean=lean):
+                inner = [p + (heart - p).normalized() * 0.03 for p in shape]
+                up = [b.verts.new((p.x, p.y, top + (p - heart).dot(lean))) for p in inner]; down = [b.verts.new((p.x, p.y, -deep)) for p in inner]
+                b.faces.new(up); b.faces.new(down[::-1]); k = len(up)
+                for j in range(k): b.faces.new((down[j], down[(j + 1) % k], up[(j + 1) % k], up[j]))
+            s.add(build, DRESSED)
+    s.done(20)
+
 random.seed(4)
-for make in (boulder, ball, chain, gantry, ram, frame, plate, bed): make()
+for make in (boulder, ball, chain, gantry, ram, frame, plate, bed, dart_wall, dart_holes, dart, grate, portcullis, rail, weak_slab): make()
 
 # ---------- Onto one sheet ----------
 def select(objects):
@@ -261,7 +332,7 @@ for o in made: o.location = (0, 0, 0)
 
 import numpy as np
 c, g = (np.array(sheets[k].pixels[:], dtype=np.float32).reshape(-1, 4) for k in ('colour', 'glow'))
-c[:, 3] = 0.5 + 0.5 * np.clip(g[:, 0], 0, 1)
+c[:, 3] = np.clip(g[:, 0], 0, 1)
 out = bpy.data.images.new('Traps', SIZE, SIZE, alpha=True); out.alpha_mode = 'CHANNEL_PACKED'; out.pixels.foreach_set(c.ravel()); out.file_format = 'PNG'
 target = os.path.join(here, '..', 'Assets', 'RealmRun', 'Resources', 'Textures', 'Traps.png'); out.filepath_raw = target; out.save()
 
