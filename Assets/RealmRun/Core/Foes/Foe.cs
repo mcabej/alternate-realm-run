@@ -60,9 +60,6 @@ namespace RealmRun
         /// <summary>What the game calls him.</summary>
         public virtual string Name => "";
 
-        /// <summary>Whose face stands beside his health, if he is a king: Icons/(this) face.</summary>
-        public string Face => Body.Role.Name;
-
         /// <summary>What the game says as he reaches the stage he is in now.</summary>
         public virtual string StageWords => "";
 

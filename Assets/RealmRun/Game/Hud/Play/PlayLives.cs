@@ -3,23 +3,16 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>His face and the lives he has left.</summary>
+    /// <summary>The lives he has left, level with the pause button.</summary>
     sealed class PlayLives : PlayPart
     {
-        readonly Forged face;
-        readonly Transform row;
         readonly List<Forged> hearts = new List<Forged>();
         int shownLeft = -1,
             shownMost = -1;
         float lost;
 
-        public PlayLives(Session session, Transform parent, Sprite you)
-            : base(session, Ui.Group("His lives", parent).Fill())
-        {
-            face = Ui.Portrait("Hero face", Body, out var picture).Put(0, 0, 54, 54);
-            picture.sprite = you;
-            row = Ui.Group("Lives", Body).Put(63, 1, 200, 26);
-        }
+        public PlayLives(Session session, Transform parent)
+            : base(session, Ui.Group("Lives", parent).Put(0, 8, 200, 26)) { }
 
         protected override bool Now => Running;
 
@@ -41,7 +34,7 @@ namespace RealmRun
             shownMost = most;
             while (hearts.Count < most)
             {
-                var heart = Ui.Life("Life", row).Put(hearts.Count * 28, 0, 26, 26);
+                var heart = Ui.Life("Life", Body).Put(hearts.Count * 28, 0, 26, 26);
                 heart.rectTransform.pivot = Vector2.one / 2;
                 heart.rectTransform.anchoredPosition += new Vector2(13, -13);
                 heart.Bright = 0.7f;
@@ -52,8 +45,6 @@ namespace RealmRun
                 Ui.On(hearts[i], i < most);
                 hearts[i].Part = i < left ? 1 : 0;
             }
-            face.Light = left == 1 ? Ui.Red : Ui.Blade;
-            face.Bright = left == 1 ? 1 : 0.35f;
         }
 
         // The one just lost swells as it goes out, and the last one left beats
