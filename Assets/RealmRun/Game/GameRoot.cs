@@ -145,7 +145,7 @@ namespace RealmRun
                 session.Frame(dt);
             var lit = session.Run;
             Light(ref lit);
-            Night.Falls(lit, session.Paused || held ? 0 : (float)dt);
+            Night.Falls(lit, session.Paused || held ? 0 : (float)dt, session.Defeat);
             if (session.Run == null)
             {
                 Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
@@ -164,6 +164,9 @@ namespace RealmRun
             Enter(session.Run.Realm);
             if (session.Paused || held)
                 dt = 0;
+            if (fell && session.Defeat == null)
+                arrive = 1;
+            fell = session.Defeat != null;
             var look = session.Look;
             Aim(look.Shot);
             arrive = Mathf.Max(0, arrive - (float)dt / Arrive);
@@ -194,6 +197,7 @@ namespace RealmRun
         // seconds until the view has settled after he comes through the gate
         const float Arrive = 0.8f;
         float arrive;
+        bool fell; // a frame ago
 
         void OnApplicationPause(bool paused)
         {
@@ -218,7 +222,7 @@ namespace RealmRun
 
         void OnDestroy()
         {
-            Night.Falls(null, 0);
+            Night.Falls(null, 0, null);
             troupe?.Dispose();
             portrait?.Dispose();
             room?.Dispose();
