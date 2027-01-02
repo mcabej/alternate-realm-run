@@ -27,12 +27,12 @@ namespace RealmRun
         protected override void Broken(Person f, double since) => f.Loop(Clips.Kneel, since, 0.3);
 
         public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
-            blow == BlowKind.Low ? Rising
+            blow == BlowKind.Low ? Kiriage
             : blow == BlowKind.High ? Spin
             : blow == BlowKind.Slam
                 ? leaps ? Pounce
                     : Slam
-            : nth % 2 == 1 ? HeavyBack
-            : Heavy;
+            : nth % 2 == 1 ? KesaRight
+            : KesaLeft;
     }
 }

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Is this still the same game? For a change that only tidies up: it plays 28 gates in this copy and in an older one, wanders over
-# every screen in both, and says where the rules, the picture, the sound, the words or the save first differ. Needs .NET 8. About 30 seconds.
+# Is this still the same game? For a change that only tidies up: it plays 28 gates and wanders over every screen in this copy and in an
+# older one, and says where the rules, picture, sound, words, music, screens or save first differ. Needs .NET 8. About 30 seconds.
 # Tests/same.sh [commit]   commit: what to hold this copy against, origin/master if you leave it out
 cd "$(dirname "$0")/.." || exit 1
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1

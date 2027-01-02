@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace RealmRun
 {
-    /// <summary>Plays what Ears asks for. All the deciding is in Core/Sound, this only keeps the files and the voices.</summary>
+    /// <summary>Plays what Hearing asks for. All the deciding is in Core/Sound, this only keeps the files and the voices.</summary>
     sealed class Sounds
     {
         const int Voices = 28;
@@ -20,11 +20,11 @@ namespace RealmRun
         }
 
         readonly Session session;
-        readonly Ears ears;
+        readonly Hearing hearing;
         readonly Transform home;
         readonly Voice[] voices = new Voice[Voices];
         readonly SoundShelf shelf = new SoundShelf();
-        readonly AudioSource[] loops = new AudioSource[5];
+        readonly AudioSource[] loops = new AudioSource[Enum.GetValues(typeof(Loop)).Length];
         readonly Dictionary<Song, AudioSource[,]> songs = new Dictionary<Song, AudioSource[,]>();
         readonly Func<Song, bool> ready;
         readonly Predicate<AudioClip> heard;
@@ -35,7 +35,7 @@ namespace RealmRun
         public Sounds(Session session, Transform parent)
         {
             this.session = session;
-            ears = new Ears(session, Environment.TickCount);
+            hearing = new Hearing(session, Environment.TickCount);
             ready = Ready;
             heard = Heard;
             home = new GameObject("Sounds", typeof(AudioListener)).transform;
@@ -55,9 +55,9 @@ namespace RealmRun
 
         void Surround()
         {
-            if (ears.Around == around)
+            if (hearing.Surroundings.Around == around)
                 return;
-            around = ears.Around;
+            around = hearing.Surroundings.Around;
             var s = loops[(int)Loop.Around];
             s.Stop();
             s.clip = shelf.Air(around);
@@ -92,7 +92,7 @@ namespace RealmRun
             return s;
         }
 
-        public void Tapped() => ears.Tapped();
+        public void Tapped() => hearing.Tapped();
 
         // A browser holds all sound back until the first touch, and Unity then skips whatever was started before ahead by the time since the page opened: after a minute, past the end of the music. So start nothing until then
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -114,21 +114,21 @@ namespace RealmRun
             shelf.Tidy(heard);
             if (!Audible())
             {
-                ears.Plays.Clear();
+                hearing.Ears.Plays.Clear();
                 Music();
                 return;
             }
-            ears.Frame(dt, going, now, ready);
-            if (ears.Hush)
+            hearing.Frame(dt, going, now, ready);
+            if (hearing.Ears.Hush)
             {
                 foreach (var v in voices)
                     if (v.Bus == Bus.Threats)
                         v.Hushed = true;
-                ears.Hush = false;
+                hearing.Ears.Hush = false;
             }
-            foreach (var p in ears.Plays)
+            foreach (var p in hearing.Ears.Plays)
                 Play(p, now);
-            ears.Plays.Clear();
+            hearing.Ears.Plays.Clear();
             foreach (var v in voices)
                 if (v.Source.clip != null)
                 {
@@ -144,13 +144,13 @@ namespace RealmRun
                         v.Source.clip = null;
                         continue;
                     }
-                    v.Source.volume = v.Volume * v.Fade * (float)ears.Buses[(int)v.Bus];
+                    v.Source.volume = v.Volume * v.Fade * (float)hearing.Levels.Buses[(int)v.Bus];
                 }
             Surround();
             for (int l = 0; l < loops.Length; l++)
             {
                 var s = loops[l];
-                float to = (float)ears.Loops[l];
+                float to = (float)hearing.Levels.Loops[l];
                 if (s.clip == null)
                     continue;
                 s.volume = to;
@@ -158,8 +158,7 @@ namespace RealmRun
                     s.Play();
                 else if (to <= 0.003f && s.isPlaying)
                     s.Pause();
-                if (l == (int)Loop.Saw)
-                    s.panStereo = (float)ears.SawPan;
+                s.panStereo = (float)hearing.Surroundings.Pan((Loop)l);
             }
             Music();
         }
@@ -191,7 +190,7 @@ namespace RealmRun
             best.Ends = now + p.Delay + (clip.length - p.Skip) / p.Pitch + 0.1;
             s.pitch = (float)p.Pitch;
             s.panStereo = (float)p.Pan;
-            s.volume = best.Volume * (float)ears.Buses[(int)best.Bus];
+            s.volume = best.Volume * (float)hearing.Levels.Buses[(int)best.Bus];
             s.time = (float)p.Skip;
             if (p.Delay > 0.002)
                 s.PlayScheduled(now + p.Delay);
@@ -214,20 +213,20 @@ namespace RealmRun
         void Music()
         {
             wanted.Clear();
-            ears.Coming(wanted);
+            hearing.Conductor.Coming(wanted);
             foreach (var song in wanted)
                 if (!songs.ContainsKey(song))
                     songs[song] = Take(song);
             gone.Clear();
             foreach (var song in songs.Keys)
-                if (!wanted.Contains(song) && !ears.Band.IsOn(song))
+                if (!wanted.Contains(song) && !hearing.Conductor.Band.IsOn(song))
                     gone.Add(song);
             foreach (var song in gone)
             {
                 Drop(songs[song]);
                 songs.Remove(song);
             }
-            foreach (var s in ears.Band.Starts)
+            foreach (var s in hearing.Conductor.Band.Starts)
                 if (songs.TryGetValue(s.Song, out var set))
                 {
                     var a = set[s.Part, s.Copy];
@@ -236,14 +235,14 @@ namespace RealmRun
                     a.volume = Level(s.Song, s.Part);
                     a.PlayScheduled(s.At);
                 }
-            ears.Band.Starts.Clear();
+            hearing.Conductor.Band.Starts.Clear();
             foreach (var pair in songs)
                 for (int p = 0; p < pair.Value.GetLength(0); p++)
                 for (int c = 0; c < 2; c++)
                 {
                     var a = pair.Value[p, c];
                     a.volume = Level(pair.Key, p);
-                    if (!ears.Band.IsOn(pair.Key) && a.isPlaying)
+                    if (!hearing.Conductor.Band.IsOn(pair.Key) && a.isPlaying)
                         a.Stop();
                 }
         }
@@ -284,6 +283,6 @@ namespace RealmRun
             }
         }
 
-        float Level(Song s, int part) => (float)(ears.Band.Level(s, part) * ears.Music);
+        float Level(Song s, int part) => (float)(hearing.Conductor.Band.Level(s, part) * hearing.Levels.Music);
     }
 }

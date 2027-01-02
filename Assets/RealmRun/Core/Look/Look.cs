@@ -57,8 +57,8 @@ namespace RealmRun
         List<Bit> bits = new List<Bit>();
         Scenery scenery;
 
-        /// <summary>Steps taken, two to each whole number, so a foot lands at every half.</summary>
-        public double Steps => phase;
+        /// <summary>How often a foot of his came down on the run. Even: the left one.</summary>
+        public int Steps { get; private set; }
         double phase,
             hook,
             shake,

@@ -10,7 +10,9 @@ namespace RealmRun
             Swing,
             Phase;
 
-        public override bool Hums => true;
+        static readonly Hum hum = new Hum(Loop.Saw, ahead: 26, behind: 9);
+
+        internal override Hum Hum => hum;
 
         internal override void Mirror() => Middle = -Middle;
 

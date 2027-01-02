@@ -9,7 +9,7 @@
     <Core Condition="'$(Core)' == ''">../../Assets/RealmRun/Core</Core>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Sound.cs" />
+    <Compile Include="*.cs" />
     <Compile Include="../Art/EveryFight.cs" />
     <Compile Include="../Hall/Inside.cs" />
     <Compile Include="../Gates/*.cs" />

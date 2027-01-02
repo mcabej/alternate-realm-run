@@ -24,7 +24,7 @@ namespace RealmRun
                 Charge = 1;
                 Aimed = 0;
                 Aim = Clamp(run.You.X, -2.9, 2.9);
-                run.Moment.Say(EventKind.Aim);
+                run.Moment.Add(new GameEvent { Kind = EventKind.Aim, Mob = this });
             }
             if (Charge == 1)
             {
@@ -55,6 +55,8 @@ namespace RealmRun
             Charge = 1;
             Aimed = -1;
         }
+
+        internal override void Aims(Ears ears) => ears.Say(Cues.BladeEffort, -4);
 
         internal override Cue Cry => Charge == 2 ? Cues.Charge : null;
 
