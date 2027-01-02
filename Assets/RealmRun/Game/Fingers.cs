@@ -31,7 +31,7 @@ namespace RealmRun
         void Press(int id, Vector2 at)
         {
             if (!covered(at))
-                session.Controls.Press(id, at.x, height - at.y, now);
+                session.Press(id, at.x, height - at.y, now);
         }
 
         void Drag(int id, Vector2 at) => session.Controls.Drag(id, at.x, height - at.y, now);

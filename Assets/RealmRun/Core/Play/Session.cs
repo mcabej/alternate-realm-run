@@ -35,6 +35,16 @@ namespace RealmRun
         /// <summary>What the last gate you finished left you with.</summary>
         public Gain Gain { get; private set; } = new Gain();
 
+        /// <summary>How the run that is over ended, if you fell and the end screen is up.</summary>
+        public Defeat Defeat => Page == Page.End ? defeat : null;
+        Defeat defeat;
+
+        /// <summary>How far you had ever got at this gate before this run, as Reach counts it, or 0.</summary>
+        public int Furthest { get; private set; }
+
+        /// <summary>False right after a run, as long as your thumb may still be fighting.</summary>
+        public bool Listens => breather?.Over != false;
+
         // the hall that rolls by behind the menu
         public Run Demo { get; private set; }
 
@@ -51,6 +61,8 @@ namespace RealmRun
         readonly List<Foe> felled = new List<Foe>(); // in the fights of this gate
         readonly Callouts callouts = new Callouts();
         readonly Impact impact = new Impact();
+        readonly Timing timing = new Timing();
+        Breather breather; // nothing without the trial
         Hints hints;
 
         public Session(SaveData save, Look look, Func<uint> newSeed, Func<long> clock = null)
@@ -114,6 +126,9 @@ namespace RealmRun
         // ---------- Screens ----------
         void Begin(Run run)
         {
+            bool oneMoreGo = Trials.OneMoreGo.On;
+            breather = oneMoreGo ? new Breather() : null;
+            Furthest = oneMoreGo ? Save.Reached(run.Tier) : 0;
             Run = run;
             Room = null;
             felled.Clear();
@@ -201,14 +216,41 @@ namespace RealmRun
             var report = new Report(Run, felled, !Save.Beaten(Run.Tier));
             Gain = Gain.PutIn(Save, report);
             Home.Hear(report);
+            defeat = breather != null && Run.Mode == Mode.Lose ? new Defeat(Run, Furthest, timing.TooEarly) : null;
+            if (defeat != null)
+            {
+                Save.Reaches(Run.Tier, defeat.Far);
+                if (Run.Fight != null)
+                    Run.Fight.Attack = null; // he is done with you, and lowers his weapon
+            }
+            else if (breather?.Over == false)
+                breather = new Breather(); // there is something to choose, so he who still fights gets the time to see it
             Keep();
             Page = Page.End;
             PageChanged?.Invoke();
         }
 
-        /// <summary>A key goes down, as Controls.Key has them. On the menu the arrows turn the gates.</summary>
+        /// <summary>A finger lands, as Controls.Press has it. After a fall it sends you back in, and the same finger steers at once.</summary>
+        public void Press(int id, double x, double y, double ms)
+        {
+            GoAgain();
+            Controls.Press(id, x, y, ms);
+        }
+
+        bool GoAgain()
+        {
+            breather?.Touch();
+            if (Defeat == null || !Listens)
+                return false;
+            StartRun();
+            return true;
+        }
+
+        /// <summary>A key goes down, as Controls.Key has them. On the menu the arrows turn the gates, and after a fall space runs again.</summary>
         public void Key(char key)
         {
+            if (key == 'x' && GoAgain())
+                return;
             if (Page == Page.Menu && (key == 'l' || key == 'r'))
                 TurnGate(key == 'l' ? -1 : 1);
             Controls.Key(key);
@@ -258,8 +300,12 @@ namespace RealmRun
                     if (Combo != null || NextGate() != null)
                         hints.TakeDown();
                 }
-                else if (impact.SinksIn(dt))
-                    ShowEnd();
+                else
+                {
+                    breather?.Pass(dt);
+                    if (impact.SinksIn(dt))
+                        ShowEnd();
+                }
             }
             else
             {
@@ -281,6 +327,7 @@ namespace RealmRun
             {
                 Look.Seen(Run, e);
                 callouts.Hear(Run, e);
+                timing.Hear(e);
                 Happened?.Invoke(e);
                 if (e.Kind == EventKind.Kill)
                     felled.Add(e.Foe);
