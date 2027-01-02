@@ -1,7 +1,7 @@
 namespace RealmRun
 {
     /// <summary>Somebody you fight, from one frame to the next.</summary>
-    sealed class Fighter : Stance
+    class Fighter : Stance
     {
         // the blow he is busy with, and which side it comes from: 1 his right, -1 his left
         public Blow Blow;

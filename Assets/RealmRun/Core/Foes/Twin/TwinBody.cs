@@ -11,7 +11,7 @@ namespace RealmRun
         protected override HeldModel Left => Parts.TwinBlade;
         protected override bool Pair => true;
 
-        public override Swing SwingOf(BlowKind blow, int nth, bool leaps) =>
+        public override Swing SwingOf(BlowKind blow, int nth, bool far) =>
             blow == BlowKind.Low ? Rising
             : blow == BlowKind.Cut
                 ? nth % 3 == 0 ? PairRight
