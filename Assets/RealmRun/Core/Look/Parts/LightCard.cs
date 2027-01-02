@@ -21,6 +21,7 @@ namespace RealmRun
         Shade,
         Sun,
         Sheath,
+        Jet,
     }
 
     /// <summary>A flat picture made of light.</summary>

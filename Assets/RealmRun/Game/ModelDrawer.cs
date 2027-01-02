@@ -285,6 +285,9 @@ namespace RealmRun
                     if (m.Color == Palette.White)
                         Night.Lamp(here, 5, new Color(1, 0.72f, 0.22f), 0.7f);
                     break;
+                case LightKind.Jet when m.Part == Parts.Jet:
+                    Night.Lamp(here, 7.5f, color, 3.5f * glow * glow);
+                    break;
                 case LightKind.Moonbeam: // it falls on everybody round there, and a black blade drinks it too
                     color *= Night.Left;
                     Night.Lamp(here + Vector3.up * (1.6f - here.y) + Vector3.back * 2.4f, 7.5f, color, 0.55f * glow);

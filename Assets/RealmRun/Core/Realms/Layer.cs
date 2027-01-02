@@ -125,6 +125,42 @@ namespace RealmRun
                 }
             );
 
+        /// <summary>side: the wall they come out of, -1 or 1. high: slide under them, or else jump them.</summary>
+        public void Darts(double d, int side, bool high) =>
+            Put(
+                d,
+                new Darts(Notice)
+                {
+                    Side = side,
+                    High = high,
+                    Len = 1.5,
+                }
+            );
+
+        /// <summary>A row of fire from wall to wall, but for a gap 2.2 metres wide. gap: where its middle is.</summary>
+        public void Fire(double d, double gap)
+        {
+            const double half = 1.1;
+            if (gap - half > -HalfWidth + 0.5)
+                Put(d, new FireJets(Notice) { From = -HalfWidth, To = gap - half });
+            if (gap + half < HalfWidth - 0.5)
+                Put(d, new FireJets(Notice) { From = gap + half, To = HalfWidth });
+        }
+
+        public void Gate(double d) => Put(d, new Portcullis(Notice));
+
+        /// <summary>It holds everywhere but from a to b.</summary>
+        public void Weak(double d, double a, double b, double len) =>
+            Put(
+                d,
+                new WeakFloor(Notice)
+                {
+                    From = a,
+                    To = b,
+                    Len = len,
+                }
+            );
+
         public void Pit(double d, double a, double b, double len) =>
             course.Pits.Add(
                 new Pit
