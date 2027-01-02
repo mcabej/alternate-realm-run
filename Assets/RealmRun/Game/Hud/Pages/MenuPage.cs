@@ -21,10 +21,9 @@ namespace RealmRun
         readonly Sprite[] weaponPictures = new Sprite[Tuning.WeaponCount];
 
         public MenuPage(Stage stage, Session session, GateRoom room, HeroFace face)
-            : base(stage, session)
+            : base(stage, session, Ui.Group("Menu page", stage.Area).Fill())
         {
             this.room = room;
-            Panel = Ui.Group("Menu page", stage.Area).Fill();
             var menu = Ui.Group("Menu", Panel).Fill();
             menu.gameObject.AddComponent<Rise>();
             group = menu.GetComponent<CanvasGroup>();
@@ -123,6 +122,9 @@ namespace RealmRun
                 group.alpha = nameGroup.alpha;
             group.interactable = room.Going <= 0;
         }
+
+        // there is nowhere to go back to
+        public override void Back() { }
 
         public override void Fit()
         {

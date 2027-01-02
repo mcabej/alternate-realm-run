@@ -8,12 +8,13 @@ namespace RealmRun
         protected readonly Stage Stage;
         protected readonly Session Session;
         protected SaveData Save => Session.Save;
-        protected RectTransform Panel;
+        protected readonly RectTransform Panel;
 
-        protected HudPage(Stage stage, Session session)
+        protected HudPage(Stage stage, Session session, RectTransform panel)
         {
             Stage = stage;
             Session = session;
+            Panel = panel;
         }
 
         /// <summary>Whether this is the page to be on now.</summary>
@@ -41,7 +42,7 @@ namespace RealmRun
         public virtual void Frame() { }
 
         /// <summary>Escape, or the back button on Android.</summary>
-        public virtual void Back() { }
+        public abstract void Back();
 
         /// <summary>The screen has another size. The stage knows how much room there is.</summary>
         public virtual void Fit() { }

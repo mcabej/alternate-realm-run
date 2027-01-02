@@ -9,9 +9,8 @@ namespace RealmRun
         readonly VerticalLayoutGroup stack;
 
         protected PanelPage(Stage stage, Session session, string name, float gap)
-            : base(stage, session)
+            : base(stage, session, Ui.Group(name, stage.Area))
         {
-            Panel = Ui.Group(name, stage.Area);
             Panel.anchorMin = Vector2.zero;
             Panel.anchorMax = new Vector2(1, 0);
             Panel.pivot = new Vector2(0.5f, 0);

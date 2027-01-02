@@ -88,5 +88,8 @@ namespace RealmRun
                 : Save.Points > 0 ? "Spend your points"
                 : "Back to the menu";
         }
+
+        // whether to take the coins is for the buttons to ask
+        public override void Back() { }
     }
 }

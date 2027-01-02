@@ -17,9 +17,8 @@ namespace RealmRun
             made;
 
         public CreditsPage(Stage stage, Session session)
-            : base(stage, session)
+            : base(stage, session, Ui.Block("Credits", stage.Area, Ui.Hex(0x0b0e1c, 0.88f)).Fill().rectTransform)
         {
-            Panel = Ui.Block("Credits", stage.Area, Ui.Hex(0x0b0e1c, 0.88f)).Fill().rectTransform;
             Panel.GetComponent<Image>().raycastTarget = true;
             Panel.gameObject.AddComponent<Rise>();
             page = Ui.Group("Page", Panel);
