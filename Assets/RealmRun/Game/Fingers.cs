@@ -25,16 +25,16 @@ namespace RealmRun
         /// <summary>Escape, or the back button on Android, went down this frame.</summary>
         public bool Back { get; private set; }
 
-        public void LetGo() => session.HoldLeft = session.HoldRight = false;
+        public void LetGo() => session.Controls.HoldLeft = session.Controls.HoldRight = false;
 
         // The session wants Y to go down the screen
         void Press(int id, Vector2 at)
         {
             if (!covered(at))
-                session.Press(id, at.x, height - at.y, now);
+                session.Controls.Press(id, at.x, height - at.y, now);
         }
 
-        void Drag(int id, Vector2 at) => session.Drag(id, at.x, height - at.y, now);
+        void Drag(int id, Vector2 at) => session.Controls.Drag(id, at.x, height - at.y, now);
 
         void Key(char key, bool pressed, bool released)
         {
@@ -46,16 +46,16 @@ namespace RealmRun
                 if (flick)
                     return;
                 if (key == 'l')
-                    session.HoldLeft = true;
+                    session.Controls.HoldLeft = true;
                 if (key == 'r')
-                    session.HoldRight = true;
+                    session.Controls.HoldRight = true;
             }
             if (released)
             {
                 if (key == 'l')
-                    session.HoldLeft = false;
+                    session.Controls.HoldLeft = false;
                 if (key == 'r')
-                    session.HoldRight = false;
+                    session.Controls.HoldRight = false;
             }
         }
 
@@ -75,7 +75,7 @@ namespace RealmRun
                     else if (t.press.isPressed || t.press.wasReleasedThisFrame)
                         Drag(id, at);
                     if (t.press.wasReleasedThisFrame)
-                        session.Release(id);
+                        session.Controls.Release(id);
                 }
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (mouse != null)
@@ -86,7 +86,7 @@ namespace RealmRun
                 else if (mouse.leftButton.isPressed)
                     Drag(Mouse, at);
                 if (mouse.leftButton.wasReleasedThisFrame)
-                    session.Release(Mouse);
+                    session.Controls.Release(Mouse);
             }
             var k = Keyboard.current;
             if (k == null)
@@ -122,14 +122,14 @@ namespace RealmRun
                 else
                     Drag(t.fingerId, t.position);
                 if (over)
-                    session.Release(t.fingerId);
+                    session.Controls.Release(t.fingerId);
             }
             if (Input.GetMouseButtonDown(0))
                 Press(Mouse, Input.mousePosition);
             else if (Input.GetMouseButton(0))
                 Drag(Mouse, Input.mousePosition);
             if (Input.GetMouseButtonUp(0))
-                session.Release(Mouse);
+                session.Controls.Release(Mouse);
             Read('l', KeyCode.LeftArrow, KeyCode.A);
             Read('r', KeyCode.RightArrow, KeyCode.D);
             Read('u', KeyCode.UpArrow, KeyCode.W);

@@ -46,6 +46,9 @@ namespace RealmRun
             TopSpeed = topSpeed;
         }
 
+        /// <summary>You will soon be at d, with just time enough to be told what to do there.</summary>
+        internal bool Nears(double d) => d - D > 2 && d - D < Speed * 1.7;
+
         // ---------- What you can do ----------
         internal void Jump() => wantJump = 0.14;
 

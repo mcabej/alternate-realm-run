@@ -25,11 +25,14 @@ namespace RealmRun
         /// <summary>What this body was made from. Two with the same one have the same bones.</summary>
         public readonly object Mould;
 
+        /// <summary>How thick his thighs are, next to those of whoever his cloth was first hung on: it has to lie over them.</summary>
+        public readonly float Thighs = 1;
+
         public Doll(Role role, Material[] materials, Transform parent)
             : this(role, Resources.Load<GameObject>("Models/" + role.Name), materials, parent) { }
 
         public Doll(Suit suit, Material[] materials, Transform parent)
-            : this(suit, suit.Model, materials, parent) { }
+            : this(suit, suit.Model, materials, parent) => Thighs = Mathf.Max(1, suit.Thighs);
 
         Doll(object mould, GameObject model, Material[] materials, Transform parent)
         {

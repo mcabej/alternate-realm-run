@@ -51,7 +51,7 @@ static class MirrorTest
         public readonly SaveData Save;
         public readonly Session Session;
         public int Kept;
-        public Mirror Mirror => Session.Mirror;
+        public Mirror Mirror => Session.Home.Mirror;
         public Looks Looks => Save.Looks;
 
         public Play(SaveData save = null)
@@ -289,6 +289,10 @@ static class MirrorTest
             Valid("whim " + i, l);
             Is($"whim {i}: every slide set", l.slides.Count, Slides.All.Count);
             seen.Add(l);
+            var body = new Physique(l);
+            Girths skirt = body.Of("tail"),
+                hips = body.Of("hips");
+            Is($"whim {i}: a skirt goes round the hips", skirt.Across >= hips.Across && skirt.Deep >= hips.Deep, true);
         }
         foreach (var slot in Wardrobe.Slots)
             Is("whims get to all of " + slot, slot.Choices.Count(c => c.None || seen.Any(l => l[slot] == c)), slot.Choices.Count); // nobody is bald by chance
