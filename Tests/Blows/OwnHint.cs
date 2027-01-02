@@ -31,12 +31,12 @@ static class OwnHint
         {
             var told = Told(new Juggler(0, 45) { Mood = Mood.Strike }, seenSwings);
             if (!told.Contains(Juggler.Own.Words))
-                yield return $"his own hint is not said{(seenSwings ? " to who knows red swings" : "")}";
-            if (told.Exists(w => w.StartsWith("Red swing")) == seenSwings)
-                yield return $"the hint about his red swing is {(seenSwings ? "" : "not ")}said";
+                yield return $"his own hint is not said{(seenSwings ? " to who knows black swings" : "")}";
+            if (told.Exists(w => w.StartsWith("Black blade")) == seenSwings)
+                yield return $"the hint about his black swing is {(seenSwings ? "" : "not ")}said";
         }
         if (!Told(new Juggler(0, 11) { Mood = Mood.Strike }, true).Contains(Juggler.Own.Words)) // he is swinging all the while
-            yield return "his own hint is not said while he swings, to who knows red swings";
+            yield return "his own hint is not said while he swings, to who knows black swings";
         if (Told(new Juggler(-99, -8), false).Contains(Juggler.Own.Words))
             yield return "a hint that can wait is said about somebody you have passed";
     }
