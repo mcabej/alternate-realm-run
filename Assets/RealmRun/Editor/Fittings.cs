@@ -215,7 +215,7 @@ namespace RealmRun
                     Who = people,
                     Role = Roles.Hero,
                     Floor = 0,
-                    Move = Clips.AtEase, // folded arms hide half of somebody
+                    Move = Bearing.Of(people[n]).Shown,
                     Planted = true,
                     Beat = 1 / 60.0,
                 };

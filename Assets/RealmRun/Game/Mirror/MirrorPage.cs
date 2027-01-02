@@ -11,12 +11,15 @@ namespace RealmRun
         const float Share = 0.42f, // of the screen's height, at most
             Least = 272,
             Most = 330,
-            Side = 18;
+            Side = 18,
+            Heading = 62;
         readonly Mirror mirror;
         readonly GateRoom gateRoom;
         readonly RectTransform controls,
             foot,
-            tray;
+            tray,
+            heading;
+        readonly Text done;
         readonly TabRail rail;
         readonly Button undo;
         readonly Image undoSign;
@@ -62,15 +65,31 @@ namespace RealmRun
             undo = Ui.Press("Undo", foot, "", false, 15, 54, mirror.Undo).Fill(0, 0, 282);
             undoSign = Ui.Picture("Sign", undo.transform, Ui.Ink, Glyphs.Undo.Sprite).Fill(14, 9, 14, 9);
             undoSign.preserveAspect = true;
-            stage.Lit(Ui.Press("Done", foot, "Done", true, 30, 54, session.ShowMenu).Fill(81, 0, 81));
+            var leave = Ui.Press("Done", foot, "", true, 30, 54, Leave).Fill(81, 0, 81);
+            done = leave.GetComponentInChildren<Text>();
+            stage.Lit(leave);
             var surprise = Ui.Press("Surprise me", foot, "", false, 15, 54, mirror.Surprise).Fill(282);
             surprise.GetComponent<Forged>().Light = Ui.Gold;
             Ui.Picture("Sign", surprise.transform, Ui.Gold, Glyphs.Surprise.Sprite).Fill(14, 9, 14, 9).preserveAspect = true;
+
+            heading = Ui.Group("Heading", Panel);
+            Ui.Title("Title", heading, 34, Ui.White, TextAnchor.MiddleCenter, "Create your hero").Row(0, 42).Lift();
+            Ui.Words("Words", heading, 15, Ui.Ink, false, TextAnchor.UpperCenter, "You can change all of it later").Row(42, 20).Lift();
+        }
+
+        void Leave()
+        {
+            mirror.Settle();
+            Session.ShowMenu();
         }
 
         public override bool Here => In(mirror);
 
-        public override void Back() => Session.ShowMenu();
+        public override void Back()
+        {
+            if (!mirror.First) // there is nothing yet to go back to
+                Leave();
+        }
 
         public override void Fit()
         {
@@ -98,7 +117,9 @@ namespace RealmRun
                 pair.Value.Box.Row(0, line);
             foreach (var pair in drawers)
                 Lay(pair.Key, pair.Value);
-            gateRoom.Free = new Vector2((all + 26) / Stage.Tall, 1 - (Stage.Top + 6) / Stage.Tall);
+            heading.Row(Stage.Top, Heading);
+            Ui.On(heading, mirror.First);
+            gateRoom.Free = new Vector2((all + 26) / Stage.Tall, 1 - (Stage.Top + 6 + (mirror.First ? Heading : 0)) / Stage.Tall);
             if (Here)
                 Show();
         }
@@ -119,6 +140,8 @@ namespace RealmRun
         protected override void Enter()
         {
             last.Clear();
+            done.text = mirror.First ? "Begin" : "Done";
+            Fit();
             seen = mirror.Looks.Copy();
             Open(Tab.All[0]);
         }
@@ -133,7 +156,7 @@ namespace RealmRun
                 (lines[to] = new SectionLine(mirror, to, tray, Open)).Box.Row(0, line);
             foreach (var pair in lines)
                 pair.Value.Box.gameObject.SetActive(pair.Key == to && Worded(to));
-            Open(last.TryGetValue(to, out var s) && s.Wanted(mirror.Looks) ? s : to.Sections[0]);
+            Open(last.TryGetValue(to, out var s) && s.Wanted(mirror.Looks) ? s : to.First(mirror.Looks));
         }
 
         void Open(Section to)
@@ -153,7 +176,7 @@ namespace RealmRun
             if (section == null)
                 return;
             if (!section.Wanted(mirror.Looks))
-                Open(tab.Sections[0]);
+                Open(tab.First(mirror.Looks));
             lines[tab].Show(section, line, false);
             drawers[section].Show(false);
             undo.interactable = mirror.CanUndo;

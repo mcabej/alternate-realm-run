@@ -42,6 +42,7 @@ static class MirrorTest
         Dragging();
         Together();
         Everybody();
+        Arriving();
         Console.WriteLine(bad == 0 ? $"All {all} checks are right" : $"{bad} of {all} checks are wrong");
         return bad;
     }
@@ -187,7 +188,7 @@ static class MirrorTest
         Then(() => m.Become(Starts.Night));
         Then(m.Surprise);
         Then(() => m.Dip(Dyes.Cloth, 0x123456));
-        Then(() => m.Colour(Dyes.Hair, 0xc8502a));
+        Then(() => m.Colour(Dyes.Hair, 0x123457));
         for (int i = was.Count - 2; i >= 0; i--)
         {
             int shown = p.Shown;
@@ -279,6 +280,47 @@ static class MirrorTest
         Is("shown every time it is written down", p.Shown, p.Kept);
     }
 
+    // The very first thing anybody sees
+    static void Arriving()
+    {
+        var save = new SaveData();
+        var session = new Session(save, new Look(), () => 1, () => 1000);
+        var m = session.Home.Mirror;
+        int kept = 0;
+        session.Saved += () => kept++;
+        session.Arrive();
+        Is("a new player makes a hero first", $"{session.Page} {session.Room == m} {m.First}", "Room True True");
+        m.Wear(Wardrobe.Outfit, Wardrobe.Outfit.Find("Plate"));
+        var later = new Session(save, new Look(), () => 1, () => 1000);
+        later.Arrive();
+        Is("and again if the game was closed halfway", later.Room == later.Home.Mirror && later.Home.Mirror.CanUndo == false, true);
+        Is("with what was chosen", save.Looks[Wardrobe.Outfit].Id, "Plate");
+        kept = 0;
+        m.Settle();
+        m.Settle();
+        Is("done once, and written down", $"{m.First} {kept}", "False 1");
+        later = new Session(save, new Look(), () => 1, () => 1000);
+        later.Arrive();
+        Is("from then on the menu", later.Page, Page.Menu);
+
+        save = new SaveData();
+        session = new Session(save, new Look(), () => 1, () => 1000);
+        session.Arrive();
+        session.Home.Mirror.Settle();
+        Is("whoever changes nothing keeps who was there", save.looks.Same(Starts.Hunter.Looks) && !save.looks.Untouched, true);
+
+        foreach (bool feminine in new[] { true, false })
+        {
+            m.Surprise(feminine);
+            Is("a surprise of the kind asked for", m.Looks.Feminine, feminine);
+            m.Surprise();
+            Is("and the dice keep to it", m.Looks.Feminine, feminine);
+        }
+        Is("as many women as men to start from", Starts.Women.Count, Starts.Men.Count);
+        Is("women", Starts.Women.All(s => s.Looks.Feminine), true);
+        Is("men", Starts.Men.All(s => !s.Looks.Feminine), true);
+    }
+
     static void Everybody()
     {
         foreach (var s in Starts.All)
@@ -293,8 +335,9 @@ static class MirrorTest
         var seen = new List<Looks>();
         for (int i = 0; i < 1000; i++)
         {
-            var l = whim.Make();
+            var l = whim.Make(i % 2 == 0);
             Valid("whim " + i, l);
+            Is($"whim {i}: a woman or a man as asked", Math.Abs(l[Slides.Frame]) >= 70 && l.Feminine == (i % 2 == 0), true);
             Is($"whim {i}: every slide set", l.slides.Count, Slides.All.Count);
             seen.Add(l);
             var body = new Physique(l);
@@ -307,7 +350,7 @@ static class MirrorTest
         foreach (double edge in new[] { 0, 0.999999999 })
         {
             int n = 0;
-            Valid("whim at " + edge, new Whim(() => n++ % 2 == 0 ? edge : 0.5).Make()); // never the same twice, or it would pick nothing for ever
+            Valid("whim at " + edge, new Whim(() => n++ % 2 == 0 ? edge : 0.5).Make(edge > 0)); // never the same twice, or it would pick nothing for ever
         }
     }
 

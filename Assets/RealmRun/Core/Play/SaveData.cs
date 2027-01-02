@@ -52,6 +52,7 @@ namespace RealmRun
             worn = new List<string>(); // what hangs in the wardrobe, and what he has on. Looks only: nothing here may change a fight
 
         public Looks looks = new Looks();
+        public bool made; // you have made your own hero, or said that the one there is will do
 
         /// <summary>How you look.</summary>
         public Looks Looks => looks.Untouched ? Starts.Hunter.Looks : looks;

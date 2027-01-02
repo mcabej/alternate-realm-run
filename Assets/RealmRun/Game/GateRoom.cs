@@ -39,6 +39,8 @@ namespace RealmRun
         /// <summary>From the floor to the middle of his head, in metres.</summary>
         public float HeadHeight = 1.6f;
 
+        public Bearing Bearing = Bearing.Of(Starts.Hunter.Looks);
+
         /// <summary>He stands in the mirror: the camera comes to him, his weapon goes up out of the way, and he can be turned round.</summary>
         public bool Mirrored;
 

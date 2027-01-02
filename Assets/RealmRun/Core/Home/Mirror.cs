@@ -24,6 +24,9 @@ namespace RealmRun
         /// <summary>One more each time you look different.</summary>
         public int Version { get; private set; }
 
+        /// <summary>You have not made your own hero yet. Until you have, this comes before the menu.</summary>
+        public bool First => !Save.made;
+
         public bool CanUndo => before.Count > 0;
 
         public override void Enter()
@@ -114,8 +117,20 @@ namespace RealmRun
         /// <summary>Become one of those you can start from.</summary>
         public void Become(Start start) => Be(start.Looks.Copy());
 
-        /// <summary>Somebody nobody thought of.</summary>
-        public void Surprise() => Be(whim.Make());
+        /// <summary>Somebody nobody thought of, as much of a woman or a man as you are now.</summary>
+        public void Surprise() => Surprise(Looks.Feminine);
+
+        public void Surprise(bool feminine) => Be(whim.Make(feminine));
+
+        /// <summary>This is your hero. It can all be changed later, but nobody asks for it again.</summary>
+        public void Settle()
+        {
+            if (!First)
+                return;
+            Save.looks = Looks.Copy();
+            Save.made = true;
+            Changed();
+        }
 
         public void Undo()
         {

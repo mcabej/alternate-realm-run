@@ -78,7 +78,7 @@ namespace RealmRun
             Ui.Tapped = sounds.Tapped;
             Made();
             FitScreen();
-            hud.ShowPage();
+            session.Arrive();
         }
 
         Camera MakeCamera(string label, float depth, int background)
@@ -130,6 +130,7 @@ namespace RealmRun
             Before(ref dt);
             troupe.Wear(session.Home.Mirror.Looks, session.Home.Mirror.Version);
             room.HeadHeight = troupe.HeadHeight;
+            room.Bearing = Bearing.Of(session.Home.Mirror.Looks);
             if (session.Room != session.Home.Mirror) // in the mirror he changes all the time, and no frame with his face is in sight
                 troupe.Sit(portrait);
             Step(dt);
