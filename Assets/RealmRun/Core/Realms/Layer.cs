@@ -129,7 +129,7 @@ namespace RealmRun
         public void Darts(double d, int side, bool high) =>
             Put(
                 d,
-                new Darts
+                new Darts(Notice)
                 {
                     Side = side,
                     High = high,
@@ -142,18 +142,18 @@ namespace RealmRun
         {
             const double half = 1.1;
             if (gap - half > -HalfWidth + 0.5)
-                Put(d, new FireJets { From = -HalfWidth, To = gap - half });
+                Put(d, new FireJets(Notice) { From = -HalfWidth, To = gap - half });
             if (gap + half < HalfWidth - 0.5)
-                Put(d, new FireJets { From = gap + half, To = HalfWidth });
+                Put(d, new FireJets(Notice) { From = gap + half, To = HalfWidth });
         }
 
-        public void Gate(double d) => Put(d, new Portcullis());
+        public void Gate(double d) => Put(d, new Portcullis(Notice));
 
         /// <summary>It holds everywhere but from a to b.</summary>
         public void Weak(double d, double a, double b, double len) =>
             Put(
                 d,
-                new WeakFloor
+                new WeakFloor(Notice)
                 {
                     From = a,
                     To = b,

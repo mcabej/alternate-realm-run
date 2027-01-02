@@ -14,7 +14,10 @@ namespace RealmRun
         static readonly Advice jump = new Advice("dartslow", "Darts from low holes. Jump them"),
             slide = new Advice("dartshigh", "Darts from high holes. Slide under them");
 
-        readonly Trigger trigger = new Trigger(early: 0.7, warning: 0.6, stays: Stays);
+        readonly Trigger trigger;
+
+        /// <summary>notice: seconds more than usual that you see them coming.</summary>
+        public Darts(double notice = 0) => trigger = new Trigger(early: 0.7, warning: 0.6 + notice, stays: Stays);
 
         /// <summary>They come from high up in the wall.</summary>
         public bool High;

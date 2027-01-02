@@ -9,7 +9,7 @@ namespace RealmRun
         public const double Tall = 2.75,
             Open = 4.6,
             Stuck = 1.05;
-        const double Early = 1.35, // seconds before you reach it that it lets go
+        const double Early = 1.35,
             Shutting = 0.12;
 
         // It drops in two jerks: when each begins and is over, in seconds, and how high it hangs after it
@@ -17,8 +17,12 @@ namespace RealmRun
 
         static readonly Advice advice = new Advice("portcullis", "It is coming down! Slide under it");
 
+        readonly double early; // seconds before you reach it that it lets go
         double since = -1, // seconds since it let go, or less than 0
             shutting = -1; // and since it began to fall shut
+
+        /// <summary>notice: seconds more than usual that you see it coming.</summary>
+        public Portcullis(double notice = 0) => early = Early + notice;
 
         /// <summary>It is on its way down, and you have not passed it yet.</summary>
         public bool Falls => since >= 0 && !Shut;
@@ -48,7 +52,7 @@ namespace RealmRun
         {
             if (since >= 0)
                 since += dt;
-            else if (away / Math.Max(8, run.You.Speed) < Early)
+            else if (away / Math.Max(8, run.You.Speed) < early)
             {
                 since = 0;
                 Spring(run);

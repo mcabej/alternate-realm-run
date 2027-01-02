@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace RealmRun
 {
     /// <summary>How the road through the stone hall goes at the easiest gate.</summary>
@@ -77,7 +79,7 @@ namespace RealmRun
             opening: opening,
             slide: underTheBars,
             leap: overTheGap,
-            traps: TrapLessons.All,
+            traps: TrapLessons.All.Concat(DungeonLessons.All).ToArray(),
             ways: WayLessons.All,
             mows: MowPieces.All,
             duel: PackPieces.Challenger,

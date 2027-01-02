@@ -7,7 +7,10 @@ namespace RealmRun
     {
         static readonly Advice advice = new Advice("weakfloor", "The floor gives way. Run where it holds");
 
-        readonly Trigger trigger = new Trigger(early: 0.6, warning: 0.8, stays: 1);
+        readonly Trigger trigger;
+
+        /// <summary>notice: seconds more than usual that you see it coming.</summary>
+        public WeakFloor(double notice = 0) => trigger = new Trigger(early: 0.6, warning: 0.8 + notice, stays: 1);
 
         /// <summary>0 to 1, how close it is to falling.</summary>
         public double Warning => trigger.Warning;

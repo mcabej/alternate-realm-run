@@ -10,7 +10,10 @@ namespace RealmRun
 
         static readonly Advice advice = new Advice("fire", "Fire! Run through the gap");
 
-        readonly Trigger trigger = new Trigger(early: 0.55, warning: 0.75, stays: 0.9);
+        readonly Trigger trigger;
+
+        /// <summary>notice: seconds more than usual that you see it coming.</summary>
+        public FireJets(double notice = 0) => trigger = new Trigger(early: 0.55, warning: 0.75 + notice, stays: 0.9);
 
         /// <summary>0 to 1, how close they are to going off.</summary>
         public double Warning => trigger.Warning;
