@@ -15,7 +15,7 @@ namespace RealmRun
         // It drops in two jerks: when each begins and is over, in seconds, and how high it hangs after it
         static readonly (double From, double To, double High)[] jerks = { (0, 0.22, 2.9), (0.42, 0.62, Stuck) };
 
-        static readonly Advice advice = new Advice("portcullis", "It is coming down! Slide under it");
+        internal static readonly Advice Tip = new Advice("portcullis", "It is coming down! Slide under it");
 
         readonly double early; // seconds before you reach it that it lets go
         double since = -1, // seconds since it let go, or less than 0
@@ -44,7 +44,7 @@ namespace RealmRun
             return high;
         }
 
-        internal override Advice Advice => Falls ? advice : null;
+        internal override Advice Advice => Falls ? Tip : null;
 
         internal override bool NeedsWall => true;
 

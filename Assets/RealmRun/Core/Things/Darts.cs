@@ -11,8 +11,8 @@ namespace RealmRun
             Under = 1.1, // and stay this low under high ones
             Stays = 1.1;
 
-        static readonly Advice jump = new Advice("dartslow", "Darts from low holes. Jump them"),
-            slide = new Advice("dartshigh", "Darts from high holes. Slide under them");
+        internal static readonly Advice LowTip = new Advice("dartslow", "Darts from low holes. Jump them"),
+            HighTip = new Advice("dartshigh", "Darts from high holes. Slide under them");
 
         readonly Trigger trigger;
 
@@ -41,8 +41,8 @@ namespace RealmRun
 
         internal override Advice Advice =>
             !Warns && !Flying ? null
-            : High ? slide
-            : jump;
+            : High ? HighTip
+            : LowTip;
 
         internal override bool NeedsWall => true;
 

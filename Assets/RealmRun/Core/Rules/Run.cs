@@ -86,7 +86,7 @@ namespace RealmRun
             Realm = only ?? Realms.Behind(Tier);
             You = new Runner(Gear, Gate.Speed, Gate.Speed * (1 + Again * 0.07), Moment, Realm.Walled); // past the last gate it just keeps getting faster
             Health = new Health(lives, Gate, Gear, You, Tally, Moment);
-            Course = Realm.Lay(new Visit(Gate, Depth, Tier == 0 && Depth == 1, Gear.Wanted()), chance);
+            Course = Realm.Lay(new Visit(Gate, Depth, Tier == 0 && Depth == 1, Gear.Wanted(), Gear.Hunter.Told), chance);
             reflexes = new Reflexes(Gate, Gear);
             Cutter = new Cutter(Course, You, Gear, Tally, Health, Moment);
             Duels = new Duels(Course, You, Gate, reflexes, Cutter, Tally, Health, Moment);
