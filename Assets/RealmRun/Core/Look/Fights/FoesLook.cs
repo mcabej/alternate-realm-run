@@ -144,7 +144,8 @@ namespace RealmRun
             }
             o.Feel(e, returned, clash.Clean);
             var bout = new Bout(f, e, lead);
-            bool idle = bout.Idle && !o.Locked; // those waiting their turn are pale, so the one to watch stands out
+            bool idle = bout.Idle && !o.Locked;
+            o.Sink(bout, time.Tick);
             o.Shake(bout, time, s.Moment.SwingSide, clash.Clean);
             if (e.Dead && !o.Locked)
             {
@@ -167,7 +168,7 @@ namespace RealmRun
             who.Cue = o.Moves.Cue;
             body.Arm(who);
             body.Pose(who, e, o, s.Time);
-            Color(who, bout, idle);
+            Color(who, bout, o.Sunk, s);
             if (o.Caught > 0) // your cut stops on his blade
             {
                 clash.Meet(who.Body.Apply(body.Shield.X, body.Shield.Y, body.Shield.Z));
@@ -195,17 +196,16 @@ namespace RealmRun
                 Mark(s, bout, o, idle);
         }
 
-        static void Color(Figure who, in Bout b, bool idle)
+        static void Color(Figure who, in Bout b, double sunk, Run s)
         {
             who.Tint =
                 b.Broken ? Palette.Gold
                 : b.Open ? 0xe0b84a
-                : 0xc4c9d6;
+                : s.Realm.Light(s.Tier).Mist.Hex;
             who.Tinted =
                 b.Broken ? 0.55
                 : b.Open ? 0.35
-                : idle ? 0.55
-                : 0;
+                : 0.55 * sunk;
         }
 
         // Where the blades meet: in front of you, on the side it came from

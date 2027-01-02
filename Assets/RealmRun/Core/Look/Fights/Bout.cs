@@ -49,6 +49,9 @@ namespace RealmRun
         /// <summary>It is not his turn, and he does nothing.</summary>
         public bool Idle => Fight != null && !Front && Attack == null && Foe.Open == 0;
 
+        /// <summary>Somebody else is the one to watch now, even if it is he who stands in front.</summary>
+        public bool Aside => Fight != null && !Broken && Foe.Open == 0 && Foe != (Fight.Attack?.Foe ?? Fight.Combo?.Foe ?? Fight.Front);
+
         /// <summary>You are warned of a blow you cannot parry.</summary>
         public bool Red => Warning.Blow != null && Warning.Blow.Kind.Red;
 
