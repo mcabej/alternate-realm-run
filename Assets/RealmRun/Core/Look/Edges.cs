@@ -12,6 +12,9 @@ namespace RealmRun
         internal const double Spare = 0.7;
         public const double Room = HalfWidth + Spare;
 
+        /// <summary>Beyond the side of a floor that just ends there.</summary>
+        internal static bool Past(Realm realm, double x) => !realm.Walled && Math.Abs(x) > Room;
+
         internal static bool AtSide(double x) => Math.Abs(x) > HalfWidth - 0.01;
 
         internal static double ToSide(double x) => AtSide(x) ? Math.Sign(x) * Room : x;

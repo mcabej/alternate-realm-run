@@ -3,12 +3,10 @@ namespace RealmRun
     /// <summary>The mark on the floor, and the ones who wait on it.</summary>
     sealed class ArenaLook : ItemLook<Arena>
     {
-        protected override void Draw(Look look, Pen pen, Run s, Arena arena)
-        {
-            pen.Home();
-            look.Circle(arena.D, arena.Boss);
-            foreach (var e in arena.Foes)
-                look.DrawFoe(s, null, e, arena.D);
-        }
+        readonly FoesLook foes;
+
+        public ArenaLook(FoesLook foes) => this.foes = foes;
+
+        protected override void Draw(Cast cast, Pen pen, Run s, Arena arena) => foes.DrawWaiting(s, arena);
     }
 }

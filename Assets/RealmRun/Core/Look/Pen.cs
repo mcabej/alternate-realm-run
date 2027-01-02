@@ -118,6 +118,13 @@ namespace RealmRun
         public Vec Apply(double x, double y, double z) =>
             new Vec(M00 * x + M01 * y + M02 * z + M03, M10 * x + M11 * y + M12 * z + M13, M20 * x + M21 * y + M22 * z + M23);
 
+        /// <summary>Which way something points out here that points along v in there.</summary>
+        internal Vec Turn(Vec v)
+        {
+            var o = Apply(0, 0, 0);
+            return (Apply(v.X, v.Y, v.Z) - o).Normal;
+        }
+
         /// <summary>The opposite of Apply, for a place that is the same size all ways.</summary>
         public Vec Undo(Vec v)
         {
@@ -176,6 +183,10 @@ namespace RealmRun
                     Place = Base * Mat.Of(x, y, z, rx, ry, rz, w, h, l),
                 }
             );
+
+        /// <summary>A picture on the floor, d metres down the hall: w wide and l long.</summary>
+        public void Flat(Part part, double x, double y, double d, double w, double l, int color, double glow = 1) =>
+            Put(part, x, y, -d, w, l, 1, -Math.PI / 2, 0, 0, color, glow);
 
         /// <summary>The same model side by side across w metres, each stretched a little so they fill it.</summary>
         public void Row(Part part, double x, double w, double y, double z)

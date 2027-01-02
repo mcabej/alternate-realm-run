@@ -5,7 +5,7 @@ namespace RealmRun
     /// <summary>It, and the line it will leap down.</summary>
     sealed class WolfLook : ItemLook<Wolf>
     {
-        protected override void Draw(Look look, Pen pen, Run s, Wolf wolf)
+        protected override void Draw(Cast cast, Pen pen, Run s, Wolf wolf)
         {
             bool springs = wolf.Hunt == Hunt.Crouching || wolf.Hunt == Hunt.Leaping;
             pen.At(wolf.X, wolf.Y, wolf.D, 0, wolf.Turn);
@@ -14,7 +14,7 @@ namespace RealmRun
                 double len = Math.Max(0, wolf.D - s.You.D) / Math.Cos(wolf.Turn) + 1;
                 pen.Put(Parts.Strip, 0, 0.05, len / 2, 1.5, len, 1, -Math.PI / 2, 0, 0, Palette.Red, 0.8);
             }
-            var f = look.Enter(wolf, WolfBody.Wolf, pen.Base);
+            var f = cast.Enter(wolf, WolfBody.Wolf, pen.Base);
             f.Floor = wolf.Y;
             f.Aloft = wolf.Hunt == Hunt.Leaping;
             f.Heat = springs ? 1 : 0;

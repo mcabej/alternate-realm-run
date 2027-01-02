@@ -61,6 +61,7 @@ namespace RealmRun
                 {
                     Kind = EventKind.Clash,
                     X = e.X,
+                    Y = e.Y,
                     Z = e.Z,
                     Foe = e,
                 }

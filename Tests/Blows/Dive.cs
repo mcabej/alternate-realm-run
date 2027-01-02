@@ -23,9 +23,9 @@ sealed class Dive : BlowKind
 
     sealed class Shadow : BlowLook
     {
-        public override void Warn(Look look, Attack a, double d, double go) => look.Flat(Parts.Strip, a.Aim, 0.05, d + 0.6, 1, 1, Near);
+        public override void Warn(Pen pen, Attack a, double d, double go) => pen.Flat(Parts.Strip, a.Aim, 0.05, d + 0.6, 1, 1, Near);
 
-        public override void Come(Look look, Attack a, double d, double left) =>
-            look.Flat(Parts.Strip, a.Aim, 0.05, d + 0.6, 1, 1, Afar, Math.Max(0, 1 - left));
+        public override void Come(Pen pen, Attack a, double d, double left) =>
+            pen.Flat(Parts.Strip, a.Aim, 0.05, d + 0.6, 1, 1, Afar, Math.Max(0, 1 - left));
     }
 }

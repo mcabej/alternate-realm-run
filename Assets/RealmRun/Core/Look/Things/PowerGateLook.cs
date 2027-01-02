@@ -3,7 +3,7 @@ namespace RealmRun
     /// <summary>An archway with a veil of light in it, blue on the left and violet on the right.</summary>
     sealed class PowerGateLook : ItemLook<PowerGate>
     {
-        protected override void Draw(Look look, Pen pen, Run s, PowerGate gate)
+        protected override void Draw(Cast cast, Pen pen, Run s, PowerGate gate)
         {
             pen.Home();
             pen.Put(Parts.Archway, gate.Side * Edges.Room / 2, 0, -gate.D);

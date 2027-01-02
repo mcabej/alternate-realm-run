@@ -173,6 +173,7 @@ namespace RealmRun
                 {
                     Kind = EventKind.Parry,
                     X = e.X,
+                    Y = e.Y,
                     Z = e.Z,
                     Flag = perfect,
                     Far = a.Now.IsWave,

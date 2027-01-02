@@ -5,7 +5,7 @@ namespace RealmRun
     /// <summary>The saw, and the rail it runs on.</summary>
     sealed class StoneSawLook : ItemLook<Saw>
     {
-        protected override void Draw(Look look, Pen pen, Run s, Saw saw)
+        protected override void Draw(Cast cast, Pen pen, Run s, Saw saw)
         {
             pen.Home();
             double rail = saw.Swing * 2 + 0.5;

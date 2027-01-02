@@ -101,14 +101,16 @@ static class HallTest
     {
         var dressed = Realms.All.Select(r => (Realm: r, Scenery: r.Dress(new Course()))).ToList();
         foreach (var kind in Real<Item>())
-            if (dressed.All(r => Look.LookOf(r.Realm, r.Scenery, kind) == null))
+            if (dressed.All(r => new Look().LookOf(r.Realm, r.Scenery, kind) == null))
                 Wrong($"no realm can draw a {kind.Name}");
     }
 
     static void Drawn(Run run)
     {
         var scenery = run.Realm.Dress(run.Course);
-        foreach (var kind in run.Course.Items.Select(i => i.GetType()).Distinct().Where(k => Look.LookOf(run.Realm, scenery, k) == null))
+        foreach (
+            var kind in run.Course.Items.Select(i => i.GetType()).Distinct().Where(k => new Look().LookOf(run.Realm, scenery, k) == null)
+        )
             Once(
                 $"{run.Realm.GetType().Name} cannot draw a {kind.Name}, so the game would stop as it came into sight: its Creature is not in the Cast, or it is a danger the Scenery does not draw"
             );
