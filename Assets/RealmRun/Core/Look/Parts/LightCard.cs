@@ -15,11 +15,14 @@ namespace RealmRun
         Bar,
         Puff,
         Veil,
-
-        // 12 to 15 are only for who draws them: the sky, a blade's streak and the glow round a flame
-        Rend = 16,
+        Sky,
+        Streak,
+        Halo = 15,
+        Rend,
         Pull,
         Shade,
+        Sun,
+        Sheath,
     }
 
     /// <summary>A flat picture made of light.</summary>

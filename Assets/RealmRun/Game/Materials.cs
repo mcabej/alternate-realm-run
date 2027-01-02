@@ -26,10 +26,10 @@ namespace RealmRun
         }
 
         /// <summary>One of the pictures in Light.shader.</summary>
-        public static Material Light(int kind, int queue)
+        public static Material Light(LightKind kind, int queue)
         {
             var m = Copy("Light");
-            m.SetFloat("_Kind", kind);
+            m.SetFloat("_Kind", (int)kind);
             m.renderQueue = queue;
             return m;
         }

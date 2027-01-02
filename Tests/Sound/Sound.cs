@@ -76,7 +76,7 @@ static class SoundTest
             $"{late.Count} blows: the swing peaks within {1000 * late[late.Count / 2]:0} ms of the blow for half, {1000 * late[(int)(late.Count * 0.95)]:0} ms for 95%, {1000 * late[^1]:0} ms at worst. {all.Short} of them had their start left off, {all.Silent} came with no swing"
         );
         Console.WriteLine(
-            $"red blows with no warning: {all.NoWarning} of {all.Reds}. The same take twice running: {all.Twice}. Music: {string.Join(", ", all.Songs.Select(s => $"{s.Key} {s.Value}"))}"
+            $"black blows with no warning: {all.NoWarning} of {all.Reds}. The same take twice running: {all.Twice}. Music: {string.Join(", ", all.Songs.Select(s => $"{s.Key} {s.Value}"))}"
         );
         foreach (var c in ready)
             if (!all.Heard.ContainsKey(c) && c.Bus != Bus.Screens && c != Cues.Portal)

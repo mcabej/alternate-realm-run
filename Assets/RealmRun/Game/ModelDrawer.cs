@@ -39,15 +39,15 @@ namespace RealmRun
         {
             this.camera = camera;
             Ready(Parts.All);
-            halo = Shine(15, 2990);
-            sheath = Shine(20, 3009);
-            sun = Shine(19, 3012); // over the threads of light that run into it
-            sky = maker.Keep(Materials.Light(12, 2501)); // after all that is solid, so it only costs where it shows
-            streak = maker.Keep(Materials.Light(13, 3005));
+            halo = Shine(LightKind.Halo, 2990);
+            sheath = Shine(LightKind.Sheath, 3009);
+            sun = Shine(LightKind.Sun, 3012); // over the threads of light that run into it
+            sky = maker.Keep(Materials.Light(LightKind.Sky, 2501)); // after all that is solid, so it only costs where it shows
+            streak = maker.Keep(Materials.Light(LightKind.Streak, 3005));
             shadow = maker.Keep(Materials.Shadow());
         }
 
-        Pile Shine(int kind, int queue) =>
+        Pile Shine(LightKind kind, int queue) =>
             new Pile
             {
                 Mesh = maker.Card,

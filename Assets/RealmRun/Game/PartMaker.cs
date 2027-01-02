@@ -35,7 +35,7 @@ namespace RealmRun
                 LightCard c => new Pile
                 {
                     Mesh = Card,
-                    Material = Keep(Materials.Light((int)c.Kind, 3000 + c.Order)),
+                    Material = Keep(Materials.Light(c.Kind, 3000 + c.Order)),
                     Light = true,
                     Turns = c.FacesYou,
                 },

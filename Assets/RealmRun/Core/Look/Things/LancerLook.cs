@@ -5,16 +5,15 @@ namespace RealmRun
     /// <summary>The line he will charge down, and him.</summary>
     sealed class LancerLook : ItemLook<Lancer>
     {
-        const double Far = 18; // metres of his way that show
-
         protected override void Draw(Look look, Pen pen, Run s, Lancer man)
         {
-            if (man.Charge > 0)
+            double far = man.D - s.You.D + 1; // right up to your feet, however fast the gate is
+            if (man.Charge > 0 && far > 1)
             {
                 pen.Home();
-                var way = Swath.Floor(man.Aim, man.Y, man.D - Far, 1.5, Far);
+                var way = Swath.Floor(man.Aim, man.Y, man.D - far, 1.5, far);
                 Eclipse.Lift(look, way, man.Charge == 1 ? 0.35 + man.Aimed : 1, s.Time);
-                Eclipse.DrawAlong(look, Swath.Floor(man.Aim, man.Y + 0.9, man.D - Far, 1.3, Far), new Vec(0, 0.2, -6), 40, s.Time, 1);
+                Eclipse.DrawAlong(look, Swath.Floor(man.Aim, man.Y + 0.9, man.D - far, 1.3, far), new Vec(0, 0.2, -6), 60, s.Time, 1);
             }
             pen.At(man.X, man.Y, man.D);
 

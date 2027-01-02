@@ -15,24 +15,24 @@ namespace RealmRun
             var foe = a.Foe;
             Gather(
                 look,
-                a,
                 Swath.Floor(a.Aim, 0, d - 1.4, Wide, 3.6),
                 new Vec(foe.X, foe.Y + 2.5 * foe.Size, -(d + foe.Z)),
-                a.Time / a.Now.After
+                a.Time / a.Now.After,
+                a.Time
             );
         }
 
         public override void Come(Look look, Attack a, double d, double left)
         {
             if (left < 1.25)
-                Gather(look, a, Swath.Floor(a.Aim, 0, d - 0.8, Wide + 0.2, 3.4), new Vec(a.Aim, 3.4, -(d + 2)), 1 - left / 1.25);
+                Gather(look, Swath.Floor(a.Aim, 0, d - 0.8, Wide + 0.2, 3.4), new Vec(a.Aim, 3.4, -(d + 2)), 1 - left / 1.25, -left);
         }
 
-        static void Gather(Look look, Attack a, Swath way, Vec mouth, double part)
+        static void Gather(Look look, Swath way, Vec mouth, double part, double time)
         {
             part = Clamp(part, 0, 1);
-            Eclipse.Lift(look, way, part, a.Time);
-            Eclipse.DrawInto(look, way, mouth, 26, a.Time, Math.Min(1, part * 3));
+            Eclipse.Lift(look, way, part, time);
+            Eclipse.DrawInto(look, way, mouth, 26, time, Math.Min(1, part * 3));
         }
 
         public override void Land(Look look, double x, double d, bool leapt)

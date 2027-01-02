@@ -832,7 +832,7 @@ namespace RealmRun
             if (f.Eclipsed > 0)
                 models.Eclipse(grip, grip + aim * (models.LengthOf(part) * far), size, (float)f.Eclipsed);
             var point = grip + aim * (models.LengthOf(part) * far * 0.8f); // a blade that cuts lights what is round it
-            if (h.Trail.Fresh > 0)
+            if (h.Trail.Fresh > 0 && f.Trail != Palette.Void)
                 Night.Lamp(point, 4.2f * size, ToUnity.Color(f.Trail), 0.9f * h.Trail.Fresh);
         }
     }
