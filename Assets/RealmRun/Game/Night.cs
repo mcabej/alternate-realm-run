@@ -39,8 +39,8 @@ namespace RealmRun
         /// <summary>Anything but the plain light.</summary>
         internal static bool On => now != null;
 
-        /// <summary>Lights this run's hall, or puts the plain light back when there is no run.</summary>
-        public static void Falls(Run run, float dt)
+        /// <summary>Lights this run's hall, or puts the plain light back when there is no run. defeat: how it ended, if he lies on the floor.</summary>
+        public static void Falls(Run run, float dt, Defeat defeat)
         {
             var night = run?.Realm.Light(run.Tier);
             lamps.Clear();
@@ -55,7 +55,8 @@ namespace RealmRun
                 return;
             }
 
-            // How the fight goes shows in the hall: the torches sink when the king steps up, gutter when he is hurt, and blaze when the king is down
+            // How the fight goes shows in the hall: the torches sink when the king steps up, gutter when he is hurt, and blaze when the king is down.
+            // When you fall they all but go out, and if you never got this far they blaze as well
             if (run != was)
             {
                 was = run;
@@ -79,6 +80,8 @@ namespace RealmRun
                 : king ? 0.45f - 0.07f * run.Fight.Boss.Stage
                 : run.Fight != null ? 0.75f
                 : 1;
+            if (defeat != null)
+                want = defeat.Record ? 1.6f : 0.25f;
             burn = Mathf.Lerp(burn, want, 1 - Mathf.Exp(-dt * 2.6f));
             wrath = Mathf.Lerp(wrath, stands && run.Fight.Boss.LastStage ? 1 : 0, 1 - Mathf.Exp(-dt * 2));
             bool drinks = run.Fight?.Attack is { Parried: false } a && !a.Now.Kind.CanParry; // a blow you cannot parry, and it takes the light out of the hall until it lands

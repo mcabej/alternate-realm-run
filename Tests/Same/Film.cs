@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using RealmRun;
 
 /// <summary>One play of the game, kept as a line for each frame: which play it is, which frame, and a number for each of the Sides.</summary>
@@ -252,5 +253,20 @@ sealed class Film
         return shown.Aggregate(8ul, (h, thing) => Mix(h, FormattableString.Invariant($"{thing}|")));
     }
 
-    static readonly JsonSerializerOptions everything = new JsonSerializerOptions { IncludeFields = true };
+    // A pile that an older copy does not know is only written down once there is anything in it
+    static readonly JsonSerializerOptions everything = new JsonSerializerOptions
+    {
+        IncludeFields = true,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver
+        {
+            Modifiers =
+            {
+                type =>
+                {
+                    foreach (var field in type.Properties.Where(p => type.Type == typeof(SaveData) && p.Name == nameof(SaveData.reached)))
+                        field.ShouldSerialize = (_, pile) => ((Pile)pile).all.Count > 0;
+                },
+            },
+        },
+    };
 }

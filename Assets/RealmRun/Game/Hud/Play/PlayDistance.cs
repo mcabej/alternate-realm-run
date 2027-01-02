@@ -14,18 +14,27 @@ namespace RealmRun
         }
 
         readonly Forged bar;
+        readonly Arrow best; // points at where you got to at your best
         readonly List<Mark> marks = new List<Mark>();
 
         public PlayDistance(Session session, Transform parent)
             : base(session, Ui.Group("Run bars", parent).Row(50, 12))
         {
             bar = Ui.Track("Distance", Body, Ui.Ink).Row(1, 10);
+            best = Ui.Arrow("Best", Body, Ui.Gold);
+            best.Bare = true;
+            best.Way = 'd';
+            best.transform.localScale = Vector3.one * 0.6f;
         }
 
-        protected override bool Now => Running && Run.Fight?.Boss == null;
+        protected override bool Now => (Running || Fallen) && Run.Fight?.Boss == null;
 
         public override void Renew()
         {
+            float furthest = Session.Furthest / (float)Reach.King;
+            Ui.On(best, furthest > 0 && furthest < 1);
+            best.rectTransform.anchorMin = best.rectTransform.anchorMax = new Vector2(Mathf.Lerp(0.02f, 0.98f, furthest), 1);
+            best.rectTransform.anchoredPosition = new Vector2(0, 7);
             var course = Run.Course;
             int n = 0;
             foreach (var i in course.Items)
@@ -58,6 +67,7 @@ namespace RealmRun
             double at = Run.You.D,
                 end = Run.Course.End;
             bar.Part = (float)(at / end);
+            bar.Light = Session.Defeat?.Record == true ? Ui.Gold : Ui.Ink;
             foreach (var m in marks)
                 m.Stone.color =
                     at > m.At - 0.5 ? Ui.Blade
