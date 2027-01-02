@@ -15,6 +15,7 @@ namespace RealmRun
 
         readonly Session session;
         readonly Duck duck = new Duck();
+        readonly Stillness still = new Stillness();
         readonly Footsteps feet;
         readonly CrowdThreats crowd;
         readonly FightThreats blows;
@@ -27,7 +28,7 @@ namespace RealmRun
             this.session = session;
             Ears = new Ears(new Random(seed), duck, () => session.Run.Gear.Weapon);
             Surroundings = new Surroundings(session);
-            Levels = new Levels(session.Save, duck, Surroundings);
+            Levels = new Levels(session.Save, duck, still, Surroundings);
             Conductor = new Conductor(session, Ears);
             feet = new Footsteps(Ears);
             crowd = new CrowdThreats(Ears);
@@ -36,10 +37,13 @@ namespace RealmRun
             screens = new ScreenSounds(session, Ears);
             var run = new RunSounds(Ears);
             var fight = new FightSounds(Ears);
+            var climb = new Climb(Ears);
             session.Happened += e =>
             {
                 run.Hear(session.Run, e);
                 fight.Hear(session.Run, e);
+                if (Trials.SoundOfAChain.On)
+                    climb.Hear(session.Run, e);
             };
         }
 
@@ -63,6 +67,7 @@ namespace RealmRun
                 Listen(run, dt);
             screens.Frame(going);
             duck.Pass(dt);
+            still.Frame(Trials.SoundOfAChain.On ? run?.Fight?.Attack : null, session.Pace, dt);
             Surroundings.Frame(live, going, dt);
             Levels.Frame(session.Paused, dt);
             Conductor.Frame(going, now, dt, ready);

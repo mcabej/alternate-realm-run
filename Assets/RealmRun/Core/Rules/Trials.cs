@@ -9,6 +9,7 @@ namespace RealmRun
         public static IReadOnlyList<Trial> All => all;
 
         public static readonly Trial GentlerD = Add("Gentler gate D", "5 lives, and a shorter, steadier king");
+        public static readonly Trial SoundOfAChain = Add("Music of the chain", "Steel and music rise with your chain");
 
         static Trial Add(string name, string what)
         {

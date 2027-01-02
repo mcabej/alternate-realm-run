@@ -7,7 +7,7 @@ import sys, os, collections, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.signal import resample_poly
 
 SR = 48000; HERE = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(HERE, '../../Assets/RealmRun/Resources')
-LOOPS = ['around', 'wind', 'saw', 'portal', 'heart']; BUSES = 6
+LOOPS = ['around', 'wind', 'saw', 'portal', 'heart', 'boulder']; BUSES = 6
 cache = {}
 def load(folder, name):
     if name not in cache: x, sr = sf.read(f'{RES}/{folder}/{name}.ogg', dtype='float32'); x = x if x.ndim == 2 else np.stack([x, x], 1); cache[name] = x if sr == SR else resample_poly(x, 160, 147, axis=0).astype('f4')
