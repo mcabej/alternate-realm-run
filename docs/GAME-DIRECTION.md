@@ -10,7 +10,7 @@ What holds now, on one page. How it came to be, in the user's own words and with
 
 Fight through realms, bring back what you win, and use it to build a life in reality that changes how you fight next time.
 
-**The order:** one hall and one king until the run is addictive with no rewards at all. Then forging, cooking and building, one at a time. Then recruits. More realms come after that. Why, and when to move on: `docs/decisions/2027-01-02-the-loop.md`.
+**The order:** one hall and one king until the run is addictive with no rewards at all. Then forging, cooking and building, one at a time. Then recruits. More realms come after that. A fashion store, to change how you look, is part of the vision too but has no place in the order yet. Why, and when to move on: `docs/decisions/2027-01-02-the-loop.md`.
 
 ## What holds
 
