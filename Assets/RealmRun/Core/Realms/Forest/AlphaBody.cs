@@ -53,7 +53,6 @@ namespace RealmRun
         protected override Gait Walks { get; } = new Gait(Walk, stride: 1.25);
         protected override Gait Trots { get; } = new Gait(Trot, stride: 1.05);
         protected override Clip Hangs => Fall;
-        protected override double Tips => 1;
         protected override Stretch Blocks { get; } = new Stretch(Bite, 0.2, 0.3, 0.5); // your blade between his teeth
         protected override Stretch Flinches { get; } = new Stretch(Bite, 0.04, Bite.Length, 0.5);
         protected override Stretch Recoils { get; } = new Stretch(Bite, 0.36, 0.1, 2.2); // his bite, knocked back up

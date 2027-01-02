@@ -7,12 +7,21 @@ sealed class Steady
 {
     const double back = 0.08, // seconds his clip may go back in a frame
         over = 0.16, // and seconds it may go on in one over the end of a loop
-        drop = 0.25, // metres he may go up or down in one
+        skip = 7, // seconds of it that may go by in a second: 5 do at a trot, and fewer in a blow
+        drop = 0.25, // metres he may go up or down in a frame
+        runs = 13.1, // metres a second he goes in an attack from afar, as the rules have it
+        steps = 18, // and as he is drawn, which is a step into the blow on top of that
+        slides = 2, // and once he is beaten
+        top = 0.95, // how much of the height of a leap he still has as he comes down out of his hang
+        rest = 0.03, // seconds of his clip that may be left when his blow lands
+        turns = 0.1, // seconds he needs to get into a blow, if he could not start it in time
         feet = 0.3; // metres around where he stands that nothing glints in: his weapon may be low, but not there
 
     readonly Foe king;
     readonly Findings findings;
-    Blow leap;
+    readonly double dt;
+    Blow leap,
+        coming;
     Clip clip;
     int cue;
     double at, // in his clip
@@ -20,28 +29,43 @@ sealed class Steady
         paw, // and how much higher than where he is put
         gap,
         since,
-        aloft; // how high the rules have him
-    bool whole = true;
+        aloft, // how high the rules have him, and how far off
+        off,
+        left, // seconds until his blow lands
+        x, // where he is drawn
+        z;
+    bool whole = true,
+        attacked; // from afar
 
-    public Steady(Foe king, Findings findings)
+    public Steady(Foe king, Findings findings, double dt)
     {
         this.king = king;
         this.findings = findings;
+        this.dt = dt;
     }
 
     public void See(Run run, Look look)
     {
         Count(run);
-        var f = look.Cast.FirstOrDefault(c => c.Who == king && !c.Beaten);
+        var f = look.Cast.FirstOrDefault(c => c.Who == king);
         if (f == null)
             return;
         bool goesOn = f.Move == clip && f.Cue == cue;
         if (goesOn && at - f.At > back && clip.Length - at + f.At > over)
             findings.Wrong($"{king.Name}: {clip} jumps back, from about {at:0.0} s to {f.At:0.0}");
-        if (!goesOn && run.Fight?.Attack is { Parried: false, Now: { IsWave: true } } a) // one you sent back is over
-            Wave(f, king.Body.SwingOf(a.Now.Kind, 0, true));
-        if (king.Body is FourLegged)
+        if (!goesOn && run.Fight?.Attack?.Now is { Far: true } blow)
+            Enter(f, king.Body.SwingOf(blow.Kind, 0, true), blow.IsWave);
+        if (king.Body is FourLegged) // the clips of people skip a piece after a blow: see Moves.Follow
+        {
+            double went = f.At - at;
+            if (goesOn && went > skip * dt && went < clip.Length / 2) // or he walks backwards, and is at the end of it again
+                findings.Wrong($"{king.Name}: {clip} skips from {at:0.00} s to {f.At:0.00}");
             Stand(f, goesOn);
+            Land(run, f);
+        }
+        Move(f);
+        if (f.Beaten)
+            findings.Saw($"{king.Name} was beaten");
         foreach (var glint in look.Pen.Models.Where(m => m.Part == Parts.Glint))
             if (
                 glint.Place.M13 < 0
@@ -55,13 +79,24 @@ sealed class Steady
         at = f.At;
     }
 
-    // A wave has to be seen coming, so he may not turn up in the middle of throwing it
-    void Wave(Figure f, Swing swing)
+    // A wave has to be seen coming, so he may not turn up in the middle of throwing it. Out of the air he comes down from where he is highest
+    void Enter(Figure f, Swing swing, bool wave)
     {
         if (f.Move != swing.Clip)
             return;
-        double late = (f.At - swing.Wound) / (swing.Lands - swing.Wound); // 0 drawn back, 1 thrown
-        if (late > 0.25)
+        if (!wave)
+        {
+            if (!(king.Body is FourLegged) || king.Y < drop)
+                return;
+            double highest = Enumerable.Range(0, (int)(f.Move.Length / dt)).Max(n => f.Move.Paws(n * dt));
+            if (f.Move.Paws(f.At) < highest * top)
+                findings.Wrong($"{king.Name}: comes down with {f.Move} from {f.At:0.00} s, and that is not where he is highest in it");
+            else
+                findings.Saw($"{king.Name} came down out of a leap");
+            return;
+        }
+        double thrown = (f.At - swing.Wound) / (swing.Lands - swing.Wound); // 0 drawn back, 1 thrown
+        if (thrown > 0.25)
             findings.Wrong($"{king.Name}: throws a wave without drawing back, {f.Move} starts at {f.At:0.00} s");
         else
             findings.Saw($"{king.Name} drew back for a wave");
@@ -84,6 +119,44 @@ sealed class Steady
         high = now;
     }
 
+    // The rules say when a blow lands, and by then his clip has to be there
+    void Land(Run run, Figure f)
+    {
+        var attack = run.Fight?.Attack;
+        if (
+            attack != null
+            && attack.Now == coming
+            && left > 0
+            && attack.Left <= 0
+            && !attack.Parried
+            && coming.Foe == king
+            && !coming.IsWave
+        )
+        {
+            var swing = king.Body.SwingOf(coming.Kind, attack.Index, coming.Far);
+            if (f.Move == swing.Clip && since > turns)
+                if (f.At < swing.Lands - rest)
+                    findings.Wrong($"{king.Name}: his blow lands at {swing.Lands:0.00} s of {f.Move}, and he is only at {f.At:0.00}");
+                else
+                    findings.Saw($"{king.Name} landed a blow on time");
+        }
+        coming = attack?.Now;
+        left = attack?.Left ?? 0;
+    }
+
+    // Up close nothing holds him to a speed
+    void Move(Figure f)
+    {
+        double fastest = f.Beaten ? slides
+            : attacked ? steps
+            : double.MaxValue,
+            far = Maths.Hypot(f.Body.M03 - x, f.Body.M23 - z);
+        if (clip != null && far > fastest * dt)
+            findings.Wrong($"{king.Name}: is drawn {far:0.00} m further in a single frame, with {f.Move}");
+        x = f.Body.M03;
+        z = f.Body.M23;
+    }
+
     void Count(Run run)
     {
         var now = run.Fight?.Attack?.Now;
@@ -96,6 +169,11 @@ sealed class Steady
         if (whole && run.Fight?.Combo != null && aloft > 1)
             findings.Saw($"{king.Name}'s guard broken in his leap");
         whole = run.Fight?.Combo == null;
+        bool far = now != null && now.Far && !king.Dead;
+        if (far && attacked && Math.Abs(king.Z - off) > runs * dt)
+            findings.Wrong($"{king.Name}: is {Math.Abs(king.Z - off):0.0} m further in a single frame");
+        attacked = far;
         aloft = king.Y;
+        off = king.Z;
     }
 }

@@ -20,8 +20,9 @@ static class ArtTest
     static readonly string resources = Find("Assets/RealmRun/Resources");
     static readonly Dictionary<string, Fbx> files = new Dictionary<string, Fbx>();
     static readonly HashSet<string> wrong = new HashSet<string>();
-    static readonly HashSet<Clip> played = new HashSet<Clip>(),
-        struck = new HashSet<Clip>(); // by you, or by somebody with a blow on its way
+    static readonly HashSet<Clip> played = new HashSet<Clip>();
+    static readonly (string Name, Swing Swing)[] swings = Named<Swing>().ToArray();
+    static readonly HashSet<Swing> struck = new HashSet<Swing>(); // by you, or by somebody with a blow on its way
     static readonly Swing[] spare = { Swings.Cross }; // for blows from above that no twin throws yet
     static readonly HashSet<string> credited = new HashSet<string>(); // what is in the game, as the credits call it
 
@@ -77,8 +78,8 @@ static class ArtTest
             Parallel.ForEach(realm.Kit.Pieces.Concat(realm.Kit.Duels), p => Play(realm, new OnePiece(realm, p, false), 0, p.Name));
             Play(realm, new EveryFight(realm), 0, "a fight with everybody");
         }
-        foreach (var (name, swing) in Named<Swing>())
-            if (!struck.Contains(swing.Clip) && !spare.Contains(swing))
+        foreach (var (name, swing) in swings)
+            if (!struck.Contains(swing) && !spare.Contains(swing))
                 Wrong($"nobody ever strikes with {name}");
         foreach (var clip in played)
             There("somebody in a run", clip);
@@ -110,7 +111,7 @@ static class ArtTest
         bool fights = run.Course.Items.Exists(i => i is Arena);
         bool Over() => fights ? run.Mode == Mode.Win : run.You.D > run.Course.End;
         var moves = new HashSet<Clip>();
-        var blows = new HashSet<Clip>();
+        var blows = new HashSet<Swing>();
         double clock = 0;
         for (; !Over() && clock < 3600; clock += dt)
         {
@@ -140,8 +141,14 @@ static class ArtTest
                 if (f.Move == null)
                     Wrong($"{f.Role} is seen without a clip to play");
                 moves.UnionWith(new[] { f.Move, (f as Person)?.Arms }.Where(c => c != null));
-                if (f.Role == Roles.Hero || run.Fight?.Attack is Attack a && a.Foe.Body.Role == f.Role)
-                    blows.Add(f.Move);
+                if (f.Role == Roles.Hero)
+                    blows.Add(Yours(f));
+                else if (run.Fight?.Attack is Attack a && a.Foe == f.Who)
+                {
+                    var swing = a.Foe.Body.SwingOf(a.Now.Kind, a.Index, a.Now.Far);
+                    if (swing.Clip == f.Move)
+                        blows.Add(swing);
+                }
             }
         }
         lock (played)
@@ -152,6 +159,14 @@ static class ArtTest
         if (!Over())
             Wrong($"nobody got to the end of {what} in {realm.GetType().Name}, so what comes there was not looked at");
     }
+
+    // Two swings can be out of one clip, and then yours is the one that is closest around the moment you are at in it
+    static Swing Yours(Figure you) =>
+        swings
+            .Select(s => s.Swing)
+            .Where(s => s.Clip == you.Move && s.Starts <= you.At && you.At <= s.Ends)
+            .OrderBy(s => s.Ends - s.Starts)
+            .FirstOrDefault();
 
     static IEnumerable<(string, T)> Named<T>() =>
         from type in typeof(T).Assembly.GetTypes()

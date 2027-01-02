@@ -14,8 +14,8 @@ namespace RealmRun
         public Stretch(Clip clip, double from, double to, double pace)
         {
             Clip = clip;
-            this.from = from;
-            this.to = to;
+            this.from = clip.Within(from);
+            this.to = clip.Within(to);
             this.pace = pace;
         }
 

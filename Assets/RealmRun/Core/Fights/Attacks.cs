@@ -141,7 +141,7 @@ namespace RealmRun
             if (b.Far && before == null)
                 least = Math.Max(least, WaveTime + 0.45);
             if (b.Leaps)
-                least = Math.Max(least, LeapTime + 0.45);
+                least = Math.Max(least, LeapTime + (before != null && before.Leaps ? Footwork.Between(b.Foe) : 0.45));
             if (before != null)
                 least = Math.Max(least, b.Kind.LeastAfter(before.Kind));
             return least;

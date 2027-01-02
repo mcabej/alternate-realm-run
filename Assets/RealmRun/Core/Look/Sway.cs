@@ -14,6 +14,8 @@ namespace RealmRun
         public Sway(Clip clip, double at, double by, double quick)
         {
             Clip = clip;
+            clip.Within(at - Math.Abs(by));
+            clip.Within(at + Math.Abs(by));
             this.at = at;
             this.by = by;
             this.quick = quick;
