@@ -8,7 +8,7 @@ namespace RealmRun
     /// <summary>Who is in a fight and how it stands.</summary>
     public sealed class Fight
     {
-        static readonly Advice hit = new Advice("hit", "Tap to hit the one in front. The pale ones are waiting.", turn: 110, gentle: true),
+        static readonly Advice hit = new Advice("hit", "Tap to hit the one in front. The others wait their turn.", turn: 110, gentle: true),
             open = new Advice("open", "He’s open. Hit him now!", turn: 120),
             press = new Advice("press", "He’s winding up. Get a hit in, then get ready", turn: 130);
 
