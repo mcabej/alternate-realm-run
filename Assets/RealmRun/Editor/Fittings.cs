@@ -80,6 +80,13 @@ namespace RealmRun
                 },
             };
 
+        static readonly View aside = new View
+        {
+            Turn = -90,
+            High = 0.93f,
+            Tall = 2.0f,
+        };
+
         [MenuItem("Realm Run/Try on the wardrobe")]
         public static void All()
         {
@@ -92,7 +99,9 @@ namespace RealmRun
             string folder = Said("-frames", "Temp/Fittings");
             Directory.CreateDirectory(folder);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            foreach (string what in Said("-who", "starts,bodies,slides,Face,Eyes,Fringe,Back,Beard,Mark,Top,Outfit,Over").Split(','))
+            foreach (
+                string what in Said("-who", "starts,figures,bodies,slides,Face,Eyes,Fringe,Back,Beard,Mark,Top,Outfit,Over").Split(',')
+            )
                 Lay(what, Path.Combine(folder, "wardrobe " + what + ".png"));
         }
 
@@ -123,6 +132,21 @@ namespace RealmRun
                             slide == Slides.Chest ? Starts.Ivory : Starts.Frost,
                             l => l[Wardrobe.Over] = Wardrobe.Over.Find(""),
                             l => l[slide] = end
+                        )
+                    );
+            }
+            else if (what == "figures") // a woman and a man in everything there is to wear
+            {
+                views = whole.Append(aside).ToArray();
+                foreach (var outfit in Wardrobe.Outfit.Choices)
+                foreach (int frame in new[] { 100, -100 })
+                    people.Add(
+                        With(
+                            frame > 0 ? Starts.Ivory : Starts.Ember,
+                            l => l[Wardrobe.Outfit] = outfit,
+                            l => l[Slides.Height] = 0,
+                            l => l[Slides.Build] = 0,
+                            l => l[Slides.Frame] = frame
                         )
                     );
             }
@@ -191,7 +215,7 @@ namespace RealmRun
                     Who = people,
                     Role = Roles.Hero,
                     Floor = 0,
-                    Move = Clips.AtEase,
+                    Move = Bearing.Of(people[n]),
                     Planted = true,
                     Beat = 1 / 60.0,
                 };

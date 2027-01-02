@@ -1,6 +1,8 @@
+using System.Collections.Generic;
+
 namespace RealmRun
 {
-    /// <summary>What you have earned, as far as a run cares: the points you put in yourself, and the combos you carry.</summary>
+    /// <summary>What you have earned, as far as a run cares: the points you put in yourself, the combos you carry, and what you have met.</summary>
     public sealed class Hunter
     {
         public const int MostPoints = 8,
@@ -10,6 +12,9 @@ namespace RealmRun
             Vitality,
             Senses;
         public ComboKind[] Moves = { ComboKind.Flurry, ComboKind.Launcher };
+
+        /// <summary>The names of all the Advice you were ever given.</summary>
+        public ISet<string> Told = new HashSet<string>();
 
         // scales what your hits, parries and combos take off
         public double Might => 1 + Strength * 0.05;

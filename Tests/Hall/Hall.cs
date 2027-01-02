@@ -6,8 +6,8 @@ using RealmRun;
 
 /// <summary>
 /// Looks over everything each realm is made of, then has a made-up good player run through each piece by itself, both ways round and at every gate
-/// it can turn up in. It fails if a kind of thing has no drawing, a piece does not fit its length, a trap hurts nobody,
-/// or a piece hurts a good player too often.
+/// it can turn up in. It fails if a kind of thing has no drawing, a piece does not fit its length, a trap hurts nobody
+/// or is kept from a player who never met it, or a piece hurts a good player too often.
 /// dotnet run -c Release              every piece
 /// dotnet run -c Release saws fork    only these
 /// dotnet run -c Release StoneHall    only this realm
@@ -40,6 +40,9 @@ static class HallTest
         if (only.Length == 0)
             foreach (string trap in Careless.Harmless(Realms.All.First(r => r is StoneHall)))
                 Wrong($"{trap} hurts nobody, not even somebody who runs straight into it");
+        if (only.Length == 0)
+            foreach (string what in NewFirst.Wrong(Realms.All.First(r => r is StoneHall)))
+                Wrong(what);
         foreach (var realm in realms)
             Check(realm, only.Contains(realm.GetType().Name) ? new string[0] : only);
         Console.WriteLine(wrong == 0 ? "all well" : $"{wrong} things are wrong");

@@ -6,10 +6,14 @@ namespace RealmRun
         public readonly Piece Taught,
             Repeated;
 
-        public Lesson(Piece taught, Piece repeated)
+        /// <summary>What you are told when you meet it, or nothing if the road does not care whether you have.</summary>
+        public readonly Advice Tip;
+
+        public Lesson(Piece taught, Piece repeated, Advice tip = null)
         {
             Taught = taught;
             Repeated = repeated;
+            Tip = tip;
         }
     }
 }

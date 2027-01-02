@@ -12,7 +12,7 @@ namespace RealmRun
             Pace = 1.9, // radians
             Ahead = 0.25; // seconds its whoosh starts before it goes through the middle, where it is loudest
 
-        static readonly Advice advice = new Advice("ball", "Wrecking ball: pass behind its swing");
+        internal static readonly Advice Tip = new Advice("ball", "Wrecking ball: pass behind its swing");
 
         double phase;
 
@@ -24,7 +24,7 @@ namespace RealmRun
 
         bool near;
 
-        internal override Advice Advice => near ? advice : null;
+        internal override Advice Advice => near ? Tip : null;
 
         // it swings both ways, so the other way round is half a swing on
         internal override void Mirror() => phase += Math.PI;

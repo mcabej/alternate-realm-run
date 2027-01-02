@@ -12,12 +12,16 @@ namespace RealmRun
     {
         readonly List<Garment> worn = new List<Garment>();
         readonly Mesh mesh;
-        readonly Vector3[] points;
+        readonly Vector3[] points,
+            normals;
         readonly Vector2[] spots;
         readonly Color32[] first;
         readonly Vector4[] second;
-        readonly float bust;
+        readonly float bust,
+            her,
+            him;
         Looks looks;
+        bool lit; // the normals are there. Only what an outfit is cut for bends them, and that takes another Suit
 
         /// <summary>To make copies of. It stands where it was made and is not to be seen.</summary>
         public readonly GameObject Model;
@@ -40,6 +44,8 @@ namespace RealmRun
             Pictures = new[] { "Wardrobe/Heads", "Wardrobe/" + outfit.Pattern.File };
             var physique = new Physique(looks);
             bust = (float)physique.Bust;
+            her = (float)physique.Feminine;
+            him = (float)physique.Masculine;
             Thighs = (float)(physique.Of("thigh").Across * physique.Tall);
 
             Model = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Models/Wardrobe/" + outfit.Pattern.File), parent);
@@ -72,10 +78,10 @@ namespace RealmRun
             foreach (var g in worn)
                 many += g.Points.Length;
             points = new Vector3[many];
+            normals = new Vector3[many];
             spots = new Vector2[many];
             first = new Color32[many];
             second = new Vector4[many];
-            var normals = new Vector3[many];
             var on = new BoneWeight[many];
             List<int> head = new List<int>(),
                 body = new List<int>(),
@@ -84,7 +90,6 @@ namespace RealmRun
             for (int n = 0; n < worn.Count; n++)
             {
                 var g = worn[n];
-                g.Normals.CopyTo(normals, start);
                 for (int i = 0; i < g.On.Length; i++)
                 {
                     var w = g.On[i];
@@ -106,7 +111,6 @@ namespace RealmRun
             this.looks = looks.Copy();
             Shape();
             Colour();
-            mesh.normals = normals;
             mesh.boneWeights = on;
             mesh.bindposes = binds.ToArray();
             mesh.subMeshCount = 3;
@@ -193,6 +197,14 @@ namespace RealmRun
             {
                 case "Chest":
                     return bust;
+                case "Her":
+                    return her;
+                case "Him":
+                    return him;
+                case "Cropped":
+                    return looks[Wardrobe.Fringe].None && (looks[Wardrobe.Back].None || looks[Wardrobe.Back].Id == "BackCrop") ? 1 : 0;
+                case "Hood":
+                    return looks[Wardrobe.Outfit].Id == "Hoodie" ? 1 : 0;
                 case "Long":
                     return looks[Wardrobe.Ears].Id == shape ? 1 : 0;
                 case "BrowThick": // thin is not nothing
@@ -218,18 +230,38 @@ namespace RealmRun
             foreach (var g in worn)
             {
                 g.Points.CopyTo(points, start);
+                if (!lit)
+                    g.Normals.CopyTo(normals, start);
+                bool bent = false;
                 foreach (var shape in g.Shapes)
                 {
                     float far = Far(shape.Key);
                     if (far != 0)
+                    {
+                        bent |= shape.Key == "Chest" || shape.Key == "Her" || shape.Key == "Him";
                         for (int i = 0; i < shape.Value.Length; i++)
                             points[start + i] += shape.Value[i] * far;
+                    }
+                }
+                if (!lit && bent && g.Smooth != null)
+                {
+                    var now = new Vector3[g.Welded];
+                    Garment.AreaNormals(points, g.Corners, g.Weld, now, start);
+                    for (int i = 0; i < g.Points.Length; i++)
+                    {
+                        int w = g.Weld[i];
+                        if (g.Smooth[w] != Vector3.zero && now[w] != Vector3.zero)
+                            normals[start + i] = (Quaternion.FromToRotation(g.Smooth[w], now[w]) * g.Normals[i]).normalized;
+                    }
                 }
                 for (int i = 0; i < g.Spots.Length; i++)
                     spots[start + i] = new Vector2(g.Spots[i].x, g.Spots[i].y + g.Step[i] * eyes);
                 start += g.Points.Length;
             }
             mesh.vertices = points;
+            if (!lit)
+                mesh.normals = normals;
+            lit = true;
             mesh.uv = spots;
         }
 

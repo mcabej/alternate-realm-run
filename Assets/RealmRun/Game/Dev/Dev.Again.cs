@@ -35,7 +35,7 @@ namespace RealmRun
             lives = 0;
             pace = 1;
             Close();
-            session.ShowMenu();
+            session.Arrive();
         }
     }
 }

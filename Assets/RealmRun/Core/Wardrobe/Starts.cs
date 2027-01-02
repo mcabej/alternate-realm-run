@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RealmRun
 {
@@ -8,7 +9,7 @@ namespace RealmRun
         public static readonly Start Hunter = new Start(
             "Hunter",
             "Keen Clear FringeWild BackWild Coat",
-            "Mood=-30",
+            "Frame=-60 Mood=-30",
             (Dyes.Skin, 0xfbe3d6),
             (Dyes.Hair, 0x17151d),
             (Dyes.Tips, 0x17151d),
@@ -27,7 +28,7 @@ namespace RealmRun
         public static readonly Start Ivory = new Start(
             "Ivory",
             "Soft Clear FringeSplit BackTail Coat",
-            "Frame=100 Height=-15 Mood=-45 EyeTilt=30 EyeSize=-20",
+            "Frame=100 Mood=-30 EyeTilt=30 EyeSize=-10",
             (Dyes.Skin, 0xfdebe2),
             (Dyes.Hair, 0x17151d),
             (Dyes.Tips, 0x2b2230),
@@ -46,7 +47,7 @@ namespace RealmRun
         public static readonly Start Knight = new Start(
             "Knight",
             "Soft Clear FringeCut BackBob Plate Cape",
-            "Frame=10 Height=-5 Build=25 Jaw=20 Mood=-50 EyeSize=-20",
+            "Frame=100 Build=20 Mood=-20 EyeSize=-10",
             (Dyes.Skin, 0xf0d2bc),
             (Dyes.Hair, 0x9a3a1c),
             (Dyes.Tips, 0xc8502a),
@@ -64,7 +65,7 @@ namespace RealmRun
         public static readonly Start Giant = new Start(
             "Giant",
             "Keen Clear NoFringe BackCrop BeardFull Iron",
-            "Frame=-60 Build=90 Shoulders=50 Jaw=60 Chin=40 Mood=-30 EyeSize=-35",
+            "Frame=-100 Build=90 Shoulders=50 Jaw=60 Chin=40 Mood=-30 EyeSize=-35",
             (Dyes.Skin, 0x9a6a4c),
             (Dyes.Hair, 0xb9c0cc),
             (Dyes.Tips, 0xf2f4fb),
@@ -82,7 +83,7 @@ namespace RealmRun
         public static readonly Start Frost = new Start(
             "Frost",
             "Keen Slit FringeSwept BackShort Ribbed Scarf",
-            "Height=10 Build=-50 Mood=-30 EyeSize=-10",
+            "Frame=-70 Height=10 Build=-40 Mood=-30 EyeSize=-10",
             (Dyes.Skin, 0xfdebe2),
             (Dyes.Hair, 0x9aa4cc),
             (Dyes.Tips, 0xf2f4fb),
@@ -100,7 +101,7 @@ namespace RealmRun
         public static readonly Start Ember = new Start(
             "Ember",
             "Keen Clear FringeWild BackWild Hoodie",
-            "Height=-5 Build=-15 EyeSize=-10 Mood=10",
+            "Frame=-70 EyeSize=-10 Mood=10",
             (Dyes.Skin, 0xd2a17e),
             (Dyes.Hair, 0x38241c),
             (Dyes.Tips, 0x7d5233),
@@ -133,6 +134,26 @@ namespace RealmRun
             (Dyes.Over, 0x3a2260)
         );
 
-        public static readonly IReadOnlyList<Start> All = new[] { Hunter, Ivory, Knight, Giant, Frost, Ember, Night };
+        public static readonly Start Dawn = new Start(
+            "Dawn",
+            "Soft Clear FringeSwept BackLong Ribbed",
+            "Frame=100 Height=20 Legs=20 Mood=20",
+            (Dyes.Skin, 0xb98260),
+            (Dyes.Hair, 0xeed59a),
+            (Dyes.Tips, 0xe0708f),
+            (Dyes.Brows, 0xa8764a),
+            (Dyes.EyeLeft, 0x35d0c8),
+            (Dyes.EyeRight, 0x35d0c8),
+            (Dyes.Cloth, 0xe4e2dc),
+            (Dyes.Under, 0x6e1620),
+            (Dyes.Leather, 0x17161c),
+            (Dyes.Metal, 0xe0b85a),
+            (Dyes.Trim, 0xff6ab8),
+            (Dyes.Over, 0xe4e2dc)
+        );
+
+        public static readonly IReadOnlyList<Start> Women = new[] { Ivory, Knight, Night, Dawn },
+            Men = new[] { Hunter, Frost, Ember, Giant },
+            All = Men.Concat(Women).ToArray();
     }
 }

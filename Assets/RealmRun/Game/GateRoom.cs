@@ -25,7 +25,8 @@ namespace RealmRun
         double time,
             step,
             landed = 9,
-            flare = 1;
+            flare = 1,
+            ahead; // the way to the gate, as an angle to turn to
         float going = -1,
             dark,
             swing;
@@ -38,6 +39,9 @@ namespace RealmRun
 
         /// <summary>From the floor to the middle of his head, in metres.</summary>
         public float HeadHeight = 1.6f;
+
+        /// <summary>The clip he waits in.</summary>
+        public Clip Stance = Bearing.Of(Starts.Hunter.Looks);
 
         /// <summary>He stands in the mirror: the camera comes to him, his weapon goes up out of the way, and he can be turned round.</summary>
         public bool Mirrored;
@@ -97,6 +101,7 @@ namespace RealmRun
             if (going >= 0)
                 return;
             going = 0;
+            ahead = Facing < Math.PI ? 0 : Math.PI * 2; // the shorter way round
             this.then = then;
         }
 
@@ -125,7 +130,7 @@ namespace RealmRun
                 gate = shown;
                 flare = 0;
             }
-            if (seen && weapon != held)
+            if (weapon != held && (seen || weapon < 0))
             {
                 landed = weapon < 0 ? 9 : -Falls;
                 weapon = held;

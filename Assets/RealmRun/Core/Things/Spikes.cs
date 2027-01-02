@@ -7,7 +7,7 @@ namespace RealmRun
     {
         public const double High = 0.9;
 
-        static readonly Advice advice = new Advice("spikes", "Spikes! Jump over them");
+        internal static readonly Advice Tip = new Advice("spikes", "Spikes! Jump over them");
 
         readonly Trigger trigger;
 
@@ -24,7 +24,7 @@ namespace RealmRun
 
         internal double Shows(double peep, double whole) => trigger.Shows(peep, whole);
 
-        internal override Advice Advice => Warns ? advice : null;
+        internal override Advice Advice => Warns ? Tip : null;
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {

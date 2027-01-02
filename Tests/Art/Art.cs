@@ -185,6 +185,13 @@ static class ArtTest
             if (many != 1)
                 Wrong($"there are {many} meshes called {p.Mesh} in Models/Wardrobe/{p.File}.fbx");
         }
+        // Shapes go by their names, whoever wears them. One that fits a circlet must not also shut the eyes of a face
+        var faces = Wardrobe.Face.Choices.SelectMany(c => In("Models/Wardrobe/" + c.Id).Shapes).ToHashSet();
+        if (faces.Count == 0)
+            Wrong("no shape of a face was found");
+        foreach (var choice in new[] { Wardrobe.Top, Wardrobe.Outfit, Wardrobe.Over }.SelectMany(s => s.Choices).Where(c => !c.None))
+        foreach (string shape in In("Models/Wardrobe/" + choice.Id).Shapes.Where(faces.Contains))
+            Wrong($"{choice.Id} has a shape called {shape}, and so do the faces");
         string pieces = Path.Combine(Find("Art/Cast"), "pieces.py");
         foreach (string odd in Woman.Differs(pieces).Concat(Marks.Differ(pieces)))
             Wrong(odd);

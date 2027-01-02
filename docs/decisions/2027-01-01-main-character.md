@@ -7,3 +7,8 @@
   - 2027-01-02, the wardrobe those six were taken apart into. Mine, not judged by the user yet. Two faces, five fringes, seven backs, six outfits and the rest all fit each other and every body, since each was made for one average body and the game cuts the whole to size. So there is no "man" or "woman" to pick: the frame is a slide, and anybody can have a beard, a gown or long hair.
   - Every piece is dyed by its owner instead of coming in colours, so six outfits are many more. The seven to start from, with today's hero as the first, are only ways to set everything at once. None of it costs anything for now. The fashion shop will sell outfits later.
   - It is in every build, live too, from the next time live is promoted.
+- 2027-01-02, the user: "make the women build sexier and more attractive i want there to be clear distinction between male and female". This goes against what was written above, that there is no "man" or "woman" to pick.
+  - Before, somebody feminine was a smaller man: narrower hips than his, and the same slack stance. Now the two ends of the frame are a woman with a waist, hips and a chest, and a man with shoulders. Anybody can still wear anything, and the slide still goes all the way from one to the other.
+  - Attractive, grown up and dressed. No outfit gets smaller for it.
+  - A woman stands with a hand on her hip and her weight on one leg, out of 25 stances side by side. Folded arms in a wide stance made a man of her whatever her body was like. The man's stances are the ones the user saw before.
+  - Nobody to start from stands in the middle any more, today's hero included. His shoulders got a little broader for it.

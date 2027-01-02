@@ -157,7 +157,7 @@ namespace RealmRun
             if (going < 0)
             {
                 f.Body = Mat.Of(0, 0, 0, 0, Facing, 0, 1, 1, 1);
-                f.Move = Clips.AtEase;
+                f.Move = Stance;
                 f.At = time % f.Move.Length;
                 f.Ease = 0.3;
                 shine.On(f, HeadHeight, Light);
@@ -170,7 +170,7 @@ namespace RealmRun
                     t = Math.Max(0, going - Off),
                     on = Push / 2 * t * t,
                     steps = on / Stride;
-                f.Body = Mat.Of(0, 0, -on, 0, Maths.Lerp(Facing, Math.PI * 2, k), 0, 1, 1, 1);
+                f.Body = Mat.Of(0, 0, -on, 0, Maths.Lerp(Facing, ahead, k), 0, 1, 1, 1);
                 f.Move = Clips.Run;
                 f.At = Clips.RunAt(0.05 + Math.Max(going * 1.1, steps), Stride);
                 f.Ease = 0.2;

@@ -12,7 +12,7 @@ namespace RealmRun
             Drop = 0.42; // how high it drops from, and how many seconds that takes
 
         static readonly Hum hum = new Hum(Loop.Boulder, ahead: 42, behind: 10);
-        static readonly Advice advice = new Advice("boulder", "Boulder! Get out of its way");
+        internal static readonly Advice Tip = new Advice("boulder", "Boulder! Get out of its way");
 
         double since = -1; // seconds since it was let go, or less than 0
 
@@ -34,7 +34,7 @@ namespace RealmRun
 
         internal override double Heard => At;
 
-        internal override Advice Advice => Loose ? advice : null;
+        internal override Advice Advice => Loose ? Tip : null;
 
         internal override void Meet(Run run, double away, double gap, double dt)
         {
