@@ -11,7 +11,7 @@ static class Stage
             save.Pays(i, 1);
         save.Gate = gate;
         var look = new Look(new Random((int)seed).NextDouble);
-        var session = new Session(save, look, () => seed * 7919 + (uint)gate, () => 1000) { Width = 390, OnlyRealm = realm };
+        var session = new Session(save, look, () => seed * 7919 + (uint)gate, () => 1000) { Controls = { Width = 390 }, OnlyRealm = realm };
         session.StartRun();
         return session;
     }

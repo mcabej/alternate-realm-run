@@ -7,7 +7,7 @@ using RealmRun;
 
 /// <summary>
 /// Made-up players play whole gates and go through the screens, and every frame is boiled down to a few numbers: where everything is, what is
-/// drawn, what is heard, what is written and where the music is. Two copies of the game that give the same numbers are the same game.
+/// drawn, what is heard, what is written, where the music is, what the screens show and what is saved. Two copies of the game that give the same numbers are the same game.
 /// Tests/same.sh plays both and holds them together.
 /// Same write file     plays this copy and writes the numbers down
 /// Same hold old new   says where two of those files first differ
@@ -36,8 +36,8 @@ static class SameTest
         for (int gate = 0; gate < Tuning.Gates.Length; gate++)
         for (uint seed = 1; seed <= 4; seed++)
             plays.Add((gate, seed, seed > 2));
-        const int evenings = 6;
-        var films = new Film[plays.Count + evenings];
+        const int wanderers = 24;
+        var films = new Film[plays.Count + wanderers];
         var met = new SortedDictionary<string, int>();
         Parallel.For(
             0,
@@ -46,7 +46,7 @@ static class SameTest
                 films[i] =
                     i < plays.Count
                         ? Play(plays[i].gate, plays[i].seed, plays[i].wild)
-                        : new Evening((uint)(i - plays.Count + 1)).Spend(most)
+                        : new Wander((uint)(i - plays.Count + 1)).Spend(most)
         );
         foreach (var s in films.SelectMany(f => f.Seen))
             met[s.Key] = met.GetValueOrDefault(s.Key) + s.Value;
@@ -70,7 +70,10 @@ static class SameTest
         save.Repair();
         save.Weapon = (Weapon)((seed + gate) % 3);
         var cosmetic = new Random((int)seed);
-        var session = new Session(save, new Look(cosmetic.NextDouble), () => seed * 7919 + (uint)gate, () => 1000) { Width = 390 };
+        var session = new Session(save, new Look(cosmetic.NextDouble), () => seed * 7919 + (uint)gate, () => 1000)
+        {
+            Controls = { Width = 390 },
+        };
         var film = new Film($"{gate} {seed}", session, (int)seed);
         void Frame() => film.Frame(dt, 0, s => true);
 
@@ -165,7 +168,7 @@ static class SameTest
         foreach (string line in File.ReadLines(file))
         {
             string[] words = line.Split(' ');
-            string play = $"gate {words[0]}, player {words[1]}";
+            string play = words[0] == "wanderer" ? $"{words[0]} {words[1]}" : $"gate {words[0]}, player {words[1]}";
             if (!plays.TryGetValue(play, out var frames))
                 plays[play] = frames = new List<string[]>();
             frames.Add(words.Skip(3).ToArray());

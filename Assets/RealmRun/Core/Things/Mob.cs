@@ -56,6 +56,10 @@ namespace RealmRun
         /// <summary>He has seen you and you are still ahead of him. away: metres until you reach him. soon: seconds.</summary>
         internal abstract void Come(Crowd crowd, double away, double soon, double dt);
 
+        /// <summary>He is about to swing a black swing at you, or is at it.</summary>
+        internal bool StrikesAt(Runner you) =>
+            Mood == Mood.Strike && Alert && !Done && D > you.D && D - you.D < you.Speed && Math.Abs(X - you.X) < 1.6;
+
         /// <summary>He may be given any Mood, a duel among them, and knows what to do in it.</summary>
         internal virtual bool Moody => false;
 

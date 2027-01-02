@@ -12,6 +12,9 @@ namespace RealmRun
     /// </summary>
     public sealed class Duels
     {
+        static readonly Advice blocked = new Advice("clash", "He blocked you. Tap as he strikes back", turn: 90),
+            strikes = new Advice("duel", "He strikes back. Tap as his blade lands to parry", turn: 100);
+
         readonly Course course;
         readonly Runner you;
         readonly GateTuning gate;
@@ -65,6 +68,18 @@ namespace RealmRun
                         best = m;
                 }
                 return best;
+            }
+        }
+
+        /// <summary>What you need to know at this moment. Null if nothing.</summary>
+        internal Advice Advice
+        {
+            get
+            {
+                var i = Incoming;
+                return i == null || i.Due >= 0.8 ? null
+                    : i.Bounced ? blocked
+                    : strikes;
             }
         }
 

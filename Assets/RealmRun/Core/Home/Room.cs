@@ -1,17 +1,22 @@
+using System;
+
 namespace RealmRun
 {
     /// <summary>
-    /// One room of your base: what you can do there, with no drawing. To add one, write it, list it in Session.Home.cs, and give it a RoomPage on the
+    /// One room of your base: what you can do there, with no drawing. To add one, write it, list it in Home, and give it a RoomPage on the
     /// Unity side. A run knows nothing about rooms. They hear how it went, and they hear how much time went by.
     /// </summary>
     public abstract class Room
     {
-        protected readonly Session Session;
-        protected SaveData Save => Session.Save;
+        protected readonly SaveData Save;
 
-        protected Room(Session session)
+        /// <summary>Call it when something was bought, chosen or moved: it is written down and shown.</summary>
+        protected readonly Action Changed;
+
+        protected Room(SaveData save, Action changed)
         {
-            Session = session;
+            Save = save;
+            Changed = changed;
         }
 
         /// <summary>Why the last thing you tapped did not work.</summary>

@@ -30,9 +30,9 @@ namespace RealmRun
             line; // how high the words of a tab are
 
         public MirrorPage(Hud hud, Session session, GateRoom gateRoom)
-            : base(session, session.Mirror)
+            : base(session, session.Home.Mirror)
         {
-            mirror = session.Mirror;
+            mirror = session.Home.Mirror;
             this.gateRoom = gateRoom;
             Panel = hud.MakeScreen("Mirror");
             var air = Ui.Block("Turn him", Panel, Ui.Clear).Fill();

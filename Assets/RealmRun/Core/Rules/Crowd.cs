@@ -6,6 +6,8 @@ namespace RealmRun
     /// <summary>The crowd you cut down on the run. They see you coming, and each has his own way of fighting back.</summary>
     sealed class Crowd
     {
+        static readonly Advice besideHim = new Advice("black-striker", "Black blade: pass just beside him to cut him", turn: 80);
+
         readonly Course course;
         readonly Gear gear;
         readonly Duels duels;
@@ -17,6 +19,18 @@ namespace RealmRun
             this.gear = gear;
             this.duels = duels;
             You = you;
+        }
+
+        /// <summary>What you need to know about the way they fight. Null if nothing. What only one kind of them does, he says himself.</summary>
+        internal Advice Advice
+        {
+            get
+            {
+                for (int n = course.First; n < course.Items.Count; n++)
+                    if (course.Items[n] is Mob m && m.StrikesAt(You))
+                        return besideHim;
+                return null;
+            }
         }
 
         internal double Reach => gear.Reach;
