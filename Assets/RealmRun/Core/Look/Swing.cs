@@ -29,10 +29,10 @@ namespace RealmRun
         {
             Clip = clip;
             From = from;
-            Starts = starts;
-            Wound = wound;
-            Lands = lands;
-            Ends = ends;
+            Starts = clip.Within(starts);
+            Wound = clip.Within(wound);
+            Lands = clip.Within(lands);
+            Ends = clip.Within(ends);
             Point = point;
         }
 
