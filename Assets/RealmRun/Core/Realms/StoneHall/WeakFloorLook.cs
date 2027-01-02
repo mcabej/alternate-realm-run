@@ -77,9 +77,18 @@ namespace RealmRun
 
         protected override void Sprung(Debris debris, CameraWork camera, WeakFloor floor, GameEvent e)
         {
-            for (double d = 0.5; d < floor.Len; d += 2)
-            for (double x = floor.From + 0.5; x < floor.To; x += 1.5)
-                debris.Dust(x, 0, floor.D + d, 2, 2.5, 0, 0.24);
+            // here and there, or it stands in rows
+            int puffs = (int)((floor.To - floor.From) * floor.Len / 3);
+            for (int n = 0; n < puffs; n++)
+                debris.Dust(
+                    floor.From + (floor.To - floor.From) * Odd(n, 0, floor.D),
+                    0,
+                    floor.D + floor.Len * (n + Odd(n, 1, floor.D)) / puffs,
+                    2,
+                    2.5,
+                    0,
+                    0.24
+                );
             camera.Shake(0.28);
         }
     }
