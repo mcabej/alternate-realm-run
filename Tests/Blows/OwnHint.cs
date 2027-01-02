@@ -4,17 +4,18 @@ using RealmRun;
 /// <summary>Somebody new in the crowd brings his own hint. Whatever else there is to say about him, his own is said as well.</summary>
 static class OwnHint
 {
-    /// <summary>He swings like any of the crowd, and has something of his own to tell. passed: only once he is behind you.</summary>
+    /// <summary>He swings like any of the crowd, and has something of his own to tell. from and to: how many metres ahead of you he tells it.</summary>
     sealed class Juggler : Mob
     {
         public static readonly Advice Own = new Advice("juggler", "Watch his hands");
-        readonly bool passed;
+        readonly double from,
+            to;
 
-        public Juggler(bool passed) => this.passed = passed;
+        public Juggler(double from, double to) => (this.from, this.to) = (from, to);
 
         internal override bool Moody => true;
 
-        internal override Advice AdviceFor(Run run) => (passed ? D < run.You.D - 8 : D - run.You.D < 45) ? Own : null;
+        internal override Advice AdviceFor(Run run) => D - run.You.D > from && D - run.You.D < to ? Own : base.AdviceFor(run);
 
         internal override void Come(Crowd crowd, double away, double soon, double dt) { }
 
@@ -28,13 +29,15 @@ static class OwnHint
     {
         foreach (bool seenSwings in new[] { false, true })
         {
-            var told = Told(new Juggler(passed: false) { Mood = Mood.Strike }, seenSwings);
+            var told = Told(new Juggler(0, 45) { Mood = Mood.Strike }, seenSwings);
             if (!told.Contains(Juggler.Own.Words))
                 yield return $"his own hint is not said{(seenSwings ? " to who knows red swings" : "")}";
             if (told.Exists(w => w.StartsWith("Red swing")) == seenSwings)
                 yield return $"the hint about his red swing is {(seenSwings ? "" : "not ")}said";
         }
-        if (Told(new Juggler(passed: true), false).Contains(Juggler.Own.Words))
+        if (!Told(new Juggler(0, 11) { Mood = Mood.Strike }, true).Contains(Juggler.Own.Words)) // he is swinging all the while
+            yield return "his own hint is not said while he swings, to who knows red swings";
+        if (Told(new Juggler(-99, -8), false).Contains(Juggler.Own.Words))
             yield return "a hint that can wait is said about somebody you have passed";
     }
 
