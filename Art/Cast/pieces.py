@@ -212,7 +212,7 @@ def tops():
     a=np.linspace(-np.pi,np.pi,49); rx,ry=.118,.1275; mid=-.014; ring=np.stack([np.sin(a)*rx,mid-np.cos(a)*ry,.128-.012*np.cos(a)+.010*np.exp(-(a/.16)**2)*-1],1)*CROWN+h; gl=np.zeros((32,32,4)); gl[:,:,0]=.35+.5*np.linspace(0,1,32)[:,None]; gl[:,:,3]=.5; band=tube(ring,np.full(49,.0032),6,gl,'band'); band.V[:,2]=ring.repeat(7,0)[:,2]+(band.V[:,2]-ring.repeat(7,0)[:,2])*1.9
     g=ring[24]+[0,-.005,0]; o=np.array([[0,-.008,0],[.009,0,0],[0,0,.016],[-.009,0,0],[0,0,-.016],[0,.006,0]]); F=np.array([(0,1,2),(0,2,3),(0,3,4),(0,4,1),(5,2,1),(5,3,2),(5,4,3),(5,1,4)]); V=(o+g)[F].reshape(-1,3); N=np.repeat(np.cross(o[F][:,1]-o[F][:,0],o[F][:,2]-o[F][:,0]),3,0); N/=np.linalg.norm(N,axis=1,keepdims=True); N*=np.where((N*(V-g)).sum(1,keepdims=True)<0,-1,1); W=np.zeros((24,len(BONES))); W[:,AT['head']]=1; gi=gl.copy(); gi[:,:,0]=.62; gi[:,:,3]=.9; gem=Part(V,N,np.full((24,2),.5),np.ones((24,3)),W,np.arange(24).reshape(-1,3),np.zeros(8,int),gi,'gem')
     c=h+np.array([0,mid,0])*CROWN
-    for p in (band,gem): q=(ring[24] if p is gem else p.V)-c; k=np.array([.885,.895,0]); p.keys={'Close':np.broadcast_to(q*[1,1,0]*(k-1),p.V.shape).copy()} # with no hair to lie on
+    for p in (band,gem): q=(ring[24] if p is gem else p.V)-c; k=np.array([.885,.895,0]); p.keys={'Cropped':np.broadcast_to(q*[1,1,0]*(k-1),p.V.shape).copy()} # with no hair to lie on
     yield 'TopCirclet',[stamp(band,METAL),stamp(gem,TRIM)],{}
 # ---------- Outfits ----------
 def worn(p,dye,value=1,ramp=True,second=None):

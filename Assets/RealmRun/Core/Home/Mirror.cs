@@ -11,6 +11,7 @@ namespace RealmRun
         readonly HashSet<Pair> parted = new HashSet<Pair>();
         readonly Whim whim;
         Slide held;
+        Looks other; // who you were making before you turned into a woman or a man
 
         public Mirror(SaveData save, Action changed, Func<double> chance)
             : base(save, changed)
@@ -35,6 +36,7 @@ namespace RealmRun
             before.Clear();
             parted.Clear();
             held = null;
+            other = null;
         }
 
         /// <summary>The save is another one now, and so is who is in it.</summary>
@@ -43,6 +45,7 @@ namespace RealmRun
             before.Clear();
             parted.Clear();
             held = null;
+            other = null;
             Version++;
         }
 
@@ -116,6 +119,16 @@ namespace RealmRun
 
         /// <summary>Become one of those you can start from.</summary>
         public void Become(Start start) => Be(start.Looks.Copy());
+
+        /// <summary>Your first hero is a woman or a man from now on: the one you were making before, or else the first there is to start from. Once you have a hero, this changes nobody.</summary>
+        public void Turn(bool feminine)
+        {
+            if (!First || Looks.Feminine == feminine)
+                return;
+            var left = Looks;
+            Be(other != null && other.Feminine == feminine ? other : (feminine ? Starts.Women : Starts.Men)[0].Looks.Copy());
+            other = left;
+        }
 
         /// <summary>Somebody nobody thought of, as much of a woman or a man as you are now.</summary>
         public void Surprise() => Surprise(Looks.Feminine);

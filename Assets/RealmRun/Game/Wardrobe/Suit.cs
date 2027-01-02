@@ -200,7 +200,7 @@ namespace RealmRun
                     return her;
                 case "Him":
                     return him;
-                case "Close":
+                case "Cropped":
                     return looks[Wardrobe.Fringe].None && (looks[Wardrobe.Back].None || looks[Wardrobe.Back].Id == "BackCrop") ? 1 : 0;
                 case "Hood":
                     return looks[Wardrobe.Outfit].Id == "Hoodie" ? 1 : 0;

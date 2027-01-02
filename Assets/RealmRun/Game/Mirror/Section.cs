@@ -11,6 +11,7 @@ namespace RealmRun
         readonly Func<Mirror, Transform, Drawer> open;
         Func<Looks, bool> wanted = always,
             about = always;
+        Action<Mirror> chosen = _ => { };
 
         public readonly string Name;
 
@@ -33,6 +34,7 @@ namespace RealmRun
             new Section(feminine ? "Woman" : "Man", MirrorView.Whole, (m, at) => TileDrawer.OfStarts(m, feminine, at))
             {
                 about = l => l.Feminine == feminine,
+                chosen = m => m.Turn(feminine),
             };
 
         public static Section Of(Slot slot, MirrorView view, string name = null, float turn = 0) =>
@@ -55,6 +57,9 @@ namespace RealmRun
 
         /// <summary>Whether it is the one to open first for somebody who looks like this.</summary>
         public bool About(Looks looks) => wanted(looks) && about(looks);
+
+        /// <summary>A finger chose its word.</summary>
+        public void Choose(Mirror mirror) => chosen(mirror);
 
         public Drawer Open(Mirror mirror, Transform parent) => open(mirror, parent);
     }

@@ -58,8 +58,8 @@ namespace RealmRun
                 case MirrorView.Head:
                     return new Frame
                     {
-                        Middle = head + 0.01f,
-                        Tall = 0.60f,
+                        Middle = head - 0.01f,
+                        Tall = 0.56f,
                         Wide = 0.44f,
                         Above = 0.02f,
                     };

@@ -30,7 +30,7 @@ namespace RealmRun
         Section section;
         Looks seen;
         float room,
-            line; // how high the words of a tab are
+            line; // how high the words of a tab are, when they have the usual size
 
         public MirrorPage(Stage stage, Session session, GateRoom gateRoom)
             : base(stage, session, Ui.Group("Mirror", stage.Area).Fill())
@@ -114,7 +114,7 @@ namespace RealmRun
             room = all - from;
             Place(tray, from, room, 0);
             foreach (var pair in lines)
-                pair.Value.Box.Row(0, line);
+                pair.Value.Box.Row(0, High(pair.Key));
             foreach (var pair in drawers)
                 Lay(pair.Key, pair.Value);
             heading.Row(Stage.Top, Heading);
@@ -127,12 +127,14 @@ namespace RealmRun
         // A tab with one word under it says nothing its sign does not say
         static bool Worded(Tab t) => t.Sections.Count > 1;
 
+        float High(Tab t) => line + t.Letters - 21;
+
         void Lay(Section s, Drawer d)
         {
             float over = 0;
             foreach (var t in Tab.All)
                 if (Worded(t) && t.Sections.Contains(s))
-                    over = line + 2;
+                    over = High(t) + 2;
             d.Box.Fill(0, over);
             d.Fit(room - over);
         }
@@ -153,11 +155,20 @@ namespace RealmRun
                 if (Tab.All[i] == to)
                     rail.Pick(i);
             if (!lines.ContainsKey(to))
-                (lines[to] = new SectionLine(mirror, to, tray, Open)).Box.Row(0, line);
+                (lines[to] = new SectionLine(mirror, to, tray, Choose)).Box.Row(0, High(to));
             foreach (var pair in lines)
                 pair.Value.Box.gameObject.SetActive(pair.Key == to && Worded(to));
-            Open(last.TryGetValue(to, out var s) && s.Wanted(mirror.Looks) ? s : to.First(mirror.Looks));
+            Open(last.TryGetValue(to, out var s) && Fits(s) ? s : to.First(mirror.Looks));
         }
+
+        void Choose(Section to)
+        {
+            to.Choose(mirror);
+            Open(to);
+        }
+
+        // While you make your first hero, the word that burns also says whether that is a woman or a man
+        bool Fits(Section s) => mirror.First ? s.About(mirror.Looks) : s.Wanted(mirror.Looks);
 
         void Open(Section to)
         {
@@ -167,7 +178,7 @@ namespace RealmRun
             foreach (var pair in drawers)
                 pair.Value.Box.gameObject.SetActive(pair.Key == to);
             gateRoom.Present(to.View, to.Turn);
-            lines[tab].Show(to, line, true);
+            lines[tab].Show(to, High(tab), true);
             drawers[to].Show(true);
         }
 
@@ -175,9 +186,9 @@ namespace RealmRun
         {
             if (section == null)
                 return;
-            if (!section.Wanted(mirror.Looks))
+            if (!Fits(section))
                 Open(tab.First(mirror.Looks));
-            lines[tab].Show(section, line, false);
+            lines[tab].Show(section, High(tab), false);
             drawers[section].Show(false);
             undo.interactable = mirror.CanUndo;
             undoSign.color = mirror.CanUndo ? Ui.Ink : Ui.Hex(0x66739f);
