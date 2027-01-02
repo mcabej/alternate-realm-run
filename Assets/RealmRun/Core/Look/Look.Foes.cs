@@ -106,7 +106,9 @@ namespace RealmRun
                 front = f == null || f.Front == e;
             double warnGo = warn != null && warnLeft < lead ? Math.Pow(1 - Math.Max(0, warnLeft) / lead, 2.2) : 0;
             double warnWind = warn != null ? Clamp(a.Time / Math.Max(0.1, (warn.After - lead) * 0.75), 0, 1) : 0;
-            bool idle = f != null && !front && a == null && e.Open == 0 && o.Clash < 0; // those waiting their turn are pale, so the one to watch stands out
+            bool idle = f != null && !front && a == null && e.Open == 0 && o.Clash < 0,
+                aside = f != null && !broken && e.Open == 0 && o.Clash < 0 && e != (f.Attack?.Foe ?? f.Combo?.Foe ?? f.Front); // not the one to watch now, even if he is the one in front
+            o.Aside = Ease(o.Aside, aside ? 1 : 0, 14, dt);
 
             // What his arms are doing
             var blow = NextOf(a, e, out double left, out int nth);
@@ -244,12 +246,11 @@ namespace RealmRun
             who.Tint =
                 broken ? Palette.Gold
                 : isOpen ? 0xe0b84a
-                : 0xc4c9d6;
+                : s.Realm.Light(s.Tier).Mist.Hex;
             who.Tinted =
                 broken ? 0.55
                 : isOpen ? 0.35
-                : idle ? 0.55
-                : 0;
+                : 0.55 * o.Aside;
             // your cut stops on his blade
             if (o.Caught > 0)
             {
