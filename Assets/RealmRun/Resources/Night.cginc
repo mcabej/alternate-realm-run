@@ -31,6 +31,13 @@ float3 NightSky(float3 to)
     float2 g = q * 60; float2 o = frac(g) - 0.5; return c + step(0.965, NightHash(floor(g))) * saturate(1 - length(o) * 4) * smoothstep(0.12, 0.34, to.y) * 0.7;
 }
 
+// The light he carries, as it falls on whoever his next cut is for
+float3 ByHero(float3 base, float3 n, float3 at, float rim)
+{
+    float3 to = normalize(_NightHero.xyz + float3(0, 1.1, 0) - at); float faces = saturate(dot(n, to));
+    return _NightAura.rgb * (base * (0.2 + 1.1 * faces) + rim * (0.3 + 1.3 * saturate(dot(n, to) + 0.7)));
+}
+
 float3 ByNight(float3 base, float3 n, float3 view, float3 at, float lit, float4 torch, float fire, float3 edge, float lift, float stone, float rim)
 {
     float3 c = base * lerp(_NightFill.rgb, _NightMoon.rgb, lit) * lift; float flat_ = saturate(n.y * 4 - 3) * step(0.001, stone), sheen = flat_ * _NightWet;

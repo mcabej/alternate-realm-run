@@ -116,6 +116,9 @@ namespace RealmRun
         internal static Vector4 Flame => ToUnity.Color(now.Flame);
         internal static Vector4 Air => With(ToUnity.Color(now.Air), 1);
 
+        /// <summary>How much light there is in the hall while a black blade drinks it, from 0 to 1.</summary>
+        internal static float Left => 1 - 0.7f * drunk;
+
         static Vector4 With(Color c, float reach) => new Vector4(c.r, c.g, c.b, reach);
 
         /// <summary>How high a torch this far down the hall burns. It is out until he comes near, and flares as it catches.</summary>

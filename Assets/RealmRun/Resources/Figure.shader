@@ -32,7 +32,7 @@ Shader "RealmRun/Figure"
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)  // multiplies
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Over)  // laid over it, alpha says how much
-                UNITY_DEFINE_INSTANCED_PROP(float4, _More)  // glow, eclipsed, gone
+                UNITY_DEFINE_INSTANCED_PROP(float4, _More)  // glow, eclipsed, gone, lit
             UNITY_INSTANCING_BUFFER_END(Props)
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float4 second : TEXCOORD1; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -69,7 +69,7 @@ Shader "RealmRun/Figure"
                 float lit = smoothstep(-0.05, 0.28, sun) * 0.62 + smoothstep(0.35, 0.8, sun) * 0.38;
                 float3 light = lerp(float3(0.50, 0.53, 0.74), float3(1.12, 1.09, 1.03), lit) * (0.88 + 0.12 * n.y);
                 float3 c; float rim;
-                if (_Night > 0) { rim = pow(1 - saturate(dot(n, view)), 2.8); c = ByNight(base, n, view, i.world, lit, _Torch, _Fire, _Edge.rgb, _Lift, _World, rim); }
+                if (_Night > 0) { rim = pow(1 - saturate(dot(n, view)), 2.8); c = ByNight(base, n, view, i.world, lit, _Torch, _Fire, _Edge.rgb, _Lift, _World, rim); c += more.w * ByHero(base, n, i.world, rim); }
                 else
                 {
                     c = base * light * _Shade.rgb;

@@ -57,9 +57,11 @@ Shader "RealmRun/Light"
                 {
                     float w = max(g, 0.02) * 0.83; core = ring(r, 0.833, w * 0.9); core = smoothstep(0, 0.45, core); body = ring(r, 0.833, w * 2.6) * 0.45; float there = saturate(g / 0.02); core *= there; body *= there; solid = core; // thinner than that, it fades
                 }
-                else if (_Kind < 5.5) // Reticle: who you would hit
+                else if (_Kind < 5.5) // Moonbeam: the moon falls in on a spot, and the dust in the air shows it
                 {
-                    float seg = smoothstep(0.1, 0.25, abs(frac((a + T * 0.8) / 6.28318 * 4) - 0.5)); core = ring(r, 0.80, 0.07) * seg; body = ring(r, 0.80, 0.18) * 0.4 + ring(r, 0.62, 0.03) * 0.7; solid = core * 0.6;
+                    float up = p.y * 0.5 + 0.5, x = p.x / lerp(0.96, 0.5, up); float2 q = float2(m.x + T * 0.10, m.y + T * 0.16) * 2.6, mote = frac(q) - 0.5; float which = hash(floor(q)); mote += (float2(frac(which * 17), frac(which * 91)) - 0.5) * 0.6;
+                    float folds = 0.55 + 0.45 * noise(float2(x * 3.2 + T * 0.05, 3 + T * 0.07)) + 0.35 * noise(float2(x * 9 - T * 0.06, 7)); float shaft = pow(saturate(1 - x * x), 1.6) * smoothstep(0, 0.30, up) * smoothstep(1, 0.55, up) * smoothstep(5, 9, i.depth) * g;
+                    body = shaft * (folds * 0.15 + step(0.72, which) * smoothstep(0.075, 0.01, length(mote)) * (0.35 + 0.35 * sin(T * 1.7 + which * 60)));
                 }
                 else if (_Kind < 6.5) // Sigil: a circle of old signs where a fight is held
                 {
@@ -67,16 +69,6 @@ Shader "RealmRun/Light"
                     float signs = pick < 0.25 ? max(line_(s.x, 0.14), line_(s.y - 0.4 + abs(s.x), 0.2)) : pick < 0.5 ? max(line_(length(s) - 0.55, 0.16), line_(s.x, 0.12) * step(0, s.y)) : pick < 0.75 ? max(line_(s.x - s.y * 0.6, 0.16), line_(s.x + s.y * 0.6, 0.16)) : max(line_(abs(s.x) - 0.35, 0.14), line_(s.y, 0.16) * step(abs(s.x), 0.4)); signs *= step(abs(s.x), 0.8) * step(abs(s.y), 1);
                     float2 q = float2(sin(turn), cos(turn)) * r; float tri = 1e3; for (int k = 0; k < 6; k++) { float b = k * 1.0472; float2 n = float2(sin(b), cos(b)); tri = min(tri, abs(dot(q, n) - 0.33) + step(0.66, r) * 9); }
                     body = ring(r, 0.93, 0.02) + ring(r, 0.84, 0.012) + ring(r, 0.66, 0.012) + signs * 0.9 + saturate(1 - tri / 0.012) * 0.7 + 0.10 * (1 - smoothstep(0.2, 0.95, r)); body *= 0.62 * g * step(r, 0.97);
-                }
-                else if (_Kind < 7.5) // Strip: on the floor from whoever cuts in to you, arrows running towards you
-                {
-                    float ends = edge(1 - abs(p.x), 0.05) * edge(1 - abs(p.y), 0.05); float arrows = smoothstep(0.42, 0.5, abs(frac(m.y * 0.9 + abs(m.x) * 0.9 + T * 1.6) - 0.5) + 0.12); float side = smoothstep(more.y * 0.5 - 0.10, more.y * 0.5 - 0.05, abs(m.x));
-                    solid = (0.42 + 0.30 * arrows + 0.45 * side) * ends * g; body = solid; core = side * ends * g * 0.35; if (_Night > 0) { solid = (0.50 + 0.10 * arrows + 0.35 * side) * ends * g; body = solid; core = (side * 0.45 + arrows * 0.22) * ends * g; }
-                }
-                else if (_Kind < 8.5) // Alert: somebody is cutting in
-                {
-                    float d = abs(p.x) + abs(p.y); float dia = 1 - smoothstep(0.90, 0.94, d); float mark = step(abs(p.x), 0.10 + p.y * 0.05) * step(-0.12, p.y) * step(p.y, 0.55) + step(length(p - float2(0, -0.34)), 0.11);
-                    solid = dia; float rim = smoothstep(0.74, 0.78, d) * dia; tint.rgb = lerp(float3(0.13, 0.09, 0.24), 1, saturate(mark + rim)); body = dia;
                 }
                 else if (_Kind < 9.5) // Bar: g is how full
                 {

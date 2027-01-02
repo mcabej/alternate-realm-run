@@ -112,7 +112,6 @@ namespace RealmRun
         {
             if (s.Fight != null)
             {
-                marks.Circle(s.You.D, s.Fight.Boss != null);
                 foreach (var e in s.Fight.Foes)
                     DrawFoe(s, s.Fight, e, s.You.D);
             }
@@ -123,7 +122,6 @@ namespace RealmRun
         /// <summary>Those who still wait for you down the hall.</summary>
         public void DrawWaiting(Run s, Arena arena)
         {
-            marks.Circle(arena.D, arena.Boss);
             foreach (var e in arena.Foes)
                 DrawFoe(s, null, e, arena.D);
         }
@@ -146,6 +144,11 @@ namespace RealmRun
             var bout = new Bout(f, e, lead);
             bool idle = bout.Idle && !o.Locked;
             o.Sink(bout, time.Tick);
+            o.Shine(
+                f != null && f.Combo == null && (f.Attack?.Foe ?? e) == e && f.Target() == e && e.Z < 5,
+                bout.CutsIn && !o.Locked,
+                time.Tick
+            );
             o.Shake(bout, time, s.Moment.SwingSide, clash.Clean);
             if (e.Dead && !o.Locked)
             {
@@ -158,13 +161,13 @@ namespace RealmRun
                 gapD = Math.Max(0.4, d + e.Z - youD);
             o.Go(bout, time, d + e.Z, gapX, gapD);
 
-            if (f != null && f.Combo == null && f.Target() == e && e.Z < 5)
-                marks.Aimed(o.X, o.D, k);
             pen.At(o.X, e.Y, o.D, 0, o.Face, -o.Sway, k);
             var who = cast.Enter(e, body.Role, pen.Base, k);
             who.Floor = 0;
             who.Aloft = e.Y > 0.05;
             who.Eclipsed = bout.Dark ? 0.55 + 0.45 * Math.Max(bout.Winds, bout.Warning.Go) : 0;
+            who.Ablaze = o.Ablaze;
+            who.Lit = o.Lit;
             who.Cue = o.Moves.Cue;
             body.Arm(who);
             body.Pose(who, e, o, s.Time);
@@ -224,9 +227,7 @@ namespace RealmRun
             var e = b.Foe;
             var a = b.Attack;
             double top = e.Flies + e.Body.Tall * e.Size + 0.1;
-            if (a != null && b.Fight.Front != e && !b.Broken)
-                marks.CutsIn(s.You, e, o.X, top, o.D);
-            else if (e.MaxGuard > 0 && !b.Broken && e != b.Fight.Boss && !idle)
+            if (e.MaxGuard > 0 && !b.Broken && !b.Beside && e != b.Fight.Boss && !idle)
                 marks.Bars(e, o.X, top, o.D);
             if (a != null && a.Now.Far)
                 DrawComing(a, s.You.D);
