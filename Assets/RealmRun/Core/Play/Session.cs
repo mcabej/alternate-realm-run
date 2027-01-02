@@ -220,6 +220,8 @@ namespace RealmRun
                 if (Run.Fight != null)
                     Run.Fight.Attack = null; // he is done with you, and lowers his weapon
             }
+            else if (breather?.Over == false)
+                breather = new Breather(); // there is something to choose, so he who still fights gets the time to see it
             Keep();
             Page = Page.End;
             PageChanged?.Invoke();

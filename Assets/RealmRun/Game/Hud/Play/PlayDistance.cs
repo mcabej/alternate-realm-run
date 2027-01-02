@@ -23,7 +23,7 @@ namespace RealmRun
             bar = Ui.Track("Distance", Body, Ui.Ink).Row(1, 10);
             best = Ui.Arrow("Best", Body, Ui.Gold);
             best.Bare = true;
-            best.Way = 'u';
+            best.Way = 'd';
             best.transform.localScale = Vector3.one * 0.6f;
         }
 
@@ -33,8 +33,8 @@ namespace RealmRun
         {
             float furthest = Session.Furthest / (float)Reach.King;
             Ui.On(best, furthest > 0 && furthest < 1);
-            best.rectTransform.anchorMin = best.rectTransform.anchorMax = new Vector2(Mathf.Lerp(0.02f, 0.98f, furthest), 0);
-            best.rectTransform.anchoredPosition = new Vector2(0, -8);
+            best.rectTransform.anchorMin = best.rectTransform.anchorMax = new Vector2(Mathf.Lerp(0.02f, 0.98f, furthest), 1);
+            best.rectTransform.anchoredPosition = new Vector2(0, 7);
             var course = Run.Course;
             int n = 0;
             foreach (var i in course.Items)

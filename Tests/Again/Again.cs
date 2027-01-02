@@ -229,7 +229,8 @@ static class AgainTest
         Is("a saw on the run has nothing to do with tapping", d.Better, "Look further ahead.");
     }
 
-    static void Won()
+    /// <summary>hammers: his thumb goes on fighting after the king is down.</summary>
+    static Session Win(bool hammers)
     {
         var s = Begin();
         var king = Meet(s, 1);
@@ -243,18 +244,33 @@ static class AgainTest
                 king.Guard = Math.Min(king.Guard, 1);
                 fighter.Play(s.Run, t);
             }
+            else if (hammers)
+                s.Press(1, 200, 700, t * 1000);
             s.Frame(Frame);
         }
         Is("won", s.Page == Page.End && s.Run.Mode == Mode.Win, true);
-        if (s.Page != Page.End)
-            return;
+        return s;
+    }
+
+    static void Won()
+    {
+        var s = Win(false);
         Is("a win is no defeat", s.Defeat, null);
-        Pass(s, 1.1);
-        Is("and its buttons listen", s.Listens, true);
+        Is("and its buttons listen at once to a thumb that rested", s.Listens, true);
         var run = s.Run;
         s.Press(1, 200, 300, 0);
         Is("but a touch beside them does nothing", s.Run == run && s.Page == Page.End, true);
         Is("as far as you can get", s.Save.Reached(0), Reach.All);
+
+        s = Win(true);
+        for (double t = 0; t < 1.9; t += Frame)
+        {
+            s.Press(1, 200, 700, t * 1000);
+            s.Frame(Frame);
+        }
+        Is("a thumb that still fights chooses nothing", s.Listens, false);
+        Pass(s, 1);
+        Is("until it has rested", s.Listens, true);
     }
 
     static void Off()
