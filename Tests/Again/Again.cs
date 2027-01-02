@@ -33,9 +33,8 @@ static class AgainTest
         return bad;
     }
 
-    static Session Begin(SaveData save = null)
+    static Session Begin(SaveData save = null, uint seed = 1)
     {
-        uint seed = 1;
         var s = new Session(save ?? new SaveData(), new Look(new Random(1).NextDouble), () => seed++, () => 1000)
         {
             Controls = { Width = 390 },
@@ -189,6 +188,33 @@ static class AgainTest
         Is("nothing is a record where the king has fallen", $"{s.Defeat.Record} {save.Reached(0)}", $"False {Reach.All}");
     }
 
+    // In the king's second stage, where he mixes his blows. Taps too early for every cut, and only what comes right after one and cannot be
+    // parried gets through to him
+    static string AfterCutsThatMissed(uint seed)
+    {
+        var s = Begin(seed: seed);
+        Meet(s, 0.6).Stage = 1;
+        s.Run.Health.Lives = 1;
+        Blow tapped = null;
+        for (double t = 0; t < 30 && s.Run.Active; t += Frame)
+        {
+            var a = s.Run.Fight.Attack;
+            bool cut = a?.Now.Kind.CanParry == true;
+            if (cut || a == null || a.Index == 0 || a.Blows[a.Index - 1] != tapped)
+                s.Run.Health.Protect(0.1);
+            if (cut && a.Now != tapped && a.Left < 0.4)
+            {
+                tapped = a.Now;
+                s.Run.Tap();
+            }
+            s.Frame(Frame);
+        }
+        if (s.Run.Active)
+            return null;
+        Pass(s, 1.1);
+        return s.Defeat.Better;
+    }
+
     static Defeat After(Action<Session> what)
     {
         var s = Begin();
@@ -227,6 +253,9 @@ static class AgainTest
             Fall(s, "You ran into a saw.");
         });
         Is("a saw on the run has nothing to do with tapping", d.Better, "Look further ahead.");
+        var others = Enumerable.Range(1, 20).Select(i => AfterCutsThatMissed((uint)i)).Where(b => b != null).ToList();
+        Is("some fell to what nobody can parry", others.Count > 5, true);
+        Is("and are not told about their tap", others.Count(b => b.StartsWith("You tapped")), 0);
     }
 
     /// <summary>hammers: his thumb goes on fighting after the king is down.</summary>

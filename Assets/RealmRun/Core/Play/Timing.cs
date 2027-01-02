@@ -18,6 +18,7 @@ namespace RealmRun
                 case EventKind.Fight:
                 case EventKind.Wind:
                 case EventKind.Parry:
+                case EventKind.Swing:
                     early = false;
                     break;
                 case EventKind.Hurt:

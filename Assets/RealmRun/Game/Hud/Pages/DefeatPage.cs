@@ -5,7 +5,7 @@ namespace RealmRun
 {
     /// <summary>
     /// You fell. Over the hall, with the bar of the road or of the king still up: how close you were, what beat you and what to do better. A
-    /// finger anywhere but on the one button sends you back in (Session.Press). Keep everything else off it.
+    /// finger anywhere but on the one button sends you back in (Session.Press).
     /// </summary>
     sealed class DefeatPage : HudPage
     {
@@ -109,11 +109,15 @@ namespace RealmRun
         public override bool Covers(Vector2 at) =>
             Session.Listens && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)toMenu.transform, at, null);
 
-        public override void Back() => Session.ShowMenu();
+        public override void Back()
+        {
+            if (Session.Listens)
+                Session.ShowMenu();
+        }
 
         public override void Fit()
         {
-            float middle = Stage.Tall * 0.2f; // as far down as what the game calls out
+            float middle = Mathf.Max(Stage.Tall * 0.2f, Stage.Top + PlayKing.HealthEnd + 30); // where the game calls things out
             close.Row(middle - 28, 54);
             record.Row(middle + 20, 26);
             foot.offsetMin = new Vector2(18, Mathf.Max(22, Stage.Bottom + 6));
