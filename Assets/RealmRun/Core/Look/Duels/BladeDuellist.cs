@@ -17,8 +17,10 @@ namespace RealmRun
         {
             if (f.Move != null)
                 f.Above(Clips.Ready, time % Clips.Ready.Length);
+            else if (man.Alert)
+                f.OnGuard(Clips.Ready, time, 0.25);
             else
-                f.Loop(man.Alert ? Clips.Ready : Clips.AtEase, time, 0.25);
+                f.Wait(time, 0.25);
         }
     }
 }

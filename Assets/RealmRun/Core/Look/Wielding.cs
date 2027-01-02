@@ -21,7 +21,7 @@ namespace RealmRun
             if (TakesBoth(w))
                 f.Loop(GuardOf(w), time, 0.24);
             else
-                f.Loop(Clips.Ready, time * 1.2, 0.24);
+                f.OnGuard(Clips.Ready, time * 1.2, 0.24);
         }
 
         /// <summary>The same guard, over whatever clip his legs play.</summary>

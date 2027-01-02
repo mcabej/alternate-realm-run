@@ -191,7 +191,7 @@ namespace RealmRun
                     Who = people,
                     Role = Roles.Hero,
                     Floor = 0,
-                    Move = Clips.Folded,
+                    Move = Clips.AtEase,
                     Planted = true,
                     Beat = 1 / 60.0,
                 };

@@ -65,9 +65,9 @@ namespace RealmRun
             },
             new Act
             {
-                Name = "folded",
-                Move = Clips.Folded,
-                Seconds = 2.4,
+                Name = "at ease",
+                Move = Clips.AtEase,
+                Seconds = 4,
                 From = 1,
                 Turned = true,
             },

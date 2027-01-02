@@ -88,7 +88,8 @@ namespace RealmRun
         float size = 1,
             beat,
             aimed,
-            gripped;
+            gripped,
+            shouldered;
         Vector3 through;
         Quaternion held;
         bool aims;

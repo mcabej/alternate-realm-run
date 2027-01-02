@@ -19,7 +19,7 @@ namespace RealmRun
                 f.Above(Clips.ReadyShield, t % Clips.ReadyShield.Length);
             }
             else
-                f.Loop(Clips.ReadyShield, t, 0.2);
+                f.OnGuard(Clips.ReadyShield, t, 0.2);
             f.Hold(true, new Vec(0.18, 1.05, 0.34), default);
             pen.Put(Parts.Shield, 0, 0.92, 0.46);
         }

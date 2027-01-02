@@ -63,7 +63,7 @@ From how [Naughty Dog's and BioWare's Jonathan Cooper](https://www.gamedeveloper
 
 ## Adding a clip
 
-1. Get one that may be used in a game that is sold. Most of today's come from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (CC0), which has about 250. The swordsman comes from [CMU](http://mocap.cs.cmu.edu), by way of `Art/capture.py`. Put the `.glb` in `Art/Moves`. Add a row in `Assets/RealmRun/Resources/Credits` if it comes from anywhere else.
+1. Get one that may be used in a game that is sold. Most of today's come from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (CC0), which has about 250. The swordsman comes from [CMU](http://mocap.cs.cmu.edu), by way of `Art/capture.py`, and so do those who wait, by way of `Art/waits.py`. Put the `.glb` in `Art/Moves`. Add a row in `Assets/RealmRun/Resources/Credits` if it comes from anywhere else.
 2. `blender -b --factory-startup --python Art/moves.py` packs them all into `Resources/Moves/Moves.fbx`.
 3. In `ArtImport.cs`, make the number in `GetVersion` one higher, or Unity may keep what it read before.
 4. Add it to `Clips.cs` with the seconds it lasts. `Tests/Art` holds both against the file.
@@ -77,6 +77,7 @@ What goes wrong:
 - **A chain of cloth needs three links of the same length.** If two joints sit on the same spot the cloth is stiff, and the leg comes through it. On a black coat nobody sees that; on a white one everybody does.
 - **A new person has to be seen in every move.** A cape or a skirt that looks fine standing can have a knee through it on the run.
 - **The clips stay in place.** Where somebody goes is up to the rules. Nothing may come out of a clip.
+- **Look at the legs of somebody who only stands.** Most of Mesh2Motion's have them 62 cm apart, like a tripod. People wait with their feet 15 to 35 cm apart and their weight on one of them.
 - **Check the last frame of a clip.** Some of Mesh2Motion's snap to another pose there. Say a shorter length in `Clips.cs`.
 - **Never mirror a cut for two hands.** It puts the wrong hand on top. Get a cut that goes the other way.
 - **A clip can be wrong too.** `two-handed-horizontal-swing` has one fist 108 degrees askew on the hilt, so `moves.py` leaves it out. Run the joints over a new clip first.

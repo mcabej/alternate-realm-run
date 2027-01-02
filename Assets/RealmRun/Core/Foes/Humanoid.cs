@@ -129,8 +129,10 @@ namespace RealmRun
                 f.Grip = 1;
                 f.Bow = 0.05 + Math.Sin(t * 2.4) * 0.02;
             }
+            else if (m.Act == Act.Guard)
+                f.OnGuard(Clips.Ready, t, ease);
             else
-                f.Loop(m.Act == Act.Guard ? Clips.Ready : Clips.AtEase, t, ease);
+                f.Wait(t, ease);
         }
     }
 }
