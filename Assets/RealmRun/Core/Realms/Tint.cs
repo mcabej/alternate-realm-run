@@ -18,6 +18,16 @@ namespace RealmRun
             A = a;
         }
 
+        /// <summary>The same colour, as bright as the screen gets.</summary>
+        public Tint Full
+        {
+            get
+            {
+                float most = Math.Max(R, Math.Max(G, B));
+                return most > 0 ? new Tint(R / most, G / most, B / most, A) : this;
+            }
+        }
+
         /// <summary>The nearest colour a surface can have: 0xRRGGBB. What is brighter than the screen gets is cut off.</summary>
         public int Hex => Byte(R) << 16 | Byte(G) << 8 | Byte(B);
 
