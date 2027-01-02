@@ -144,18 +144,6 @@ namespace RealmRun
             return t;
         }
 
-        /// <summary>Somebody's face in a frame, a little larger than the frame.</summary>
-        public static Forged Portrait(string name, Transform parent, out Image face)
-        {
-            var frame = Plate(name, parent, Hex(0x39456f));
-            var hole = Group("Hole", frame.transform).Fill(4, 4, 4, 4);
-            hole.gameObject.AddComponent<RectMask2D>();
-            (face = Picture("Face", hole, White, null)).Fill(-1, 0, -1, -2);
-            return frame;
-        }
-
-        public static Sprite FaceOf(string whose) => Resources.Load<Sprite>($"Icons/{whose} face");
-
         public static Arrow Arrow(string name, Transform parent, Color color)
         {
             var a = Group(name, parent).gameObject.AddComponent<Arrow>();
