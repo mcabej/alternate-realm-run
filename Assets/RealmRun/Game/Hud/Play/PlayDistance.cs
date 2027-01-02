@@ -24,7 +24,7 @@ namespace RealmRun
             best = Ui.Arrow("Best", Body, Ui.Gold);
             best.Bare = true;
             best.Way = 'u';
-            best.transform.localScale = Vector3.one * 0.45f;
+            best.transform.localScale = Vector3.one * 0.6f;
         }
 
         protected override bool Now => (Running || Fallen) && Run.Fight?.Boss == null;

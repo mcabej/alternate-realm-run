@@ -37,8 +37,8 @@ namespace RealmRun
             dusk.anchoredPosition = new Vector2(0, -30);
 
             // where the game calls things out during a run
-            close = Ui.Title("Close", Panel, 52, Ui.White, TextAnchor.MiddleCenter);
-            record = Ui.Title("Record", Panel, 28, Ui.Gold, TextAnchor.MiddleCenter, "Further than ever");
+            close = Ui.Title("Close", Panel, 48, Ui.White, TextAnchor.MiddleCenter);
+            record = Ui.Title("Record", Panel, 22, Ui.Gold, TextAnchor.MiddleCenter, "Further than ever");
 
             words = Ui.Group("Words", Panel);
             words.anchorMin = Vector2.zero;
@@ -58,7 +58,7 @@ namespace RealmRun
             toMenu = Ui.Press("Menu", foot, "Menu", false, 18, FootTall, Session.ShowMenu).Put(0, 0, Side, FootTall);
             toHunter = Ui.Choice("To hunter", foot, "", 14, Ui.Gold, you, SpendPoints);
             toHunter.Face.Put(0, 0, Side, FootTall);
-            toHunter.Face.Bright = 1;
+            toHunter.Face.Bright = 0.5f;
             again = Ui.Plate("Again", foot, Ui.White).Fill(Side + 9);
             again.Kind = Forged.Shape.Gate;
             againGroup = again.gameObject.AddComponent<CanvasGroup>();
@@ -114,8 +114,8 @@ namespace RealmRun
         public override void Fit()
         {
             float middle = Stage.Tall * 0.2f; // as far down as what the game calls out
-            close.Row(middle - 32, 64);
-            record.Row(middle + 26, 36);
+            close.Row(middle - 28, 54);
+            record.Row(middle + 20, 26);
             foot.offsetMin = new Vector2(18, Mathf.Max(22, Stage.Bottom + 6));
             foot.offsetMax = new Vector2(-18, foot.offsetMin.y + FootTall);
             words.anchoredPosition = new Vector2(0, foot.offsetMin.y + FootTall + 18);

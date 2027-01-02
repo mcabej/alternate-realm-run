@@ -215,7 +215,11 @@ namespace RealmRun
             Home.Hear(report);
             defeat = breather != null && Run.Mode == Mode.Lose ? new Defeat(Run, Furthest, timing.TooEarly) : null;
             if (defeat != null)
+            {
                 Save.Reaches(Run.Tier, defeat.Far);
+                if (Run.Fight != null)
+                    Run.Fight.Attack = null; // he is done with you, and lowers his weapon
+            }
             Keep();
             Page = Page.End;
             PageChanged?.Invoke();
