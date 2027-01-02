@@ -51,7 +51,7 @@ namespace RealmRun
             : Fight != null ? Mode.Fight
             : Mode.Run;
         public Fight Fight => melee?.Fight;
-        public GateTuning Gate => Gates[Tier];
+        public GateTuning Gate { get; private set; }
         public bool Active => Mode == Mode.Run || Mode == Mode.Fight;
 
         /// <summary>only: the realm every gate leads to. Leave it out and each leads to its own.</summary>
@@ -77,6 +77,7 @@ namespace RealmRun
 
         void Enter(int lives)
         {
+            Gate = GateAt(Tier);
             Time = 0;
             won = false;
             melee = null;

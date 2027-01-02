@@ -1,0 +1,20 @@
+using System.Collections.Generic;
+
+namespace RealmRun
+{
+    /// <summary>Every change that waits for a verdict. The dev menu shows them in this order.</summary>
+    public static class Trials
+    {
+        static readonly List<Trial> all = new List<Trial>();
+        public static IReadOnlyList<Trial> All => all;
+
+        public static readonly Trial GentlerD = Add("Gentler gate D", "5 lives, and a shorter, steadier king");
+
+        static Trial Add(string name, string what)
+        {
+            var trial = new Trial(name, what);
+            all.Add(trial);
+            return trial;
+        }
+    }
+}

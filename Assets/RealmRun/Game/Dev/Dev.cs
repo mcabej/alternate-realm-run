@@ -161,6 +161,7 @@ namespace RealmRun
         void Fill()
         {
             GoToPart();
+            TrialsPart();
             YouPart();
             EnemiesPart();
             TimePart();
