@@ -50,7 +50,7 @@ namespace RealmRun
             Hips = Her(1.07, 0.94) * (1 + 0.08 * hips);
             Torso = Her(0.955, 1.01) * (1 - 0.03 * legs);
             Legs = Her(1.055, 0.995) * (1 + 0.11 * legs);
-            Arms = Her(0.94, 1.02) * (1 + 0.03 * legs) * (1 + 0.05 * Math.Max(0, build) + 0.09 * Math.Max(0, broad)); // both hands have to meet in front of a broad chest
+            Arms = Her(0.94, 1.05) * (1 + 0.03 * legs) * (1 + 0.05 * Math.Max(0, build) + 0.09 * Math.Max(0, broad)); // both hands have to meet in front of a broad chest
             Bust = Math.Max(0, 0.85 * feminine + 0.55 * chest * (0.25 * Math.Max(0, 1 + frame) + 0.75 * feminine));
             Feminine = feminine;
             Masculine = masculine;
@@ -67,7 +67,7 @@ namespace RealmRun
                 case "chest":
                     return new Girths(
                         Her(0.84, 1.13) * (1 + 0.16 * build + 0.08 * broad),
-                        Her(0.86, 1.10) * (1 + 0.16 * build + (frame > 0 ? 0.05 : 0.12) * chest)
+                        Her(0.86, 1.02) * (1 + 0.16 * build + (frame > 0 ? 0.05 : 0.12) * chest)
                     );
                 case "spine":
                     return new Girths(
