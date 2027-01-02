@@ -2,10 +2,13 @@
 // in front of it, so what you see down there is always the gate itself.
 #ifndef REALMRUN_WHIRL
 #define REALMRUN_WHIRL
+#ifndef WHIRL_FINE
+#define WHIRL_FINE 5 // how many sizes of cloud are in it. Fewer cost less, and lose only the smallest threads
+#endif
 sampler2D _MainTex; float4 _Color; float _Flare, _Rank, _Shut, _Blank;
 float hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 float noise(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(hash(i), hash(i + float2(1, 0)), f.x), lerp(hash(i + float2(0, 1)), hash(i + 1), f.x), f.y); }
-float cloud(float2 p) { float s = 0, a = 0.5; for (int k = 0; k < 5; k++) { s += a * noise(p); p = float2(p.x * 1.6 - p.y * 1.2, p.x * 1.2 + p.y * 1.6) + 3.7; a *= 0.5; } return s; }
+float cloud(float2 p) { float s = 0, a = 0.5; for (int k = 0; k < WHIRL_FINE; k++) { s += a * noise(p); p = float2(p.x * 1.6 - p.y * 1.2, p.x * 1.2 + p.y * 1.6) + 3.7; a *= 0.5; } return s * 0.96875 / (1 - a * 2); }
 float2 turned(float2 p, float a) { float s = sin(a), c = cos(a); return float2(p.x * c - p.y * s, p.x * s + p.y * c); }
 
 // at: where on the square, from -1 to 1. Its light comes back already multiplied by how much it hides
