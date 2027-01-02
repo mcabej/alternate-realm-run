@@ -25,7 +25,8 @@ namespace RealmRun
         double time,
             step,
             landed = 9,
-            flare = 1;
+            flare = 1,
+            ahead; // the way to the gate, as an angle to turn to
         float going = -1,
             dark,
             swing;
@@ -91,6 +92,7 @@ namespace RealmRun
             if (going >= 0)
                 return;
             going = 0;
+            ahead = Facing < Math.PI ? 0 : Math.PI * 2; // the shorter way round
             this.then = then;
         }
 
@@ -119,7 +121,7 @@ namespace RealmRun
                 gate = shown;
                 flare = 0;
             }
-            if (seen && weapon != held)
+            if (weapon != held && (seen || weapon < 0))
             {
                 landed = weapon < 0 ? 9 : -Falls;
                 weapon = held;

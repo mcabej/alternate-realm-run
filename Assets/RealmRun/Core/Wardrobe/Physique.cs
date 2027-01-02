@@ -25,7 +25,7 @@ namespace RealmRun
             Shoulders,
             Hips;
 
-        /// <summary>From 0 to 1.4: how much of the fuller chest an outfit can take is in it.</summary>
+        /// <summary>From 0 to 1.54: how much of the fuller chest an outfit can take is in it.</summary>
         public readonly double Bust;
 
         /// <summary>From 0 to 1: how far clothes are tailored to the feminine or masculine figure.</summary>

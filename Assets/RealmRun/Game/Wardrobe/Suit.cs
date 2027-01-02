@@ -21,6 +21,7 @@ namespace RealmRun
             her,
             him;
         Looks looks;
+        bool lit; // the normals are there. Only what an outfit is cut for bends them, and that takes another Suit
 
         /// <summary>To make copies of. It stands where it was made and is not to be seen.</summary>
         public readonly GameObject Model;
@@ -229,7 +230,8 @@ namespace RealmRun
             foreach (var g in worn)
             {
                 g.Points.CopyTo(points, start);
-                g.Normals.CopyTo(normals, start);
+                if (!lit)
+                    g.Normals.CopyTo(normals, start);
                 bool bent = false;
                 foreach (var shape in g.Shapes)
                 {
@@ -241,7 +243,7 @@ namespace RealmRun
                             points[start + i] += shape.Value[i] * far;
                     }
                 }
-                if (bent && g.Smooth != null)
+                if (!lit && bent && g.Smooth != null)
                 {
                     var now = new Vector3[g.Welded];
                     Garment.AreaNormals(points, g.Corners, g.Weld, now, start);
@@ -257,7 +259,9 @@ namespace RealmRun
                 start += g.Points.Length;
             }
             mesh.vertices = points;
-            mesh.normals = normals;
+            if (!lit)
+                mesh.normals = normals;
+            lit = true;
             mesh.uv = spots;
         }
 

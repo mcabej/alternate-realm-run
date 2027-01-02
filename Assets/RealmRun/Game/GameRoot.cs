@@ -130,7 +130,6 @@ namespace RealmRun
             Before(ref dt);
             troupe.Wear(session.Home.Mirror.Looks, session.Home.Mirror.Version);
             room.HeadHeight = troupe.HeadHeight;
-            room.Bearing = Bearing.Of(session.Home.Mirror.Looks);
             if (session.Room != session.Home.Mirror) // in the mirror he changes all the time, and no frame with his face is in sight
                 troupe.Sit(portrait);
             Step(dt);
@@ -150,6 +149,7 @@ namespace RealmRun
             {
                 Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
                 room.Mirrored = session.Room == session.Home.Mirror;
+                room.Bearing = Bearing.Of(session.Home.Mirror.Looks);
                 room.Draw((int)session.Save.Weapon, session.Choice.Shown, session.Choice.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {

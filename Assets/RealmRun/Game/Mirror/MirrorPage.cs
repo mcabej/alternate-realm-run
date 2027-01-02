@@ -85,6 +85,9 @@ namespace RealmRun
 
         public override bool Here => In(mirror);
 
+        // Later they are on the menu, but whoever comes here first has not been there
+        public override SwitchPlace Switches => mirror.First ? SwitchPlace.Corners : SwitchPlace.Nowhere;
+
         public override void Back()
         {
             if (!mirror.First) // there is nothing yet to go back to

@@ -279,7 +279,7 @@ OUTFITS=dict(Coat=(coat,'man'),Plate=(plate,'man'),Iron=(iron,'man'),Ribbed=(rib
 def overs():
     img=cloth(768,512,GREY,0xffffff,sign=(.60,.20,0xffffff,False)); flat=cloth(768,512,GREY,0x000000); L=flat[:,:,0]; on=(img[:,:,0]-L>.02)&(img[:,:,0]>.60); e=int(.035*512); y,x=np.mgrid[0:768,0:512]; edge=(x<e)|(x>512-e)|(y<e); s=mark(x-256,y-768*.60,.20*512); im=np.zeros_like(img); im[:,:,0]=.12+.72*np.clip(cloth(768,512,GREY,0x000000,band=0)[:,:,0],0,1); im[edge|s,0]=.55; im[edge|s,1]=1; im[:,:,3]=.5; c=cape(BODY,im,BODY['neck'][2]+.015,.30,.20,1.7,.16,back=.105); c.dense=.75; t=np.clip((BODY['neck'][2]+.015-c.V[:,2])/.9,0,1); c.keys={'Hood':np.stack([0*t,.055-.030*t,0*t],1)}; yield 'Cape',[stamp(c,OVER,second=TRIM)],{k:BODY.pop(k) for k in list(BODY) if k.startswith('cape')}
     ps=scarf(BODY,GREY,0xffffff)
-    for p in ps: a=p.img.copy(); glow=a[:,:,3]>.8; a[:,:,0]=np.where(glow,.6,.12+.74*a[:,:,0]); a[:,:,1]=glow; a[:,:,2]=0; p.img=a; stamp(p,OVER,second=TRIM); p.dense=.8; n=BODY['neck']; q=p.V-n; p.keys={'Hood':np.stack([q[:,0]*.10,np.maximum(q[:,1],0)*.10+.012,0*t[:1]+.018+0*q[:,0]],1) if p is ps[0] else np.tile([0,.050,0],(len(q),1))} # over a hood that hangs there
+    for p in ps: a=p.img.copy(); glow=a[:,:,3]>.8; a[:,:,0]=np.where(glow,.6,.12+.74*a[:,:,0]); a[:,:,1]=glow; a[:,:,2]=0; p.img=a; stamp(p,OVER,second=TRIM); p.dense=.8; n=BODY['neck']; q=p.V-n; p.keys={'Hood':np.stack([q[:,0]*.10,np.maximum(q[:,1],0)*.10+.012,np.full(len(q),.018)],1) if p is ps[0] else np.tile([0,.050,0],(len(q),1))} # over a hood that hangs there
     yield 'Scarf',ps,{k:BODY.pop(k) for k in list(BODY) if k.startswith('scarf')}
 # ---------- Files ----------
 def rigged(J,extra):
