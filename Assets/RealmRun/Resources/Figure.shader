@@ -81,6 +81,7 @@ Shader "RealmRun/Figure"
                     c = lerp(c, float3(0.055, 0.04, 0.12), saturate(-i.world.y * 0.24)); // pits have no floor to see
                     rim = pow(1 - saturate(dot(n, view)), 3) * _Rim; c += rim * float3(0.16, 0.24, 0.42) * (0.4 + 0.6 * saturate(n.y + 0.4));
                 }
+                if (_Night <= 0 && i.color.a < 0.5) c = min(c, 0.72) + 0.28 * (1 - exp(-max(c - 0.72, 0) / 0.28)); // somebody can choose white: full light may not burn the folds out of it
                 c = lerp(c, base * (1.25 + more.x * 0.9), glow);
                 c = lerp(c, float3(1.0, 0.16, 0.08) * (0.75 + 0.8 * dot(base, 0.4) + rim), more.y * (1 - 0.35 * glow));
                 c = lerp(c, over.rgb * (0.45 + 0.65 * lit) * (0.62 + 1.1 * dot(base, 0.333)), over.a);

@@ -7,7 +7,7 @@ namespace RealmRun
     {
         static readonly int[] skins =
             {
-                0xfff3ee,
+                0xfdebe2,
                 0xfbe3d6,
                 0xf0d2bc,
                 0xe3bb9c,

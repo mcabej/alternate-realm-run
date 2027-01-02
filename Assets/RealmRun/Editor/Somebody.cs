@@ -37,14 +37,22 @@ namespace RealmRun
 
         public static string Everyone => string.Join(",", Starts.All.Select(s => s.Name));
 
+        /// <summary>name: an enemy, or somebody to start from, whose slides can stand elsewhere, as in Giant:Build=100:Legs=-100.</summary>
         public static Somebody Called(string name)
         {
-            var start = Starts.All.FirstOrDefault(s => s.Name == name);
-            return start != null
-                ? new Somebody(name, start.Looks)
-                : new Somebody(
+            string[] said = name.Split(':');
+            var start = Starts.All.FirstOrDefault(s => s.Name == said[0]);
+            if (start == null)
+                return new Somebody(
                     Hostile.FirstOrDefault(r => r.Name == name) ?? throw new ArgumentException("There is nobody called " + name)
                 );
+            var looks = start.Looks.Copy();
+            foreach (string set in said.Skip(1))
+            {
+                string[] parts = set.Split('=');
+                looks[Slides.All.First(s => s.Id == parts[0])] = int.Parse(parts[1]);
+            }
+            return new Somebody(name, looks);
         }
 
         /// <summary>What he is drawn with in a studio.</summary>

@@ -5,7 +5,7 @@ namespace RealmRun
 {
     /// <summary>
     /// What somebody's slides make of the one body everything in the wardrobe was made for: how long and how wide its skeleton gets, and how
-    /// thick what hangs on it. 1 is as it was made. The feminine end is also in Art/Cast/pieces.py (WOMAN), because what was made on a woman was fitted with it.
+    /// thick what hangs on it. 1 is as it was made.
     /// </summary>
     public sealed class Physique
     {
@@ -44,7 +44,7 @@ namespace RealmRun
             Hips = Her(1.02, 1) * (1 + 0.08 * hips);
             Torso = Her(0.97, 1) * (1 - 0.03 * legs);
             Legs = Her(1.03, 1) * (1 + 0.11 * legs);
-            Arms = Her(0.94, 1) * (1 + 0.03 * legs);
+            Arms = Her(0.94, 1) * (1 + 0.03 * legs) * (1 + 0.05 * Math.Max(0, build) + 0.09 * Math.Max(0, broad)); // both hands have to meet in front of a broad chest
             Bust = Math.Max(0, 0.7 * Math.Max(0, frame) + 0.6 * chest * (0.35 + 0.65 * Math.Max(0, frame)));
         }
 

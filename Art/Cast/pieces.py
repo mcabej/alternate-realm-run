@@ -5,7 +5,7 @@ Nothing has a colour of its own. What can be dyed is grey in its picture (or as 
 import bpy,sys,os; import numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from parts import *; from kit import *; from hand import hands,bare; import cast
 from cast import vrm,lower,bust,hero,suit,wear,fists,scarf
-from mathutils.kdtree import KDTree
+from mathutils.kdtree import KDTree; from mathutils.bvhtree import BVHTree
 # The places of these are in Core/Wardrobe/Dyes.cs
 SKIN,HAIR,TIPS,BROWS,EYE_L,EYE_R,MARK,CLOTH,UNDER,LEATHER,METAL,TRIM,OVER,LINING,PLAIN=range(15)
 GREY=[(0,0x000000),(1,0xffffff)]
@@ -224,15 +224,22 @@ def chested(p,a,J=BODY,**k):
 def coatof():
     """The hero's own outfit, or pieces of it. Its picture is white where nothing is painted on it, so a dye lies over that"""
     p,A=hero(0xff0000,0x00ff00,0x0000ff,0xffff00,0x00ffff,0xff00ff); p=p.islands([0],drop=True); kinds=np.array([[1,0,0],[0,1,0],[0,0,1],[1,1,0],[0,1,1],[1,0,1]]); own=[CLOTH,UNDER,LINING,LEATHER,METAL,TRIM]; m=p.C.max(1,keepdims=True); z=np.argmin(((p.C/np.maximum(m,1e-3))[:,None]-kinds[None]).__abs__().sum(2),1); return p,A,np.array(own)[z],np.clip(m[:,0],.3,1.3)
+def lined(p,collar=None,below=.016,n=40):
+    """Closes a collar that stands away from the neck: cloth goes from just under its rim in to the neck. Without it you look down into nothing. collar: the pieces of it that stand round the neck. Where it is open at the throat there is skin to see, so nothing goes there"""
+    c=p if collar is None else p.faces(collar[p.F].all(1)); tree=BVHTree.FromPolygons(c.V.tolist(),c.F.tolist()); near=KDTree(len(c.V)); [near.insert(v,i) for i,v in enumerate(c.V)]; near.balance(); a0,b0=BODY['neck'],BODY['head']; mid=lambda z: a0+(b0-a0)*((z-a0[2])/(b0[2]-a0[2])); R,Z=[],[]; turns=np.arange(n)/n*2*np.pi; out=np.stack([np.sin(turns),-np.cos(turns),0*turns],1)
+    for d in out:
+        hits=[(z,h[3]) for z in np.arange(a0[2]-.06,b0[2]+.03,.003) for h in [tree.ray_cast(mid(z).tolist(),d.tolist(),.13)] if h[0] is not None]; Z.append(hits[-1][0]-below if hits else -9); R.append(min(hits,key=lambda h:abs(h[0]-Z[-1]))[1] if hits else 0)
+    R,Z=np.array(R),np.array(Z); on=Z>Z.max()-.055; near3=lambda x: np.stack([np.roll(x,k) for k in(-1,0,1)]); Z=np.where(on,near3(np.where(on,Z,9)).min(0),Z); V=np.array([mid(z)+d*(r+.002) for z,d,r in zip(Z,out,R)]+[mid(Z[on].min()-.02)]); W=np.array([c.W[near.find(v.tolist())[1]] for v in V[:-1]]); W=np.concatenate([W,W[on].mean(0)[None]]); i=np.arange(n); F=np.stack([i,(i+1)%n,np.full(n,n)],1)[on&np.roll(on,-1)]; print('INFO lining',on.sum(),'of',n,'rim',np.round(Z[on].min(),3),np.round(Z.max(),3),'wide',np.round(R[on],3).tolist())
+    img=np.zeros((8,8,4)); img[:,:,0]=.16; img[:,:,3]=.5; return [p,stamp(Part(V,np.tile([0,0,1.],(n+1,1)),np.full((n+1,2),.5),np.ones((n+1,3)),W,F,np.zeros(len(F),int),img,'lining'),UNDER)]
 def coat():
-    p,A,z,v=coatof(); return [unhand(chested(fit(stamp(p,z,v,ramp=False),A,BODY),.030))]
+    p,A,z,v=coatof(); q=unhand(chested(fit(stamp(p,z,v,ramp=False),A,BODY),.030)); return lined(q,q.X[:,0]==UNDER)
 def bits(ids,wide={}):
     """Some of the hero's own pieces, for under another outfit"""
     p,A,z,v=coatof(); return fit(stamp(p,z,v,ramp=False).islands(ids),A,BODY,wide)
 def unhand(p): return p.faces(p.on('handL','handR')[p.F].mean(1)<.5)
 def plate():
     p,A=suit('Lancer',(6,7)); plates=[1,4,8,9,10,11,12,13,14,15,24,25]; drape=[26,37,5]; m=mask(p,plates); rest=mask(p)&~m; low=p.faces((p.I==0)&(p.V[p.F][:,:,2].max(1)<.47)); boots=mask(low)&~m; src=p.img.copy(); grey(p,rest&~boots,high=97,middle=.42); d=mask(p,drape); p.img[d]=src[d]; grey(p,d); p.img[m]=src[m]; grey(p,m,middle=.55); p.img[boots]=src[boots]; grey(p,boots,middle=.55); p.img[boots,1]=1; p.C[:]=1
-    dye=np.full(p.I.max()+1,UNDER); dye[plates]=METAL; dye[drape]=CLOTH; dye[[10,11,12,13]]=TRIM; q=fit(p,A,BODY,{'chest':(.98,1,1),'spine':(1,1,1),'hips':(1.06,1.04,1),'arm':1.06,'fore':1.06,'thigh':1.08,'shin':1.05}); worn(q,dye,second=METAL); return [unhand(chested(q,.016))]
+    dye=np.full(p.I.max()+1,UNDER); dye[plates]=METAL; dye[drape]=CLOTH; dye[[10,11,12,13]]=TRIM; q=fit(p,A,BODY,{'chest':(.98,1,1),'spine':(1,1,1),'hips':(1.06,1.04,1),'arm':1.06,'fore':1.06,'thigh':1.08,'shin':1.05}); worn(q,dye,second=METAL); return lined(unhand(chested(q,.016)))
 def iron():
     p,A=suit('King',(1,11,13)); m=grey(p,None,high=99,middle=.36); L=p.img[:,:,0].copy(); gold=smooth(.56,.70,L); p.img[:,:,1]=np.where(m,gold,0); p.img[:,:,0]=np.where(m&(gold>.5),.30+(L-.56)/.44*.62,L*.92); p.C[:]=1; q=fit(p,A,BODY,{'chest':(1.05,1.06,1),'spine':(1.09,1.09,1),'hips':(1.03,1.05,1),'clav':(1,1.05,1.02),'arm':1.08,'fore':1.06,'thigh':1.04,'shin':1.02,'foot':1.0,'tail':(1.03,1.03,1)}); worn(q,METAL,second=TRIM); return [unhand(chested(q,.012))]
 def ribbed():
@@ -301,5 +308,5 @@ if __name__=='__main__':
     else:
         name=what.capitalize(); make,kind=OUTFITS[name]; ps=make(); tails={b:BODY[b] for b in list(BODY) if b[:4] in('tail','gown')}; used={b for p in ps for b in TAILS if p.W[:,AT[b]].any()}; tails={b:x for b,x in tails.items() if b[:-1] in {u[:-1] for u in used}}; [BODY.pop(b) for b in list(BODY) if b[:4] in('tail','gown')]
         k=1/.86 if kind=='woman' else 1; gloves=hands(BODY,kind,(1.08 if kind=='woman' else 1.16)*k,GREY)
-        for g in gloves: g.img[:,:,1:3]=0; g.img[:,:,0]=.18+.55*g.img[:,:,0]; stamp(g,LEATHER); g.dense=.5
+        for g in gloves: g.img[:,:,1:3]=0; g.img[:,:,0]=.18+.55*g.img[:,:,0]; stamp(g,UNDER if what=='ribbed' else LEATHER); g.dense=.5
         picture(name,ps+gloves,2048); file(name,{name:ps+gloves},tails)

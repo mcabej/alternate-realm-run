@@ -9,6 +9,7 @@ namespace RealmRun
     sealed class MirrorCamera
     {
         const float Fov = 30,
+            Usual = 1.62f, // how high the middle of a head is, in metres
             Glide = 0.28f, // seconds
             Comes = 0.9f; // seconds from the menu and back
 
@@ -51,6 +52,7 @@ namespace RealmRun
 
         Frame Of(float head)
         {
+            float stands = Mathf.Lerp(Usual, head, 0.4f); // somebody tall has to look tall, so it gives way to him only in part
             switch (view)
             {
                 case MirrorView.Head:
@@ -72,8 +74,8 @@ namespace RealmRun
                 default:
                     return new Frame
                     {
-                        Middle = (head + 0.16f) / 2,
-                        Tall = head + 0.26f,
+                        Middle = (stands + 0.16f) / 2,
+                        Tall = stands + 0.26f,
                         Wide = 1.0f,
                         Above = 0.09f,
                     };
