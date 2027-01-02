@@ -54,6 +54,9 @@ namespace RealmRun
                 case EventKind.Missed:
                     Say("Too slow");
                     break;
+                case EventKind.Front when e.Foe.Name != "":
+                    Say($"The {e.Foe.Name.ToLowerInvariant()}", 1.2, true);
+                    break;
                 case EventKind.Stage:
                     Say(e.Foe.StageWords, 1.5, true);
                     break;

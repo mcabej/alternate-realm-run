@@ -130,7 +130,7 @@ namespace RealmRun
             if (e.Hp <= 0)
             {
                 damage.Kill(e);
-                if (sharp && !gate.NoHeal)
+                if ((sharp || e.PaysInLives) && !gate.NoHeal)
                     health.Heal();
                 return;
             }
@@ -139,6 +139,8 @@ namespace RealmRun
             {
                 e.NextStage();
                 moment.Add(new GameEvent { Kind = EventKind.Stage, Foe = e });
+                if (sharp && e.PaysInLives && !gate.NoHeal)
+                    health.Heal();
             }
             e.Survive(fight);
         }
