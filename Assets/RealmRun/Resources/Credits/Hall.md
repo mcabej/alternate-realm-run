@@ -1,5 +1,7 @@
 # The gate room, the stone hall and its traps
 
+The boulder, the wrecking ball, the rams and the spikes were made for this game, by `Art/traps.py`.
+
 | In the game | Model | By | Licence |
 | --- | --- | --- | --- |
 | Wall | [brick wall](https://sketchfab.com/3d-models/1deb50eaecab4d7a8ea37cf6ae207cc3) | bumstrum | CC BY 4.0 |

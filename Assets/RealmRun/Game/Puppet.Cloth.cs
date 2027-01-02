@@ -42,7 +42,7 @@ namespace RealmRun
             for (int i = 0; i < 2; i++)
             {
                 var foot = (i == 0 ? legL : legR);
-                Limit(i * 2, places[i * 3], places[i * 3 + 1], 0.125f);
+                Limit(i * 2, places[i * 3], places[i * 3 + 1], 0.125f * Doll.Thighs);
                 Limit(i * 2 + 1, places[i * 3 + 1], places[i * 3 + 2], 0.15f); // with a calf and the top of a boot
                 Limit(4 + i, places[i * 3 + 2], places[i * 3 + 2] + foot.Limb.C.rotation * foot.Ball * (1.5f * size), 0.12f);
                 var arm = fists[i].Limb;
@@ -261,7 +261,7 @@ namespace RealmRun
                     outward = over.normalized;
                 room *= 0.85f;
             }
-            return Off(Off(p, outward, a, k, room), outward, k, f, room);
+            return Off(Off(p, outward, a, k, room * Doll.Thighs), outward, k, f, room);
         }
 
         // how far it is from a line

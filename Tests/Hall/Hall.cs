@@ -200,13 +200,18 @@ static class HallTest
                 var run = Lay(realm, piece, gates[at], (Weapon)(k % 3), (uint)(k * 7919 + 13), k % 2 == 1);
                 int most = run.Course.Items.Count(i => i is Mob);
                 var look = k < 4 ? new Look(new Random(k).NextDouble) : null; // drawing is slow, and it is the same every time
+                var strikes = new Strikes();
                 var runner = new GateTest.Runner(good, k + 1);
                 for (double clock = 0; run.You.D < run.Course.End + 4 && clock < 60; clock += dt)
                 {
                     runner.Play(run, clock);
                     run.Step(dt);
                     if (look != null)
+                    {
                         Draw(piece, look, run);
+                        foreach (string odd in strikes.See(run, look))
+                            Once($"{piece.Name}: {odd}");
+                    }
                     // stone does not stop a lancer
                     foreach (var m in run.Course.Items)
                         if (m is Mob && !(m is Lancer) && !m.Done && run.Course.Items.Exists(i => i.Solid(m.X, m.D)))

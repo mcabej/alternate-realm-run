@@ -126,6 +126,17 @@ namespace RealmRun
                         )
                     );
             }
+            else if (Starts.All.FirstOrDefault(s => s.Name == what) is Start one) // what one has on, on the bodies that are hardest on it
+            {
+                views = whole;
+                foreach (int frame in new[] { -100, 100 })
+                foreach (int build in new[] { -100, 100 })
+                foreach (int hips in new[] { -100, 100 })
+                    people.Add(With(one, l => l[Slides.Frame] = frame, l => l[Slides.Build] = build, l => l[Slides.Hips] = hips));
+                foreach (int waist in new[] { -100, 100 })
+                foreach (int legs in new[] { -100, 100 })
+                    people.Add(With(one, l => l[Slides.Waist] = waist, l => l[Slides.Legs] = legs));
+            }
             else if (what == "slides")
                 foreach (var slide in Slides.Face.Concat(Slides.Eyes))
                 foreach (int end in new[] { -100, 100 })
