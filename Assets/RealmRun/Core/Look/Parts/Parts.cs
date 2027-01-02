@@ -35,7 +35,9 @@ namespace RealmRun
             Veil = new LightCard(LightKind.Veil, 0),
             Rend = new LightCard(LightKind.Rend, 10),
             Pull = new LightCard(LightKind.Pull, 11),
-            Shade = new LightCard(LightKind.Shade, -22);
+            Shade = new LightCard(LightKind.Shade, -22),
+            Jet = new LightCard(LightKind.Jet, 5), // this one lights the hall, and what burns round it does not
+            JetEdge = new LightCard(LightKind.Jet, 5);
 
         public static readonly Gem Gem = new Gem();
         public static readonly Rubble Rubble = new Rubble();
@@ -71,6 +73,8 @@ namespace RealmRun
             Rend,
             Pull,
             Shade,
+            Jet,
+            JetEdge,
             Gem,
             Rubble,
         };

@@ -7,7 +7,12 @@ namespace RealmRun
     public class StoneHall : Realm
     {
         static readonly Kit kit = new Kit(
-            pieces: GentlePieces.All.Concat(MiddlingPieces.All).Concat(HardPieces.All).Concat(TrapPieces.All).ToArray(),
+            pieces: GentlePieces
+                .All.Concat(MiddlingPieces.All)
+                .Concat(HardPieces.All)
+                .Concat(TrapPieces.All)
+                .Concat(DungeonPieces.All)
+                .ToArray(),
             garrisons: StoneGarrisons.All,
             king: (x, z, tough, hardy) => new King(x, z, tough, hardy),
             nastiest: 6,
