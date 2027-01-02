@@ -53,6 +53,8 @@ namespace RealmRun
                     first = Mixer.Gain(f != null ? -5 : 0);
                     second = f != null ? 1 : Mixer.Gain(-9 + 9 * drums);
                 }
+                if (Trials.SoundOfAChain.On)
+                    (first, second) = Swell.Parts(run);
             }
             else if (run != null) // let him fall in silence, then say how it ended
             {
