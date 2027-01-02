@@ -9,6 +9,7 @@ sealed class Steady
         over = 0.16, // and seconds it may go on in one over the end of a loop
         skip = 7, // seconds of it that may go by in a second: 5 do at a trot, and fewer in a blow
         drop = 0.25, // metres he may go up or down in a frame
+        sinks = 0.01, // and once he is beaten, when his paws are no further than that off the floor either
         runs = 13.1, // metres a second he goes in an attack from afar, as the rules have it
         steps = 18, // and as he is drawn, which is a step into the blow on top of that
         slides = 2, // and once he is beaten
@@ -114,8 +115,11 @@ sealed class Steady
         since += f.Beat;
         paw = paws + gap * (1 - Maths.Smooth(since / f.Ease));
         double now = f.Body.Apply(0, 0, 0).Y + paw;
-        if (clip != null && Math.Abs(now - high) > drop)
-            findings.Wrong($"{king.Name}: with {f.Move} his paws go {(now < high ? "down" : "up")} {drop} m and more in a single frame");
+        double most = f.Beaten ? sinks : drop;
+        if (clip != null && Math.Abs(now - high) > most)
+            findings.Wrong($"{king.Name}: with {f.Move} his paws go {(now < high ? "down" : "up")} {most} m and more in a single frame");
+        if (f.Beaten && Math.Abs(now) > sinks)
+            findings.Wrong($"{king.Name}: goes down with his paws {now:0.00} m off the floor");
         high = now;
     }
 

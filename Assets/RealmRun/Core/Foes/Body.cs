@@ -31,6 +31,9 @@ namespace RealmRun
         /// <summary>The clip for what he is doing. time: seconds into the gate.</summary>
         public abstract void Pose(Figure f, Foe foe, Fighter stance, double time);
 
+        /// <summary>He goes down for good with the clip he plays now, and this puts him as high as it needs.</summary>
+        public virtual void Lay(Figure f, Fighter stance) { }
+
         /// <summary>What he holds, whether he stands or has fallen.</summary>
         public virtual void Arm(Figure f) { }
 

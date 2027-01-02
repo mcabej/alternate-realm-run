@@ -245,7 +245,7 @@ namespace RealmRun
                 return;
             if (Moves.Act != Act.None)
                 Moves.Start(Act.None);
-            Fall = new FoeFall(e, e.X, d + shove - step, Face, Moves.Cue);
+            Fall = new FoeFall(e, this, e.X, d + shove - step);
         }
     }
 }

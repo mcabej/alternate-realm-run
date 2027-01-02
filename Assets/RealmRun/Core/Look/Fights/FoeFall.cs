@@ -7,6 +7,7 @@ namespace RealmRun
     sealed class FoeFall
     {
         readonly Foe foe;
+        readonly Fighter stance;
         readonly double x,
             face;
         readonly int cue;
@@ -17,14 +18,15 @@ namespace RealmRun
             falling; // how many of those he was in the air
         bool thudded;
 
-        /// <summary>x, d: where he stood, across the hall and down it. face: how far he had turned.</summary>
-        public FoeFall(Foe foe, double x, double d, double face, int cue)
+        /// <summary>stance: what he was in the middle of. x, d: where he stood, across the hall and down it.</summary>
+        public FoeFall(Foe foe, Fighter stance, double x, double d)
         {
             this.foe = foe;
+            this.stance = stance;
             this.x = x;
             this.d = d;
-            this.face = face;
-            this.cue = cue;
+            face = stance.Face;
+            cue = stance.Moves.Cue;
             drift = foe.Body.Downfall.Drift;
             drop = new Drop(foe.Y);
         }
@@ -66,6 +68,7 @@ namespace RealmRun
             who.Aloft = !drop.Over;
             who.Beaten = true;
             who.Play(fall.Clip, fall.From + down * fall.Pace, fall.Ease);
+            foe.Body.Lay(who, stance);
             who.Gone = Clamp((lain - fall.Stays) / fall.Fades, 0, 1);
         }
     }
