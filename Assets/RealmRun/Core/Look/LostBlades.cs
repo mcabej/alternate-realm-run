@@ -11,8 +11,8 @@ namespace RealmRun
     /// </summary>
     sealed class LostBlades
     {
-        const double Nearest = Tuning.HalfWidth + 0.02, // metres from the middle. Nobody can steer into one
-            Furthest = Edges.Room - 0.32,
+        const double Nearest = Tuning.HalfWidth + 0.3, // metres from the middle. His middle gets as far as HalfWidth, and his shoulder a hand further
+            Furthest = Edges.Room - 0.24,
             Before = 2.5; // how far before the fight they begin
 
         // what it was, and how high its grip is when a good bit of it is in the floor
@@ -48,8 +48,8 @@ namespace RealmRun
                 Up = up * Size;
                 X = side * Lerp(Nearest, Furthest, Dice(2));
                 D = d;
-                Lean = side * (0.26 * Dice(3) - 0.06); // hardly ever towards the wall, or it would be in it
-                Tip = (Dice(4) - 0.5) * 0.5;
+                Lean = side * (0.12 * Dice(3) - 0.04); // a little: on one side is the wall, and on the other you
+                Tip = (Dice(4) - 0.5) * 0.7;
                 Turn = (Dice(5) - 0.5) * 1.6; // never with its edge straight to you, or there is next to nothing to see
                 Color = worn[(int)(Dice(6) * worn.Length)];
             }

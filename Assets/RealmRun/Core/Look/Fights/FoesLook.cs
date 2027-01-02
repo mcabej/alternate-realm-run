@@ -145,7 +145,7 @@ namespace RealmRun
             bool idle = bout.Idle && !o.Locked;
             o.Sink(bout, time.Tick);
             o.Shine(
-                f != null && f.Combo == null && (f.Attack?.Foe ?? e) == e && f.Target() == e && e.Z < 5,
+                f != null && f.Combo == null && f.Target() == e && (e.Open > 0 || (f.Attack?.Foe ?? e) == e) && e.Z < 5,
                 bout.CutsIn && !o.Locked,
                 time.Tick
             );
