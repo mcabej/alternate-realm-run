@@ -4,7 +4,7 @@ using static RealmRun.Maths;
 
 namespace RealmRun
 {
-    /// <summary>What is drawn around a foe to tell you something about him: whom you aim at, whose blow comes, how he holds up. Places are in metres across the hall, up, and down it.</summary>
+    /// <summary>What is drawn around a foe to tell you something about him: when to tap, how he holds up. Places are in metres across the hall, up, and down it.</summary>
     sealed class FoeMarks
     {
         const double glint = 1.1;
@@ -13,46 +13,11 @@ namespace RealmRun
 
         public FoeMarks(Pen pen) => this.pen = pen;
 
-        /// <summary>The mark on the floor that a fight is fought on.</summary>
-        public void Circle(double d, bool boss)
-        {
-            pen.Home();
-            pen.Flat(Parts.Sigil, 0, 0.03, d + 1.9, boss ? 8 : 6.4, boss ? 8 : 6.4, 0x8a5cff, boss ? 1 : 0.7);
-        }
-
-        /// <summary>Your next cut is for him.</summary>
-        public void Aimed(double x, double d, double size)
-        {
-            pen.Home();
-            pen.Flat(Parts.Reticle, x, 0.05, d, 1.7 * size, 1.7 * size, Palette.White);
-        }
-
         /// <summary>His blade flashes: tap now. tip: the point of it.</summary>
         public void Flash(Vec tip)
         {
             pen.Home();
             pen.Put(Parts.Glint, tip.X, tip.Y, tip.Z + 0.12, glint, glint, 1, 0, 0, 0, 0xffffff, 1);
-        }
-
-        /// <summary>He cuts in from the side: a mark over his head, and a line from him to you.</summary>
-        public void CutsIn(Runner you, Foe e, double x, double top, double d)
-        {
-            pen.Home();
-            pen.Put(Parts.Alert, x, top + 0.28, -d, 0.8, 0.8, 1, 0, 0, 0, 0xffffff, 1);
-            pen.Put(
-                Parts.Strip,
-                (e.X + you.X) / 2,
-                0.05,
-                -(you.D + e.Z / 2),
-                0.42,
-                Hypot(you.X - e.X, e.Z),
-                1,
-                -Math.PI / 2,
-                Math.Atan2(you.X - e.X, e.Z),
-                0,
-                0xffffff,
-                0.55
-            );
         }
 
         /// <summary>What is left of his guard and of him.</summary>

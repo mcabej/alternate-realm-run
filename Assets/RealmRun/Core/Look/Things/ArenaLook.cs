@@ -1,6 +1,6 @@
 namespace RealmRun
 {
-    /// <summary>The mark on the floor, and the ones who wait on it.</summary>
+    /// <summary>The ones who wait for you there. What stands round them is in LostBlades.</summary>
     sealed class ArenaLook : ItemLook<Arena>
     {
         readonly FoesLook foes;

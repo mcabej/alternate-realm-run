@@ -16,7 +16,8 @@ namespace RealmRun
                 whole.Garrisons,
                 whole.King,
                 whole.Nastiest,
-                DungeonPieces.All // the newest come first
+                DungeonPieces.All, // the newest come first
+                firstKing: whole.FirstKing
             );
         }
 
