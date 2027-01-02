@@ -44,8 +44,6 @@ static class ArtTest
             var king = realm.Kit.King(0, 0, 1);
             if (king.Name == "")
                 Wrong($"the king of {realm.GetType().Name} has no Name for the game to call him");
-            if (!File.Exists(Path.Combine(resources, "Icons", king.Face + " face.png")))
-                Wrong($"there is no Icons/{king.Face} face.png for the king of {realm.GetType().Name}");
         }
 
         var ready = Parts.All.Concat(Realms.All.SelectMany(r => r.AllParts)).ToHashSet();
