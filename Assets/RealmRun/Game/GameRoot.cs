@@ -101,7 +101,7 @@ namespace RealmRun
             float w = Mathf.Min(width, height * WidestShape);
             area = new Rect((width - w) / 2, 0, w, height);
             view.rect = new Rect(area.x / width, 0, w / width, 1);
-            session.Width = w;
+            session.Controls.Width = w;
             session.Look.Aspect = w / height;
             hud.Fit(area, safe);
             Fitted();
@@ -128,9 +128,9 @@ namespace RealmRun
             }
             double dt = Math.Min(0.05, Time.unscaledDeltaTime);
             Before(ref dt);
-            troupe.Wear(session.Mirror.Looks, session.Mirror.Version);
+            troupe.Wear(session.Home.Mirror.Looks, session.Home.Mirror.Version);
             room.HeadHeight = troupe.HeadHeight;
-            if (session.Room != session.Mirror) // in the mirror he changes all the time, and no frame with his face is in sight
+            if (session.Room != session.Home.Mirror) // in the mirror he changes all the time, and no frame with his face is in sight
                 troupe.Sit(portrait);
             Step(dt);
             After();
@@ -148,8 +148,8 @@ namespace RealmRun
             if (session.Run == null)
             {
                 Enter(session.Behind); // while he still stands in front of its gate, so the run does not stutter
-                room.Mirrored = session.Room == session.Mirror;
-                room.Draw((int)session.Save.Weapon, session.Shown, session.Shut, session.Page == Page.Menu, (float)dt);
+                room.Mirrored = session.Room == session.Home.Mirror;
+                room.Draw((int)session.Save.Weapon, session.Choice.Shown, session.Choice.Shut, session.Page == Page.Menu, (float)dt);
                 if (session.Run == null)
                 {
                     room.See(view);

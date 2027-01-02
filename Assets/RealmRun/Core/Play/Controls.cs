@@ -5,7 +5,7 @@ using static RealmRun.Maths;
 namespace RealmRun
 {
     /// <summary>Fingers and keys. Drag anywhere to steer, flick up or down to jump or slide, tap to parry, and to hit in a fight.</summary>
-    public sealed partial class Session
+    public sealed class Controls
     {
         const double SteerRange = 11; // metres for a drag as wide as the screen
         const double FlickLength = 26; // how far a flick must travel, in 360ths of the width
@@ -35,7 +35,40 @@ namespace RealmRun
         readonly List<Spot> trail = new List<Spot>();
         Stroke stroke;
 
-        void Steer(double by) => Run.You.TargetX = Clamp(Run.You.TargetX + by, -4.5, 4.5);
+        readonly Func<Run> playing;
+        readonly Func<bool> countingDown;
+
+        /// <summary>playing: the run that listens to you at this moment, or nothing. countingDown: it soon will, so a thumb may already come down.</summary>
+        internal Controls(Func<Run> playing, Func<bool> countingDown)
+        {
+            this.playing = playing;
+            this.countingDown = countingDown;
+        }
+
+        /// <summary>Whatever is touching the screen has to lift and come down again.</summary>
+        internal void LiftThumb()
+        {
+            finger = null;
+            stroke = null;
+        }
+
+        /// <summary>The thumb lifts, and the arrow keys come up.</summary>
+        internal void LetGo()
+        {
+            LiftThumb();
+            HoldLeft = HoldRight = false;
+        }
+
+        /// <summary>Time passes with the arrow keys as they are.</summary>
+        internal void Hold(Run run, double dt)
+        {
+            if (HoldLeft)
+                Steer(run, -13 * dt);
+            if (HoldRight)
+                Steer(run, 13 * dt);
+        }
+
+        static void Steer(Run run, double by) => run.You.TargetX = Clamp(run.You.TargetX + by, -4.5, 4.5);
 
         /// <summary>
         /// A finger lands. Y goes down the screen and ms is a clock. On the run and in a fight every touch is a tap the moment it lands, so parries
@@ -43,10 +76,11 @@ namespace RealmRun
         /// </summary>
         public void Press(int id, double x, double y, double ms)
         {
-            if (!Playing && CountDown == 0)
+            var run = playing();
+            if (run == null && !countingDown())
                 return;
-            if (Playing && Combo == null)
-                Run.Tap();
+            if (run != null && run.Fight?.Combo == null)
+                run.Tap();
             if (finger != null && id != finger)
                 return;
             finger = id;
@@ -68,23 +102,24 @@ namespace RealmRun
         {
             if (id != finger)
                 return;
+            var run = playing();
             // moving your thumb about while it counts down does nothing
-            if (!Playing)
+            if (run == null)
             {
                 lastX = x;
                 trail.Clear();
                 return;
             }
-            if (Combo != null)
+            if (run.Fight?.Combo is Combo combo)
             {
-                DragCombo(x, y);
+                DragCombo(run, combo, x, y);
                 lastX = x;
                 trail.Clear();
                 rest = ms + 170;
                 return;
             }
             double k = 360 / Width;
-            Steer((x - lastX) / Width * SteerRange);
+            Steer(run, (x - lastX) / Width * SteerRange);
             lastX = x;
             var here = new Spot
             {
@@ -108,9 +143,9 @@ namespace RealmRun
                 if (Math.Abs(dy) < FlickLength || Math.Abs(dy) < dx * 1.1)
                     continue;
                 if (dy < 0)
-                    Run.Jump();
+                    run.Jump();
                 else
-                    Run.Slide();
+                    run.Slide();
                 rest = ms + 170;
                 // the thumb gets a moment to come back without setting off the other one
                 trail.Clear();
@@ -125,10 +160,9 @@ namespace RealmRun
         }
 
         // A combo flick fires as soon as the finger has gone far enough one way, and again if it turns back
-        void DragCombo(double x, double y)
+        void DragCombo(Run run, Combo c, double x, double y)
         {
             double k = 360 / Width;
-            var c = Combo;
             if (stroke == null || stroke.Combo != c)
             {
                 stroke = new Stroke
@@ -165,27 +199,26 @@ namespace RealmRun
                 Y = y,
                 Way = way,
             };
-            Run.Flick(way);
+            run.Flick(way);
         }
 
-        /// <summary>A key goes down: l, r, u or d for the arrows, x for space. Set HoldLeft and HoldRight as well.</summary>
-        public void Key(char key)
+        /// <summary>A key goes down: l, r, u or d for the arrows, x for space.</summary>
+        internal void Key(char key)
         {
-            if (Page == Page.Menu && (key == 'l' || key == 'r'))
-                TurnGate(key == 'l' ? -1 : 1);
-            if (!Playing)
+            var run = playing();
+            if (run == null)
                 return;
-            if (Combo != null)
+            if (run.Fight?.Combo != null)
             {
                 if (key != 'x')
-                    Run.Flick(key);
+                    run.Flick(key);
             }
-            else if (key == 'u' || key == 'x' && Run.Mode == Mode.Run && !(Run.Duels.Incoming?.Due < 0.8))
-                Run.Jump(); // space jumps, unless somebody is about to strike
+            else if (key == 'u' || key == 'x' && run.Mode == Mode.Run && !(run.Duels.Incoming?.Due < 0.8))
+                run.Jump(); // space jumps, unless somebody is about to strike
             else if (key == 'd')
-                Run.Slide();
+                run.Slide();
             else if (key == 'x')
-                Run.Tap();
+                run.Tap();
         }
     }
 }

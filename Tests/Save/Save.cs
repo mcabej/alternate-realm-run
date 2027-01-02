@@ -199,28 +199,28 @@ static class SaveTest
         int kept = 0;
         var s = new Session(save, new Look(), () => 1, () => 1000);
         s.Saved += () => kept++;
-        s.Visit(s.Forge);
-        Is("in the forge", s.Page == Page.Room && s.Room == s.Forge, true);
-        s.Forge.Tap(Weapon.Hammer);
-        Is("refused", s.Forge.Refused, "Hammer costs 2000 coins. You need 300 more.");
+        s.Visit(s.Home.Forge);
+        Is("in the forge", s.Page == Page.Room && s.Room == s.Home.Forge, true);
+        s.Home.Forge.Tap(Weapon.Hammer);
+        Is("refused", s.Home.Forge.Refused, "Hammer costs 2000 coins. You need 300 more.");
         Is("nothing paid", save.Coins, 1700);
         Is("still the sword", save.Weapon, Weapon.Sword);
-        s.Forge.Tap(Weapon.Hook);
-        Is("bought and in hand", $"{save.Coins} {save.weapon} {s.Forge.Refused}", "700 Hook ");
-        s.Forge.Tap(Weapon.Sword);
-        s.Forge.Tap(Weapon.Hook);
+        s.Home.Forge.Tap(Weapon.Hook);
+        Is("bought and in hand", $"{save.Coins} {save.weapon} {s.Home.Forge.Refused}", "700 Hook ");
+        s.Home.Forge.Tap(Weapon.Sword);
+        s.Home.Forge.Tap(Weapon.Hook);
         Is("only paid once", $"{save.Coins} {save.weapon}", "700 Hook");
-        s.Forge.Tap(ComboKind.Sweep);
+        s.Home.Forge.Tap(ComboKind.Sweep);
         Is("packed", $"{save.Coins} {List(save.carried)}", "100 Flurry Launcher Sweep");
-        s.Forge.Tap(ComboKind.Flurry);
-        s.Forge.Tap(ComboKind.Launcher);
-        s.Forge.Tap(ComboKind.Sweep);
-        Is("carry at least one", $"{List(save.carried)}: {s.Forge.Refused}", "Sweep: Carry at least one combo.");
+        s.Home.Forge.Tap(ComboKind.Flurry);
+        s.Home.Forge.Tap(ComboKind.Launcher);
+        s.Home.Forge.Tap(ComboKind.Sweep);
+        Is("carry at least one", $"{List(save.carried)}: {s.Home.Forge.Refused}", "Sweep: Carry at least one combo.");
         Is("written down every time", kept, 8);
         s.ShowMenu();
         Is("out again", s.Room, null);
-        s.Visit(s.Forge);
-        Is("forgotten when you come back", s.Forge.Refused, null);
+        s.Visit(s.Home.Forge);
+        Is("forgotten when you come back", s.Home.Forge.Refused, null);
     }
 
     static void Time()
@@ -228,8 +228,8 @@ static class SaveTest
         long now = 5000;
         var save = new SaveData();
         var s = new Session(save, new Look(), () => 1, () => now);
-        var shed = new Shed(s);
-        s.Rooms[0] = shed;
+        var shed = new Shed(save);
+        s.Home.Rooms[0] = shed;
         Is("the first time nothing has gone by", $"{shed.Gone} {save.seen}", "0 5000");
         now += 90;
         s.ShowMenu();
@@ -255,8 +255,8 @@ static class SaveTest
         public long Gone;
         public readonly List<Report> Heard = new List<Report>();
 
-        public Shed(Session s)
-            : base(s) { }
+        public Shed(SaveData save)
+            : base(save, () => { }) { }
 
         public override void Pass(long seconds) => Gone += seconds;
 
@@ -279,8 +279,8 @@ static class SaveTest
                 vitality = 8,
             };
             var s = new Session(save, new Look(), () => seed, () => 1000) { OnlyRealm = new StoneHall() };
-            var shed = new Shed(s);
-            s.Rooms[0] = shed;
+            var shed = new Shed(save);
+            s.Home.Rooms[0] = shed;
             s.StartRun();
             var p = new GateTest.Player
             {

@@ -51,7 +51,7 @@ static class MirrorTest
         public readonly SaveData Save;
         public readonly Session Session;
         public int Kept;
-        public Mirror Mirror => Session.Mirror;
+        public Mirror Mirror => Session.Home.Mirror;
         public Looks Looks => Save.Looks;
 
         public Play(SaveData save = null)

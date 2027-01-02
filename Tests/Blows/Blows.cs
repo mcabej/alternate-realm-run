@@ -33,6 +33,8 @@ static class BlowsTest
                 Fair(kind, far);
         }
         Apart(Told(kinds));
+        foreach (string wrong in OwnHint.Wrongs())
+            Wrong("somebody new in the crowd: " + wrong);
         NewKind();
         ParriedLeap();
         LongFlurry();
@@ -97,10 +99,15 @@ static class BlowsTest
     }
 
     // The save counts how often a hint was given by its name, so two with the same name are one to it
+    // And two with the same turn leave it to chance which is said first
     static void Apart(IEnumerable<Advice> told)
     {
         foreach (var same in told.GroupBy(a => a.Name).Where(g => g.Count() > 1))
             Wrong($"{same.Count()} hints are called {same.Key}, and hide each other: {string.Join(" / ", same.Select(a => a.Words))}");
+        foreach (var same in told.Where(a => !a.CanWait).GroupBy(a => a.Turn).Where(g => g.Count() > 1))
+            Wrong(
+                $"{same.Count()} hints have turn {same.Key}, so nobody knows which comes first: {string.Join(" / ", same.Select(a => a.Words))}"
+            );
     }
 
     // Those the kinds of blow bring, and those anything else keeps in a static field, by itself or in a list
