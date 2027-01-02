@@ -189,7 +189,7 @@ namespace RealmRun
             // his own wave goes back at him. It cannot break him while he is out of reach
             if (a.Now.IsWave)
             {
-                e.Guard = Math.Max(1, e.Guard - (perfect ? e.Poise.Perfect : e.Poise.Parried));
+                e.Guard = Math.Max(1, e.Guard - e.Poise.Worn(perfect, a.Flurry > 0));
                 return;
             }
             // a perfect one stops the rest of his attack
@@ -202,7 +202,7 @@ namespace RealmRun
             }
             e.Open = perfect ? OpenPerfect : OpenGood;
             e.OpenByDodge = false;
-            damage.Wear(e, perfect ? e.Poise.Perfect : e.Poise.Parried);
+            damage.Wear(e, e.Poise.Worn(perfect, a.Flurry > 0));
         }
     }
 }

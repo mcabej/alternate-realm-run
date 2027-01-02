@@ -308,8 +308,8 @@ static class SaveTest
             Is("one report", shed.Heard.Count, 1);
             var r = shed.Heard[0];
             felled += r.Felled<Foe>();
-            kings += r.Felled<King>();
-            Is("king", r.Felled<King>(), r.Won ? 1 : 0);
+            kings += r.Felled<Boss>();
+            Is("king", r.Felled<Boss>(), r.Won ? 1 : 0);
             Is("gate", r.Gate, 0);
             Is("xp", save.xp, Growth.XpFor(20) + r.Xp);
             Is("first", r.First, r.Won);
