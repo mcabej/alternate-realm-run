@@ -12,7 +12,8 @@ namespace RealmRun
             locked;
         Weapon weapon;
         string refused;
-        bool wasGoing;
+        bool wasGoing,
+            fell;
         Page page;
         int moves;
 
@@ -42,6 +43,9 @@ namespace RealmRun
             var s = session.Save;
             if (going > 0 && !wasGoing)
                 ears.Say(Cues.Portal, skip: 0.35);
+            if (fell && session.Page == Page.Playing)
+                ears.Say(Cues.Portal, skip: Cues.Portal.Peak); // he is through at once
+            fell = session.Defeat != null;
             wasGoing = going > 0; // he is through 0.55 seconds after the tap, as it lets go
             if (session.Paused && session.CountDown != count && session.CountDown > 0)
                 ears.Say(Cues.Count, higher: session.CountDown == 1 ? 3 : 0);

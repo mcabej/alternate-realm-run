@@ -55,7 +55,7 @@ namespace RealmRun
 
         public void Frame(float dt)
         {
-            Ui.On(shade, session.Page == Page.Playing);
+            Ui.On(shade, session.Page == Page.Playing || session.Defeat != null);
             foreach (var part in parts)
                 part.Frame(dt);
         }
