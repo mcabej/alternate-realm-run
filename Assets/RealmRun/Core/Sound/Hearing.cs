@@ -67,7 +67,7 @@ namespace RealmRun
                 Listen(run, dt);
             screens.Frame(going);
             duck.Pass(dt);
-            still.Frame(Trials.SoundOfAChain.On ? run?.Fight?.Attack : null, session.Pace, dt);
+            still.Frame(Trials.SoundOfAChain.On && live && run.Active ? run.Fight?.Attack : null, session.Pace, dt);
             Surroundings.Frame(live, going, dt);
             Levels.Frame(session.Paused, dt);
             Conductor.Frame(going, now, dt, ready);
