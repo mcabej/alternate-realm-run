@@ -15,11 +15,15 @@ namespace RealmRun
 
         public void Clear() => age = 9;
 
+        double Left => age < lasts ? bright * (1 - age / lasts) * (1 - age / lasts) : 0;
+
+        /// <summary>Of two lights you see the brightest.</summary>
         public void Burn(Vec at, double light, double reach, double along, int color)
         {
-            if (light <= 0 || age == 0 && bright > light)
+            double comes = light * (age > 0 && age < Calm ? 0.6 : 1);
+            if (comes <= Left)
                 return;
-            bright = light * (age > 0 && age < Calm && light < 2 ? 0.6 : 1);
+            bright = comes;
             this.at = at;
             this.reach = reach;
             this.along = along;
@@ -30,12 +34,12 @@ namespace RealmRun
 
         public void Draw(Pen pen, FrameTime time)
         {
-            double t = age / lasts;
+            double left = Left;
             age += time.Tick > 0 ? time.Real : time.Real * 0.4;
-            if (t >= 1)
+            if (left <= 0)
                 return;
             at.Z -= along * time.Tick;
-            pen.Shine(at, reach, color, bright * (1 - t) * (1 - t));
+            pen.Shine(at, reach, color, left);
         }
     }
 }

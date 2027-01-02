@@ -17,11 +17,11 @@ namespace RealmRun
 
         public void Clear() => age = Lasts;
 
-        /// <summary>middle: where it went through him. way: where it went, of length 1. Of two at the same moment you see the longest.</summary>
+        /// <summary>middle: where it went through him. way: where it went, of length 1. Of two you see the longest, and every cut gets shorter as it closes.</summary>
         public void Cut(Vec middle, Vec way, double length, double along, int color)
         {
-            double was = Hypot(to.X - from.X, to.Y - from.Y, to.Z - from.Z);
-            if (length <= 0 || age == 0 && was > length)
+            double left = Hypot(to.X - from.X, to.Y - from.Y, to.Z - from.Z) * Math.Max(0, 1 - age / Lasts);
+            if (length <= left)
                 return;
             from = middle - way * (length * 0.5);
             to = middle + way * (length * 0.5);

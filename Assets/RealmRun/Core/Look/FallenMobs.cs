@@ -11,6 +11,7 @@ namespace RealmRun
         {
             public Figure Was;
             public Vec From; // where he stood
+            public bool Walled; // the walls stop him
             public bool Flew; // he comes down first, and crumbles where he lands
             public Drop Drop;
             public double X,
@@ -55,6 +56,7 @@ namespace RealmRun
                 {
                     Was = Lying(was),
                     From = from,
+                    Walled = thrown.Walled,
                     Flew = flew,
                     Drop = new Drop(from.Y, flew ? 0 : thrown.Up),
                     Vx = thrown.Across,
@@ -87,6 +89,11 @@ namespace RealmRun
                 double x = f.X,
                     d = f.D;
                 f.X += f.Vx * dt;
+                if (f.Walled && f.X * f.Vx > 0 && Edges.Within(f.From.X + f.X) != f.From.X + f.X)
+                {
+                    f.X = x;
+                    f.Vx = 0;
+                }
                 f.D += f.Vd * dt;
                 bool fell = !f.Drop.Over;
                 f.Drop.Step(Passed(s, f, x, d), dt);

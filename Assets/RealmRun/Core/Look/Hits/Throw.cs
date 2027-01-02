@@ -7,11 +7,15 @@ namespace RealmRun
             Up,
             Along;
 
-        public Throw(double across, double up, double along)
+        /// <summary>The walls stop him.</summary>
+        public readonly bool Walled;
+
+        public Throw(double across, double up, double along, bool walled = false)
         {
             Across = across;
             Up = up;
             Along = along;
+            Walled = walled;
         }
     }
 }

@@ -191,11 +191,13 @@ namespace RealmRun
             i.Coming = false;
             i.Swung = 1;
             i.Past = true; // it lands, and he is behind you
+            health.Facing = i;
             if (Math.Abs(i.X - you.X) < 1.4 && Math.Abs(you.Y - i.Level) < 1.3 && BlowKind.Cut.Harm(health, you))
             {
                 tally.AddBlow(false);
                 lateTap = 0.2;
             }
+            health.Facing = null;
         }
 
         // A little kinder than in a fight, because you are steering as well. Never so wide that hammering away works

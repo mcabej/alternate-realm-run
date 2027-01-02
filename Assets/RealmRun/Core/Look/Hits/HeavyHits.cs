@@ -41,6 +41,8 @@ namespace RealmRun
 
         public override void Seen(Run s, GameEvent e, char way)
         {
+            if (e.Kind == EventKind.Fight)
+                camera.Seen(e);
             var weight = Weights.Of(s, e);
             if (weight == null)
                 return;
@@ -48,10 +50,9 @@ namespace RealmRun
             switch (e.Kind)
             {
                 case EventKind.Hurt:
-                    Hurt(s, weight);
+                    Hurt(s, weight, e.Item);
                     break;
                 case EventKind.Cut:
-                    wound.Spare(e.Mob);
                     Land(weight, new Vec(e.X, e.Y + 1.25, -e.Z), went, s.You.Speed * 0.85, e.Y);
                     break;
                 default:
@@ -81,9 +82,9 @@ namespace RealmRun
         }
 
         // It goes on through you, away from whoever did it
-        void Hurt(Run s, Weight weight)
+        void Hurt(Run s, Weight weight, Item by)
         {
-            wound.Strike(s);
+            wound.Strike(s, by);
             double side = Math.Abs(wound.From) > 0.15 ? -Math.Sign(wound.From) : 1;
             var body = new Vec(s.You.X, s.You.Y + 1.2, -(s.You.D + 0.4));
             Land(weight, body, new Vec(side * 0.86, -0.5, 0), s.Fight == null ? s.You.Speed : 0, s.You.Y);
@@ -113,9 +114,9 @@ namespace RealmRun
         public override Throw Tosses(Run s, GameEvent e)
         {
             if (e.Kind == EventKind.Hurt)
-                return new Throw(wound.From * 4, 3, s.You.Speed * 0.9);
+                return new Throw(wound.From * 4, 3, s.You.Speed * 0.9, s.Realm.Walled);
             var weight = Weights.Of(s, e);
-            return new Throw(went.X * weight.Fast * 0.55 + luck.Off(1), 4.2 + weight.Kick * 8, s.You.Speed * 0.85);
+            return new Throw(went.X * weight.Fast * 0.55 + luck.Off(1), 4.2 + weight.Kick * 8, s.You.Speed * 0.85, s.Realm.Walled);
         }
 
         public override (Downfall Fall, double Aside) Fells(Foe foe)
