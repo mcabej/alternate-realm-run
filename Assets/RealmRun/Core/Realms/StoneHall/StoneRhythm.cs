@@ -82,6 +82,7 @@ namespace RealmRun
             traps: TrapLessons.All.Concat(DungeonLessons.All).ToArray(),
             ways: WayLessons.All,
             mows: MowPieces.All,
+            mixes: MixPieces.All,
             duel: PackPieces.Challenger,
             ends: PackPieces.Ends
         );

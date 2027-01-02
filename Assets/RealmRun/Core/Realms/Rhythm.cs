@@ -9,10 +9,10 @@ namespace RealmRun
     /// </summary>
     public sealed class Rhythm
     {
-        /// <summary>Seconds more than usual that a trap shows itself.</summary>
-        public readonly double Notice;
+        readonly double notice;
         readonly IReadOnlyList<Piece> opening,
             mows,
+            mixes,
             ends;
         readonly Piece slide,
             leap,
@@ -21,8 +21,9 @@ namespace RealmRun
             ways;
 
         /// <summary>
-        /// opening: the first pieces of all, in this order. slide and leap: they ask again for what the opening taught. traps and ways: what the
+        /// notice: seconds more than usual that a trap shows itself the first time you meet it. opening: the first pieces of all, in this order. slide and leap: they ask again for what the opening taught. traps and ways: what the
         /// hall does to you and what stands in your way, and a road has two of each. mows: nothing but a crowd, at least three of them.
+        /// mixes: what the opening taught, close together, at least three of them.
         /// duel: a real fighter halfway down a stretch. ends: what each stretch ends with.
         /// </summary>
         public Rhythm(
@@ -33,17 +34,19 @@ namespace RealmRun
             IReadOnlyList<Lesson> traps,
             IReadOnlyList<Lesson> ways,
             IReadOnlyList<Piece> mows,
+            IReadOnlyList<Piece> mixes,
             Piece duel,
             IReadOnlyList<Piece> ends
         )
         {
-            Notice = notice;
+            this.notice = notice;
             this.opening = opening;
             this.slide = slide;
             this.leap = leap;
             this.traps = traps;
             this.ways = ways;
             this.mows = mows;
+            this.mixes = mixes;
             this.duel = duel;
             this.ends = ends;
         }
@@ -52,9 +55,13 @@ namespace RealmRun
             opening
                 .Concat(traps.Concat(ways).SelectMany(l => new[] { l.Taught, l.Repeated }))
                 .Concat(mows)
+                .Concat(mixes)
                 .Concat(ends)
                 .Concat(new[] { slide, leap, duel })
                 .Distinct();
+
+        /// <summary>Seconds more than usual that the traps in this piece show themselves.</summary>
+        public double NoticeFor(Piece piece) => traps.Any(l => l.Taught == piece) ? notice : 0;
 
         /// <summary>The pieces of each of the three stretches.</summary>
         public IReadOnlyList<Piece>[] Write(Chance chance)
@@ -62,11 +69,12 @@ namespace RealmRun
             var trap = Shuffled(traps, chance);
             var way = Shuffled(ways, chance);
             var mow = Shuffled(mows, chance);
+            var mix = Shuffled(mixes, chance);
             return new IReadOnlyList<Piece>[]
             {
                 opening.Concat(new[] { mow[0], trap[0].Taught, ends[0] }).ToList(),
-                new[] { way[0].Taught, mow[1], trap[0].Repeated, duel, way[0].Repeated, slide, ends[1] },
-                new[] { trap[1].Taught, leap, way[1].Taught, duel, trap[1].Repeated, mow[2], way[1].Repeated, ends[2] },
+                new[] { way[0].Taught, mow[1], trap[0].Repeated, duel, slide, way[0].Repeated, mix[0], ends[1] },
+                new[] { trap[1].Taught, leap, way[1].Taught, mix[1], duel, trap[1].Repeated, mow[2], way[1].Repeated, mix[2], ends[2] },
             };
         }
 

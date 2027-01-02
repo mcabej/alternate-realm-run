@@ -22,7 +22,7 @@ sealed class OnePiece : Inside
         double size = duel ? CourseBuilder.DuelSize(visit.Gate) : 1;
         var course = new Course { End = Start + piece.Length * size };
         var tempers = new Tempers(chance.Copy());
-        piece.Make(new Layer(course, chance, mirrored, Start, size) { Notice = written ? Kit.Rhythm.Notice : 0 });
+        piece.Make(new Layer(course, chance, mirrored, Start, size) { Notice = written ? Kit.Rhythm.NoticeFor(piece) : 0 });
         foreach (var mob in course.Items.OfType<Mob>())
             tempers.Give(mob, visit.Gate.Level + 1, duel || written);
         return course;
