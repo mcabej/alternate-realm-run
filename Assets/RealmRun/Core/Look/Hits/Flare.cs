@@ -3,7 +3,7 @@ namespace RealmRun
     /// <summary>The light a hit throws on the stone and on everybody near it. It never covers the screen.</summary>
     sealed class Flare
     {
-        const double Calm = 0.4; // seconds. One that comes sooner after another is dimmer, so nothing strobes
+        const double Calm = 0.4; // seconds. One that comes sooner after another is dimmer, unless it weighs more, so nothing strobes
 
         Vec at;
         double age = 9,
@@ -20,7 +20,7 @@ namespace RealmRun
         /// <summary>Of two lights you see the brightest.</summary>
         public void Burn(Vec at, double light, double reach, double along, int color)
         {
-            double comes = light * (age > 0 && age < Calm ? 0.6 : 1);
+            double comes = light * (age > 0 && age < Calm && light <= bright ? 0.6 : 1);
             if (comes <= Left)
                 return;
             bright = comes;
