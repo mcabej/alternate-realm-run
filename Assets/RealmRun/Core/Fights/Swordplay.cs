@@ -218,6 +218,7 @@ namespace RealmRun
             if (next.Dead || next.Z > 5.8)
                 return;
             Open(next, perfect);
+            fight.Wait = Math.Max(fight.Wait, OpenGood * 0.8); // he reels before anybody strikes again
             if (next.Frail)
                 return;
             next.Rest = 2.4;

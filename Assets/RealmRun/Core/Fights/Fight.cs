@@ -98,7 +98,8 @@ namespace RealmRun
             moment.Add(new GameEvent { Kind = EventKind.Front, Foe = e });
         }
 
-        internal void NextUp() => StepUp(Alive.OrderBy(e => Math.Abs(e.X - you.X) + e.Z).FirstOrDefault());
+        // In a crowd the strong ones let the weak go first, so it ends on somebody worth it
+        internal void NextUp() => StepUp(Alive.OrderBy(e => Crowded && !e.Frail).ThenBy(e => Math.Abs(e.X - you.X) + e.Z).FirstOrDefault());
 
         internal void Pass(double dt)
         {
