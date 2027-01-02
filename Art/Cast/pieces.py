@@ -4,7 +4,7 @@ Nothing has a colour of its own. What can be dyed is grey in its picture (or as 
   blender -b --factory-startup --python Art/Cast/pieces.py -- heads|coat|plate|iron|ribbed|hoodie|gown      (build.sh runs them all at once)"""
 import bpy,sys,os; import numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from parts import *; from kit import *; from hand import hands,bare; import cast
-from cast import vrm,lower,bust,hero,suit,wear,fists,scarf
+from cast import vrm,lower,bust,tailor,hero,suit,wear,fists,scarf
 from mathutils.kdtree import KDTree; from mathutils.bvhtree import BVHTree
 # The places of these are in Core/Wardrobe/Dyes.cs
 SKIN,HAIR,TIPS,BROWS,EYE_L,EYE_R,MARK,CLOTH,UNDER,LEATHER,METAL,TRIM,OVER,LINING,PLAIN=range(15)
@@ -24,7 +24,7 @@ def grey(p,ids=None,low=2,high=98,middle=.5,into=None):
     m=mask(p,ids) if not isinstance(ids,np.ndarray) or ids.dtype!=bool else ids; m=m&(p.img[:,:,3]>.02); L=p.img[:,:,:3]@LUM; a,b=np.percentile(L[m],[low,high]); x=np.clip((L-a)/max(b-a,1e-3),0,1); mid=np.clip(np.median(x[m]),.08,.92); x=x**(np.log(middle)/np.log(mid)); p.img[m,0]=x[m]; p.img[m,1]=0; p.img[m,2]=0; return m
 # ---------- The body everything is made for ----------
 _,HERO=game('Hero'); BODY=mirror({k:v.copy() for k,v in HERO.items() if k in CORE or k[:-1]=='grip'})
-WOMAN={'chest':(.88,.90,1),'spine':(.78,.82,1),'hips':(.93,.92,1),'clav':(1,.9,.9),'arm':.80,'fore':.84,'hand':.86,'thigh':.84,'shin':.9,'foot':(.88,.92,.92),'neck':(.84,.84,1),'tail':(1.18,1.12,1)} # how much slimmer the game makes this body at its most feminine (Core/Wardrobe/Physique.cs): what was made on a woman is made wider here, so that she gets it back as it was
+WOMAN={'chest':(.84,.86,1),'spine':(.74,.77,1),'hips':(1.06,1.07,1),'clav':(1,.84,.84),'arm':.74,'fore':.78,'hand':.80,'thigh':(.98,1.01,1),'shin':.85,'foot':(.82,.86,.86),'neck':(.78,.78,1),'tail':(1.22,1.16,1)} # how much slimmer the game makes this body at its most feminine (Core/Wardrobe/Physique.cs): what was made on a woman is made wider here, so that she gets it back as it was
 def unwoman(wide={}):
     out={}
     for b in set(WOMAN)|set(wide): w,k=[(v,v,v) if np.isscalar(v) else v for v in (wide.get(b,1),WOMAN.get(b,1))]; out[b]=tuple(a/c for a,c in zip(w,k))
@@ -220,7 +220,12 @@ def worn(p,dye,value=1,ramp=True,second=None):
     return stamp(p,z,value,ramp,second)
 def chested(p,a,J=BODY,**k):
     """A fuller chest, as a shape of its own"""
-    q=p.copy(); bust([q],J,a,**k); p.keys={'Chest':q.V-p.V}; return p
+    q=p.copy(); bust([q],J,a,**k); d=q.V-p.V; assert np.isfinite(d).all(); p.keys['Chest']=d; return p
+def shaped(ps,name,J=BODY,**k):
+    """A tailored figure shape ('Her' or 'Him') applied across one or more parts."""
+    items=ps if isinstance(ps,(list,tuple)) else [ps]
+    for p in items: q=p.copy(); tailor([q],J,**k); d=q.V-p.V; assert np.isfinite(d).all(); p.keys[name]=d
+    return ps
 def coatof():
     """The hero's own outfit, or pieces of it. Its picture is white where nothing is painted on it, so a dye lies over that"""
     p,A=hero(0xff0000,0x00ff00,0x0000ff,0xffff00,0x00ffff,0xff00ff); p=p.islands([0],drop=True); kinds=np.array([[1,0,0],[0,1,0],[0,0,1],[1,1,0],[0,1,1],[1,0,1]]); own=[CLOTH,UNDER,LINING,LEATHER,METAL,TRIM]; m=p.C.max(1,keepdims=True); z=np.argmin(((p.C/np.maximum(m,1e-3))[:,None]-kinds[None]).__abs__().sum(2),1); return p,A,np.array(own)[z],np.clip(m[:,0],.3,1.3)
@@ -232,24 +237,40 @@ def lined(p,collar=None,below=.016,n=40):
     R,Z=np.array(R),np.array(Z); on=Z>Z.max()-.055; near3=lambda x: np.stack([np.roll(x,k) for k in(-1,0,1)]); Z=np.where(on,near3(np.where(on,Z,9)).min(0),Z); V=np.array([mid(z)+d*(r+.002) for z,d,r in zip(Z,out,R)]+[mid(Z[on].min()-.02)]); W=np.array([c.W[near.find(v.tolist())[1]] for v in V[:-1]]); W=np.concatenate([W,W[on].mean(0)[None]]); i=np.arange(n); F=np.stack([i,(i+1)%n,np.full(n,n)],1)[on&np.roll(on,-1)]; print('INFO lining',on.sum(),'of',n,'rim',np.round(Z[on].min(),3),np.round(Z.max(),3),'wide',np.round(R[on],3).tolist())
     img=np.zeros((8,8,4)); img[:,:,0]=.16; img[:,:,3]=.5; return [p,stamp(Part(V,np.tile([0,0,1.],(n+1,1)),np.full((n+1,2),.5),np.ones((n+1,3)),W,F,np.zeros(len(F),int),img,'lining'),UNDER)]
 def coat():
-    p,A,z,v=coatof(); q=unhand(chested(fit(stamp(p,z,v,ramp=False),A,BODY),.030)); return lined(q,q.X[:,0]==UNDER)
+    p,A,z,v=coatof(); q=unhand(fit(stamp(p,z,v,ramp=False),A,BODY)); chested(q,.054,bridge=.82,tuck=.14)
+    shaped(q,'Her',waist_x=-.19,waist_y=-.014,waist_z=.035,back_y=.024,hip_x=.10,seat_y=.026,thigh_x=.06,shoulder_x=-.05)
+    shaped(q,'Him',shoulder_x=.04,hem_x=-.04)
+    return lined(q,q.X[:,0]==UNDER)
 def bits(ids,wide={}):
     """Some of the hero's own pieces, for under another outfit"""
     p,A,z,v=coatof(); return fit(stamp(p,z,v,ramp=False).islands(ids),A,BODY,wide)
 def unhand(p): return p.faces(p.on('handL','handR')[p.F].mean(1)<.5)
 def plate():
     p,A=suit('Lancer',(6,7)); plates=[1,4,8,9,10,11,12,13,14,15,24,25]; drape=[26,37,5]; m=mask(p,plates); rest=mask(p)&~m; low=p.faces((p.I==0)&(p.V[p.F][:,:,2].max(1)<.47)); boots=mask(low)&~m; src=p.img.copy(); grey(p,rest&~boots,high=97,middle=.42); d=mask(p,drape); p.img[d]=src[d]; grey(p,d); p.img[m]=src[m]; grey(p,m,middle=.55); p.img[boots]=src[boots]; grey(p,boots,middle=.55); p.img[boots,1]=1; p.C[:]=1
-    dye=np.full(p.I.max()+1,UNDER); dye[plates]=METAL; dye[drape]=CLOTH; dye[[10,11,12,13]]=TRIM; q=fit(p,A,BODY,{'chest':(.98,1,1),'spine':(1,1,1),'hips':(1.06,1.04,1),'arm':1.06,'fore':1.06,'thigh':1.08,'shin':1.05}); worn(q,dye,second=METAL); return lined(unhand(chested(q,.016)))
+    dye=np.full(p.I.max()+1,UNDER); dye[plates]=METAL; dye[drape]=CLOTH; dye[[10,11,12,13]]=TRIM; q=fit(p,A,BODY,{'chest':(.98,1,1),'spine':(1,1,1),'hips':(1.06,1.04,1),'arm':1.06,'fore':1.06,'thigh':1.08,'shin':1.05}); worn(q,dye,second=METAL); q=unhand(q)
+    chested(q,.050,bridge=.86,tuck=.12); shaped(q,'Her',waist_x=-.19,waist_y=-.014,back_y=.022,hip_x=.10,seat_y=.024,thigh_x=.09,shoulder_x=-.09); shaped(q,'Him',shoulder_x=.05)
+    return lined(q)
 def iron():
-    p,A=suit('King',(1,11,13)); m=grey(p,None,high=99,middle=.36); L=p.img[:,:,0].copy(); gold=smooth(.56,.70,L); p.img[:,:,1]=np.where(m,gold,0); p.img[:,:,0]=np.where(m&(gold>.5),.30+(L-.56)/.44*.62,L*.92); p.C[:]=1; q=fit(p,A,BODY,{'chest':(1.05,1.06,1),'spine':(1.09,1.09,1),'hips':(1.03,1.05,1),'clav':(1,1.05,1.02),'arm':1.08,'fore':1.06,'thigh':1.04,'shin':1.02,'foot':1.0,'tail':(1.03,1.03,1)}); worn(q,METAL,second=TRIM); return [unhand(chested(q,.012))]
+    p,A=suit('King',(1,11,13)); m=grey(p,None,high=99,middle=.36); L=p.img[:,:,0].copy(); gold=smooth(.56,.70,L); p.img[:,:,1]=np.where(m,gold,0); p.img[:,:,0]=np.where(m&(gold>.5),.30+(L-.56)/.44*.62,L*.92); p.C[:]=1; q=fit(p,A,BODY,{'chest':(1.05,1.06,1),'spine':(1.09,1.09,1),'hips':(1.03,1.05,1),'clav':(1,1.05,1.02),'arm':1.08,'fore':1.06,'thigh':1.04,'shin':1.02,'foot':1.0,'tail':(1.03,1.03,1)}); worn(q,METAL,second=TRIM); q=unhand(q)
+    chested(q,.050,bridge=.86,tuck=.14); shaped(q,'Her',waist_x=-.22,waist_y=-.018,back_y=.026,hip_x=.11,seat_y=.028,thigh_x=.08,shoulder_x=-.12); shaped(q,'Him',shoulder_x=.04,hem_x=-.04)
+    return [q]
 def ribbed():
     p,A=suit('Blade',(1,)); back=[k for k in range(p.I.max()+1) if (p.I==k).any() and (p.I==k).sum()<40 and p.V[p.F[p.I==k]][:,:,1].min()>.11 and p.V[p.F[p.I==k]][:,:,2].min()>1.2]; p=p.islands(back,drop=True); plates=[2,3,6,7,8,9,10,11,12,13,18,19,14,15]; m=mask(p,plates); rest=mask(p)&~m; src=p.img.copy(); grey(p,rest,middle=.45); p.img[m]=src[m]; grey(p,m,middle=.52); p.C[:]=1; dye=np.full(p.I.max()+1,UNDER); dye[plates]=METAL
-    q=fit(p,A,BODY,{'chest':(.97,.97,1),'spine':(.93,.94,1),'hips':(.97,.96,1),'arm':.94,'fore':.97,'hand':.95,'thigh':.95,'shin':.96,'foot':.97}); return [unhand(chested(worn(q,dye),.018))]
+    q=fit(p,A,BODY,{'chest':(.97,.97,1),'spine':(.93,.94,1),'hips':(.97,.96,1),'arm':.94,'fore':.97,'hand':.95,'thigh':.95,'shin':.96,'foot':.97}); q=unhand(worn(q,dye))
+    chested(q,.052,bridge=.80,tuck=.14); shaped(q,'Her',waist_x=-.17,waist_y=-.012,back_y=.022,hip_x=.07,seat_y=.024,thigh_x=.10,shoulder_x=-.05); shaped(q,'Him',shoulder_x=.05)
+    return [q]
 def hoodie():
     v=vrm('boy'); A=mirror(lower(v.J,48)); raw=v.J; top,leg=(v.take(v.body,w) for w in('Tops','Bottoms')); at,nn=texels(top); z0=v.J['chest'][2]+.045; on=(nn[:,:,1]>.35)&(at[:,:,1]>.03)&mark(np.nan_to_num(at[:,:,0],nan=9),np.nan_to_num(at[:,:,2],nan=9)-z0,.105)&(np.abs(at[:,:,0])<.2); grey(top,middle=.52); grey(leg,middle=.5); top.img[on,0]=.6; top.img[on,1]=1; top.img[on,3]=.95
-    w={b:1.07 for b in CORE}; t,l=fit(top,raw,BODY,w),fit(leg,raw,BODY,w); stamp(t,CLOTH,second=TRIM); stamp(l,UNDER); chested(t,.020); g=bits([6,7,17,19,45,46,47,48,171,172,9,10,20,21,30,31,40,43,38,39,62,71,73,74]); push(g,t,.006,g.on('foreL','foreR')>.5); push(g,l,.005,g.on('shinL','shinR')>.5); return [t,l,unhand(g)]
+    w={b:1.07 for b in CORE}; t,l=fit(top,raw,BODY,w),fit(leg,raw,BODY,w); stamp(t,CLOTH,second=TRIM); stamp(l,UNDER); chested(t,.064,bridge=.80,tuck=.20)
+    shaped(t,'Her',waist_x=-.28,waist_y=-.026,waist_z=.025,back_y=.034,belly_y=.030,hip_x=.03,seat_y=.018,hem_x=-.15,hem_z=.045,shoulder_x=-.07)
+    shaped(l,'Her',waist_x=-.20,back_y=.022,hip_x=.05,seat_y=.020,thigh_x=.05)
+    t_her,l_her=t.copy(),l.copy(); t_her.V=t.V+t.keys['Her']; l_her.V=l.V+l.keys['Her']; push(t_her,l_her,.009,t_her.V[:,2]<1.06); t.keys['Her']=t_her.V-t.V
+    shaped(t,'Him',shoulder_x=.06,hem_x=-.10,belly_y=.014); shaped(l,'Him',hip_x=-.04)
+    g=bits([6,7,17,19,45,46,47,48,171,172,9,10,20,21,30,31,40,43,38,39,62,71,73,74]); push(g,t,.006,g.on('foreL','foreR')>.5); push(g,l,.005,g.on('shinL','shinR')>.5); return [t,l,unhand(g)]
 def gown():
-    v=vrm('gown'); top=v.take(v.body,'Tops'); im=top.img; blue=(im[:,:,2]>.62)&(im[:,:,0]<.55)&(im[:,:,3]>.2); a=im[:,:,3].copy(); grey(top,middle=.46); im=top.img; im[blue,0]=.62; im[blue,1]=1; im[:,:,3]=np.where(blue,.72,a); J={k:x.copy() for k,x in v.J.items() if k[:4]!='tail'}; skirt(top,J); wide=unwoman({b:1.04 for b in CORE}); wide['hips']=(1/.93*1.04,1/.92*1.04,1); wide['tail']=1.0; t=fit(top,J,BODY,wide); stamp(t,CLOTH,second=TRIM); chested(t,.020); t.V=t.V-t.keys['Chest']*.7
+    v=vrm('gown'); top=v.take(v.body,'Tops'); im=top.img; blue=(im[:,:,2]>.62)&(im[:,:,0]<.55)&(im[:,:,3]>.2); a=im[:,:,3].copy(); grey(top,middle=.46); im=top.img; im[blue,0]=.62; im[blue,1]=1; im[:,:,3]=np.where(blue,.72,a); J={k:x.copy() for k,x in v.J.items() if k[:4]!='tail'}; skirt(top,J); wide=unwoman({b:1.04 for b in CORE}); wide['tail']=1.0; t=fit(top,J,BODY,wide); stamp(t,CLOTH,second=TRIM); chested(t,.058,bridge=.78,tuck=.14); t.V=t.V-t.keys['Chest']*.42
+    shaped(t,'Her',waist_x=-.08,waist_y=-.008,back_y=.016,hip_x=.04,seat_y=.018)
+    shaped(t,'Him',waist_x=.22,waist_y=-.018,waist_z=.09,belly_y=.018,shoulder_x=.06,hem_x=-.10)
     g=bits([2,6,7,9,10,20,21,30,31,40,43,38,39,62,71,73,74],{'hips':(.80,.78,1),'thigh':.95,'shin':.95}); return [t,unhand(g)]
 OUTFITS=dict(Coat=(coat,'man'),Plate=(plate,'man'),Iron=(iron,'man'),Ribbed=(ribbed,'man'),Hoodie=(hoodie,'man'),Gown=(gown,'woman'))
 def overs():
@@ -307,6 +328,6 @@ if __name__=='__main__':
         for name,(t,J) in files.items(): file(name,t,J)
     else:
         name=what.capitalize(); make,kind=OUTFITS[name]; ps=make(); tails={b:BODY[b] for b in list(BODY) if b[:4] in('tail','gown')}; used={b for p in ps for b in TAILS if p.W[:,AT[b]].any()}; tails={b:x for b,x in tails.items() if b[:-1] in {u[:-1] for u in used}}; [BODY.pop(b) for b in list(BODY) if b[:4] in('tail','gown')]
-        k=1/.86 if kind=='woman' else 1; gloves=hands(BODY,kind,(1.08 if kind=='woman' else 1.16)*k,GREY)
+        k=1/WOMAN['hand'] if kind=='woman' else 1; gloves=hands(BODY,kind,(1.08 if kind=='woman' else 1.16)*k,GREY)
         for g in gloves: g.img[:,:,1:3]=0; g.img[:,:,0]=.18+.55*g.img[:,:,0]; stamp(g,UNDER if what=='ribbed' else LEATHER); g.dense=.5
         picture(name,ps+gloves); file(name,{name:ps+gloves},tails)

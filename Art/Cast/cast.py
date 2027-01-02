@@ -7,10 +7,43 @@ def samples():
         if o.name.startswith(('Skin','Rig','Icos')) or o.type in('LIGHT','CAMERA'): bpy.data.objects.remove(o)
 V=dict(ears=('Armature','Body','Face','Hair001'),gown=('Armature.001','Body.001','Face.001','Hair001.001'),bob=('Armature.002','Body.002','Face.002','Hair001.002'),long=('Armature.003','Body.003','Face.003','Hair001.003'),boy=('Armature.004','Body.004','Face.004','Hair001.004'),man=('Armature.005','Body.005','Face.005','Hair001.005'))
 def vrm(n): return Vrm(*V[n])
-def bust(ps,J,a,z=.1,x=.075,r=.062):
+def bust(ps,J,a,z=.058,x=.064,rx=.058,up=.098,dn=.052,bridge=.82,side=.14,tuck=.14):
+    """Two soft feminine forms with a gentle upper slope, fuller lower curve, smooth cloth/plate span between them, and subtle underbust tuck."""
+    z0=J['chest'][2]+z; y0=J['chest'][1]
     for p in ps:
-        c=p.on('chest','spine')
-        for s in (-1,1): d=np.hypot((p.V[:,0]-x*s)/r,(p.V[:,2]-J['chest'][2]-z)/r); p.V[:,1]-=a*np.exp(-d**2)*(p.V[:,1]<J['chest'][1]-.02)*c
+        V=p.V; arms=p.on('armL','armR','foreL','foreR','handL','handR')
+        m=p.on('chest','spine')*(1-smooth(.12,.50,arms))*smooth(y0+.01,y0-.055,V[:,1])*(1-smooth(.135,.195,np.abs(V[:,0])))
+        dz=V[:,2]-z0; adz=np.abs(dz); vz=np.exp(-np.where(dz>=0,(adz/up)**1.85,(adz/dn)**2.2))
+        lobes=(np.exp(-((V[:,0]-x)/rx)**2)+np.exp(-((V[:,0]+x)/rx)**2))/(1+np.exp(-(2*x/rx)**2))
+        center=np.exp(-(V[:,0]/(x*.72))**2); hx=lobes+(bridge-lobes)*center; f=vz*hx*m
+        V[:,1]-=a*f; V[:,2]-=a*.12*f*smooth(.03,-.04,dz)
+        V[:,0]+=np.sign(V[:,0])*a*side*vz*np.exp(-((np.abs(V[:,0])-x*1.15)/.045)**2)*m
+        V[:,1]+=a*tuck*np.exp(-((V[:,2]-(z0-.092))/.040)**2)*np.exp(-(V[:,0]/.115)**2)*m
+def tailor(ps,J,waist_x=0,waist_y=0,waist_z=.06,back_y=0,hip_x=0,seat_y=0,thigh_x=0,shoulder_x=0,hem_x=0,hem_z=0,belly_y=0):
+    """Smoothly tailors torso, waist, hips, seat, thighs, shoulders and hem without pulling arms or inner seams."""
+    for p in ps:
+        V=p.V; arms=p.on('armL','armR','foreL','foreR','handL','handR'); head=p.on('neck','head')
+        no_head=1-smooth(.10,.45,head); body=(1-smooth(.10,.45,arms))*no_head; ax=np.abs(V[:,0])
+        if waist_x or waist_y:
+            wz=np.exp(-((V[:,2]-(J['spine'][2]+waist_z))/.095)**2)*body
+            if waist_x: V[:,0]*=1+waist_x*wz
+            if waist_y: V[:,1]+=(-waist_y)*wz*smooth(.02,-.06,V[:,1])
+        if back_y:
+            bz=np.exp(-((V[:,2]-(J['spine'][2]+waist_z-.02))/.090)**2)*smooth(-.01,.05,V[:,1])*body; V[:,1]-=back_y*bz
+        if belly_y:
+            fz=(1-smooth(.92,1.16,V[:,2]))*smooth(.02,-.06,V[:,1])*body; V[:,1]+=belly_y*fz
+        if hip_x:
+            hz=np.exp(-((V[:,2]-(J['hips'][2]-.02))/.115)**2)*body*smooth(.02,.09,ax); V[:,0]+=V[:,0]*hip_x*hz
+        if seat_y:
+            sz=np.exp(-((V[:,2]-(J['hips'][2]-.05))/.095)**2)*smooth(-.01,.045,V[:,1])*body; V[:,1]+=seat_y*sz
+        if thigh_x:
+            tz=np.exp(-((V[:,2]-(J['thighL'][2]-.14))/.12)**2)*body*smooth(.06,.13,ax); V[:,0]+=V[:,0]*thigh_x*tz
+        if shoulder_x:
+            shz=smooth(1.26,1.40,V[:,2])*(1-smooth(1.48,1.56,V[:,2]))*no_head*smooth(.06,.14,ax); V[:,0]*=1+shoulder_x*shz
+        if hem_x or hem_z:
+            hmz=(1-smooth(.86,1.08,V[:,2]))*body
+            if hem_x: V[:,0]*=1+hem_x*hmz
+            if hem_z: V[:,2]+=hem_z*hmz
 def lower(J,deg):
     """Arms from a T down to where the other bodies hold them"""
     J={k:v.copy() for k,v in J.items()}
