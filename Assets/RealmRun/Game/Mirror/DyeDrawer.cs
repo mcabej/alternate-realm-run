@@ -42,7 +42,7 @@ namespace RealmRun
         {
             if (pair != null)
                 high -= PairSwitch.High;
-            int across = (int)((Hud.Points - 30) / Across),
+            int across = (int)((Stage.Width - 30) / Across),
                 rows = Mathf.Clamp((gems.Length + across - 1) / across, 1, Mathf.Max(1, (int)(high / Least)));
             across = (gems.Length + rows - 1) / rows;
             float tall = Mathf.Min(52, high / rows),

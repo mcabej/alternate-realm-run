@@ -34,6 +34,12 @@ namespace RealmRun
             return c;
         }
 
+        public static void On(Component c, bool on)
+        {
+            if (c.gameObject.activeSelf != on)
+                c.gameObject.SetActive(on);
+        }
+
         public static RectTransform Group(string name, Transform parent)
         {
             var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -137,6 +143,18 @@ namespace RealmRun
             s.effectDistance = new Vector2(0, -Mathf.Max(1.5f, size * 0.05f));
             return t;
         }
+
+        /// <summary>Somebody's face in a frame, a little larger than the frame.</summary>
+        public static Forged Portrait(string name, Transform parent, out Image face)
+        {
+            var frame = Plate(name, parent, Hex(0x39456f));
+            var hole = Group("Hole", frame.transform).Fill(4, 4, 4, 4);
+            hole.gameObject.AddComponent<RectMask2D>();
+            (face = Picture("Face", hole, White, null)).Fill(-1, 0, -1, -2);
+            return frame;
+        }
+
+        public static Sprite FaceOf(string whose) => Resources.Load<Sprite>($"Icons/{whose} face");
 
         public static Arrow Arrow(string name, Transform parent, Color color)
         {

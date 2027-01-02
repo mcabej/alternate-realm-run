@@ -42,11 +42,11 @@ namespace RealmRun
         /// <summary>The size nearest to this one, and no larger, at which the last thing in sight is cut off by the side of the screen. Then you see that there is more.</summary>
         public static float Peeking(float size, float gap, float least, int many)
         {
-            if (Aside * 2 + many * (size + gap) - gap <= Hud.Points)
+            if (Aside * 2 + many * (size + gap) - gap <= Stage.Width)
                 return size;
             for (float s = size; s >= least; s--)
             {
-                float fit = (Hud.Points - Aside) / (s + gap) % 1;
+                float fit = (Stage.Width - Aside) / (s + gap) % 1;
                 if (fit > 0.3f && fit < 0.8f)
                     return s;
             }
@@ -56,9 +56,9 @@ namespace RealmRun
         /// <summary>Says how wide everything in it is together, and gives back where the first thing starts.</summary>
         public float Fit(float all)
         {
-            wide = Mathf.Max(Hud.Points, all + Aside * 2);
+            wide = Mathf.Max(Stage.Width, all + Aside * 2);
             content.sizeDelta = new Vector2(wide, 0);
-            content.anchoredPosition = new Vector2(Mathf.Clamp(content.anchoredPosition.x, Hud.Points - wide, 0), 0);
+            content.anchoredPosition = new Vector2(Mathf.Clamp(content.anchoredPosition.x, Stage.Width - wide, 0), 0);
             return Mathf.Max(Aside, (wide - all) / 2);
         }
 
@@ -67,10 +67,10 @@ namespace RealmRun
         {
             const float More = 46;
             float now = going ? to : content.anchoredPosition.x;
-            to = Mathf.Clamp(now, -from + More, Hud.Points - until - More);
-            if (until - from + More * 2 > Hud.Points)
-                to = Hud.Points / 2 - (from + until) / 2;
-            to = Mathf.Clamp(to, Hud.Points - wide, 0);
+            to = Mathf.Clamp(now, -from + More, Stage.Width - until - More);
+            if (until - from + More * 2 > Stage.Width)
+                to = Stage.Width / 2 - (from + until) / 2;
+            to = Mathf.Clamp(to, Stage.Width - wide, 0);
             going = glide;
             if (glide)
                 scroll.StopMovement();

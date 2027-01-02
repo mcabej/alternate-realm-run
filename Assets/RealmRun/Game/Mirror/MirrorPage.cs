@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace RealmRun
 {
     /// <summary>Where you choose how you look. He stands free in the upper part of the screen, and everything to touch lies under him, within a thumb's reach.</summary>
-    public sealed class MirrorPage : RoomPage
+    sealed class MirrorPage : HudPage
     {
         const float Share = 0.42f, // of the screen's height, at most
             Least = 272,
@@ -29,12 +29,12 @@ namespace RealmRun
         float room,
             line; // how high the words of a tab are
 
-        public MirrorPage(Hud hud, Session session, GateRoom gateRoom)
-            : base(session, session.Home.Mirror)
+        public MirrorPage(Stage stage, Session session, GateRoom gateRoom)
+            : base(stage, session, Ui.Group("Mirror", stage.Area).Fill())
         {
             mirror = session.Home.Mirror;
             this.gateRoom = gateRoom;
-            Panel = hud.MakeScreen("Mirror");
+            Panel.gameObject.AddComponent<Rise>();
             var air = Ui.Block("Turn him", Panel, Ui.Clear).Fill();
             air.raycastTarget = true;
             var pad = air.gameObject.AddComponent<TurnPad>();
@@ -62,16 +62,20 @@ namespace RealmRun
             undo = Ui.Press("Undo", foot, "", false, 15, 54, mirror.Undo).Fill(0, 0, 282);
             undoSign = Ui.Picture("Sign", undo.transform, Ui.Ink, Glyphs.Undo.Sprite).Fill(14, 9, 14, 9);
             undoSign.preserveAspect = true;
-            hud.Lit(Ui.Press("Done", foot, "Done", true, 30, 54, session.ShowMenu).GetComponent<Forged>().Fill(81, 0, 81));
+            stage.Lit(Ui.Press("Done", foot, "Done", true, 30, 54, session.ShowMenu).Fill(81, 0, 81));
             var surprise = Ui.Press("Surprise me", foot, "", false, 15, 54, mirror.Surprise).Fill(282);
             surprise.GetComponent<Forged>().Light = Ui.Gold;
             Ui.Picture("Sign", surprise.transform, Ui.Gold, Glyphs.Surprise.Sprite).Fill(14, 9, 14, 9).preserveAspect = true;
         }
 
-        public override void Fit(float high, float top, float bottom)
+        public override bool Here => In(mirror);
+
+        public override void Back() => Session.ShowMenu();
+
+        public override void Fit()
         {
-            float under = Mathf.Max(12, bottom + 4),
-                usable = Mathf.Clamp(high * Share, Least, Most), // above the bar some phones have at the bottom
+            float under = Mathf.Max(12, Stage.Bottom + 4),
+                usable = Mathf.Clamp(Stage.Tall * Share, Least, Most), // above the bar some phones have at the bottom
                 all = usable + under - 12,
                 small = Mathf.InverseLerp(Most, Least, usable), // a short screen gets lower buttons
                 footHigh = Mathf.Lerp(54, 48, small),
@@ -94,7 +98,7 @@ namespace RealmRun
                 pair.Value.Box.Row(0, line);
             foreach (var pair in drawers)
                 Lay(pair.Key, pair.Value);
-            gateRoom.Free = new Vector2((all + 26) / high, 1 - (top + 6) / high);
+            gateRoom.Free = new Vector2((all + 26) / Stage.Tall, 1 - (Stage.Top + 6) / Stage.Tall);
             if (Here)
                 Show();
         }
@@ -112,7 +116,7 @@ namespace RealmRun
             d.Fit(room - over);
         }
 
-        public override void Open()
+        protected override void Enter()
         {
             last.Clear();
             seen = mirror.Looks.Copy();
@@ -144,7 +148,7 @@ namespace RealmRun
             drawers[to].Show(true);
         }
 
-        public override void Show()
+        protected override void Show()
         {
             if (section == null)
                 return;

@@ -50,7 +50,8 @@ static class MirrorTest
     {
         public readonly SaveData Save;
         public readonly Session Session;
-        public int Kept;
+        public int Kept,
+            Shown; // since he came in
         public Mirror Mirror => Session.Home.Mirror;
         public Looks Looks => Save.Looks;
 
@@ -61,6 +62,7 @@ static class MirrorTest
             Session = new Session(Save, new Look(), () => seed++, () => 1000);
             Session.Saved += () => Kept++;
             Session.Visit(Mirror);
+            Session.PageChanged += () => Shown++;
         }
     }
 
@@ -89,6 +91,7 @@ static class MirrorTest
         p.Mirror.LetGo();
         p.Mirror.Dip(Dyes.Trim, 0xff6ab8);
         Is("written down at once", p.Kept, 5);
+        Is("and shown", p.Shown, 5);
         Is("never looked in the mirror before", Starts.Hunter.Looks[Wardrobe.Back].Id, "BackWild");
         var again = new SaveData { looks = Reread(p.Save.looks) };
         again.Repair();
@@ -166,16 +169,18 @@ static class MirrorTest
         var m = p.Mirror;
         Is("nothing to take back", m.CanUndo, false);
         m.Undo();
-        Is("and nothing happens", p.Kept, 0);
+        Is("and nothing happens", $"{p.Kept} {p.Shown}", "0 0");
         m.Wear(Wardrobe.Outfit, p.Looks[Wardrobe.Outfit]);
         m.Dip(Dyes.Skin, p.Looks[Dyes.Skin]);
         Is("what he has on already is no step", m.CanUndo, false);
         var was = new List<Looks> { p.Looks.Copy() };
         void Then(Action act)
         {
-            int version = m.Version;
+            int version = m.Version,
+                shown = p.Shown;
             act();
             Is("seen to change", m.Version > version, true);
+            Is("and the page with him", p.Shown, shown + 1);
             was.Add(p.Looks.Copy());
         }
         Then(() => m.Wear(Wardrobe.Outfit, Wardrobe.Outfit.Choices[3]));
@@ -185,8 +190,10 @@ static class MirrorTest
         Then(() => m.Colour(Dyes.Hair, 0xc8502a));
         for (int i = was.Count - 2; i >= 0; i--)
         {
+            int shown = p.Shown;
             m.Undo();
             Is("back to step " + i, p.Looks.Same(was[i]), true);
+            Is("and shown", p.Shown, shown + 1);
         }
         Is("all the way", m.CanUndo, false);
         for (int i = 1; i < 90; i++)
@@ -217,7 +224,7 @@ static class MirrorTest
         Is("not written down yet", p.Kept, 0);
         m.LetGo();
         m.LetGo();
-        Is("once, when he lets go", p.Kept, 1);
+        Is("once, when he lets go", $"{p.Kept} {p.Shown}", "1 1");
         m.Drag(Slides.Build, 20);
         m.LetGo();
         m.Undo();
@@ -269,6 +276,7 @@ static class MirrorTest
         m.Become(Starts.Night);
         m.Colour(Dyes.Hair, 0x3f68b8);
         Is("white tips stay white", Hair(), "3f68b8 f2f4fb 3f68b8");
+        Is("shown every time it is written down", p.Shown, p.Kept);
     }
 
     static void Everybody()
