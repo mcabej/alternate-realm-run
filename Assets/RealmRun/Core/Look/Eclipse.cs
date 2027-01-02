@@ -16,31 +16,31 @@ namespace RealmRun
         public const int Stone = 0x66656a;
 
         /// <summary>Light all through it runs together at this spot.</summary>
-        public static void DrawInto(Look look, Swath way, Vec mouth, int threads, double time, double strength)
+        public static void DrawInto(Pen pen, Swath way, Vec mouth, int threads, double time, double strength)
         {
             for (int i = 0; i < threads; i++)
             {
                 var from = Start(way, i, time, out double t);
-                Thread(look, from, mouth, t, strength);
+                Thread(pen, from, mouth, t, strength);
             }
         }
 
         /// <summary>Light all through it runs this way, side by side.</summary>
-        public static void DrawAlong(Look look, Swath way, Vec flow, int threads, double time, double strength)
+        public static void DrawAlong(Pen pen, Swath way, Vec flow, int threads, double time, double strength)
         {
             for (int i = 0; i < threads; i++)
             {
                 var from = Start(way, i, time, out double t);
-                Thread(look, from, from + flow, t, strength);
+                Thread(pen, from, from + flow, t, strength);
             }
         }
 
         /// <summary>The stones in it come off the floor, and the floor goes dark. part: 0 they lie there, 1 it is about to land.</summary>
-        public static void Lift(Look look, Swath way, double part, double time)
+        public static void Lift(Pen pen, Swath way, double part, double time)
         {
             double far = Length(way.Along),
                 wide = Length(way.Across);
-            look.Pen.Put(
+            pen.Put(
                 Parts.Shade,
                 way.Middle.X,
                 way.Middle.Y + 0.05,
@@ -70,17 +70,17 @@ namespace RealmRun
                     wide / 2 - Math.Abs(Vec.Dot(spot - way.Middle, way.Across)) / wide
                 );
                 if (inside > 0)
-                    Rise(look, spot, Dice(i, j + 0.3), part * Math.Min(1, inside / 0.15), time);
+                    Rise(pen, spot, Dice(i, j + 0.3), part * Math.Min(1, inside / 0.15), time);
             }
         }
 
         // light: from 0 to 1. The light ones go first, and furthest
-        static void Rise(Look look, Vec at, double light, double part, double time)
+        static void Rise(Pen pen, Vec at, double light, double part, double time)
         {
             double up = Smooth(Clamp(part * 1.5 - (1 - light) * 0.5, 0, 1)) * (0.25 + 0.85 * light),
                 size = 0.07 + 0.3 * (1 - light) * (1 - light),
                 spin = (time * (1.2 + 2.6 * light) + light * 40) * Math.Min(1, up * 4);
-            look.Pen.Put(
+            pen.Put(
                 Parts.Rubble,
                 at.X,
                 at.Y + 0.06 + up + Math.Sin(spin * 1.9) * 0.03 * up,
@@ -107,11 +107,11 @@ namespace RealmRun
         }
 
         // It is pulled harder the nearer it gets, and it is gone before it is there
-        static void Thread(Look look, Vec from, Vec to, double t, double strength)
+        static void Thread(Pen pen, Vec from, Vec to, double t, double strength)
         {
             double head = Math.Pow(t, 1.8) * 0.92,
                 tail = Math.Pow(Math.Max(0, t - 0.22), 1.8) * 0.92;
-            look.Needle(from + (to - from) * tail, from + (to - from) * head, 0.15, Palette.Corona, strength * Math.Sin(t * Math.PI));
+            pen.Needle(from + (to - from) * tail, from + (to - from) * head, 0.15, Palette.Corona, strength * Math.Sin(t * Math.PI));
         }
 
         static double Length(Vec v) => Math.Sqrt(Vec.Dot(v, v));

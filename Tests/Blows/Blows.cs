@@ -62,18 +62,18 @@ static class BlowsTest
         if (kind.CanParry && kind.Sound.Warning != null)
             Wrong($"{name} can be parried, and its Sound has the Warning of one that cannot");
         var run = Sparring.Meet(new Move((kind, 1.5)));
-        if (!kind.CanParry && Drawn(look => kind.Look.Warn(look, run.Fight.Attack, run.You.D, 0.5)) == 0)
+        if (!kind.CanParry && Drawn(pen => kind.Look.Warn(pen, run.Fight.Attack, run.You.D, 0.5)) == 0)
             Wrong($"{name} cannot be parried, and its Look draws nothing to Warn you");
         run = Sparring.Meet(new Move((kind, 1.5)) { Far = true });
-        if (Drawn(look => kind.Look.Come(look, run.Fight.Attack, run.You.D, FightTuning.WaveTime / 2)) == 0)
+        if (Drawn(pen => kind.Look.Come(pen, run.Fight.Attack, run.You.D, FightTuning.WaveTime / 2)) == 0)
             Wrong($"{name} comes from down the hall, and its Look draws nothing of it");
     }
 
-    static int Drawn(Action<Look> draw)
+    static int Drawn(Action<Pen> draw)
     {
-        var look = new Look();
-        draw(look);
-        return look.Pen.Models.Count;
+        var pen = new Pen();
+        draw(pen);
+        return pen.Models.Count;
     }
 
     static void Fair(BlowKind kind, bool far)

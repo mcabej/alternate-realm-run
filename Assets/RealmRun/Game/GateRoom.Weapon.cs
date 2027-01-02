@@ -187,7 +187,7 @@ namespace RealmRun
                 else
                 {
                     f.Right = InHand;
-                    Look.Carry(f, (Weapon)weapon, time);
+                    Wielding.Carry(f, (Weapon)weapon, time);
                     if (OnChain)
                         Chain(grip, (going - Pulls) * (going - Pulls) * 90);
                 } // he has it, and brings it up to how he carries it on the run. The chain goes back up

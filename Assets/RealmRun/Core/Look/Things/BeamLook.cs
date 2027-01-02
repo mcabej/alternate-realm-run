@@ -15,7 +15,7 @@ namespace RealmRun
             this.post = post;
         }
 
-        protected override void Draw(Look look, Pen pen, Run s, Beam b)
+        protected override void Draw(Cast cast, Pen pen, Run s, Beam b)
         {
             pen.Home();
             Edges.Sides(b.From, b.To, out double w, out double x);

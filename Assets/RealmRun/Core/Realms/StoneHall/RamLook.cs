@@ -12,7 +12,7 @@ namespace RealmRun
         const double Deep = 1.7, // how wide a stretch of the hall it strikes
             Peeps = 0.45; // how far it grinds out of the wall before it strikes
 
-        protected override void Draw(Look look, Pen pen, Run s, Ram ram)
+        protected override void Draw(Cast cast, Pen pen, Run s, Ram ram)
         {
             pen.Home();
             double turn = ram.Side > 0 ? 0 : Math.PI,
@@ -22,7 +22,7 @@ namespace RealmRun
             pen.Put(TrapParts.RamFrame, wall, 0, -ram.D, 1, 1, 1, 0, turn);
             if (ram.Warns || ram.Out > 0)
                 Eclipse.Lift(
-                    look,
+                    pen,
                     Swath.Floor((wall + end) / 2, 0, ram.D - Deep / 2, reach, Deep),
                     ram.Warns ? 0.4 + 0.6 * ram.Warning : 1,
                     s.Time
@@ -32,11 +32,11 @@ namespace RealmRun
             pen.Put(TrapParts.Ram, wall - ram.Side * (far - 0.05), 0, -ram.D + shaken, 1, 1, 1, 0, turn, 0, 0xffffff, ram.Warning);
         }
 
-        internal override void Sprung(Look look, GameEvent e)
+        protected override void Sprung(Debris debris, CameraWork camera, Ram ram, GameEvent e)
         {
-            look.Dust(e.X, 0.3, e.Z, 10, 4, 0, 0.2);
-            look.Dust(Math.Sign(((Ram)e.Item).Side) * Edges.Room * 0.95, 1.2, e.Z, 10, 3, 0, 0.2);
-            look.Shake(0.14);
+            debris.Dust(e.X, 0.3, e.Z, 10, 4, 0, 0.2);
+            debris.Dust(Math.Sign(ram.Side) * Edges.Room * 0.95, 1.2, e.Z, 10, 3, 0, 0.2);
+            camera.Shake(0.14);
         }
     }
 }

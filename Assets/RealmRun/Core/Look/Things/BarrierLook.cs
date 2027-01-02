@@ -8,7 +8,7 @@ namespace RealmRun
         /// <param name="bar">A metre of it.</param>
         public BarrierLook(Part bar) => this.bar = bar;
 
-        protected override void Draw(Look look, Pen pen, Run s, Barrier b)
+        protected override void Draw(Cast cast, Pen pen, Run s, Barrier b)
         {
             pen.Home();
             Edges.Sides(b.From, b.To, out double w, out double x);
